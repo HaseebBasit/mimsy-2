@@ -219,23 +219,23 @@ export default function DashboardLayout({
   );
 
   return (
-    <div className="min-h-screen flex bg-[#FAF6F2] text-[#231915] overflow-x-hidden">
-      {/* Desktop Persistent Left Sidebar */}
+    <div className="h-screen overflow-hidden flex flex-col lg:flex-row bg-[#FAF6F2] text-[#231915]">
+      {/* Desktop Persistent Fixed Left Sidebar */}
       <aside
         aria-label="Desktop Student Sidebar"
-        className="w-64 shrink-0 bg-[#F4E7E0]/90 border-r border-[#EBD7CC] hidden lg:flex flex-col justify-between p-5 sticky top-0 h-screen overflow-y-auto"
+        className="hidden lg:flex lg:flex-col lg:justify-between lg:w-64 lg:shrink-0 lg:h-screen lg:sticky lg:top-0 overflow-y-auto border-r border-[#EBD7CC] bg-[#F4E7E0] p-5"
       >
         {sidebarContent}
       </aside>
 
       {/* Mobile Slide-Over Sidebar Drawer */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
+        <div className="fixed inset-0 z-50 lg:hidden">
           <div
             className="fixed inset-0 bg-[#231915]/45 backdrop-blur-[1px]"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <aside className="relative z-10 w-72 max-w-[85vw] bg-[#F4E7E0] border-r border-[#EBD7CC] flex flex-col justify-between p-5 h-full overflow-y-auto shadow-2xl">
+          <aside className="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-[#F4E7E0] border-r border-[#EBD7CC] flex flex-col justify-between p-5 overflow-y-auto shadow-2xl">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(false)}
@@ -249,13 +249,13 @@ export default function DashboardLayout({
         </div>
       )}
 
-      {/* Main Workspace Area */}
-      <div className="flex-1 flex flex-col min-w-0">
-        {/* Top Utility Bar inside Workspace */}
-        <header className="sticky top-0 z-40 bg-[#FAF6F2]/95 backdrop-blur-md border-b border-[#EFE4DD] px-4 sm:px-6 lg:px-8 py-3">
+      {/* Right-Side Independently Scrollable Workspace */}
+      <div className="flex-1 min-w-0 h-screen flex flex-col overflow-hidden">
+        {/* Top Utility Bar */}
+        <header className="shrink-0 z-30 bg-[#FAF6F2]/95 backdrop-blur-md border-b border-[#EFE4DD] px-4 sm:px-6 lg:px-8 py-3">
           <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
             {/* Mobile Drawer Toggle */}
-            <div className="flex items-center gap-3 lg:hidden">
+            <div className="flex items-center gap-3 lg:hidden shrink-0">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
@@ -320,9 +320,9 @@ export default function DashboardLayout({
           </div>
         </header>
 
-        {/* Main Portal Content */}
-        <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
-          {children}
+        {/* Scrollable Page Content */}
+        <main className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 lg:p-8">
+          <div className="max-w-6xl w-full mx-auto">{children}</div>
         </main>
       </div>
     </div>

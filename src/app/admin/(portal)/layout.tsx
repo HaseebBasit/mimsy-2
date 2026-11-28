@@ -234,20 +234,20 @@ export default function AdminPortalGuardLayout({
   );
 
   return (
-    <div className="min-h-screen flex bg-[#FAF6F2] text-[#231915] overflow-x-hidden">
-      {/* Desktop Left Sidebar */}
-      <aside className="w-64 shrink-0 bg-[#F4E7E0]/90 border-r border-[#EBD7CC] hidden lg:flex flex-col justify-between p-5">
+    <div className="h-screen overflow-hidden flex flex-col lg:flex-row bg-[#FAF6F2] text-[#231915]">
+      {/* Desktop Fixed Left Sidebar */}
+      <aside className="hidden lg:flex lg:flex-col lg:justify-between lg:w-64 lg:shrink-0 lg:h-screen lg:sticky lg:top-0 overflow-y-auto border-r border-[#EBD7CC] bg-[#F4E7E0] p-5">
         {sidebarContent}
       </aside>
 
-      {/* Mobile Drawer Sidebar */}
+      {/* Mobile Slide-Over Drawer Sidebar */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
+        <div className="fixed inset-0 z-50 lg:hidden">
           <div
-            className="fixed inset-0 bg-[#231915]/40"
+            className="fixed inset-0 bg-[#231915]/45 backdrop-blur-[1px]"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <aside className="relative z-10 w-72 max-w-[85vw] bg-[#F4E7E0] border-r border-[#EBD7CC] flex flex-col justify-between p-5 h-full overflow-y-auto shadow-2xl">
+          <aside className="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-[#F4E7E0] border-r border-[#EBD7CC] flex flex-col justify-between p-5 overflow-y-auto shadow-2xl">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(false)}
@@ -261,17 +261,17 @@ export default function AdminPortalGuardLayout({
         </div>
       )}
 
-      {/* Main Workspace Area */}
-      <div className="flex-1 min-w-0 flex flex-col">
+      {/* Right-Side Independently Scrollable Workspace */}
+      <div className="flex-1 min-w-0 h-screen flex flex-col overflow-hidden">
         {/* Top Workspace Bar */}
-        <header className="sticky top-0 z-30 border-b border-[#EFE4DD] bg-[#FAF6F2]/95 backdrop-blur-xs px-4 sm:px-8 py-3.5">
+        <header className="shrink-0 z-30 border-b border-[#EFE4DD] bg-[#FAF6F2]/95 backdrop-blur-xs px-4 sm:px-8 py-3.5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3 flex-1 min-w-[200px] max-w-md">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
                 aria-label="Open admin navigation"
-                className="lg:hidden p-2 rounded-xl border border-[#EBD7CC] bg-white text-[#231915]"
+                className="lg:hidden shrink-0 p-2 rounded-xl border border-[#EBD7CC] bg-white text-[#231915]"
               >
                 <Menu className="w-5 h-5" />
               </button>
@@ -350,8 +350,8 @@ export default function AdminPortalGuardLayout({
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto">
-          {children}
+        <main className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 lg:p-8">
+          <div className="max-w-7xl w-full mx-auto">{children}</div>
         </main>
       </div>
     </div>

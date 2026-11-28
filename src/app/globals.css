@@ -20,17 +20,12 @@
 }
 
 @layer base {
-  html {
+  html,
+  body {
     scroll-behavior: smooth;
     background-color: var(--bg-cream);
     color: var(--text-espresso);
-    font-family: var(--font-sans);
-  }
-
-  body {
-    background-color: var(--bg-cream);
-    color: var(--text-espresso);
-    font-family: var(--font-sans);
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -38,20 +33,21 @@
   h1,
   h2,
   h3,
-  h4,
   .font-serif,
   .font-fraunces {
-    font-family: var(--font-serif);
+    font-family: 'Fraunces', Georgia, serif;
+    font-variation-settings: "SOFT" 50, "WONK" 0;
   }
 }
 
 .font-sans {
-  font-family: var(--font-sans);
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 .font-serif,
 .font-fraunces {
-  font-family: var(--font-serif);
+  font-family: 'Fraunces', Georgia, serif;
+  font-variation-settings: "SOFT" 50, "WONK" 0;
 }
 
 @keyframes fadeUp {
