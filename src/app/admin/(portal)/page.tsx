@@ -21,7 +21,7 @@ import { MediaPlaceholder } from "@/components/MediaPlaceholder";
 import {
   type AdminOverviewData,
   type AdminPendingReceiptItem,
-  FALLBACK_ADMIN_OVERVIEW,
+  EMPTY_ADMIN_OVERVIEW,
 } from "@/data/adminDashboard";
 import { fetchAdminOverviewApi, quickVerifyAdminOrderApi } from "@/lib/api";
 
@@ -41,8 +41,9 @@ function formatChannelName(method: string): string {
 
 export default function AdminOverviewPage() {
   const [overview, setOverview] = useState<AdminOverviewData>(
-    FALLBACK_ADMIN_OVERVIEW
+    EMPTY_ADMIN_OVERVIEW
   );
+  const [isLoading, setIsLoading] = useState(true);
   const [inspectItem, setInspectItem] =
     useState<AdminPendingReceiptItem | null>(null);
   const [processingId, setProcessingId] = useState<string | null>(null);
@@ -50,17 +51,21 @@ export default function AdminOverviewPage() {
 
   useEffect(() => {
     let active = true;
-    fetchAdminOverviewApi().then((res) => {
-      if (!active) return;
-      if (res.source === "api") {
-        setOverview(res.data);
-        window.dispatchEvent(
-          new CustomEvent("mimsy-admin-pending-updated", {
-            detail: res.data.pendingReceiptsCount,
-          })
-        );
-      }
-    });
+    fetchAdminOverviewApi()
+      .then((res) => {
+        if (!active) return;
+        if (res.source === "api") {
+          setOverview(res.data);
+          window.dispatchEvent(
+            new CustomEvent("mimsy-admin-pending-updated", {
+              detail: res.data.pendingReceiptsCount,
+            })
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
     return () => {
       active = false;
     };
@@ -265,7 +270,9 @@ export default function AdminOverviewPage() {
           {overview.pendingVerificationQueue.length === 0 ? (
             <div className="rounded-2xl bg-[#FAF6F2] border border-[#EFE4DD] p-8 text-center space-y-1.5">
               <p className="font-serif text-lg font-semibold text-[#231915]">
-                All payment receipts are cleared!
+                {isLoading
+                  ? "Loading live studio receipts..."
+                  : "No payment receipts awaiting verification"}
               </p>
               <p className="text-xs text-[#5E504A]">
                 New student bank or wallet transfers will appear here as they
@@ -394,18 +401,28 @@ export default function AdminOverviewPage() {
                       </span>
                     </div>
 
-                    <a
-                      href={session.meetingLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#C86442] hover:bg-[#B25333] text-white text-xs font-semibold py-2 transition-colors"
-                    >
-                      <Video className="w-3.5 h-3.5" />
-                      {session.platform === "Zoom"
-                        ? "Join Zoom Classroom"
-                        : "Start Google Meet"}
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
+                    {session.meetingLink ? (
+                      <a
+                        href={session.meetingLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#C86442] hover:bg-[#B25333] text-white text-xs font-semibold py-2 transition-colors"
+                      >
+                        <Video className="w-3.5 h-3.5" />
+                        {session.platform === "Zoom"
+                          ? "Join Zoom Classroom"
+                          : "Start Google Meet"}
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    ) : (
+                      <Link
+                        href="/admin/live-slots"
+                        className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-[#DFC7BA] bg-white hover:border-[#C86442] text-[#C86442] text-xs font-semibold py-2 transition-colors"
+                      >
+                        <Video className="w-3.5 h-3.5" />
+                        Assign Meeting Link in Live Slots
+                      </Link>
+                    )}
                   </div>
                 ))}
               </div>

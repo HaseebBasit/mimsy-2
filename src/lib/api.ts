@@ -1492,35 +1492,11 @@ export async function loginAdminApi(input: {
       admin: adminProfile,
     };
   } catch {
-    const normalizedEmail = input.email.trim().toLowerCase();
-    const isDemoValid =
-      normalizedEmail === "admin@mimsy.crafts.com" &&
-      input.password === "MimsyAdmin@2026" &&
-      input.accessKey.trim() === "831740";
-
-    if (!isDemoValid) {
-      return {
-        ok: false,
-        source: "fallback",
-        error:
-          "Invalid admin email, password, or 6-digit Secret Admin Access Key.",
-      };
-    }
-
-    const demoToken = `demo-admin-jwt-${Date.now()}`;
-    const demoAdmin: AdminProfile = {
-      id: "mimsy-admin-demo",
-      name: "Mimsy",
-      email: "admin@mimsy.crafts.com",
-      role: "admin",
-      avatarUrl: "",
-    };
-    setStoredAdminToken(demoToken, demoAdmin);
     return {
-      ok: true,
-      source: "fallback",
-      token: demoToken,
-      admin: demoAdmin,
+      ok: false,
+      source: "api",
+      error:
+        "Could not connect to the MIMSY studio server to verify credentials. Please try again.",
     };
   }
 }
@@ -2562,10 +2538,9 @@ export async function updateAdminSecuritySettingsApi(payload: {
   const token = getStoredAdminToken();
   if (!token || token.startsWith("demo-admin-jwt-")) {
     return {
-      ok: true,
+      ok: false,
       source: "fallback",
-      adminAccessKey: payload.newAccessKey || "831740",
-      message: "Updated security credentials in demo session.",
+      message: "Sign in as a live Admin to rotate security credentials.",
     };
   }
 

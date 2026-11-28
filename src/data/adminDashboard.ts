@@ -56,6 +56,28 @@ export interface AdminOverviewData {
   recentStitchQuestions: AdminStitchQuestionItem[];
 }
 
+export const EMPTY_ADMIN_OVERVIEW: AdminOverviewData = {
+  revenue: {
+    totalUSD: 0,
+    totalPKR: 0,
+    growthLabel: "No approved orders yet",
+  },
+  activeStudents: {
+    totalCount: 0,
+    activeThisWeek: 0,
+    label: "No students registered yet",
+  },
+  pendingReceiptsCount: 0,
+  upcomingSessionsCount: 0,
+  catalogSummary: {
+    totalPatterns: 0,
+    totalCourses: 0,
+  },
+  pendingVerificationQueue: [],
+  upcomingLiveSessions: [],
+  recentStitchQuestions: [],
+};
+
 export const FALLBACK_ADMIN_OVERVIEW: AdminOverviewData = {
   revenue: {
     totalUSD: 4820,

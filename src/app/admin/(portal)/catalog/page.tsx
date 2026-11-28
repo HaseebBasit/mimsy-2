@@ -18,7 +18,6 @@ import {
   type AdminCatalogItem,
   type AdminCatalogTierConfig,
   extractYoutubeIdClient,
-  FALLBACK_ADMIN_CATALOG,
 } from "@/data/adminCatalog";
 import {
   deleteAdminCatalogItemApi,
@@ -61,7 +60,8 @@ export default function AdminCatalogManagerPage() {
   const editorRef = useRef<HTMLDivElement | null>(null);
   const titleInputRef = useRef<HTMLInputElement | null>(null);
 
-  const [items, setItems] = useState<AdminCatalogItem[]>(FALLBACK_ADMIN_CATALOG);
+  const [items, setItems] = useState<AdminCatalogItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<CatalogTab>("all");
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -91,12 +91,16 @@ export default function AdminCatalogManagerPage() {
 
   useEffect(() => {
     let active = true;
-    fetchAdminCatalogApi().then((res) => {
-      if (!active) return;
-      if (res.source === "api" && res.items.length > 0) {
-        setItems(res.items);
-      }
-    });
+    fetchAdminCatalogApi()
+      .then((res) => {
+        if (!active) return;
+        if (res.source === "api") {
+          setItems(res.items);
+        }
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
     return () => {
       active = false;
     };
@@ -773,7 +777,11 @@ export default function AdminCatalogManagerPage() {
                     colSpan={7}
                     className="px-4 py-8 text-center text-sm text-[#5E504A]"
                   >
-                    No patterns or courses match the active filter.
+                    {isLoading
+                      ? "Loading live studio catalog from MongoDB..."
+                      : items.length === 0
+                        ? "No patterns or courses published in MongoDB yet. Use the form above to add your first item."
+                        : "No patterns or courses match the active filter."}
                   </td>
                 </tr>
               ) : (

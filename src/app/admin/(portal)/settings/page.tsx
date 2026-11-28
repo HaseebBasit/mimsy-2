@@ -19,7 +19,7 @@ import { MediaPlaceholder } from "@/components/MediaPlaceholder";
 import { extractYoutubeIdClient } from "@/data/adminCatalog";
 import {
   type AdminStudioSettings,
-  FALLBACK_ADMIN_STUDIO_SETTINGS,
+  EMPTY_ADMIN_STUDIO_SETTINGS,
   type LmsTutorialVideoConfig,
 } from "@/data/adminSettings";
 import {
@@ -38,7 +38,7 @@ const TIMEZONE_LOCATIONS = [
 
 export default function AdminStudioSettingsPage() {
   const [settings, setSettings] = useState<AdminStudioSettings>(
-    FALLBACK_ADMIN_STUDIO_SETTINGS
+    EMPTY_ADMIN_STUDIO_SETTINGS
   );
   const [showAccessKey, setShowAccessKey] = useState(false);
 
@@ -771,7 +771,7 @@ export default function AdminStudioSettingsPage() {
                 <input
                   type={showAccessKey ? "text" : "password"}
                   maxLength={6}
-                  value={settings.adminAccessKey || "831740"}
+                  value={settings.adminAccessKey || ""}
                   onChange={(e) =>
                     setSettings((prev) => ({
                       ...prev,

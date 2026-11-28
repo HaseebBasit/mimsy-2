@@ -60,6 +60,17 @@ export interface AdminStudentProgressData {
   stitchQuestions: AdminStitchQuestionRecord[];
 }
 
+export const EMPTY_ADMIN_STUDENT_PROGRESS: AdminStudentProgressData = {
+  kpis: {
+    avgCompletionRate: 0,
+    trendLabel: "No students enrolled yet",
+    activeLearnersThisWeek: 0,
+    unansweredQuestionsCount: 0,
+  },
+  studentsDirectory: [],
+  stitchQuestions: [],
+};
+
 export const FALLBACK_ADMIN_STUDENT_PROGRESS: AdminStudentProgressData = {
   kpis: {
     avgCompletionRate: 74,

@@ -15,8 +15,7 @@ import {
   type AdminLiveBookedSession,
   type AdminLiveSettings,
   ALL_WEEKDAYS,
-  FALLBACK_ADMIN_LIVE_SETTINGS,
-  FALLBACK_ADMIN_UPCOMING_QUEUE,
+  EMPTY_ADMIN_LIVE_SETTINGS,
 } from "@/data/adminLiveSlots";
 import {
   addAdminCustomLiveSlotApi,
@@ -27,11 +26,10 @@ import {
 
 export default function AdminLiveSlotsPage() {
   const [settings, setSettings] = useState<AdminLiveSettings>(
-    FALLBACK_ADMIN_LIVE_SETTINGS
+    EMPTY_ADMIN_LIVE_SETTINGS
   );
-  const [queue, setQueue] = useState<AdminLiveBookedSession[]>(
-    FALLBACK_ADMIN_UPCOMING_QUEUE
-  );
+  const [queue, setQueue] = useState<AdminLiveBookedSession[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   // Custom slot input UI
   const [showCustomSlotForm, setShowCustomSlotForm] = useState(false);
@@ -51,15 +49,17 @@ export default function AdminLiveSlotsPage() {
 
   useEffect(() => {
     let active = true;
-    fetchAdminLiveSlotsApi().then((res) => {
-      if (!active) return;
-      if (res.source === "api") {
-        setSettings(res.settings);
-        if (res.upcomingQueue.length > 0) {
+    fetchAdminLiveSlotsApi()
+      .then((res) => {
+        if (!active) return;
+        if (res.source === "api") {
+          setSettings(res.settings);
           setQueue(res.upcomingQueue);
         }
-      }
-    });
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
     return () => {
       active = false;
     };
@@ -684,7 +684,9 @@ export default function AdminLiveSlotsPage() {
                     colSpan={6}
                     className="px-4 py-8 text-center text-sm text-[#5E504A]"
                   >
-                    No upcoming 1-on-1 calls in queue right now.
+                    {isLoading
+                      ? "Loading live 1-on-1 coaching bookings..."
+                      : "No upcoming 1-on-1 calls in queue right now."}
                   </td>
                 </tr>
               ) : (
@@ -726,18 +728,29 @@ export default function AdminLiveSlotsPage() {
                           <Edit3 className="w-3.5 h-3.5" />
                         </button>
 
-                        <a
-                          href={item.meetingLink}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-full bg-[#C86442] hover:bg-[#B25333] text-white px-4 py-1.5 text-xs font-semibold transition-colors"
-                        >
-                          <Video className="w-3.5 h-3.5" />
-                          {item.platform === "Zoom"
-                            ? "Join Zoom Call"
-                            : "Start Google Meet"}
-                          <ExternalLink className="w-3 h-3" />
-                        </a>
+                        {item.meetingLink ? (
+                          <a
+                            href={item.meetingLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-full bg-[#C86442] hover:bg-[#B25333] text-white px-4 py-1.5 text-xs font-semibold transition-colors"
+                          >
+                            <Video className="w-3.5 h-3.5" />
+                            {item.platform === "Zoom"
+                              ? "Join Zoom Call"
+                              : "Start Google Meet"}
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => openEditLinkModal(item)}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-[#DFC7BA] bg-white hover:border-[#C86442] text-[#C86442] px-4 py-1.5 text-xs font-semibold transition-colors"
+                          >
+                            <Video className="w-3.5 h-3.5" />
+                            Add Meeting Link
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>

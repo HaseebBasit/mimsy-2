@@ -34,6 +34,34 @@ export interface AdminLiveBookedSession {
 
 export const ALL_WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
+export const EMPTY_ADMIN_LIVE_SETTINGS: AdminLiveSettings = {
+  instructorTimezone: "Asia/Shanghai",
+  acceptingBookings: true,
+  vacationMode: false,
+  activeDays: ["Mon", "Tue", "Thu", "Fri", "Sat"],
+  morningOptionsGMT8: [
+    "09:00 AM - 09:45 AM",
+    "10:00 AM - 10:45 AM",
+    "11:00 AM - 11:45 AM",
+  ],
+  morningSlotsGMT8: [],
+  afternoonOptionsGMT8: [
+    "02:00 PM - 02:45 PM",
+    "02:45 PM - 03:30 PM",
+    "04:00 PM - 04:45 PM",
+  ],
+  afternoonSlotsGMT8: [],
+  eveningOptionsGMT8: ["06:30 PM - 07:15 PM", "07:30 PM - 08:15 PM"],
+  eveningSlotsGMT8: [],
+  defaultPlatform: "Google Meet",
+  defaultGoogleMeetUrl: "",
+  defaultZoomUrl: "",
+  defaultZoomPasscode: "",
+  bufferMinutes: 15,
+  hourlyFeeUSD: 45,
+  hourlyFeePKR: 12500,
+};
+
 export const FALLBACK_ADMIN_LIVE_SETTINGS: AdminLiveSettings = {
   instructorTimezone: "Asia/Shanghai",
   acceptingBookings: true,

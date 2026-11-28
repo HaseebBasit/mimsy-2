@@ -78,6 +78,38 @@ export const FALLBACK_RECEIVING_ACCOUNTS: PublicReceivingAccountsData = {
     "Please transfer the exact PKR amount and upload a clear screenshot showing the Transaction ID (TID) and timestamp.",
 };
 
+export const EMPTY_ADMIN_STUDIO_SETTINGS: AdminStudioSettings = {
+  instructorName: "Mimsy",
+  contactEmail: "",
+  studioLocation: "China (Asia/Shanghai GMT+8)",
+  usdToPkrRate: 278,
+  receivingAccounts: {
+    bankTransfer: {
+      enabled: false,
+      bankName: "",
+      accountTitle: "",
+      accountNumber: "",
+      iban: "",
+    },
+    jazzCash: {
+      enabled: false,
+      accountTitle: "",
+      mobileNumber: "",
+    },
+    easyPaisa: {
+      enabled: false,
+      accountTitle: "",
+      mobileNumber: "",
+    },
+    stripe: {
+      enabled: false,
+      publishableKeyPreview: "",
+    },
+  },
+  paymentInstructionsNote: "",
+  adminAccessKey: "",
+};
+
 export const FALLBACK_ADMIN_STUDIO_SETTINGS: AdminStudioSettings = {
   instructorName: "Mimsy",
   contactEmail: "admin@mimsy.crafts.com",
@@ -85,5 +117,5 @@ export const FALLBACK_ADMIN_STUDIO_SETTINGS: AdminStudioSettings = {
   usdToPkrRate: FALLBACK_RECEIVING_ACCOUNTS.usdToPkrRate,
   receivingAccounts: FALLBACK_RECEIVING_ACCOUNTS.receivingAccounts,
   paymentInstructionsNote: FALLBACK_RECEIVING_ACCOUNTS.paymentInstructionsNote,
-  adminAccessKey: "831740",
+  adminAccessKey: "",
 };

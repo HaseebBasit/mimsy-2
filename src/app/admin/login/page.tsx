@@ -119,16 +119,6 @@ export default function AdminLoginPage() {
     digitRefs.current[targetIdx]?.focus();
   };
 
-  const handleFillDemoCredentials = () => {
-    setEmail("admin@mimsy.crafts.com");
-    setPassword("MimsyAdmin@2026");
-    setAccessDigits(["8", "3", "1", "7", "4", "0"]);
-    setErrorMsg("");
-    setHelperNotice(
-      "Filled demo instructor admin credentials and 6-digit access key."
-    );
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const accessKey = accessDigits.join("");
@@ -389,14 +379,6 @@ export default function AdminLoginPage() {
                     />
                   ))}
                 </div>
-
-                <button
-                  type="button"
-                  onClick={handleFillDemoCredentials}
-                  className="text-xs font-semibold text-[#C86442] hover:underline"
-                >
-                  Fill Demo Admin Credentials
-                </button>
               </div>
 
               {errorMsg && (

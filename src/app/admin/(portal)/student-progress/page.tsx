@@ -19,7 +19,7 @@ import {
   type AdminStitchQuestionRecord,
   type AdminStudentDirectoryEntry,
   type AdminStudentProgressData,
-  FALLBACK_ADMIN_STUDENT_PROGRESS,
+  EMPTY_ADMIN_STUDENT_PROGRESS,
 } from "@/data/adminStudentProgress";
 import {
   fetchAdminStudentProgressApi,
@@ -28,8 +28,9 @@ import {
 
 export default function AdminStudentProgressPage() {
   const [data, setData] = useState<AdminStudentProgressData>(
-    FALLBACK_ADMIN_STUDENT_PROGRESS
+    EMPTY_ADMIN_STUDENT_PROGRESS
   );
+  const [isLoading, setIsLoading] = useState(true);
   const [studentSearch, setStudentSearch] = useState("");
   const [selectedStudent, setSelectedStudent] =
     useState<AdminStudentDirectoryEntry | null>(null);
@@ -40,12 +41,16 @@ export default function AdminStudentProgressPage() {
 
   useEffect(() => {
     let active = true;
-    fetchAdminStudentProgressApi().then((res) => {
-      if (!active) return;
-      if (res.source === "api") {
-        setData(res.data);
-      }
-    });
+    fetchAdminStudentProgressApi()
+      .then((res) => {
+        if (!active) return;
+        if (res.source === "api") {
+          setData(res.data);
+        }
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
     return () => {
       active = false;
     };
@@ -202,8 +207,14 @@ export default function AdminStudentProgressPage() {
             {data.kpis.unansweredQuestionsCount} Pending
           </p>
           <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#92400E]">
-            <AlertTriangle className="w-3.5 h-3.5 text-[#D97706]" />⚠
-            Immediate troubleshooting required
+            {data.kpis.unansweredQuestionsCount > 0 ? (
+              <>
+                <AlertTriangle className="w-3.5 h-3.5 text-[#D97706]" />
+                Immediate troubleshooting required
+              </>
+            ) : (
+              <span className="text-[#4D5E46]">All stitch questions answered</span>
+            )}
           </p>
         </div>
       </div>
@@ -254,7 +265,11 @@ export default function AdminStudentProgressPage() {
                       colSpan={6}
                       className="px-4 py-8 text-center text-sm text-[#5E504A]"
                     >
-                      No students match &quot;{studentSearch}&quot;.
+                      {isLoading
+                        ? "Loading enrolled students from MongoDB..."
+                        : studentSearch.trim()
+                          ? `No students match "${studentSearch}".`
+                          : "No students enrolled yet."}
                     </td>
                   </tr>
                 ) : (
@@ -353,7 +368,14 @@ export default function AdminStudentProgressPage() {
           </div>
 
           <div className="space-y-4 max-h-[680px] overflow-y-auto pr-1">
-            {data.stitchQuestions.map((q) => {
+            {data.stitchQuestions.length === 0 ? (
+              <div className="rounded-xl bg-[#FAF6F2] border border-[#EFE4DD] p-6 text-center text-sm text-[#5E504A]">
+                {isLoading
+                  ? "Loading student stitch questions..."
+                  : "No stitch questions submitted yet."}
+              </div>
+            ) : (
+              data.stitchQuestions.map((q) => {
               const firstName = q.studentName.split(" ")[0] || "student";
               const isResolved = q.status === "resolved";
               const isBusy = busyQuestionId === q.id;
@@ -445,7 +467,8 @@ export default function AdminStudentProgressPage() {
                   )}
                 </article>
               );
-            })}
+            })
+            )}
           </div>
         </section>
       </div>

@@ -11,10 +11,7 @@ import {
   ZoomIn,
 } from "lucide-react";
 import { MediaPlaceholder } from "@/components/MediaPlaceholder";
-import {
-  type AdminOrderLedgerItem,
-  FALLBACK_ADMIN_ORDERS,
-} from "@/data/adminOrders";
+import { type AdminOrderLedgerItem } from "@/data/adminOrders";
 import {
   fetchAdminOrdersApi,
   fetchAdminOrdersCsvApi,
@@ -34,9 +31,8 @@ function escapeCsvCell(value: string | number): string {
 export default function AdminOrdersLedgerPage() {
   const inspectorRef = useRef<HTMLDivElement | null>(null);
 
-  const [orders, setOrders] = useState<AdminOrderLedgerItem[]>(
-    FALLBACK_ADMIN_ORDERS
-  );
+  const [orders, setOrders] = useState<AdminOrderLedgerItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<OrderTab>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [dateRange, setDateRange] = useState<"30d" | "all">("30d");
@@ -55,17 +51,21 @@ export default function AdminOrdersLedgerPage() {
 
   useEffect(() => {
     let active = true;
-    fetchAdminOrdersApi({ range: dateRange }).then((res) => {
-      if (!active) return;
-      if (res.source === "api" && res.orders.length > 0) {
-        setOrders(res.orders);
-        window.dispatchEvent(
-          new CustomEvent("mimsy-admin-pending-updated", {
-            detail: res.counts.pendingManualReceipts,
-          })
-        );
-      }
-    });
+    fetchAdminOrdersApi({ range: dateRange })
+      .then((res) => {
+        if (!active) return;
+        if (res.source === "api") {
+          setOrders(res.orders);
+          window.dispatchEvent(
+            new CustomEvent("mimsy-admin-pending-updated", {
+              detail: res.counts.pendingManualReceipts,
+            })
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
     return () => {
       active = false;
     };
@@ -381,7 +381,9 @@ export default function AdminOrdersLedgerPage() {
         {!inspectedOrder ? (
           <div className="mt-4 rounded-xl bg-[#FAF6F2] border border-[#EFE4DD] p-8 text-center space-y-1">
             <p className="font-serif text-lg font-semibold text-[#231915]">
-              All manual transfer receipts have been reviewed!
+              {isLoading
+                ? "Loading pending payment receipts..."
+                : "No payment receipts awaiting verification"}
             </p>
             <p className="text-xs sm:text-sm text-[#5E504A]">
               New JazzCash, EasyPaisa, and Bank Transfer uploads will appear here
@@ -554,7 +556,11 @@ export default function AdminOrdersLedgerPage() {
                     colSpan={8}
                     className="px-4 py-8 text-center text-sm text-[#5E504A]"
                   >
-                    No orders match your current filter or search.
+                    {isLoading
+                      ? "Loading payment ledger from MongoDB..."
+                      : orders.length === 0
+                        ? "No student orders or manual transfer receipts recorded yet."
+                        : "No orders match your current filter or search."}
                   </td>
                 </tr>
               ) : (
