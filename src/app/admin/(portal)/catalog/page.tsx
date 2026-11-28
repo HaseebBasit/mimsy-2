@@ -1,0 +1,959 @@
+"use client";
+
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import {
+  Check,
+  CheckCircle2,
+  Edit3,
+  FileText,
+  Plus,
+  Search,
+  Trash2,
+  UploadCloud,
+  Video,
+  X,
+} from "lucide-react";
+import { MediaPlaceholder } from "@/components/MediaPlaceholder";
+import {
+  type AdminCatalogItem,
+  type AdminCatalogTierConfig,
+  extractYoutubeIdClient,
+  FALLBACK_ADMIN_CATALOG,
+} from "@/data/adminCatalog";
+import {
+  deleteAdminCatalogItemApi,
+  fetchAdminCatalogApi,
+  saveAdminCatalogItemApi,
+  toggleAdminCatalogPublishApi,
+  uploadAdminPdfApi,
+  uploadAdminVideoApi,
+} from "@/lib/api";
+
+type CatalogTab = "all" | "patterns" | "courses" | "free";
+
+const CATEGORY_OPTIONS = [
+  "Wallets & Bags",
+  "Amigurumi & Toys",
+  "Garments",
+  "Home Decor",
+  "Masterclass Course",
+];
+
+const DEFAULT_BEGINNER_TIER: AdminCatalogTierConfig = {
+  priceUSD: 8,
+  pricePKR: 2200,
+  pdfUrl: "",
+  pdfFileName: "",
+  youtubeId: "",
+  totalRows: 16,
+};
+
+const DEFAULT_ADVANCED_TIER: AdminCatalogTierConfig = {
+  priceUSD: 15,
+  pricePKR: 4200,
+  pdfUrl: "",
+  pdfFileName: "",
+  youtubeId: "",
+  totalRows: 22,
+};
+
+export default function AdminCatalogManagerPage() {
+  const editorRef = useRef<HTMLDivElement | null>(null);
+  const titleInputRef = useRef<HTMLInputElement | null>(null);
+
+  const [items, setItems] = useState<AdminCatalogItem[]>(FALLBACK_ADMIN_CATALOG);
+  const [activeTab, setActiveTab] = useState<CatalogTab>("all");
+  const [searchQuery, setSearchQuery] = useState("");
+
+  // Dual-Tier Editor state
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [title, setTitle] = useState("");
+  const [category, setCategory] = useState("Wallets & Bags");
+  const [activeTierTab, setActiveTierTab] = useState<"beginner" | "advanced">(
+    "beginner"
+  );
+  const [beginnerTier, setBeginnerTier] = useState<AdminCatalogTierConfig>(
+    DEFAULT_BEGINNER_TIER
+  );
+  const [advancedTier, setAdvancedTier] = useState<AdminCatalogTierConfig>(
+    DEFAULT_ADVANCED_TIER
+  );
+  const [beginnerVideoInput, setBeginnerVideoInput] = useState("");
+  const [advancedVideoInput, setAdvancedVideoInput] = useState("");
+  const [enableFreeDownload, setEnableFreeDownload] = useState(false);
+
+  const [isDraggingPdf, setIsDraggingPdf] = useState(false);
+  const [isUploadingPdf, setIsUploadingPdf] = useState(false);
+  const [isUploadingVideo, setIsUploadingVideo] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchAdminCatalogApi().then((res) => {
+      if (!active) return;
+      if (res.source === "api" && res.items.length > 0) {
+        setItems(res.items);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const counts = useMemo(() => {
+    const dualTierPatterns = items.filter(
+      (i) => i.kind === "pattern" && !i.isFree
+    ).length;
+    const recordedCourses = items.filter((i) => i.kind === "course").length;
+    const freeResources = items.filter((i) => i.isFree).length;
+    return {
+      all: items.length,
+      dualTierPatterns,
+      recordedCourses,
+      freeResources,
+    };
+  }, [items]);
+
+  const filteredItems = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return items.filter((item) => {
+      const matchesTab =
+        activeTab === "all"
+          ? true
+          : activeTab === "patterns"
+            ? item.kind === "pattern" && !item.isFree
+            : activeTab === "courses"
+              ? item.kind === "course"
+              : item.isFree;
+
+      if (!matchesTab) return false;
+      if (!q) return true;
+      return (
+        item.title.toLowerCase().includes(q) ||
+        item.category.toLowerCase().includes(q) ||
+        item.level.toLowerCase().includes(q)
+      );
+    });
+  }, [items, activeTab, searchQuery]);
+
+  const activeTierData =
+    activeTierTab === "advanced" ? advancedTier : beginnerTier;
+  const activeVideoUrlValue =
+    activeTierTab === "advanced" ? advancedVideoInput : beginnerVideoInput;
+  const extractedActiveYoutubeId = useMemo(
+    () => extractYoutubeIdClient(activeVideoUrlValue),
+    [activeVideoUrlValue]
+  );
+
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => {
+      setToastMessage((curr) => (curr === msg ? null : curr));
+    }, 3000);
+  };
+
+  const resetEditorForNew = () => {
+    setEditingId(null);
+    setTitle("");
+    setCategory("Wallets & Bags");
+    setActiveTierTab("beginner");
+    setBeginnerTier(DEFAULT_BEGINNER_TIER);
+    setAdvancedTier(DEFAULT_ADVANCED_TIER);
+    setBeginnerVideoInput("");
+    setAdvancedVideoInput("");
+    setEnableFreeDownload(false);
+    editorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setTimeout(() => titleInputRef.current?.focus(), 250);
+  };
+
+  const loadItemIntoEditor = (item: AdminCatalogItem) => {
+    setEditingId(item.id);
+    setTitle(item.title);
+    setCategory(
+      CATEGORY_OPTIONS.includes(item.category)
+        ? item.category
+        : item.kind === "course"
+          ? "Masterclass Course"
+          : "Wallets & Bags"
+    );
+    setBeginnerTier(item.beginnerTier);
+    setAdvancedTier(item.advancedTier);
+    setBeginnerVideoInput(
+      item.beginnerTier.youtubeId
+        ? `https://youtube.com/watch?v=${item.beginnerTier.youtubeId}`
+        : ""
+    );
+    setAdvancedVideoInput(
+      item.advancedTier.youtubeId
+        ? `https://youtube.com/watch?v=${item.advancedTier.youtubeId}`
+        : ""
+    );
+    setEnableFreeDownload(item.isFree);
+    setActiveTierTab("beginner");
+    editorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const handleTierFieldChange = (
+    patch: Partial<AdminCatalogTierConfig>,
+    videoUrlRaw?: string
+  ) => {
+    if (activeTierTab === "advanced") {
+      if (typeof videoUrlRaw === "string") {
+        setAdvancedVideoInput(videoUrlRaw);
+        const extracted = extractYoutubeIdClient(videoUrlRaw);
+        setAdvancedTier((prev) => ({ ...prev, ...patch, youtubeId: extracted }));
+      } else {
+        setAdvancedTier((prev) => ({ ...prev, ...patch }));
+      }
+    } else {
+      if (typeof videoUrlRaw === "string") {
+        setBeginnerVideoInput(videoUrlRaw);
+        const extracted = extractYoutubeIdClient(videoUrlRaw);
+        setBeginnerTier((prev) => ({ ...prev, ...patch, youtubeId: extracted }));
+      } else {
+        setBeginnerTier((prev) => ({ ...prev, ...patch }));
+      }
+    }
+  };
+
+  const processPdfFile = async (file: File) => {
+    if (!file.name.toLowerCase().endsWith(".pdf")) {
+      showToast("Please select a valid .pdf pattern file.");
+      return;
+    }
+    setIsUploadingPdf(true);
+
+    const sizeLabel = `${(file.size / (1024 * 1024)).toFixed(1)} MB`;
+    const uploadRes = await uploadAdminPdfApi({
+      file,
+      fileName: file.name,
+    });
+
+    const displayLabel = `${uploadRes.pdfFileName} (${sizeLabel})`;
+    handleTierFieldChange({
+      pdfUrl: uploadRes.pdfUrl,
+      pdfPublicId: uploadRes.pdfPublicId || "",
+      pdfFileName: displayLabel,
+    });
+
+    setIsUploadingPdf(false);
+    showToast(
+      `Uploaded "${file.name}" for ${activeTierTab === "advanced" ? "Advanced" : "Beginner-Friendly"} tier.`
+    );
+  };
+
+  const processVideoFile = async (file: File) => {
+    const isVideo =
+      file.type.startsWith("video/") ||
+      /\.(mp4|mov|m4v|webm|mkv)$/i.test(file.name);
+    if (!isVideo) {
+      showToast("Please select a valid video file (.mp4, .mov, .webm).");
+      return;
+    }
+
+    setIsUploadingVideo(true);
+    const tierSuffix =
+      activeTierTab === "advanced" ? "Advanced Walkthrough" : "Beginner Walkthrough";
+    const videoTitle = title.trim()
+      ? `${title.trim()} (${tierSuffix})`
+      : file.name.replace(/\.[^.]+$/, "");
+
+    const uploadRes = await uploadAdminVideoApi({
+      file,
+      title: videoTitle,
+    });
+    setIsUploadingVideo(false);
+
+    if (!uploadRes.ok || !uploadRes.youtubeUrl) {
+      showToast(uploadRes.error || "Could not upload video to YouTube.");
+      return;
+    }
+
+    handleTierFieldChange({}, uploadRes.youtubeUrl);
+    showToast(
+      `Uploaded unlisted YouTube video (${uploadRes.youtubeId}) for ${activeTierTab === "advanced" ? "Advanced" : "Beginner"} tier!`
+    );
+  };
+
+  const handleSaveCatalogItem = async (publish: boolean) => {
+    if (!title.trim()) {
+      showToast("Please enter a Project or Course Title before saving.");
+      return;
+    }
+
+    setIsSaving(true);
+    const kind: "pattern" | "course" =
+      category === "Masterclass Course" ? "course" : "pattern";
+    const resolvedBeginner: AdminCatalogTierConfig = {
+      ...beginnerTier,
+      priceUSD: enableFreeDownload ? 0 : beginnerTier.priceUSD,
+      pricePKR: enableFreeDownload ? 0 : beginnerTier.pricePKR,
+      youtubeId: extractYoutubeIdClient(beginnerVideoInput) || beginnerTier.youtubeId,
+    };
+    const resolvedAdvanced: AdminCatalogTierConfig = {
+      ...advancedTier,
+      priceUSD: enableFreeDownload ? 0 : advancedTier.priceUSD,
+      pricePKR: enableFreeDownload ? 0 : advancedTier.pricePKR,
+      youtubeId: extractYoutubeIdClient(advancedVideoInput) || advancedTier.youtubeId,
+    };
+
+    const res = await saveAdminCatalogItemApi(editingId, {
+      kind,
+      title: title.trim(),
+      category,
+      hookSize: kind === "course" ? "12 lectures" : "3.5mm hook",
+      level: enableFreeDownload
+        ? "Free Resource"
+        : kind === "course"
+          ? "Beginner to Intermediate"
+          : "Dual-Tier Pattern",
+      isFree: enableFreeDownload,
+      isPublished: publish,
+      beginnerTier: resolvedBeginner,
+      advancedTier: resolvedAdvanced,
+      priceUSD: resolvedBeginner.priceUSD,
+      pricePKR: resolvedBeginner.pricePKR,
+      pdfUrl: resolvedBeginner.pdfUrl,
+      pdfFileName: resolvedBeginner.pdfFileName,
+      youtubeId: resolvedBeginner.youtubeId,
+    });
+
+    setIsSaving(false);
+
+    if (!res.ok) {
+      showToast(res.error || "Could not save catalog item.");
+      return;
+    }
+
+    if (res.source === "api") {
+      setItems((prev) => {
+        const exists = prev.some((p) => p.id === res.item.id);
+        return exists
+          ? prev.map((p) => (p.id === res.item.id ? res.item : p))
+          : [res.item, ...prev];
+      });
+    } else {
+      const slug = title
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-");
+      const savedLocal: AdminCatalogItem = {
+        id: editingId || `cat-local-${Date.now()}`,
+        kind,
+        title: title.trim(),
+        slug,
+        category,
+        hookSize: kind === "course" ? "12 lectures" : "3.5mm hook",
+        level: enableFreeDownload
+          ? "Free Resource"
+          : kind === "course"
+            ? "Beginner to Intermediate"
+            : "Dual-Tier Pattern",
+        thumbnailUrl: "",
+        isFree: enableFreeDownload,
+        isPublished: publish,
+        metricsCount:
+          editingId
+            ? items.find((i) => i.id === editingId)?.metricsCount ?? 0
+            : 0,
+        beginnerTier: resolvedBeginner,
+        advancedTier: resolvedAdvanced,
+        priceUSD: resolvedBeginner.priceUSD,
+        pricePKR: resolvedBeginner.pricePKR,
+      };
+      setItems((prev) => {
+        const exists = prev.some((p) => p.id === savedLocal.id);
+        return exists
+          ? prev.map((p) => (p.id === savedLocal.id ? savedLocal : p))
+          : [savedLocal, ...prev];
+      });
+    }
+
+    showToast(
+      publish
+        ? `Published "${title.trim()}" to storefront & student portal!`
+        : `Saved "${title.trim()}" as a draft.`
+    );
+    resetEditorForNew();
+  };
+
+  const handleTogglePublish = async (item: AdminCatalogItem) => {
+    const nextState = !item.isPublished;
+    setItems((prev) =>
+      prev.map((i) =>
+        i.id === item.id ? { ...i, isPublished: nextState } : i
+      )
+    );
+    await toggleAdminCatalogPublishApi(item.id);
+    showToast(
+      nextState
+        ? `"${item.title}" is now Live on storefront.`
+        : `"${item.title}" switched to Draft / Hidden.`
+    );
+  };
+
+  const handleDeleteItem = async (item: AdminCatalogItem) => {
+    await deleteAdminCatalogItemApi(item.id);
+    setItems((prev) => prev.filter((i) => i.id !== item.id));
+    setConfirmDeleteId(null);
+    if (editingId === item.id) {
+      resetEditorForNew();
+    }
+    showToast(`Deleted "${item.title}" from catalog.`);
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* 1. Top Action Bar & Filter Tabs */}
+      <div className="space-y-4">
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#231915]">
+            Patterns &amp; Courses Catalog Manager
+          </h1>
+
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div className="relative w-full sm:w-64">
+              <Search className="w-4 h-4 text-[#7D6C63] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search catalog..."
+                className="w-full rounded-full border border-[#E6D6CC] bg-white pl-10 pr-4 py-2 text-sm text-[#231915] placeholder:text-[#9C8B82] focus:border-[#C86442] focus:outline-none"
+              />
+            </div>
+
+            <button
+              type="button"
+              onClick={resetEditorForNew}
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#C86442] hover:bg-[#B25333] text-white font-semibold text-xs sm:text-sm px-5 py-2.5 shadow-xs transition-colors shrink-0"
+            >
+              <Plus className="w-4 h-4" />+ Add New Pattern/Course
+            </button>
+          </div>
+        </div>
+
+        {/* Filter Tabs with Terracotta Underline */}
+        <div className="flex flex-wrap items-center gap-6 border-b border-[#EFE4DD]">
+          {(
+            [
+              { id: "all", label: `All Products (${counts.all})` },
+              {
+                id: "patterns",
+                label: `Dual-Tier Patterns (${counts.dualTierPatterns})`,
+              },
+              {
+                id: "courses",
+                label: `Recorded Courses (${counts.recordedCourses})`,
+              },
+              {
+                id: "free",
+                label: `Free Resources (${counts.freeResources})`,
+              },
+            ] as { id: CatalogTab; label: string }[]
+          ).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              className={`pb-3 text-xs sm:text-sm font-semibold border-b-2 transition-colors ${
+                activeTab === tab.id
+                  ? "border-[#C86442] text-[#C86442]"
+                  : "border-transparent text-[#5E504A] hover:text-[#231915]"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* 2. Dual-Tier Item Editor Card */}
+      <div
+        ref={editorRef}
+        className="bg-white border border-[#EFE4DD] rounded-2xl p-6 mb-6 shadow-xs space-y-5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-serif text-xl font-bold text-[#231915]">
+            Dual-Tier Item Editor (Add / Edit Content)
+          </h2>
+          {editingId && (
+            <button
+              type="button"
+              onClick={resetEditorForNew}
+              className="text-xs font-semibold text-[#C86442] hover:underline"
+            >
+              Editing existing item — Clear to Add New
+            </button>
+          )}
+        </div>
+
+        {/* Row 1: Title & Category */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label
+              htmlFor="catalog-editor-title"
+              className="block text-xs font-semibold uppercase tracking-wide text-[#5E504A] mb-1.5"
+            >
+              Project / Course Title
+            </label>
+            <input
+              ref={titleInputRef}
+              id="catalog-editor-title"
+              type="text"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="e.g., Crochet Pocket Wallet"
+              className="w-full rounded-xl border border-[#E5D8D0] bg-white px-4 py-2.5 text-sm text-[#231915] focus:border-[#C86442] focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="catalog-editor-category"
+              className="block text-xs font-semibold uppercase tracking-wide text-[#5E504A] mb-1.5"
+            >
+              Category
+            </label>
+            <select
+              id="catalog-editor-category"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              className="w-full rounded-xl border border-[#E5D8D0] bg-white px-4 py-2.5 text-sm text-[#231915] focus:border-[#C86442] focus:outline-none"
+            >
+              {CATEGORY_OPTIONS.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        {/* Row 2: Skill Tier Configuration Switcher Pills */}
+        <div className="space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-wide text-[#5E504A]">
+            Skill Tier Configuration
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() => setActiveTierTab("beginner")}
+              className={`rounded-xl px-4 py-2.5 text-xs sm:text-sm font-semibold border transition-all flex items-center gap-2 ${
+                activeTierTab === "beginner"
+                  ? "bg-[#C86442] border-[#C86442] text-white shadow-xs"
+                  : "bg-[#FAF6F2] border-[#E5D8D0] text-[#5E504A] hover:border-[#C86442]"
+              }`}
+            >
+              {activeTierTab === "beginner" && <Check className="w-4 h-4" />}
+              Beginner-Friendly ($
+              {enableFreeDownload ? 0 : beginnerTier.priceUSD} / PDF + Basic
+              Video)
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTierTab("advanced")}
+              className={`rounded-xl px-4 py-2.5 text-xs sm:text-sm font-semibold border transition-all flex items-center gap-2 ${
+                activeTierTab === "advanced"
+                  ? "bg-[#C86442] border-[#C86442] text-white shadow-xs"
+                  : "bg-[#FAF6F2] border-[#E5D8D0] text-[#5E504A] hover:border-[#C86442]"
+              }`}
+            >
+              {activeTierTab === "advanced" && <Check className="w-4 h-4" />}
+              Advanced (${enableFreeDownload ? 0 : advancedTier.priceUSD} /
+              Complex Stitch PDF + Full Tutorial)
+            </button>
+          </div>
+        </div>
+
+        {/* Row 3: Drag & Drop PDF Pattern Upload Zone */}
+        <div
+          onDragOver={(e) => {
+            e.preventDefault();
+            setIsDraggingPdf(true);
+          }}
+          onDragLeave={() => setIsDraggingPdf(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setIsDraggingPdf(false);
+            const file = e.dataTransfer.files?.[0];
+            if (file) void processPdfFile(file);
+          }}
+          className={`bg-[#FAF6F2] border-2 border-dashed rounded-xl p-5 text-center transition-colors ${
+            isDraggingPdf ? "border-[#C86442] bg-[#F4E7E0]/60" : "border-[#D5C2B7]"
+          }`}
+        >
+          <label className="cursor-pointer flex flex-col items-center gap-2">
+            <input
+              type="file"
+              accept="application/pdf"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) void processPdfFile(file);
+              }}
+              className="sr-only"
+            />
+            <div className="h-10 w-10 rounded-full bg-[#F4E7E0] text-[#C86442] flex items-center justify-center">
+              <UploadCloud className="w-5 h-5" />
+            </div>
+            <p className="text-sm font-semibold text-[#231915]">
+              {isUploadingPdf
+                ? "Uploading PDF file..."
+                : `Drag & Drop PDF Pattern for ${
+                    activeTierTab === "advanced"
+                      ? "Advanced Tier"
+                      : "Beginner-Friendly Tier"
+                  }, or Click to Browse`}
+            </p>
+            <p className="text-xs text-[#7D6C63]">
+              Printable crochet chart &amp; row guide (.PDF)
+            </p>
+
+            {activeTierData.pdfFileName && (
+              <span className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-[#DCE3D6] px-3 py-1 text-xs font-semibold text-[#4D5E46]">
+                <FileText className="w-3.5 h-3.5" />
+                {activeTierData.pdfFileName}
+              </span>
+            )}
+          </label>
+        </div>
+
+        {/* Row 4: Unlisted YouTube Video URL & Dual Pricing */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+          <div className="md:col-span-5">
+            <div className="flex flex-wrap items-center justify-between gap-1 mb-1.5">
+              <label
+                htmlFor="catalog-video-url"
+                className="text-xs font-semibold uppercase tracking-wide text-[#5E504A]"
+              >
+                Unlisted YouTube Video URL (
+                {activeTierTab === "advanced" ? "Advanced" : "Beginner"})
+              </label>
+              {extractedActiveYoutubeId && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#DCE3D6] px-2.5 py-0.5 text-[11px] font-semibold text-[#4D5E46]">
+                  <Video className="w-3 h-3" />✓ Unlisted YouTube Video
+                </span>
+              )}
+            </div>
+            <input
+              id="catalog-video-url"
+              type="text"
+              value={activeVideoUrlValue}
+              onChange={(e) => handleTierFieldChange({}, e.target.value)}
+              placeholder="https://youtube.com/watch?v=..."
+              className="w-full rounded-xl border border-[#E5D8D0] bg-white px-4 py-2.5 text-sm text-[#231915] focus:border-[#C86442] focus:outline-none"
+            />
+            <label className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#C86442] hover:underline cursor-pointer">
+              <UploadCloud className="w-3.5 h-3.5" />
+              <span>
+                {isUploadingVideo
+                  ? "Uploading .mp4 to YouTube as Unlisted..."
+                  : "Or upload .mp4 as Unlisted YouTube Video"}
+              </span>
+              <input
+                type="file"
+                accept="video/mp4,video/quicktime,video/webm,video/*"
+                disabled={isUploadingVideo}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) void processVideoFile(file);
+                  e.target.value = "";
+                }}
+                className="sr-only"
+              />
+            </label>
+          </div>
+
+          <div className="md:col-span-2">
+            <label
+              htmlFor="catalog-price-usd"
+              className="block text-xs font-semibold uppercase tracking-wide text-[#5E504A] mb-1.5"
+            >
+              Price (USD)
+            </label>
+            <input
+              id="catalog-price-usd"
+              type="number"
+              min={0}
+              disabled={enableFreeDownload}
+              value={enableFreeDownload ? 0 : activeTierData.priceUSD}
+              onChange={(e) =>
+                handleTierFieldChange({ priceUSD: Number(e.target.value) || 0 })
+              }
+              className="w-full rounded-xl border border-[#E5D8D0] bg-white disabled:bg-[#FAF6F2] px-3.5 py-2.5 text-sm text-[#231915] focus:border-[#C86442] focus:outline-none"
+            />
+          </div>
+
+          <div className="md:col-span-2">
+            <label
+              htmlFor="catalog-price-pkr"
+              className="block text-xs font-semibold uppercase tracking-wide text-[#5E504A] mb-1.5"
+            >
+              Price (PKR)
+            </label>
+            <input
+              id="catalog-price-pkr"
+              type="number"
+              min={0}
+              disabled={enableFreeDownload}
+              value={enableFreeDownload ? 0 : activeTierData.pricePKR}
+              onChange={(e) =>
+                handleTierFieldChange({ pricePKR: Number(e.target.value) || 0 })
+              }
+              className="w-full rounded-xl border border-[#E5D8D0] bg-white disabled:bg-[#FAF6F2] px-3.5 py-2.5 text-sm text-[#231915] focus:border-[#C86442] focus:outline-none"
+            />
+          </div>
+
+          <div className="md:col-span-3 flex items-center pb-2.5">
+            <label className="inline-flex items-center gap-2 cursor-pointer text-sm font-medium text-[#231915]">
+              <input
+                type="checkbox"
+                checked={enableFreeDownload}
+                onChange={(e) => setEnableFreeDownload(e.target.checked)}
+                className="h-4 w-4 rounded accent-[#C86442]"
+              />
+              Enable Free Download
+            </label>
+          </div>
+        </div>
+
+        {/* Action Buttons */}
+        <div className="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-[#F4E7E0]">
+          <button
+            type="button"
+            disabled={isSaving}
+            onClick={() => void handleSaveCatalogItem(false)}
+            className="rounded-xl border border-[#DFC7BA] bg-[#FAF6F2] hover:border-[#C86442] px-5 py-2.5 text-sm font-semibold text-[#231915] transition-colors"
+          >
+            Save Draft
+          </button>
+
+          <button
+            type="button"
+            disabled={isSaving}
+            onClick={() => void handleSaveCatalogItem(true)}
+            className="rounded-xl bg-[#C86442] hover:bg-[#B25333] disabled:opacity-60 px-6 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors"
+          >
+            {isSaving ? "Saving..." : "Save Changes & Publish"}
+          </button>
+        </div>
+      </div>
+
+      {/* 3. Published Catalog Management Table */}
+      <div className="bg-white border border-[#EFE4DD] rounded-2xl p-6 shadow-xs space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-serif text-xl font-bold text-[#231915]">
+            Published Catalog Management (Dual-Tier Catalog)
+          </h2>
+          <span className="text-xs font-medium text-[#7D6C63]">
+            Showing {filteredItems.length} of {items.length} catalog items
+          </span>
+        </div>
+
+        <div className="overflow-x-auto rounded-xl border border-[#EFE4DD]">
+          <table className="w-full text-left border-collapse min-w-[780px]">
+            <thead>
+              <tr className="bg-[#F4E7E0] text-[#231915] text-[11px] font-bold uppercase tracking-wider">
+                <th className="px-4 py-3">Preview</th>
+                <th className="px-4 py-3">Title &amp; Category</th>
+                <th className="px-4 py-3">Tier / Skill Level</th>
+                <th className="px-4 py-3">Pricing</th>
+                <th className="px-4 py-3">Downloads / Enrolled</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#EFE4DD] text-xs sm:text-sm">
+              {filteredItems.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={7}
+                    className="px-4 py-8 text-center text-sm text-[#5E504A]"
+                  >
+                    No patterns or courses match the active filter.
+                  </td>
+                </tr>
+              ) : (
+                filteredItems.map((item) => {
+                  const isDualPattern =
+                    item.kind === "pattern" && !item.isFree;
+
+                  return (
+                    <tr key={item.id} className="hover:bg-[#FAF6F2]/75">
+                      <td className="px-4 py-3 w-20">
+                        <div className="w-16 h-12 rounded-lg overflow-hidden">
+                          <MediaPlaceholder
+                            type={item.kind === "course" ? "video" : "image"}
+                            src={item.thumbnailUrl || undefined}
+                            aspectClassName="h-full w-full"
+                            compact
+                            label={item.kind === "course" ? "Video" : "Photo"}
+                          />
+                        </div>
+                      </td>
+
+                      <td className="px-4 py-3">
+                        <p className="font-serif font-bold text-base text-[#231915]">
+                          {item.title}
+                        </p>
+                        <p className="text-xs text-[#7D6C63]">
+                          {item.category} • {item.hookSize}
+                        </p>
+                      </td>
+
+                      <td className="px-4 py-3">
+                        <div className="flex flex-wrap gap-1.5">
+                          {item.isFree ? (
+                            <span className="rounded-full bg-[#DCE3D6] px-2.5 py-0.5 text-[11px] font-semibold text-[#4D5E46]">
+                              Free Resource
+                            </span>
+                          ) : item.kind === "course" ? (
+                            <span className="rounded-full bg-[#F4E7E0] px-2.5 py-0.5 text-[11px] font-semibold text-[#9A4B30]">
+                              Full Course
+                            </span>
+                          ) : (
+                            <>
+                              <span className="rounded-full bg-[#DCE3D6] px-2.5 py-0.5 text-[11px] font-semibold text-[#4D5E46]">
+                                Beginner-Friendly
+                              </span>
+                              <span className="rounded-full bg-[#F4E7E0] px-2.5 py-0.5 text-[11px] font-semibold text-[#9A4B30]">
+                                Advanced Tier
+                              </span>
+                            </>
+                          )}
+                        </div>
+                      </td>
+
+                      <td className="px-4 py-3 whitespace-nowrap">
+                        {item.isFree ? (
+                          <span className="font-semibold text-[#4D5E46]">
+                            Free ($0)
+                          </span>
+                        ) : isDualPattern ? (
+                          <div className="space-y-0.5">
+                            <p className="font-semibold text-[#231915]">
+                              ${item.beginnerTier.priceUSD}.00 / $
+                              {item.advancedTier.priceUSD}.00 USD
+                            </p>
+                            <p className="text-[11px] text-[#7D6C63]">
+                              {item.beginnerTier.pricePKR.toLocaleString()} /{" "}
+                              {item.advancedTier.pricePKR.toLocaleString()} PKR
+                            </p>
+                          </div>
+                        ) : (
+                          <div className="space-y-0.5">
+                            <p className="font-semibold text-[#231915]">
+                              ${item.priceUSD.toFixed(2)} USD
+                            </p>
+                            <p className="text-[11px] text-[#7D6C63]">
+                              {item.pricePKR.toLocaleString()} PKR
+                            </p>
+                          </div>
+                        )}
+                      </td>
+
+                      <td className="px-4 py-3 font-medium text-[#231915] whitespace-nowrap">
+                        {item.metricsCount}{" "}
+                        <span className="text-xs text-[#7D6C63]">
+                          {item.kind === "course" ? "enrolled" : "downloads"}
+                        </span>
+                      </td>
+
+                      <td className="px-4 py-3 whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={() => void handleTogglePublish(item)}
+                          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                            item.isPublished
+                              ? "bg-[#DCE3D6] text-[#4D5E46] hover:bg-[#CFD8C8]"
+                              : "bg-[#EFE4DD] text-[#5E504A] hover:bg-[#E4D4CA]"
+                          }`}
+                        >
+                          <span
+                            className={`h-2 w-2 rounded-full ${
+                              item.isPublished ? "bg-[#4D5E46]" : "bg-[#8A7B74]"
+                            }`}
+                          />
+                          {item.isPublished ? "Live" : "Draft / Hidden"}
+                        </button>
+                      </td>
+
+                      <td className="px-4 py-3 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => loadItemIntoEditor(item)}
+                            className="inline-flex items-center gap-1 rounded-lg bg-[#C86442] hover:bg-[#B25333] text-white px-3 py-1.5 text-xs font-semibold transition-colors"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                            Edit
+                          </button>
+
+                          {confirmDeleteId === item.id ? (
+                            <div className="inline-flex items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() => void handleDeleteItem(item)}
+                                className="rounded-lg bg-[#9B1C1C] text-white px-2.5 py-1.5 text-xs font-semibold"
+                              >
+                                Confirm
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(null)}
+                                className="rounded-lg border border-[#E5D8D0] bg-white px-2 py-1.5 text-xs text-[#5E504A]"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(item.id)}
+                              className="inline-flex items-center gap-1 rounded-lg border border-[#DFC7BA] bg-white hover:border-[#9B1C1C] hover:text-[#9B1C1C] text-[#5E504A] px-3 py-1.5 text-xs font-semibold transition-colors"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              Delete
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Toast Feedback */}
+      {toastMessage && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-5 right-5 z-50 bg-white border border-[#DCE3D6] rounded-2xl px-4 py-3 shadow-xl flex items-center gap-3 max-w-sm"
+        >
+          <CheckCircle2
+            className="w-5 h-5 text-[#4D5E46] shrink-0"
+            aria-hidden="true"
+          />
+          <p className="text-xs sm:text-sm font-semibold text-[#231915]">
+            {toastMessage}
+          </p>
+          <button
+            type="button"
+            onClick={() => setToastMessage(null)}
+            aria-label="Close notification"
+            className="p-1 text-[#5E504A] hover:text-[#231915]"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

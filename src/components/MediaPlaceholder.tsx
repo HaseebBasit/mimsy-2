@@ -67,7 +67,7 @@ export function MediaPlaceholder({
     >
       {youtubeId ? (
         <iframe
-          src={`https://www.youtube-nocookie.com/embed/${youtubeId}`}
+          src={`https://www.youtube-nocookie.com/embed/${youtubeId}?rel=0&modestbranding=1`}
           title={alt || label}
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           allowFullScreen

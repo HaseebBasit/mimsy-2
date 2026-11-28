@@ -24,25 +24,36 @@ export function CheckoutModal() {
   const [transactionId, setTransactionId] = useState("");
   const [receiptFileName, setReceiptFileName] = useState("");
   const [localError, setLocalError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   if (!activeCheckout) return null;
 
-  const handleStripePay = () => {
-    completePurchase(activeCheckout, "stripe");
+  const handleStripePay = async () => {
+    setIsSubmitting(true);
+    try {
+      await completePurchase(activeCheckout, "stripe");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  const handleLocalSubmit = (e: React.FormEvent) => {
+  const handleLocalSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!transactionId.trim()) {
       setLocalError("Please enter your Transaction ID or reference number.");
       return;
     }
     setLocalError("");
-    completePurchase(
-      activeCheckout,
-      "local",
-      `${transactionId.trim()}${receiptFileName ? ` (${receiptFileName})` : ""}`
-    );
+    setIsSubmitting(true);
+    try {
+      await completePurchase(
+        activeCheckout,
+        "local",
+        `${transactionId.trim()}${receiptFileName ? ` (${receiptFileName})` : ""}`
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -177,10 +188,13 @@ export function CheckoutModal() {
 
               <button
                 type="button"
+                disabled={isSubmitting}
                 onClick={handleStripePay}
-                className="w-full bg-[#C86442] hover:bg-[#B25333] text-white font-bold text-sm sm:text-base py-3.5 rounded-xl shadow-sm transition-colors"
+                className="w-full bg-[#C86442] hover:bg-[#B25333] disabled:opacity-60 text-white font-bold text-sm sm:text-base py-3.5 rounded-xl shadow-sm transition-colors"
               >
-                Pay Now &amp; Unlock Instantly (${activeCheckout.priceUsd.toFixed(2)})
+                {isSubmitting
+                  ? "Processing..."
+                  : `Pay Now & Unlock Instantly ($${activeCheckout.priceUsd.toFixed(2)})`}
               </button>
             </div>
           ) : (
@@ -257,9 +271,10 @@ export function CheckoutModal() {
 
               <button
                 type="submit"
-                className="w-full bg-[#C86442] hover:bg-[#B25333] text-white font-bold text-sm sm:text-base py-3.5 rounded-xl shadow-sm transition-colors"
+                disabled={isSubmitting}
+                className="w-full bg-[#C86442] hover:bg-[#B25333] disabled:opacity-60 text-white font-bold text-sm sm:text-base py-3.5 rounded-xl shadow-sm transition-colors"
               >
-                Submit Payment Proof
+                {isSubmitting ? "Submitting..." : "Submit Payment Proof"}
               </button>
             </form>
           )}

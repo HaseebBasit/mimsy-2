@@ -1,0 +1,533 @@
+"use client";
+
+import React, { useEffect, useMemo, useState } from "react";
+import {
+  Calendar,
+  Check,
+  Clock,
+  Copy,
+  CreditCard,
+  Image as ImageIcon,
+  ShieldCheck,
+  Upload,
+  Video,
+  X,
+} from "lucide-react";
+import type { LiveAvailabilityResponse } from "@/data/liveMentorship";
+import type { PublicReceivingAccountsData } from "@/data/adminSettings";
+import {
+  fetchPublicReceivingAccountsApi,
+  getCachedReceivingAccounts,
+} from "@/lib/api";
+
+interface BookLiveClassModalProps {
+  availability: LiveAvailabilityResponse;
+  isSubmitting?: boolean;
+  onClose: () => void;
+  onSubmit: (payload: {
+    topic: string;
+    patternSlug: string;
+    dateStr: string;
+    timeSlotGMT8: string;
+    timeSlotStudentLocal: string;
+    platform: "Google Meet" | "Zoom";
+    paymentMethod: "bank_transfer" | "jazzcash" | "easypaisa";
+    transactionId: string;
+    receiptImageUrl: string;
+    receiptFile?: File | null;
+  }) => Promise<void> | void;
+}
+
+const UPCOMING_DATE_CHOICES = [
+  { day: "Mon", dateStr: "Monday, Dec 21, 2026" },
+  { day: "Tue", dateStr: "Tuesday, Dec 22, 2026" },
+  { day: "Thu", dateStr: "Thursday, Dec 24, 2026" },
+  { day: "Sat", dateStr: "Saturday, Dec 26, 2026" },
+];
+
+const PATTERN_OPTIONS = [
+  { slug: "amigurumi-bunny-plushie", label: "Amigurumi Bunny Plushie (Rows 14–22)" },
+  { slug: "crochet-pocket-wallet", label: "Crochet Pocket Wallet (Fold & Flap)" },
+  { slug: "easy-floral-coaster", label: "Easy Floral Coaster (Magic Ring)" },
+  { slug: "", label: "General Stitch & Tension Troubleshooting (No Pattern)" },
+];
+
+export default function BookLiveClassModal({
+  availability,
+  isSubmitting = false,
+  onClose,
+  onSubmit,
+}: BookLiveClassModalProps) {
+  const [receivingData, setReceivingData] =
+    useState<PublicReceivingAccountsData>(getCachedReceivingAccounts);
+
+  useEffect(() => {
+    let active = true;
+    fetchPublicReceivingAccountsApi().then((res) => {
+      if (active) setReceivingData(res.data);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const paymentChannels = useMemo(
+    () => [
+      {
+        id: "bank_transfer" as const,
+        shortLabel: receivingData.receivingAccounts.bankTransfer.bankName,
+        label: `${receivingData.receivingAccounts.bankTransfer.bankName} Transfer`,
+        accountTitle:
+          receivingData.receivingAccounts.bankTransfer.accountTitle,
+        accountDetail: receivingData.receivingAccounts.bankTransfer.iban,
+        helper: `Account #: ${receivingData.receivingAccounts.bankTransfer.accountNumber}`,
+      },
+      {
+        id: "jazzcash" as const,
+        shortLabel: "JazzCash",
+        label: "JazzCash Mobile Account",
+        accountTitle: receivingData.receivingAccounts.jazzCash.accountTitle,
+        accountDetail: receivingData.receivingAccounts.jazzCash.mobileNumber,
+        helper: "Send via JazzCash App to Mobile Wallet",
+      },
+      {
+        id: "easypaisa" as const,
+        shortLabel: "EasyPaisa",
+        label: "EasyPaisa Mobile Account",
+        accountTitle: receivingData.receivingAccounts.easyPaisa.accountTitle,
+        accountDetail: receivingData.receivingAccounts.easyPaisa.mobileNumber,
+        helper: "Send via EasyPaisa App to Mobile Wallet",
+      },
+    ],
+    [receivingData]
+  );
+  const [selectedDateIdx, setSelectedDateIdx] = useState(0);
+  const selectedDateChoice = UPCOMING_DATE_CHOICES[selectedDateIdx];
+
+  const availableSlots = useMemo(() => {
+    const matchedDay = availability.weeklyAvailability.find(
+      (d) => d.day === selectedDateChoice.day && d.enabled && d.slots.length > 0
+    );
+    if (matchedDay) return matchedDay.slots;
+    const firstEnabled = availability.weeklyAvailability.find(
+      (d) => d.enabled && d.slots.length > 0
+    );
+    return firstEnabled?.slots || [];
+  }, [availability, selectedDateChoice.day]);
+
+  const [selectedSlotIndex, setSelectedSlotIndex] = useState(0);
+  const activeSlot = availableSlots[selectedSlotIndex] || availableSlots[0];
+
+  const [platform, setPlatform] = useState<"Google Meet" | "Zoom">("Google Meet");
+  const [topic, setTopic] = useState(
+    "Tension Control & Invisible Decreases Review"
+  );
+  const [patternSlug, setPatternSlug] = useState("amigurumi-bunny-plushie");
+  const [paymentMethod, setPaymentMethod] = useState<
+    "bank_transfer" | "jazzcash" | "easypaisa"
+  >("bank_transfer");
+  const [transactionId, setTransactionId] = useState("");
+  const [receiptPreview, setReceiptPreview] = useState("");
+  const [receiptFile, setReceiptFile] = useState<File | null>(null);
+  const [fileName, setFileName] = useState("");
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState("");
+
+  const handleCopy = (key: string, text: string) => {
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      navigator.clipboard.writeText(text).catch(() => {});
+    }
+    setCopiedKey(key);
+    setTimeout(() => setCopiedKey(null), 1800);
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 6 * 1024 * 1024) {
+      setErrorMsg("Please choose a receipt screenshot smaller than 6 MB.");
+      return;
+    }
+    setErrorMsg("");
+    setReceiptFile(file);
+    setFileName(file.name);
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setReceiptPreview(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!topic.trim()) {
+      setErrorMsg("Please add a brief crochet topic for your live session.");
+      return;
+    }
+    if (!activeSlot) {
+      setErrorMsg("Please choose an available time slot.");
+      return;
+    }
+    if (!transactionId.trim()) {
+      setErrorMsg("Please enter your transfer reference or transaction ID.");
+      return;
+    }
+    if (!receiptPreview) {
+      setErrorMsg("Please upload your payment receipt screenshot.");
+      return;
+    }
+    setErrorMsg("");
+
+    await onSubmit({
+      topic: topic.trim(),
+      patternSlug,
+      dateStr: selectedDateChoice.dateStr,
+      timeSlotGMT8: activeSlot.gmt8Range,
+      timeSlotStudentLocal: activeSlot.pktRange,
+      platform,
+      paymentMethod,
+      transactionId: transactionId.trim(),
+      receiptImageUrl: receiptPreview,
+      receiptFile,
+    });
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#231915]/55 backdrop-blur-xs p-4 overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="book-live-modal-title"
+    >
+      <div className="relative w-full max-w-2xl rounded-3xl bg-[#FAF6F2] border border-[#E6D6CC] shadow-2xl overflow-hidden my-auto">
+        <div className="flex items-start justify-between gap-4 px-6 py-5 bg-[#F4E7E0] border-b border-[#E6D6CC]">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#9A4B30]">
+              Private Mentorship • {availability.sessionDurationMins} Minutes
+            </p>
+            <h2
+              id="book-live-modal-title"
+              className="font-serif text-2xl font-bold text-[#231915] mt-0.5"
+            >
+              Book New 1-on-1 Live Class with Mimsy
+            </h2>
+            <p className="text-sm text-[#5E504A] mt-1">
+              Times automatically display in both China (GMT+8) and Pakistan (PKT GMT+5).
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close booking modal"
+            className="p-2 rounded-full text-[#5E504A] hover:bg-[#E6D6CC]/60 hover:text-[#231915] transition-colors"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <form
+          onSubmit={handleSubmit}
+          className="p-6 space-y-6 max-h-[80vh] overflow-y-auto"
+        >
+          {/* Step 1: Date, Dual-Timezone Slot, Platform & Topic */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-2">
+              <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#C86442] text-xs font-bold text-white">
+                1
+              </span>
+              <h3 className="font-serif text-lg font-semibold text-[#231915]">
+                Pick Date, Time Slot &amp; Session Focus
+              </h3>
+            </div>
+
+            {/* Date Pills */}
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-[#5E504A] mb-2">
+                Select Date
+              </label>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {UPCOMING_DATE_CHOICES.map((choice, idx) => (
+                  <button
+                    key={choice.dateStr}
+                    type="button"
+                    onClick={() => {
+                      setSelectedDateIdx(idx);
+                      setSelectedSlotIndex(0);
+                    }}
+                    className={`rounded-xl px-3 py-2.5 text-left border transition-all ${
+                      selectedDateIdx === idx
+                        ? "border-[#C86442] bg-white text-[#231915] shadow-xs"
+                        : "border-[#E6D6CC] bg-[#FAF6F2] text-[#5E504A] hover:border-[#C86442]/45"
+                    }`}
+                  >
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#C86442]">
+                      <Calendar className="w-3.5 h-3.5" />
+                      {choice.day}
+                    </div>
+                    <p className="text-xs font-medium mt-0.5 text-[#231915]">
+                      {choice.dateStr.replace(/^[^,]+,\s*/, "")}
+                    </p>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Time Slots */}
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-[#5E504A] mb-2">
+                Select Time Slot (China GMT+8 • PKT GMT+5)
+              </label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {availableSlots.map((slot, idx) => (
+                  <button
+                    key={slot.gmt8Start}
+                    type="button"
+                    onClick={() => setSelectedSlotIndex(idx)}
+                    className={`rounded-xl p-3 text-left border transition-all ${
+                      selectedSlotIndex === idx
+                        ? "border-[#C86442] bg-white shadow-xs"
+                        : "border-[#E6D6CC] bg-[#FAF6F2] hover:border-[#C86442]/45"
+                    }`}
+                  >
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-[#231915]">
+                      <Clock className="w-3.5 h-3.5 text-[#C86442]" />
+                      {slot.gmt8Range}
+                    </div>
+                    <p className="text-xs text-[#5E504A] mt-0.5 pl-5">
+                      Local Pakistan: {slot.pktRange}
+                    </p>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Platform Selector & Pattern */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wide text-[#5E504A] mb-2">
+                  Video Platform
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  {(["Google Meet", "Zoom"] as const).map((plat) => (
+                    <button
+                      key={plat}
+                      type="button"
+                      onClick={() => setPlatform(plat)}
+                      className={`rounded-xl px-3 py-2.5 border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${
+                        platform === plat
+                          ? "border-[#C86442] bg-white text-[#231915]"
+                          : "border-[#E6D6CC] bg-[#FAF6F2] text-[#5E504A]"
+                      }`}
+                    >
+                      <Video className="w-3.5 h-3.5 text-[#C86442]" />
+                      {plat}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="live-pattern-select"
+                  className="block text-xs font-semibold uppercase tracking-wide text-[#5E504A] mb-2"
+                >
+                  Pattern to Review Together (Optional)
+                </label>
+                <select
+                  id="live-pattern-select"
+                  value={patternSlug}
+                  onChange={(e) => setPatternSlug(e.target.value)}
+                  className="w-full rounded-xl border border-[#E6D6CC] bg-white px-3 py-2.5 text-xs text-[#231915] focus:border-[#C86442] focus:outline-none"
+                >
+                  {PATTERN_OPTIONS.map((opt) => (
+                    <option key={opt.label} value={opt.slug}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor="live-topic-input"
+                className="block text-xs font-semibold uppercase tracking-wide text-[#5E504A] mb-1.5"
+              >
+                What would you like Mimsy to help with?
+              </label>
+              <input
+                id="live-topic-input"
+                type="text"
+                value={topic}
+                onChange={(e) => setTopic(e.target.value)}
+                placeholder="e.g., Amigurumi bunny shaping & even decrease tension"
+                className="w-full rounded-xl border border-[#E6D6CC] bg-white px-4 py-2.5 text-sm text-[#231915] placeholder:text-[#9C8B82] focus:border-[#C86442] focus:outline-none"
+              />
+            </div>
+          </div>
+
+          {/* Step 2: Payment & Receipt Upload */}
+          <div className="space-y-4 pt-2 border-t border-[#E6D6CC]">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#C86442] text-xs font-bold text-white">
+                  2
+                </span>
+                <h3 className="font-serif text-lg font-semibold text-[#231915]">
+                  Session Fee &amp; Payment Screenshot
+                </h3>
+              </div>
+              <span className="rounded-full bg-[#F4E7E0] border border-[#E6D6CC] px-3 py-1 text-xs font-bold text-[#C86442]">
+                ${availability.sessionPriceUSD} / PKR{" "}
+                {availability.sessionPricePKR.toLocaleString()}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2">
+              {paymentChannels.map((channel) => (
+                <button
+                  key={channel.id}
+                  type="button"
+                  onClick={() => setPaymentMethod(channel.id)}
+                  className={`rounded-xl px-3 py-2 text-xs font-semibold border flex items-center justify-center gap-1.5 transition-all ${
+                    paymentMethod === channel.id
+                      ? "border-[#C86442] bg-white text-[#231915]"
+                      : "border-[#E6D6CC] bg-[#FAF6F2] text-[#5E504A]"
+                  }`}
+                >
+                  <CreditCard className="w-3.5 h-3.5 text-[#C86442]" />
+                  {channel.shortLabel}
+                </button>
+              ))}
+            </div>
+
+            {paymentChannels.filter((c) => c.id === paymentMethod).map((active) => (
+              <div
+                key={active.id}
+                className="rounded-2xl bg-white border border-[#E6D6CC] p-4 flex items-center justify-between gap-3"
+              >
+                <div>
+                  <p className="text-xs text-[#5E504A]">
+                    {active.label} • Account Title:{" "}
+                    <strong className="text-[#231915]">{active.accountTitle}</strong>
+                  </p>
+                  <p className="font-mono text-sm font-bold text-[#231915] mt-1">
+                    {active.accountDetail}
+                  </p>
+                  <p className="text-xs text-[#7D6C63] mt-0.5">{active.helper}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleCopy(active.id, active.accountDetail)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6D6CC] bg-[#FAF6F2] px-3 py-1.5 text-xs font-medium text-[#231915] hover:border-[#C86442] shrink-0"
+                >
+                  {copiedKey === active.id ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-[#4D5E46]" />
+                      Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5 text-[#C86442]" />
+                      Copy
+                    </>
+                  )}
+                </button>
+              </div>
+            ))}
+
+            <div>
+              <label
+                htmlFor="live-trx-id"
+                className="block text-sm font-medium text-[#231915] mb-1.5"
+              >
+                Transaction / Reference ID
+              </label>
+              <input
+                id="live-trx-id"
+                type="text"
+                value={transactionId}
+                onChange={(e) => setTransactionId(e.target.value)}
+                placeholder="e.g., RAAST-782314 or JazzCash TID #9931"
+                className="w-full rounded-xl border border-[#E6D6CC] bg-white px-4 py-2.5 text-sm text-[#231915] placeholder:text-[#9C8B82] focus:border-[#C86442] focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-[#231915] mb-1.5">
+                Upload Payment Receipt Screenshot
+              </label>
+              <label className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#DFC7BA] bg-white px-4 py-5 cursor-pointer hover:border-[#C86442] transition-colors">
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleFileChange}
+                  className="sr-only"
+                />
+                {receiptPreview ? (
+                  <div className="flex flex-col items-center gap-2.5">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={receiptPreview}
+                      alt="Uploaded payment receipt preview"
+                      className="max-h-40 rounded-xl border border-[#E6D6CC] object-contain"
+                    />
+                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4D5E46]">
+                      <ImageIcon className="w-3.5 h-3.5" />
+                      {fileName || "Receipt uploaded"} — Click to change
+                    </span>
+                  </div>
+                ) : (
+                  <div className="text-center space-y-1">
+                    <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-[#F4E7E0] text-[#C86442]">
+                      <Upload className="w-5 h-5" />
+                    </div>
+                    <p className="text-sm font-medium text-[#231915]">
+                      Click to upload transfer screenshot
+                    </p>
+                    <p className="text-xs text-[#7D6C63]">
+                      PNG, JPG, or WEBP up to 6 MB
+                    </p>
+                  </div>
+                )}
+              </label>
+            </div>
+          </div>
+
+          {errorMsg && (
+            <div className="rounded-xl bg-[#FEF3C7] border border-[#F59E0B]/40 px-4 py-2.5 text-xs font-medium text-[#92400E]">
+              {errorMsg}
+            </div>
+          )}
+
+          <div className="flex flex-col-reverse sm:flex-row items-center justify-between gap-3 pt-3 border-t border-[#E6D6CC]">
+            <p className="inline-flex items-center gap-1.5 text-xs text-[#5E504A]">
+              <ShieldCheck className="w-4 h-4 text-[#4D5E46]" />
+              Your Google Meet or Zoom link unlocks automatically once verified.
+            </p>
+            <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
+              <button
+                type="button"
+                onClick={onClose}
+                className="rounded-full border border-[#DFC7BA] px-5 py-2.5 text-sm font-medium text-[#5E504A] hover:bg-[#F4E7E0] transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="rounded-full bg-[#C86442] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#B25434] disabled:opacity-60 transition-colors"
+              >
+                {isSubmitting
+                  ? "Submitting Proof..."
+                  : "Submit Booking & Payment Proof"}
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}

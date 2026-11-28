@@ -1,0 +1,447 @@
+"use client";
+
+import React, { useEffect, useMemo, useState } from "react";
+import {
+  Check,
+  Copy,
+  CreditCard,
+  Image as ImageIcon,
+  Layers,
+  ShieldCheck,
+  Sparkles,
+  Upload,
+  X,
+} from "lucide-react";
+import type { StudentPatternItem } from "@/data/studentPatterns";
+import type { PublicReceivingAccountsData } from "@/data/adminSettings";
+import {
+  fetchPublicReceivingAccountsApi,
+  getCachedReceivingAccounts,
+} from "@/lib/api";
+
+interface PatternReceiptModalProps {
+  pattern: StudentPatternItem;
+  isSubmitting?: boolean;
+  onClose: () => void;
+  onSubmit: (payload: {
+    tier: "beginner" | "advanced";
+    paymentMethod: "bank_transfer" | "jazzcash" | "easypaisa";
+    transactionId: string;
+    receiptImageUrl: string;
+    receiptFile?: File | null;
+  }) => Promise<void> | void;
+}
+
+export default function PatternReceiptModal({
+  pattern,
+  isSubmitting = false,
+  onClose,
+  onSubmit,
+}: PatternReceiptModalProps) {
+  const [receivingData, setReceivingData] =
+    useState<PublicReceivingAccountsData>(getCachedReceivingAccounts);
+
+  useEffect(() => {
+    let active = true;
+    fetchPublicReceivingAccountsApi().then((res) => {
+      if (active) setReceivingData(res.data);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const paymentChannels = useMemo(
+    () => [
+      {
+        id: "bank_transfer" as const,
+        shortLabel: receivingData.receivingAccounts.bankTransfer.bankName,
+        label: `${receivingData.receivingAccounts.bankTransfer.bankName} Transfer`,
+        accountTitle:
+          receivingData.receivingAccounts.bankTransfer.accountTitle,
+        accountDetail: receivingData.receivingAccounts.bankTransfer.iban,
+        helper: `Account #: ${receivingData.receivingAccounts.bankTransfer.accountNumber}`,
+      },
+      {
+        id: "jazzcash" as const,
+        shortLabel: "JazzCash",
+        label: "JazzCash Mobile Wallet",
+        accountTitle: receivingData.receivingAccounts.jazzCash.accountTitle,
+        accountDetail: receivingData.receivingAccounts.jazzCash.mobileNumber,
+        helper: "Send via JazzCash App to Mobile Account",
+      },
+      {
+        id: "easypaisa" as const,
+        shortLabel: "EasyPaisa",
+        label: "EasyPaisa Mobile Wallet",
+        accountTitle: receivingData.receivingAccounts.easyPaisa.accountTitle,
+        accountDetail: receivingData.receivingAccounts.easyPaisa.mobileNumber,
+        helper: "Send via EasyPaisa App to Mobile Account",
+      },
+    ],
+    [receivingData]
+  );
+  const [selectedTier, setSelectedTier] = useState<"beginner" | "advanced">(
+    "beginner"
+  );
+  const [paymentMethod, setPaymentMethod] = useState<
+    "bank_transfer" | "jazzcash" | "easypaisa"
+  >("bank_transfer");
+  const [transactionId, setTransactionId] = useState("");
+  const [receiptPreview, setReceiptPreview] = useState("");
+  const [receiptFile, setReceiptFile] = useState<File | null>(null);
+  const [fileName, setFileName] = useState("");
+  const [copiedField, setCopiedField] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState("");
+
+  const activeTier =
+    selectedTier === "advanced" ? pattern.advancedTier : pattern.beginnerTier;
+
+  const handleCopy = (label: string, value: string) => {
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      navigator.clipboard.writeText(value).catch(() => {});
+    }
+    setCopiedField(label);
+    setTimeout(() => setCopiedField(null), 1800);
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 6 * 1024 * 1024) {
+      setErrorMsg("Please choose a screenshot smaller than 6 MB.");
+      return;
+    }
+    setErrorMsg("");
+    setReceiptFile(file);
+    setFileName(file.name);
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setReceiptPreview(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!transactionId.trim()) {
+      setErrorMsg("Please enter your transaction or reference ID.");
+      return;
+    }
+    if (!receiptPreview) {
+      setErrorMsg("Please upload your payment receipt screenshot.");
+      return;
+    }
+    setErrorMsg("");
+    await onSubmit({
+      tier: selectedTier,
+      paymentMethod,
+      transactionId: transactionId.trim(),
+      receiptImageUrl: receiptPreview,
+      receiptFile,
+    });
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#231915]/55 backdrop-blur-xs p-4 overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="pattern-receipt-modal-title"
+    >
+      <div className="relative w-full max-w-2xl rounded-3xl bg-[#FAF6F2] border border-[#E6D6CC] shadow-2xl overflow-hidden my-auto">
+        <div className="flex items-start justify-between gap-4 px-6 py-5 bg-[#F4E7E0] border-b border-[#E6D6CC]">
+          <div>
+            <p className="text-xs font-medium uppercase tracking-wider text-[#9A4B30]">
+              Unlock Digital Pattern & Stitch Guide
+            </p>
+            <h2
+              id="pattern-receipt-modal-title"
+              className="font-serif text-2xl font-bold text-[#231915] mt-0.5"
+            >
+              {pattern.title}
+            </h2>
+            <p className="text-sm text-[#5E504A] mt-1">
+              {pattern.hookSize} • {pattern.yarnWeight} • {pattern.estimatedTime}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close purchase modal"
+            className="p-2 rounded-full text-[#5E504A] hover:bg-[#E6D6CC]/60 hover:text-[#231915] transition-colors"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-6 space-y-6 max-h-[80vh] overflow-y-auto">
+          {/* Step 1: Skill Tier Selection */}
+          <div>
+            <div className="flex items-center gap-2 mb-3">
+              <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#C86442] text-xs font-bold text-white">
+                1
+              </span>
+              <h3 className="font-serif text-lg font-semibold text-[#231915]">
+                Choose Your Pattern Skill Tier
+              </h3>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              {/* Beginner Tier Radio Card */}
+              <button
+                type="button"
+                onClick={() => setSelectedTier("beginner")}
+                className={`text-left rounded-2xl p-4 border-2 transition-all ${
+                  selectedTier === "beginner"
+                    ? "border-[#C86442] bg-white shadow-sm"
+                    : "border-[#E6D6CC] bg-[#FAF6F2] hover:border-[#C86442]/50"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DCE3D6] px-2.5 py-0.5 text-xs font-medium text-[#4D5E46]">
+                    <Layers className="w-3.5 h-3.5" />
+                    Beginner-Friendly
+                  </span>
+                  <span
+                    className={`h-4 w-4 rounded-full border-2 flex items-center justify-center ${
+                      selectedTier === "beginner"
+                        ? "border-[#C86442]"
+                        : "border-[#B8A59B]"
+                    }`}
+                  >
+                    {selectedTier === "beginner" && (
+                      <span className="h-2 w-2 rounded-full bg-[#C86442]" />
+                    )}
+                  </span>
+                </div>
+                <div className="mt-3 flex items-baseline gap-2">
+                  <span className="font-serif text-xl font-bold text-[#231915]">
+                    ${pattern.beginnerTier.priceUSD}
+                  </span>
+                  <span className="text-xs font-medium text-[#5E504A]">
+                    / PKR {pattern.beginnerTier.pricePKR.toLocaleString()}
+                  </span>
+                </div>
+                <p className="text-xs text-[#5E504A] mt-2 leading-relaxed">
+                  {pattern.beginnerTier.totalRows} guided rows, slow stitch breakdown,
+                  printable PDF, and full video walkthrough.
+                </p>
+              </button>
+
+              {/* Advanced Tier Radio Card */}
+              <button
+                type="button"
+                onClick={() => setSelectedTier("advanced")}
+                className={`text-left rounded-2xl p-4 border-2 transition-all ${
+                  selectedTier === "advanced"
+                    ? "border-[#C86442] bg-white shadow-sm"
+                    : "border-[#E6D6CC] bg-[#FAF6F2] hover:border-[#C86442]/50"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4E7E0] px-2.5 py-0.5 text-xs font-medium text-[#9A4B30]">
+                    <Sparkles className="w-3.5 h-3.5" />
+                    Advanced Finish
+                  </span>
+                  <span
+                    className={`h-4 w-4 rounded-full border-2 flex items-center justify-center ${
+                      selectedTier === "advanced"
+                        ? "border-[#C86442]"
+                        : "border-[#B8A59B]"
+                    }`}
+                  >
+                    {selectedTier === "advanced" && (
+                      <span className="h-2 w-2 rounded-full bg-[#C86442]" />
+                    )}
+                  </span>
+                </div>
+                <div className="mt-3 flex items-baseline gap-2">
+                  <span className="font-serif text-xl font-bold text-[#231915]">
+                    ${pattern.advancedTier.priceUSD}
+                  </span>
+                  <span className="text-xs font-medium text-[#5E504A]">
+                    / PKR {pattern.advancedTier.pricePKR.toLocaleString()}
+                  </span>
+                </div>
+                <p className="text-xs text-[#5E504A] mt-2 leading-relaxed">
+                  {pattern.advancedTier.totalRows} detailed rows with textured shaping,
+                  invisible joins, lining notes, and full PDF + video.
+                </p>
+              </button>
+            </div>
+          </div>
+
+          {/* Selected Tier Summary Strip */}
+          <div className="rounded-2xl bg-[#F4E7E0] border border-[#E6D6CC] px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <span className="text-sm font-medium text-[#231915]">
+              Total Due ({selectedTier === "advanced" ? "Advanced Tier" : "Beginner Tier"}):
+            </span>
+            <span className="font-serif text-lg font-bold text-[#C86442]">
+              ${activeTier.priceUSD} USD • PKR {activeTier.pricePKR.toLocaleString()}
+            </span>
+          </div>
+
+          {/* Step 2: Payment & Receipt Upload */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-2">
+              <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#C86442] text-xs font-bold text-white">
+                2
+              </span>
+              <h3 className="font-serif text-lg font-semibold text-[#231915]">
+                Transfer Payment & Upload Receipt
+              </h3>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              {paymentChannels.map((channel) => (
+                <button
+                  key={channel.id}
+                  type="button"
+                  onClick={() => setPaymentMethod(channel.id)}
+                  className={`rounded-xl px-3 py-2.5 text-left border transition-all ${
+                    paymentMethod === channel.id
+                      ? "border-[#C86442] bg-white text-[#231915] shadow-xs"
+                      : "border-[#E6D6CC] bg-[#FAF6F2] text-[#5E504A] hover:border-[#C86442]/40"
+                  }`}
+                >
+                  <div className="flex items-center gap-1.5 text-xs font-semibold">
+                    <CreditCard className="w-3.5 h-3.5 text-[#C86442]" />
+                    {channel.shortLabel}
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            {/* Copyable Account Box */}
+            {paymentChannels.filter((c) => c.id === paymentMethod).map((active) => (
+              <div
+                key={active.id}
+                className="rounded-2xl bg-white border border-[#E6D6CC] p-4 space-y-2"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <p className="text-xs font-medium text-[#5E504A]">
+                      {active.label} — Account Title: <strong className="text-[#231915]">{active.accountTitle}</strong>
+                    </p>
+                    <p className="font-mono text-sm font-semibold text-[#231915] mt-1">
+                      {active.accountDetail}
+                    </p>
+                    <p className="text-xs text-[#7D6C63] mt-0.5">{active.helper}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleCopy(active.id, active.accountDetail)}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6D6CC] bg-[#FAF6F2] px-3 py-1.5 text-xs font-medium text-[#231915] hover:border-[#C86442] transition-colors shrink-0"
+                  >
+                    {copiedField === active.id ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-[#4D5E46]" />
+                        Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5 text-[#C86442]" />
+                        Copy
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            ))}
+
+            {/* Transaction ID */}
+            <div>
+              <label
+                htmlFor="pattern-trx-id"
+                className="block text-sm font-medium text-[#231915] mb-1.5"
+              >
+                Transaction / Reference ID
+              </label>
+              <input
+                id="pattern-trx-id"
+                type="text"
+                value={transactionId}
+                onChange={(e) => setTransactionId(e.target.value)}
+                placeholder="e.g., TID-9084125 or IBFT Ref #4421"
+                className="w-full rounded-xl border border-[#E6D6CC] bg-white px-4 py-2.5 text-sm text-[#231915] placeholder:text-[#9C8B82] focus:border-[#C86442] focus:outline-none"
+              />
+            </div>
+
+            {/* Screenshot Dropzone */}
+            <div>
+              <label className="block text-sm font-medium text-[#231915] mb-1.5">
+                Upload Payment Receipt Screenshot
+              </label>
+              <label className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#DFC7BA] bg-white px-4 py-5 cursor-pointer hover:border-[#C86442] transition-colors">
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleFileChange}
+                  className="sr-only"
+                />
+                {receiptPreview ? (
+                  <div className="w-full flex flex-col items-center gap-3">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={receiptPreview}
+                      alt="Uploaded payment receipt preview"
+                      className="max-h-44 rounded-xl border border-[#E6D6CC] object-contain"
+                    />
+                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4D5E46]">
+                      <ImageIcon className="w-3.5 h-3.5" />
+                      {fileName || "Receipt image attached"} — Click to replace
+                    </span>
+                  </div>
+                ) : (
+                  <div className="text-center space-y-1.5">
+                    <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-[#F4E7E0] text-[#C86442]">
+                      <Upload className="w-5 h-5" />
+                    </div>
+                    <p className="text-sm font-medium text-[#231915]">
+                      Click to upload transfer screenshot
+                    </p>
+                    <p className="text-xs text-[#7D6C63]">
+                      PNG, JPG, or WEBP up to 6 MB
+                    </p>
+                  </div>
+                )}
+              </label>
+            </div>
+          </div>
+
+          {errorMsg && (
+            <div className="rounded-xl bg-[#FEF3C7] border border-[#F59E0B]/40 px-4 py-2.5 text-xs font-medium text-[#92400E]">
+              {errorMsg}
+            </div>
+          )}
+
+          <div className="flex flex-col-reverse sm:flex-row items-center justify-between gap-3 pt-2 border-t border-[#E6D6CC]">
+            <p className="inline-flex items-center gap-1.5 text-xs text-[#5E504A]">
+              <ShieldCheck className="w-4 h-4 text-[#4D5E46]" />
+              Verified manually within a few hours so you can start stitching right away.
+            </p>
+            <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
+              <button
+                type="button"
+                onClick={onClose}
+                className="rounded-full border border-[#DFC7BA] px-5 py-2.5 text-sm font-medium text-[#5E504A] hover:bg-[#F4E7E0] transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="rounded-full bg-[#C86442] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#B25434] disabled:opacity-60 transition-colors"
+              >
+                {isSubmitting ? "Submitting Receipt..." : "Submit Receipt"}
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}

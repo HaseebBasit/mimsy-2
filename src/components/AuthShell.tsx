@@ -65,6 +65,8 @@ function AuthShellInner({
   const [signupPassword, setSignupPassword] = useState("");
   const [skillLevel, setSkillLevel] = useState<SkillLevelChoice>("Beginner");
   const [agreedTerms, setAgreedTerms] = useState(true);
+  const [authError, setAuthError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const redirectTarget = searchParams.get("redirect");
   const isCheckoutRedirect = redirectTarget === "/checkout";
@@ -91,6 +93,7 @@ function AuthShellInner({
   const switchMode = (nextMode: AuthMode) => {
     setMode(nextMode);
     setForgotNotice(false);
+    setAuthError("");
     setShowPassword(false);
     const basePath = nextMode === "login" ? "/login" : "/signup";
     const qs = searchParams.toString();
@@ -100,29 +103,60 @@ function AuthShellInner({
     }
   };
 
-  const handleLoginSubmit = (e: React.FormEvent) => {
+  const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    login(loginEmail);
-    router.push(buildPostAuthDestination());
-  };
-
-  const handleSignupSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    signup(fullName, signupEmail, skillLevel);
-    router.push(buildPostAuthDestination());
-  };
-
-  const handleGoogleContinue = () => {
-    if (mode === "signup") {
-      signup(
-        fullName || "Haseeb Basit",
-        signupEmail || "haseeb@mimsy.crafts",
-        skillLevel
-      );
-    } else {
-      login(loginEmail || "haseeb@mimsy.crafts", "Haseeb Basit");
+    setAuthError("");
+    setIsSubmitting(true);
+    try {
+      const res = await login(loginEmail, loginPassword);
+      if (!res.ok) {
+        setAuthError(res.error || "Could not sign in.");
+        return;
+      }
+      router.push(buildPostAuthDestination());
+    } finally {
+      setIsSubmitting(false);
     }
-    router.push(buildPostAuthDestination());
+  };
+
+  const handleSignupSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError("");
+    setIsSubmitting(true);
+    try {
+      const res = await signup(fullName, signupEmail, signupPassword, skillLevel);
+      if (!res.ok) {
+        setAuthError(res.error || "Could not create account.");
+        return;
+      }
+      router.push(buildPostAuthDestination());
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleGoogleContinue = async () => {
+    setAuthError("");
+    setIsSubmitting(true);
+    try {
+      if (mode === "signup") {
+        await signup(
+          fullName || "Haseeb Basit",
+          signupEmail || "haseeb@mimsy.crafts",
+          signupPassword || "google-oauth-demo",
+          skillLevel
+        );
+      } else {
+        await login(
+          loginEmail || "haseeb@mimsy.crafts",
+          loginPassword || "google-oauth-demo",
+          "Haseeb Basit"
+        );
+      }
+      router.push(buildPostAuthDestination());
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -254,6 +288,12 @@ function AuthShellInner({
               </div>
 
               {/* Form Body */}
+              {authError && (
+                <div className="mb-4 rounded-xl bg-[#F7E3DC] border border-[#E4C7B9] px-4 py-2.5 text-xs sm:text-sm font-bold text-[#9E472A]">
+                  {authError}
+                </div>
+              )}
+
               {mode === "login" ? (
                 <form onSubmit={handleLoginSubmit} className="space-y-4">
                   <div>
@@ -334,11 +374,14 @@ function AuthShellInner({
 
                   <button
                     type="submit"
-                    className="w-full bg-[#C86442] hover:bg-[#B25333] text-white py-3 rounded-xl font-semibold text-sm sm:text-base shadow-sm transition-colors"
+                    disabled={isSubmitting}
+                    className="w-full bg-[#C86442] hover:bg-[#B25333] disabled:opacity-60 text-white py-3 rounded-xl font-semibold text-sm sm:text-base shadow-sm transition-colors"
                   >
-                    {isCheckoutRedirect
-                      ? "Sign In & Continue to Checkout"
-                      : "Sign In to My Account"}
+                    {isSubmitting
+                      ? "Signing In..."
+                      : isCheckoutRedirect
+                        ? "Sign In & Continue to Checkout"
+                        : "Sign In to My Account"}
                   </button>
 
                   <p className="text-center text-sm text-[#5E504A] pt-1">
@@ -487,11 +530,14 @@ function AuthShellInner({
 
                   <button
                     type="submit"
-                    className="w-full bg-[#C86442] hover:bg-[#B25333] text-white py-3 rounded-xl font-semibold text-sm sm:text-base shadow-sm transition-colors"
+                    disabled={isSubmitting}
+                    className="w-full bg-[#C86442] hover:bg-[#B25333] disabled:opacity-60 text-white py-3 rounded-xl font-semibold text-sm sm:text-base shadow-sm transition-colors"
                   >
-                    {isCheckoutRedirect
-                      ? "Create Account & Continue to Checkout"
-                      : "Create My Account & Get Started"}
+                    {isSubmitting
+                      ? "Creating Account..."
+                      : isCheckoutRedirect
+                        ? "Create Account & Continue to Checkout"
+                        : "Create My Account & Get Started"}
                   </button>
 
                   <p className="text-center text-sm text-[#5E504A] pt-1">
