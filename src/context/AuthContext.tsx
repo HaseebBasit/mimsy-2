@@ -12,13 +12,14 @@ import {
   approveOrderApi,
   fetchDashboardOverview,
   getStoredToken,
-  googleLoginUser,
   loginUser,
   registerUser,
+  sendSignupOtpApi,
   setStoredToken,
   submitCheckout,
   toggleLectureProgress,
   updateUserProfileApi,
+  verifySignupOtpApi,
 } from "@/lib/api";
 import type { LmsTutorialVideoConfig } from "@/data/adminSettings";
 
@@ -121,7 +122,16 @@ interface AuthContextValue {
     password?: string,
     skillLevel?: SkillLevelChoice
   ) => Promise<{ ok: boolean; error?: string }>;
-  googleLogin: (idToken: string) => Promise<{ ok: boolean; error?: string }>;
+  sendSignupOtp: (input: {
+    name: string;
+    email: string;
+    password: string;
+    skillLevel: SkillLevelChoice;
+  }) => Promise<{ ok: boolean; error?: string }>;
+  verifySignupOtp: (input: {
+    email: string;
+    otp: string;
+  }) => Promise<{ ok: boolean; error?: string }>;
   logout: () => void;
   openCheckout: (item: CheckoutItemPayload) => void;
   closeCheckout: () => void;
@@ -291,9 +301,32 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     []
   );
 
-  const googleLogin = useCallback(
-    async (idToken: string): Promise<{ ok: boolean; error?: string }> => {
-      const apiRes = await googleLoginUser(idToken);
+  const sendSignupOtp = useCallback(
+    async (input: {
+      name: string;
+      email: string;
+      password: string;
+      skillLevel: SkillLevelChoice;
+    }): Promise<{ ok: boolean; error?: string }> => {
+      return sendSignupOtpApi({
+        name: input.name.trim(),
+        email: input.email.trim(),
+        password: input.password,
+        skillLevel: input.skillLevel,
+      });
+    },
+    []
+  );
+
+  const verifySignupOtp = useCallback(
+    async (input: {
+      email: string;
+      otp: string;
+    }): Promise<{ ok: boolean; error?: string }> => {
+      const apiRes = await verifySignupOtpApi({
+        email: input.email.trim(),
+        otp: input.otp.trim(),
+      });
       if (apiRes.source === "api" && !apiRes.error && apiRes.user) {
         setApiSource("api");
         setUnlockedPatterns([]);
@@ -305,7 +338,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       return {
         ok: false,
-        error: apiRes.error || "Google Sign-In could not be completed.",
+        error: apiRes.error || "Invalid or expired verification code.",
       };
     },
     []
@@ -629,7 +662,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         activeCheckout,
         login,
         signup,
-        googleLogin,
+        sendSignupOtp,
+        verifySignupOtp,
         logout,
         openCheckout,
         closeCheckout,

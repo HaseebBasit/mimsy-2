@@ -1,76 +1,22 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import Script from "next/script";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Check, Eye, EyeOff, Lock } from "lucide-react";
+import { Check, Eye, EyeOff, Lock, MailCheck } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { MimsyMark } from "@/components/MimsyLogo";
 import { MediaPlaceholder } from "@/components/MediaPlaceholder";
 import { SkillLevelChoice, useAuth } from "@/context/AuthContext";
 
-declare global {
-  interface Window {
-    google?: {
-      accounts?: {
-        id?: {
-          initialize: (config: {
-            client_id: string;
-            callback: (response: { credential?: string }) => void;
-            ux_mode?: "popup" | "redirect";
-            context?: "signin" | "signup" | "use";
-          }) => void;
-          renderButton: (
-            parent: HTMLElement,
-            options: {
-              theme?: "outline" | "filled_blue" | "filled_black";
-              size?: "large" | "medium" | "small";
-              width?: number;
-              text?: "signin_with" | "signup_with" | "continue_with";
-              shape?: "rectangular" | "pill";
-            }
-          ) => void;
-          prompt: () => void;
-        };
-      };
-    };
-  }
-}
-
-const GOOGLE_CLIENT_ID =
-  process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim() || "";
-
 type AuthMode = "login" | "signup";
+type SignupStep = "details" | "otp";
 
 interface AuthShellProps {
   initialMode: AuthMode;
   founderAvatarSrc?: string;
   showcaseImageSrc?: string;
-}
-
-function GoogleIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        fill="#4285F4"
-        d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3.01h3.87c2.26-2.08 3.56-5.15 3.56-8.66Z"
-      />
-      <path
-        fill="#34A853"
-        d="M12 24c3.24 0 5.95-1.07 7.94-2.91l-3.87-3.01c-1.07.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.27v3.1A12 12 0 0 0 12 24Z"
-      />
-      <path
-        fill="#FBBC05"
-        d="M5.27 14.27A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.37-2.27V6.63H1.27A12 12 0 0 0 0 12c0 1.94.46 3.77 1.27 5.37l4-3.1Z"
-      />
-      <path
-        fill="#EA4335"
-        d="M12 4.77c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0 7.31 0 3.25 2.69 1.27 6.63l4 3.1c.95-2.85 3.6-4.96 6.73-4.96Z"
-      />
-    </svg>
-  );
 }
 
 function AuthShellInner({
@@ -80,9 +26,8 @@ function AuthShellInner({
 }: AuthShellProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { login, signup, googleLogin } = useAuth();
-  const googleButtonHostRef = useRef<HTMLDivElement | null>(null);
-  const [gsiReady, setGsiReady] = useState(false);
+  const { login, sendSignupOtp, verifySignupOtp } = useAuth();
+  const otpInputRef = useRef<HTMLInputElement | null>(null);
 
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [showPassword, setShowPassword] = useState(false);
@@ -93,17 +38,35 @@ function AuthShellInner({
   const [rememberMe, setRememberMe] = useState(true);
   const [forgotNotice, setForgotNotice] = useState(false);
 
-  // Create Account state
+  // Create Account + 2-Step Email OTP state
+  const [signupStep, setSignupStep] = useState<SignupStep>("details");
   const [fullName, setFullName] = useState("");
   const [signupEmail, setSignupEmail] = useState("");
   const [signupPassword, setSignupPassword] = useState("");
   const [skillLevel, setSkillLevel] = useState<SkillLevelChoice>("Beginner");
   const [agreedTerms, setAgreedTerms] = useState(true);
+  const [otpCode, setOtpCode] = useState("");
+  const [resendSeconds, setResendSeconds] = useState(0);
+
   const [authError, setAuthError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const redirectTarget = searchParams.get("redirect");
   const isCheckoutRedirect = redirectTarget === "/checkout";
+
+  useEffect(() => {
+    if (resendSeconds <= 0) return;
+    const timer = setInterval(() => {
+      setResendSeconds((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [resendSeconds]);
+
+  useEffect(() => {
+    if (mode === "signup" && signupStep === "otp") {
+      setTimeout(() => otpInputRef.current?.focus(), 60);
+    }
+  }, [mode, signupStep]);
 
   const buildPostAuthDestination = () => {
     if (isCheckoutRedirect) {
@@ -129,6 +92,10 @@ function AuthShellInner({
     setForgotNotice(false);
     setAuthError("");
     setShowPassword(false);
+    if (nextMode === "login") {
+      setSignupStep("details");
+      setOtpCode("");
+    }
     const basePath = nextMode === "login" ? "/login" : "/signup";
     const qs = searchParams.toString();
     const targetUrl = qs ? `${basePath}?${qs}` : basePath;
@@ -153,14 +120,73 @@ function AuthShellInner({
     }
   };
 
-  const handleSignupSubmit = async (e: React.FormEvent) => {
+  const handleSendOtpSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setAuthError("");
+    if (signupPassword.length < 6) {
+      setAuthError("Password must be at least 6 characters long.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const res = await sendSignupOtp({
+        name: fullName,
+        email: signupEmail,
+        password: signupPassword,
+        skillLevel,
+      });
+      if (!res.ok) {
+        setAuthError(res.error || "Could not send verification code.");
+        return;
+      }
+      setOtpCode("");
+      setResendSeconds(60);
+      setSignupStep("otp");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleResendOtp = async () => {
+    if (resendSeconds > 0 || isSubmitting) return;
     setAuthError("");
     setIsSubmitting(true);
     try {
-      const res = await signup(fullName, signupEmail, signupPassword, skillLevel);
+      const res = await sendSignupOtp({
+        name: fullName,
+        email: signupEmail,
+        password: signupPassword,
+        skillLevel,
+      });
       if (!res.ok) {
-        setAuthError(res.error || "Could not create account.");
+        setAuthError(res.error || "Could not resend verification code.");
+        return;
+      }
+      setOtpCode("");
+      setResendSeconds(60);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleVerifyOtpSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError("");
+    const cleanOtp = otpCode.replace(/\D/g, "");
+    if (cleanOtp.length !== 6) {
+      setAuthError("Please enter the 6-digit verification code sent to your email.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const res = await verifySignupOtp({
+        email: signupEmail,
+        otp: cleanOtp,
+      });
+      if (!res.ok) {
+        setAuthError(res.error || "Invalid or expired verification code.");
         return;
       }
       router.push(buildPostAuthDestination());
@@ -169,103 +195,8 @@ function AuthShellInner({
     }
   };
 
-  const handleGoogleCredential = useCallback(
-    async (response: { credential?: string }) => {
-      const idToken = response?.credential;
-      if (!idToken) {
-        setAuthError("Google Sign-In did not return a valid credential.");
-        return;
-      }
-
-      setAuthError("");
-      setIsSubmitting(true);
-      try {
-        const res = await googleLogin(idToken);
-        if (!res.ok) {
-          setAuthError(res.error || "Could not verify Google account.");
-          return;
-        }
-        router.push(buildPostAuthDestination());
-      } finally {
-        setIsSubmitting(false);
-      }
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [googleLogin, router]
-  );
-
-  const initGoogleIdentity = useCallback(() => {
-    if (
-      !GOOGLE_CLIENT_ID ||
-      typeof window === "undefined" ||
-      !window.google?.accounts?.id
-    ) {
-      return;
-    }
-
-    window.google.accounts.id.initialize({
-      client_id: GOOGLE_CLIENT_ID,
-      callback: (resp) => {
-        void handleGoogleCredential(resp);
-      },
-      ux_mode: "popup",
-      context: mode === "signup" ? "signup" : "signin",
-    });
-
-    if (googleButtonHostRef.current) {
-      googleButtonHostRef.current.innerHTML = "";
-      window.google.accounts.id.renderButton(googleButtonHostRef.current, {
-        theme: "outline",
-        size: "large",
-        width: 400,
-        text: "continue_with",
-        shape: "rectangular",
-      });
-    }
-    setGsiReady(true);
-  }, [handleGoogleCredential, mode]);
-
-  useEffect(() => {
-    if (typeof window !== "undefined" && window.google?.accounts?.id) {
-      initGoogleIdentity();
-    }
-  }, [initGoogleIdentity]);
-
-  const handleGoogleContinue = () => {
-    setAuthError("");
-    if (!GOOGLE_CLIENT_ID) {
-      setAuthError(
-        "Google Sign-In is not configured yet (set NEXT_PUBLIC_GOOGLE_CLIENT_ID). Please sign in using your email and password."
-      );
-      return;
-    }
-
-    const gsiButton = googleButtonHostRef.current?.querySelector(
-      '[role="button"], button'
-    ) as HTMLElement | null;
-    if (gsiButton) {
-      gsiButton.click();
-      return;
-    }
-
-    if (window.google?.accounts?.id) {
-      window.google.accounts.id.prompt();
-    } else {
-      setAuthError(
-        "Google Sign-In is still loading. Please try again in a moment."
-      );
-    }
-  };
-
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF6F2] text-[#231915]">
-      {GOOGLE_CLIENT_ID && (
-        <Script
-          src="https://accounts.google.com/gsi/client"
-          strategy="afterInteractive"
-          onLoad={initGoogleIdentity}
-        />
-      )}
       <Navbar />
 
       <main className="flex-1 px-4 sm:px-6 lg:px-8">
@@ -285,7 +216,7 @@ function AuthShellInner({
               </h1>
 
               <p className="mt-3 text-sm sm:text-base text-[#5E504A] leading-relaxed">
-                Join over 15,000 makers turning yarn into handmade gifts, plushies, and cozy
+                Join makers turning yarn into handmade gifts, plushies, and cozy
                 garments.
               </p>
 
@@ -322,7 +253,7 @@ function AuthShellInner({
             />
           </div>
 
-          {/* Right Column: Interactive Sign In & Create Account Form */}
+          {/* Right Column: Email Sign In & 2-Step Verified Signup */}
           <div className="lg:col-span-7 bg-white p-8 md:p-10 flex flex-col justify-between">
             <div>
               {/* Gated Purchase Redirect Banner */}
@@ -333,8 +264,8 @@ function AuthShellInner({
                     aria-hidden="true"
                   />
                   <p className="font-medium leading-snug">
-                    Sign in or create a free account to complete your purchase and save it to your
-                    personal library.
+                    Sign in or create a verified account to complete your purchase and save it to
+                    your personal library.
                   </p>
                 </div>
               )}
@@ -343,7 +274,7 @@ function AuthShellInner({
               <div
                 role="tablist"
                 aria-label="Account Authentication Mode"
-                className="grid grid-cols-2 border-b border-[#EFE4DD]"
+                className="grid grid-cols-2 border-b border-[#EFE4DD] mb-6"
               >
                 <button
                   type="button"
@@ -373,36 +304,7 @@ function AuthShellInner({
                 </button>
               </div>
 
-              {/* Social OAuth Button */}
-              <div className="mt-6">
-                <div className="relative w-full">
-                  <button
-                    type="button"
-                    disabled={isSubmitting}
-                    onClick={handleGoogleContinue}
-                    className="w-full border border-[#E5D8D0] hover:bg-[#FAF6F2] rounded-xl py-2.5 px-4 font-medium text-sm text-[#231915] flex items-center justify-center gap-2.5 transition-colors disabled:opacity-60"
-                  >
-                    <GoogleIcon />
-                    Continue with Google
-                  </button>
-                  {GOOGLE_CLIENT_ID && gsiReady && (
-                    <div
-                      ref={googleButtonHostRef}
-                      aria-hidden="true"
-                      className="absolute inset-0 opacity-0 overflow-hidden flex items-center justify-center cursor-pointer"
-                    />
-                  )}
-                </div>
-
-                <div className="relative my-5 flex items-center justify-center">
-                  <div className="absolute inset-x-0 top-1/2 border-t border-[#EFE4DD]" />
-                  <span className="relative bg-white px-3 text-xs font-medium text-[#8A7B74]">
-                    {mode === "login" ? "or sign in with email" : "or sign up with email"}
-                  </span>
-                </div>
-              </div>
-
-              {/* Form Body */}
+              {/* Validation / Server Error Banner */}
               {authError && (
                 <div className="mb-4 rounded-xl bg-[#F7E3DC] border border-[#E4C7B9] px-4 py-2.5 text-xs sm:text-sm font-bold text-[#9E472A]">
                   {authError}
@@ -483,7 +385,7 @@ function AuthShellInner({
 
                   {forgotNotice && (
                     <p className="text-xs text-[#4D5E46] bg-[#DCE3D6]/60 border border-[#DCE3D6] rounded-lg px-3 py-2">
-                      If an account exists for that email, a password reset link is on its way.
+                      Please reach out to studio support via Live Coaching or email admin@mimsy.crafts.com for password recovery help.
                     </p>
                   )}
 
@@ -513,8 +415,8 @@ function AuthShellInner({
                     </Link>
                   </p>
                 </form>
-              ) : (
-                <form onSubmit={handleSignupSubmit} className="space-y-4">
+              ) : signupStep === "details" ? (
+                <form onSubmit={handleSendOtpSubmit} className="space-y-4">
                   <div>
                     <label
                       htmlFor="signup-name"
@@ -528,7 +430,7 @@ function AuthShellInner({
                       required
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      placeholder="e.g., Haseeb Basit"
+                      placeholder="e.g., Ayesha Khan"
                       className="w-full bg-[#FAF6F2]/50 border border-[#E5D8D0] focus:border-[#C86442] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C86442]/15 rounded-xl px-4 py-2.5 text-sm text-[#231915] placeholder:text-[#8A7B74] transition-colors"
                     />
                   </div>
@@ -546,7 +448,7 @@ function AuthShellInner({
                       required
                       value={signupEmail}
                       onChange={(e) => setSignupEmail(e.target.value)}
-                      placeholder="e.g., haseeb@example.com"
+                      placeholder="e.g., ayesha@example.com"
                       className="w-full bg-[#FAF6F2]/50 border border-[#E5D8D0] focus:border-[#C86442] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C86442]/15 rounded-xl px-4 py-2.5 text-sm text-[#231915] placeholder:text-[#8A7B74] transition-colors"
                     />
                   </div>
@@ -596,8 +498,16 @@ function AuthShellInner({
                     >
                       {(
                         [
-                          { id: "Beginner", subtitle: "Start with Basics" },
-                          { id: "Advanced", subtitle: "Garments & Amigurumi" },
+                          {
+                            id: "Beginner",
+                            label: "Absolute Beginner",
+                            subtitle: "Start with Basics",
+                          },
+                          {
+                            id: "Advanced",
+                            label: "Intermediate",
+                            subtitle: "Garments & Amigurumi",
+                          },
                         ] as const
                       ).map((option) => {
                         const isSelected = skillLevel === option.id;
@@ -620,7 +530,7 @@ function AuthShellInner({
                             />
                             <div className="leading-tight">
                               <span className="block text-sm font-bold text-[#231915]">
-                                {option.id}
+                                {option.label}
                               </span>
                               <span className="block text-xs text-[#5E504A] mt-0.5">
                                 {option.subtitle}
@@ -649,10 +559,8 @@ function AuthShellInner({
                     className="w-full bg-[#C86442] hover:bg-[#B25333] disabled:opacity-60 text-white py-3 rounded-xl font-semibold text-sm sm:text-base shadow-sm transition-colors"
                   >
                     {isSubmitting
-                      ? "Creating Account..."
-                      : isCheckoutRedirect
-                        ? "Create Account & Continue to Checkout"
-                        : "Create My Account & Get Started"}
+                      ? "Sending Verification Code..."
+                      : "Send Verification Code →"}
                   </button>
 
                   <p className="text-center text-sm text-[#5E504A] pt-1">
@@ -668,6 +576,88 @@ function AuthShellInner({
                       Sign In
                     </Link>
                   </p>
+                </form>
+              ) : (
+                <form
+                  onSubmit={handleVerifyOtpSubmit}
+                  className="space-y-5 animate-fade-up"
+                >
+                  <div className="bg-[#FAF6F2] border border-[#EBD7CC] rounded-xl p-4 flex items-start gap-3">
+                    <div className="w-10 h-10 rounded-full bg-[#F4E7E0] text-[#C86442] flex items-center justify-center shrink-0">
+                      <MailCheck className="w-5 h-5" aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-medium text-[#231915] leading-relaxed">
+                        We sent a 6-digit verification code to{" "}
+                        <strong className="font-bold text-[#231915] break-all">
+                          {signupEmail}
+                        </strong>
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAuthError("");
+                          setOtpCode("");
+                          setSignupStep("details");
+                        }}
+                        className="mt-1 text-xs font-bold text-[#C86442] hover:text-[#B25333] hover:underline underline-offset-2"
+                      >
+                        Change email
+                      </button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="signup-otp"
+                      className="block text-xs font-bold uppercase tracking-wider text-[#5E504A] mb-2 text-center"
+                    >
+                      Enter 6-Digit Verification Code
+                    </label>
+                    <input
+                      ref={otpInputRef}
+                      id="signup-otp"
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      maxLength={6}
+                      required
+                      value={otpCode}
+                      onChange={(e) =>
+                        setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))
+                      }
+                      placeholder="••••••"
+                      className="w-full bg-[#FAF6F2] border-2 border-[#E5D8D0] focus:border-[#C86442] focus:bg-white focus:outline-none rounded-xl px-4 py-3.5 text-center font-mono text-2xl sm:text-3xl font-bold tracking-[0.45em] text-[#231915] placeholder:text-[#C8B8B0] transition-colors"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={isSubmitting || otpCode.length !== 6}
+                    className="w-full bg-[#C86442] hover:bg-[#B25333] disabled:opacity-60 text-white py-3 rounded-xl font-semibold text-sm sm:text-base shadow-sm transition-colors"
+                  >
+                    {isSubmitting
+                      ? "Verifying & Creating Account..."
+                      : "Verify & Create Account"}
+                  </button>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-[#5E504A] pt-1">
+                    <span>Didn&apos;t receive the email? Check spam or resend:</span>
+                    {resendSeconds > 0 ? (
+                      <span className="font-semibold text-[#8A7B74] tabular-nums">
+                        Resend code in {resendSeconds}s
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={isSubmitting}
+                        onClick={handleResendOtp}
+                        className="font-bold text-[#C86442] hover:text-[#B25333] hover:underline underline-offset-2 disabled:opacity-50"
+                      >
+                        Resend Code
+                      </button>
+                    )}
+                  </div>
                 </form>
               )}
             </div>

@@ -139,11 +139,15 @@ export async function loginUser(input: {
   password: string;
 }): Promise<AuthApiResult> {
   try {
-    const response = await fetchWithTimeout(`${API_BASE_URL}/auth/login`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(input),
-    });
+    const response = await fetchWithTimeout(
+      `${API_BASE_URL}/auth/login`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(input),
+      },
+      15000
+    );
 
     const data = await response.json();
     if (!response.ok) {
@@ -167,10 +171,6 @@ export async function loginUser(input: {
   }
 }
 
-/**
- * Registers a new student against POST /api/auth/register.
- * Falls back gracefully to local demo mode when the backend server is offline.
- */
 export async function registerUser(input: {
   name: string;
   email: string;
@@ -178,16 +178,20 @@ export async function registerUser(input: {
   skillLevel: SkillLevelChoice;
 }): Promise<AuthApiResult> {
   try {
-    const response = await fetchWithTimeout(`${API_BASE_URL}/auth/register`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        name: input.name,
-        email: input.email,
-        password: input.password,
-        skillLevel: input.skillLevel,
-      }),
-    });
+    const response = await fetchWithTimeout(
+      `${API_BASE_URL}/auth/register`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: input.name,
+          email: input.email,
+          password: input.password,
+          skillLevel: input.skillLevel,
+        }),
+      },
+      15000
+    );
 
     const data = await response.json();
     if (!response.ok) {
@@ -211,14 +215,54 @@ export async function registerUser(input: {
   }
 }
 
-export async function googleLoginUser(idToken: string): Promise<AuthApiResult> {
+export async function sendSignupOtpApi(input: {
+  name: string;
+  email: string;
+  password: string;
+  skillLevel: SkillLevelChoice;
+}): Promise<{ ok: boolean; message?: string; error?: string }> {
   try {
     const response = await fetchWithTimeout(
-      `${API_BASE_URL}/auth/google`,
+      `${API_BASE_URL}/auth/signup/send-otp`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ idToken }),
+        body: JSON.stringify(input),
+      },
+      20000
+    );
+
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      return {
+        ok: false,
+        error: data?.message || "Could not send verification code.",
+      };
+    }
+
+    return {
+      ok: true,
+      message: data?.message || "Verification code sent to your email",
+    };
+  } catch {
+    return {
+      ok: false,
+      error: "Unable to connect to MIMSY server to send verification email.",
+    };
+  }
+}
+
+export async function verifySignupOtpApi(input: {
+  email: string;
+  otp: string;
+}): Promise<AuthApiResult> {
+  try {
+    const response = await fetchWithTimeout(
+      `${API_BASE_URL}/auth/signup/verify-otp`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(input),
       },
       15000
     );
@@ -228,7 +272,7 @@ export async function googleLoginUser(idToken: string): Promise<AuthApiResult> {
       return {
         source: "api",
         error:
-          data?.message || "Google sign-in could not be verified. Please try again.",
+          data?.message || "Invalid or expired 6-digit verification code.",
       };
     }
 
@@ -244,7 +288,7 @@ export async function googleLoginUser(idToken: string): Promise<AuthApiResult> {
   } catch {
     return {
       source: "fallback",
-      error: "Could not connect to authentication server for Google Sign-In.",
+      error: "Could not verify email code right now. Please try again.",
     };
   }
 }
