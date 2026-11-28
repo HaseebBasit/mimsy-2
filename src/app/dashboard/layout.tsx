@@ -58,7 +58,7 @@ export default function DashboardLayout({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, isHydrated, logout, login } = useAuth();
+  const { user, isHydrated, logout } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
   const [portalSearch, setPortalSearch] = useState("");
@@ -108,20 +108,12 @@ export default function DashboardLayout({
             >
               Sign In to Account
             </Link>
-            <button
-              type="button"
-              onClick={() =>
-                void login(
-                  "haseeb@mimsy.crafts",
-                  "demo-password",
-                  "Haseeb Basit",
-                  "Beginner"
-                )
-              }
+            <Link
+              href="/signup?redirect=/dashboard"
               className="w-full inline-flex items-center justify-center rounded-xl border border-[#D9C5B9] bg-[#FAF6F2] hover:border-[#C86442] text-[#231915] font-bold text-sm px-6 py-3 transition-colors"
             >
-              Quick Demo Sign In
-            </button>
+              Create Free Account
+            </Link>
             <Link
               href="/"
               className="mt-1 text-xs font-bold text-[#C86442] hover:underline"
@@ -162,7 +154,7 @@ export default function DashboardLayout({
               Student • Level: {user.skillLevel}
             </p>
             <p className="text-[11px] font-bold text-[#C86442]">
-              Active Days: {user.activeDays ?? 12}
+              Active Days: {user.activeDays ?? 1}
             </p>
           </div>
         </div>
@@ -227,7 +219,7 @@ export default function DashboardLayout({
   );
 
   return (
-    <div className="min-h-screen flex bg-[#FAF6F2] text-[#231915]">
+    <div className="min-h-screen flex bg-[#FAF6F2] text-[#231915] overflow-x-hidden">
       {/* Desktop Persistent Left Sidebar */}
       <aside
         aria-label="Desktop Student Sidebar"
@@ -235,6 +227,27 @@ export default function DashboardLayout({
       >
         {sidebarContent}
       </aside>
+
+      {/* Mobile Slide-Over Sidebar Drawer */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden flex">
+          <div
+            className="fixed inset-0 bg-[#231915]/45 backdrop-blur-[1px]"
+            onClick={() => setMobileMenuOpen(false)}
+          />
+          <aside className="relative z-10 w-72 max-w-[85vw] bg-[#F4E7E0] border-r border-[#EBD7CC] flex flex-col justify-between p-5 h-full overflow-y-auto shadow-2xl">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(false)}
+              aria-label="Close portal menu"
+              className="absolute top-4 right-4 p-1.5 rounded-full text-[#5E504A] hover:bg-white/70"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            {sidebarContent}
+          </aside>
+        </div>
+      )}
 
       {/* Main Workspace Area */}
       <div className="flex-1 flex flex-col min-w-0">
@@ -245,16 +258,12 @@ export default function DashboardLayout({
             <div className="flex items-center gap-3 lg:hidden">
               <button
                 type="button"
-                onClick={() => setMobileMenuOpen((prev) => !prev)}
-                aria-label={mobileMenuOpen ? "Close portal menu" : "Open portal menu"}
+                onClick={() => setMobileMenuOpen(true)}
+                aria-label="Open portal menu"
                 aria-expanded={mobileMenuOpen}
                 className="p-2 rounded-xl border border-[#E5D8D0] bg-white text-[#231915] hover:border-[#C86442]"
               >
-                {mobileMenuOpen ? (
-                  <X className="w-5 h-5" />
-                ) : (
-                  <Menu className="w-5 h-5" />
-                )}
+                <Menu className="w-5 h-5" />
               </button>
               <span className="font-serif font-bold text-lg text-[#C86442]">
                 MIMSY
@@ -297,35 +306,18 @@ export default function DashboardLayout({
                 className="relative p-2 rounded-xl border border-[#E5D8D0] bg-white text-[#231915] hover:border-[#C86442] transition-colors"
               >
                 <Bell className="w-4 h-4" aria-hidden="true" />
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#C86442]" />
               </button>
 
               {bellOpen && (
-                <div className="absolute right-0 top-12 w-72 bg-white border border-[#EFE4DD] rounded-2xl p-4 shadow-xl z-50 text-xs space-y-2.5 animate-modal-pop">
-                  <p className="font-bold text-[#231915]">Recent Updates</p>
-                  <div className="bg-[#FAF6F2] rounded-xl p-2.5 text-[#5E504A]">
-                    <span className="font-bold text-[#231915] block">
-                      Upcoming 1-on-1 Session
-                    </span>
-                    Thursday, Dec 17 • 2:30 PM (GMT+8) with Mimsy
-                  </div>
-                  <div className="bg-[#FAF6F2] rounded-xl p-2.5 text-[#5E504A]">
-                    <span className="font-bold text-[#231915] block">
-                      New Free Stitch Guide
-                    </span>
-                    Invisible Decrease notes added to Resource Library.
-                  </div>
+                <div className="absolute right-0 top-12 w-72 bg-white border border-[#EFE4DD] rounded-2xl p-4 shadow-xl z-50 text-xs space-y-2 animate-modal-pop">
+                  <p className="font-bold text-[#231915]">Studio Notifications</p>
+                  <p className="text-[#5E504A]">
+                    Your verified pattern unlocks, course updates, and live 1-on-1 call links appear here automatically.
+                  </p>
                 </div>
               )}
             </div>
           </div>
-
-          {/* Mobile Drawer */}
-          {mobileMenuOpen && (
-            <div className="lg:hidden mt-3 bg-[#F4E7E0] border border-[#EBD7CC] rounded-2xl p-5 space-y-5 animate-fade-up">
-              {sidebarContent}
-            </div>
-          )}
         </header>
 
         {/* Main Portal Content */}

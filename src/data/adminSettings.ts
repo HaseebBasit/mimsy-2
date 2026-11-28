@@ -24,6 +24,13 @@ export interface ReceivingAccountsConfig {
   stripe: ReceivingStripeConfig;
 }
 
+export interface LmsTutorialVideoConfig {
+  title: string;
+  youtubeId: string;
+  youtubeUrl: string;
+  description: string;
+}
+
 export interface AdminStudioSettings {
   instructorName: string;
   contactEmail: string;
@@ -31,6 +38,7 @@ export interface AdminStudioSettings {
   usdToPkrRate: number;
   receivingAccounts: ReceivingAccountsConfig;
   paymentInstructionsNote: string;
+  lmsTutorialVideo?: LmsTutorialVideoConfig;
   adminAccessKey?: string;
 }
 
@@ -38,6 +46,7 @@ export interface PublicReceivingAccountsData {
   receivingAccounts: ReceivingAccountsConfig;
   usdToPkrRate: number;
   paymentInstructionsNote: string;
+  lmsTutorialVideo?: LmsTutorialVideoConfig | null;
 }
 
 export const FALLBACK_RECEIVING_ACCOUNTS: PublicReceivingAccountsData = {

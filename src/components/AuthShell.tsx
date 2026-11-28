@@ -1,7 +1,8 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Script from "next/script";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Check, Eye, EyeOff, Lock } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
@@ -9,6 +10,37 @@ import { Footer } from "@/components/Footer";
 import { MimsyMark } from "@/components/MimsyLogo";
 import { MediaPlaceholder } from "@/components/MediaPlaceholder";
 import { SkillLevelChoice, useAuth } from "@/context/AuthContext";
+
+declare global {
+  interface Window {
+    google?: {
+      accounts?: {
+        id?: {
+          initialize: (config: {
+            client_id: string;
+            callback: (response: { credential?: string }) => void;
+            ux_mode?: "popup" | "redirect";
+            context?: "signin" | "signup" | "use";
+          }) => void;
+          renderButton: (
+            parent: HTMLElement,
+            options: {
+              theme?: "outline" | "filled_blue" | "filled_black";
+              size?: "large" | "medium" | "small";
+              width?: number;
+              text?: "signin_with" | "signup_with" | "continue_with";
+              shape?: "rectangular" | "pill";
+            }
+          ) => void;
+          prompt: () => void;
+        };
+      };
+    };
+  }
+}
+
+const GOOGLE_CLIENT_ID =
+  process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim() || "";
 
 type AuthMode = "login" | "signup";
 
@@ -48,7 +80,9 @@ function AuthShellInner({
 }: AuthShellProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { login, signup } = useAuth();
+  const { login, signup, googleLogin } = useAuth();
+  const googleButtonHostRef = useRef<HTMLDivElement | null>(null);
+  const [gsiReady, setGsiReady] = useState(false);
 
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [showPassword, setShowPassword] = useState(false);
@@ -135,32 +169,103 @@ function AuthShellInner({
     }
   };
 
-  const handleGoogleContinue = async () => {
-    setAuthError("");
-    setIsSubmitting(true);
-    try {
-      if (mode === "signup") {
-        await signup(
-          fullName || "Haseeb Basit",
-          signupEmail || "haseeb@mimsy.crafts",
-          signupPassword || "google-oauth-demo",
-          skillLevel
-        );
-      } else {
-        await login(
-          loginEmail || "haseeb@mimsy.crafts",
-          loginPassword || "google-oauth-demo",
-          "Haseeb Basit"
-        );
+  const handleGoogleCredential = useCallback(
+    async (response: { credential?: string }) => {
+      const idToken = response?.credential;
+      if (!idToken) {
+        setAuthError("Google Sign-In did not return a valid credential.");
+        return;
       }
-      router.push(buildPostAuthDestination());
-    } finally {
-      setIsSubmitting(false);
+
+      setAuthError("");
+      setIsSubmitting(true);
+      try {
+        const res = await googleLogin(idToken);
+        if (!res.ok) {
+          setAuthError(res.error || "Could not verify Google account.");
+          return;
+        }
+        router.push(buildPostAuthDestination());
+      } finally {
+        setIsSubmitting(false);
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [googleLogin, router]
+  );
+
+  const initGoogleIdentity = useCallback(() => {
+    if (
+      !GOOGLE_CLIENT_ID ||
+      typeof window === "undefined" ||
+      !window.google?.accounts?.id
+    ) {
+      return;
+    }
+
+    window.google.accounts.id.initialize({
+      client_id: GOOGLE_CLIENT_ID,
+      callback: (resp) => {
+        void handleGoogleCredential(resp);
+      },
+      ux_mode: "popup",
+      context: mode === "signup" ? "signup" : "signin",
+    });
+
+    if (googleButtonHostRef.current) {
+      googleButtonHostRef.current.innerHTML = "";
+      window.google.accounts.id.renderButton(googleButtonHostRef.current, {
+        theme: "outline",
+        size: "large",
+        width: 400,
+        text: "continue_with",
+        shape: "rectangular",
+      });
+    }
+    setGsiReady(true);
+  }, [handleGoogleCredential, mode]);
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.google?.accounts?.id) {
+      initGoogleIdentity();
+    }
+  }, [initGoogleIdentity]);
+
+  const handleGoogleContinue = () => {
+    setAuthError("");
+    if (!GOOGLE_CLIENT_ID) {
+      setAuthError(
+        "Google Sign-In is not configured yet (set NEXT_PUBLIC_GOOGLE_CLIENT_ID). Please sign in using your email and password."
+      );
+      return;
+    }
+
+    const gsiButton = googleButtonHostRef.current?.querySelector(
+      '[role="button"], button'
+    ) as HTMLElement | null;
+    if (gsiButton) {
+      gsiButton.click();
+      return;
+    }
+
+    if (window.google?.accounts?.id) {
+      window.google.accounts.id.prompt();
+    } else {
+      setAuthError(
+        "Google Sign-In is still loading. Please try again in a moment."
+      );
     }
   };
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF6F2] text-[#231915]">
+      {GOOGLE_CLIENT_ID && (
+        <Script
+          src="https://accounts.google.com/gsi/client"
+          strategy="afterInteractive"
+          onLoad={initGoogleIdentity}
+        />
+      )}
       <Navbar />
 
       <main className="flex-1 px-4 sm:px-6 lg:px-8">
@@ -270,14 +375,24 @@ function AuthShellInner({
 
               {/* Social OAuth Button */}
               <div className="mt-6">
-                <button
-                  type="button"
-                  onClick={handleGoogleContinue}
-                  className="w-full border border-[#E5D8D0] hover:bg-[#FAF6F2] rounded-xl py-2.5 px-4 font-medium text-sm text-[#231915] flex items-center justify-center gap-2.5 transition-colors"
-                >
-                  <GoogleIcon />
-                  Continue with Google
-                </button>
+                <div className="relative w-full">
+                  <button
+                    type="button"
+                    disabled={isSubmitting}
+                    onClick={handleGoogleContinue}
+                    className="w-full border border-[#E5D8D0] hover:bg-[#FAF6F2] rounded-xl py-2.5 px-4 font-medium text-sm text-[#231915] flex items-center justify-center gap-2.5 transition-colors disabled:opacity-60"
+                  >
+                    <GoogleIcon />
+                    Continue with Google
+                  </button>
+                  {GOOGLE_CLIENT_ID && gsiReady && (
+                    <div
+                      ref={googleButtonHostRef}
+                      aria-hidden="true"
+                      className="absolute inset-0 opacity-0 overflow-hidden flex items-center justify-center cursor-pointer"
+                    />
+                  )}
+                </div>
 
                 <div className="relative my-5 flex items-center justify-center">
                   <div className="absolute inset-x-0 top-1/2 border-t border-[#EFE4DD]" />

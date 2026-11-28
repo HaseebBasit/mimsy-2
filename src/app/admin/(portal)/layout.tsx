@@ -20,7 +20,6 @@ import {
 } from "lucide-react";
 import { MediaPlaceholder } from "@/components/MediaPlaceholder";
 import { MimsyMark } from "@/components/MimsyLogo";
-import { FALLBACK_ADMIN_OVERVIEW } from "@/data/adminDashboard";
 import {
   type AdminProfile,
   fetchAdminMeApi,
@@ -81,9 +80,7 @@ export default function AdminPortalGuardLayout({
 
   const [authorized, setAuthorized] = useState(false);
   const [admin, setAdmin] = useState<AdminProfile | null>(null);
-  const [pendingCount, setPendingCount] = useState<number>(
-    FALLBACK_ADMIN_OVERVIEW.pendingReceiptsCount
-  );
+  const [pendingCount, setPendingCount] = useState<number>(0);
   const [chinaTimeLabel, setChinaTimeLabel] = useState<string>("CST GMT+8");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchInput, setSearchInput] = useState("");
@@ -237,7 +234,7 @@ export default function AdminPortalGuardLayout({
   );
 
   return (
-    <div className="min-h-screen flex bg-[#FAF6F2] text-[#231915]">
+    <div className="min-h-screen flex bg-[#FAF6F2] text-[#231915] overflow-x-hidden">
       {/* Desktop Left Sidebar */}
       <aside className="w-64 shrink-0 bg-[#F4E7E0]/90 border-r border-[#EBD7CC] hidden lg:flex flex-col justify-between p-5">
         {sidebarContent}
@@ -250,7 +247,7 @@ export default function AdminPortalGuardLayout({
             className="fixed inset-0 bg-[#231915]/40"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <aside className="relative z-10 w-72 max-w-[85vw] bg-[#F4E7E0] border-r border-[#EBD7CC] flex flex-col justify-between p-5 h-full">
+          <aside className="relative z-10 w-72 max-w-[85vw] bg-[#F4E7E0] border-r border-[#EBD7CC] flex flex-col justify-between p-5 h-full overflow-y-auto shadow-2xl">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(false)}

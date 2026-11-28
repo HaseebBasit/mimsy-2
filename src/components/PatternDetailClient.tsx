@@ -38,6 +38,21 @@ export function PatternDetailClient({ pattern }: PatternDetailClientProps) {
 
   const handlePrimaryAction = () => {
     if (activePriceUsd === 0 || pattern.isFree) {
+      const rawPdfUrl = String(pattern.freePdfUrl || "").trim();
+      if (
+        rawPdfUrl &&
+        (rawPdfUrl.startsWith("https://") ||
+          rawPdfUrl.startsWith("http://") ||
+          rawPdfUrl.startsWith("/uploads/"))
+      ) {
+        const apiOrigin = (
+          process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"
+        ).replace(/\/api\/?$/, "");
+        const resolvedUrl = rawPdfUrl.startsWith("/")
+          ? `${apiOrigin}${rawPdfUrl}`
+          : rawPdfUrl;
+        window.open(resolvedUrl, "_blank", "noopener,noreferrer");
+      }
       setFreeDownloaded(true);
       return;
     }

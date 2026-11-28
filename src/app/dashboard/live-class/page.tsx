@@ -25,7 +25,6 @@ import { MediaPlaceholder } from "@/components/MediaPlaceholder";
 import { useAuth } from "@/context/AuthContext";
 import {
   FALLBACK_LIVE_AVAILABILITY,
-  FALLBACK_LIVE_SESSIONS,
   LIVE_PATTERN_MATERIALS,
   type LiveAvailabilityResponse,
   type LiveSessionRecord,
@@ -38,22 +37,7 @@ import {
   verifyLiveBookingApi,
 } from "@/lib/api";
 
-const LOCAL_LIVE_SESSIONS_KEY = "mimsy_live_sessions_v1";
-
-function loadStoredLiveSessions(): LiveSessionRecord[] {
-  if (typeof window === "undefined") return FALLBACK_LIVE_SESSIONS;
-  try {
-    const raw = window.localStorage.getItem(LOCAL_LIVE_SESSIONS_KEY);
-    if (!raw) return FALLBACK_LIVE_SESSIONS;
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed) && parsed.length > 0) {
-      return parsed;
-    }
-  } catch {
-    // Ignore malformed local data
-  }
-  return FALLBACK_LIVE_SESSIONS;
-}
+const LOCAL_LIVE_SESSIONS_KEY = "mimsy_live_sessions_v2";
 
 function saveStoredLiveSessions(sessions: LiveSessionRecord[]) {
   if (typeof window === "undefined") return;
@@ -72,9 +56,7 @@ export default function DashboardLiveClassesPage() {
   const [availability, setAvailability] = useState<LiveAvailabilityResponse>(
     FALLBACK_LIVE_AVAILABILITY
   );
-  const [sessions, setSessions] = useState<LiveSessionRecord[]>(
-    FALLBACK_LIVE_SESSIONS
-  );
+  const [sessions, setSessions] = useState<LiveSessionRecord[]>([]);
   const [showBookModal, setShowBookModal] = useState(false);
   const [isSubmittingBooking, setIsSubmittingBooking] = useState(false);
   const [verifyingId, setVerifyingId] = useState<string | null>(null);
@@ -98,8 +80,6 @@ export default function DashboardLiveClassesPage() {
 
   useEffect(() => {
     let active = true;
-    const cached = loadStoredLiveSessions();
-    setSessions(cached);
 
     fetchLiveAvailability().then((res) => {
       if (!active) return;
@@ -110,7 +90,7 @@ export default function DashboardLiveClassesPage() {
 
     fetchMyLiveSessions().then((res) => {
       if (!active) return;
-      if (res.source === "api" && res.allSessions.length > 0) {
+      if (res.source === "api") {
         setSessions(res.allSessions);
         saveStoredLiveSessions(res.allSessions);
       }

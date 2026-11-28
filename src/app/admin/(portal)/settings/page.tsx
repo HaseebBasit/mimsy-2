@@ -11,17 +11,22 @@ import {
   RefreshCw,
   ShieldCheck,
   Smartphone,
+  UploadCloud,
+  Video,
   X,
 } from "lucide-react";
 import { MediaPlaceholder } from "@/components/MediaPlaceholder";
+import { extractYoutubeIdClient } from "@/data/adminCatalog";
 import {
   type AdminStudioSettings,
   FALLBACK_ADMIN_STUDIO_SETTINGS,
+  type LmsTutorialVideoConfig,
 } from "@/data/adminSettings";
 import {
   fetchAdminStudioSettingsApi,
   updateAdminGeneralSettingsApi,
   updateAdminSecuritySettingsApi,
+  uploadAdminVideoApi,
 } from "@/lib/api";
 
 const TIMEZONE_LOCATIONS = [
@@ -46,6 +51,15 @@ export default function AdminStudioSettingsPage() {
   const [isSavingPayments, setIsSavingPayments] = useState(false);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [isSavingSecurity, setIsSavingSecurity] = useState(false);
+  const [isUploadingTutorialVideo, setIsUploadingTutorialVideo] = useState(false);
+  const [isSavingTutorialVideo, setIsSavingTutorialVideo] = useState(false);
+  const [tutorialVideo, setTutorialVideo] = useState<LmsTutorialVideoConfig>({
+    title: "How to Use MIMSY Crochet Portal",
+    youtubeId: "",
+    youtubeUrl: "",
+    description:
+      "Watch this studio walkthrough to learn how to browse patterns, track stitch rows, unlock courses, and book live 1-on-1 coaching calls.",
+  });
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   useEffect(() => {
@@ -54,6 +68,9 @@ export default function AdminStudioSettingsPage() {
       if (!active) return;
       if (res.source === "api") {
         setSettings(res.settings);
+        if (res.settings.lmsTutorialVideo) {
+          setTutorialVideo(res.settings.lmsTutorialVideo);
+        }
       }
     });
     return () => {
@@ -137,6 +154,69 @@ export default function AdminStudioSettingsPage() {
     setCurrentPassword("");
     setNewPassword("");
     showToast(res.message || "Updated admin security credentials!");
+  };
+
+  const handleTutorialVideoUrlChange = (url: string) => {
+    const extracted = extractYoutubeIdClient(url);
+    setTutorialVideo((prev) => ({
+      ...prev,
+      youtubeUrl: url,
+      youtubeId: extracted,
+    }));
+  };
+
+  const handleUploadTutorialMp4 = async (file: File) => {
+    const isVideo =
+      file.type.startsWith("video/") ||
+      /\.(mp4|mov|m4v|webm|mkv)$/i.test(file.name);
+    if (!isVideo) {
+      showToast("Please select a valid video file (.mp4, .mov, .webm).");
+      return;
+    }
+
+    setIsUploadingTutorialVideo(true);
+    const res = await uploadAdminVideoApi({
+      file,
+      title: tutorialVideo.title.trim() || "How to Use MIMSY Crochet Portal",
+    });
+    setIsUploadingTutorialVideo(false);
+
+    if (!res.ok || !res.youtubeId) {
+      showToast(res.error || "Could not upload LMS tutorial video.");
+      return;
+    }
+
+    setTutorialVideo((prev) => ({
+      ...prev,
+      youtubeId: res.youtubeId || "",
+      youtubeUrl: res.youtubeUrl || `https://www.youtube.com/watch?v=${res.youtubeId}`,
+    }));
+    showToast("Uploaded LMS tutorial video to YouTube as Unlisted — click Save LMS Tutorial Video!");
+  };
+
+  const handleSaveTutorialVideo = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSavingTutorialVideo(true);
+    const parsedId = extractYoutubeIdClient(
+      tutorialVideo.youtubeUrl || tutorialVideo.youtubeId
+    );
+    const payload: LmsTutorialVideoConfig = {
+      ...tutorialVideo,
+      youtubeId: parsedId,
+    };
+    const res = await updateAdminGeneralSettingsApi({
+      lmsTutorialVideo: payload,
+    });
+    setIsSavingTutorialVideo(false);
+
+    if (!res.ok) {
+      showToast(res.message || "Could not save LMS tutorial video.");
+      return;
+    }
+    if (res.settings?.lmsTutorialVideo) {
+      setTutorialVideo(res.settings.lmsTutorialVideo);
+    }
+    showToast("Saved LMS Platform Tutorial Video for Student Dashboard & Tutorials!");
   };
 
   const previewPKR = Math.round(10 * (Number(settings.usdToPkrRate) || 278));
@@ -789,6 +869,136 @@ export default function AdminStudioSettingsPage() {
           </form>
         </div>
       </div>
+
+      {/* LMS Platform Tutorial Video Configuration Card */}
+      <form
+        onSubmit={handleSaveTutorialVideo}
+        className="bg-white border border-[#EFE4DD] rounded-2xl p-6 shadow-xs space-y-5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-serif text-xl font-bold text-[#231915]">
+              LMS Platform Tutorial Video (Admin Walkthrough)
+            </h2>
+            <p className="text-xs sm:text-sm text-[#5E504A] mt-0.5">
+              Displayed inside Student Dashboard and the public Tutorials page to
+              help students navigate MIMSY.
+            </p>
+          </div>
+          {tutorialVideo.youtubeId && (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DCE3D6] px-3 py-1 text-xs font-semibold text-[#4D5E46]">
+              <Video className="w-3.5 h-3.5" />✓ Active Unlisted Walkthrough
+            </span>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div className="lg:col-span-7 space-y-4">
+            <div>
+              <label
+                htmlFor="lms-tutorial-title"
+                className="block text-xs font-semibold uppercase tracking-wide text-[#5E504A] mb-1.5"
+              >
+                Walkthrough Video Title
+              </label>
+              <input
+                id="lms-tutorial-title"
+                type="text"
+                value={tutorialVideo.title}
+                onChange={(e) =>
+                  setTutorialVideo((prev) => ({
+                    ...prev,
+                    title: e.target.value,
+                  }))
+                }
+                placeholder="How to Use MIMSY Crochet Portal"
+                className="w-full rounded-xl border border-[#E5D8D0] bg-white px-3.5 py-2.5 text-sm text-[#231915] focus:border-[#C86442] focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="lms-tutorial-url"
+                className="block text-xs font-semibold uppercase tracking-wide text-[#5E504A] mb-1.5"
+              >
+                YouTube URL or Video ID
+              </label>
+              <input
+                id="lms-tutorial-url"
+                type="text"
+                value={tutorialVideo.youtubeUrl}
+                onChange={(e) => handleTutorialVideoUrlChange(e.target.value)}
+                placeholder="https://youtube.com/watch?v=..."
+                className="w-full rounded-xl border border-[#E5D8D0] bg-white px-3.5 py-2.5 text-sm text-[#231915] focus:border-[#C86442] focus:outline-none"
+              />
+              <label className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#C86442] hover:underline cursor-pointer">
+                <UploadCloud className="w-3.5 h-3.5" />
+                <span>
+                  {isUploadingTutorialVideo
+                    ? "Uploading .mp4 to YouTube as Unlisted..."
+                    : "Or upload .mp4 directly as Unlisted YouTube Video"}
+                </span>
+                <input
+                  type="file"
+                  accept="video/mp4,video/quicktime,video/webm,video/*"
+                  disabled={isUploadingTutorialVideo}
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) void handleUploadTutorialMp4(file);
+                    e.target.value = "";
+                  }}
+                  className="sr-only"
+                />
+              </label>
+            </div>
+
+            <div>
+              <label
+                htmlFor="lms-tutorial-description"
+                className="block text-xs font-semibold uppercase tracking-wide text-[#5E504A] mb-1.5"
+              >
+                Short Description
+              </label>
+              <textarea
+                id="lms-tutorial-description"
+                rows={2}
+                value={tutorialVideo.description}
+                onChange={(e) =>
+                  setTutorialVideo((prev) => ({
+                    ...prev,
+                    description: e.target.value,
+                  }))
+                }
+                className="w-full rounded-xl border border-[#E5D8D0] bg-[#FAF6F2] p-3 text-sm text-[#231915] focus:border-[#C86442] focus:outline-none"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={isSavingTutorialVideo}
+              className="rounded-xl bg-[#C86442] hover:bg-[#B25333] disabled:opacity-60 text-white px-6 py-2.5 text-sm font-semibold shadow-xs transition-colors"
+            >
+              {isSavingTutorialVideo
+                ? "Saving Walkthrough..."
+                : "Save LMS Tutorial Video"}
+            </button>
+          </div>
+
+          <div className="lg:col-span-5">
+            <div className="bg-[#FAF6F2] border border-[#EFE4DD] rounded-2xl p-3">
+              <MediaPlaceholder
+                type="video"
+                youtubeId={tutorialVideo.youtubeId || undefined}
+                aspectClassName="aspect-video"
+                showPlayButton
+                playButtonVariant="terracotta"
+                label="LMS Platform Tutorial Preview (16:9)"
+                className="rounded-xl"
+              />
+            </div>
+          </div>
+        </div>
+      </form>
 
       {/* Toast Feedback */}
       {toastMessage && (

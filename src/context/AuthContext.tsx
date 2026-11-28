@@ -11,6 +11,8 @@ import { useRouter } from "next/navigation";
 import {
   approveOrderApi,
   fetchDashboardOverview,
+  getStoredToken,
+  googleLoginUser,
   loginUser,
   registerUser,
   setStoredToken,
@@ -18,6 +20,7 @@ import {
   toggleLectureProgress,
   updateUserProfileApi,
 } from "@/lib/api";
+import type { LmsTutorialVideoConfig } from "@/data/adminSettings";
 
 export type SkillLevelChoice = "Beginner" | "Advanced";
 
@@ -102,18 +105,15 @@ interface AuthContextValue {
   user: UserProfile | null;
   isHydrated: boolean;
   apiSource: "api" | "fallback";
-  demoPreview: boolean;
-  setDemoPreview: (next: boolean) => void;
   unlockedPatterns: PurchasedPattern[];
   unlockedCourses: PurchasedCourse[];
   liveBookings: LiveBooking[];
+  lmsTutorialVideo: LmsTutorialVideoConfig | null;
   dashboardStats: DashboardStats;
   activeCheckout: CheckoutItemPayload | null;
   login: (
     email: string,
-    password?: string,
-    name?: string,
-    skillLevel?: SkillLevelChoice
+    password?: string
   ) => Promise<{ ok: boolean; error?: string }>;
   signup: (
     name: string,
@@ -121,6 +121,7 @@ interface AuthContextValue {
     password?: string,
     skillLevel?: SkillLevelChoice
   ) => Promise<{ ok: boolean; error?: string }>;
+  googleLogin: (idToken: string) => Promise<{ ok: boolean; error?: string }>;
   logout: () => void;
   openCheckout: (item: CheckoutItemPayload) => void;
   closeCheckout: () => void;
@@ -150,76 +151,13 @@ interface AuthContextValue {
   ) => Promise<void>;
 }
 
-const STORAGE_KEY = "mimsy_auth_state_v2";
+const STORAGE_KEY = "mimsy_auth_state_v3";
 
-const DEFAULT_PATTERNS: PurchasedPattern[] = [
-  {
-    slug: "amigurumi-bunny-plushie",
-    title: "Amigurumi Bunny Pattern (PDF)",
-    tierLabel: "Beginner-Friendly Tier",
-    hookSize: "3.5mm hook",
-    status: "Unlocked",
-    purchasedAt: "Nov 18, 2026",
-  },
-  {
-    slug: "easy-floral-coaster",
-    title: "Floral Coaster Pattern (PDF)",
-    tierLabel: "Free Starter PDF",
-    hookSize: "3.5mm hook",
-    status: "Unlocked",
-    purchasedAt: "Nov 12, 2026",
-  },
-  {
-    slug: "crochet-pocket-wallet",
-    title: "Crochet Pocket Wallet - Beginner Tier",
-    tierLabel: "Beginner-Friendly Tier",
-    hookSize: "3.5mm hook",
-    status: "Unlocked",
-    purchasedAt: "Nov 22, 2026",
-  },
-];
-
-const DEFAULT_COURSES: PurchasedCourse[] = [
-  {
-    id: "basic-crochet-masterclass",
-    slug: "basic-crochet-masterclass",
-    title: "Basic Crochet Masterclass",
-    instructor: "Mimsy",
-    levelLabel: "Beginner to Intermediate",
-    completedLectures: 13,
-    totalLectures: 20,
-    completedLectureIds: Array.from({ length: 13 }, (_, i) => `lec-${i + 1}`),
-    lastWatchedTitle:
-      "Lecture 14 - Mastering the Magic Ring & Amigurumi Bases",
-    lastWatchedLectureId: "lec-14",
-    percentComplete: 65,
-    estimatedCompletion: "Dec 12, 2026",
-    status: "Unlocked",
-  },
-];
-
-const DEFAULT_BOOKINGS: LiveBooking[] = [
-  {
-    id: "session-1",
-    title: "Amigurumi Decreases & Tension Check",
-    dateLabel: "Thursday, Dec 17, 2026",
-    gmt8Time: "02:30 PM GMT+8",
-    pktTime: "11:30 AM PKT",
-    platform: "Google Meet",
-    mentor: "Mimsy",
-    topic: "Reviewing Amigurumi Decreases & Tension Control",
-    meetingLink: "https://meet.google.com/mimsy-stitch-1on1",
-    meetingId: "mimsy-stitch-1on1",
-    passcode: "CROCHET26",
-    status: "Confirmed",
-  },
-];
-
-const DEFAULT_STATS: DashboardStats = {
-  coursesInProgress: 1,
-  completedCourses: 3,
-  totalHoursWatched: 18.5,
-  certificatesEarned: 2,
+const EMPTY_STATS: DashboardStats = {
+  coursesInProgress: 0,
+  completedCourses: 0,
+  totalHoursWatched: 0,
+  certificatesEarned: 0,
 };
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -227,39 +165,30 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [user, setUser] = useState<UserProfile | null>(null);
-  const [demoPreview, setDemoPreview] = useState(true);
-  const [unlockedPatterns, setUnlockedPatterns] =
-    useState<PurchasedPattern[]>(DEFAULT_PATTERNS);
-  const [unlockedCourses, setUnlockedCourses] =
-    useState<PurchasedCourse[]>(DEFAULT_COURSES);
-  const [liveBookings, setLiveBookings] =
-    useState<LiveBooking[]>(DEFAULT_BOOKINGS);
+  const [unlockedPatterns, setUnlockedPatterns] = useState<PurchasedPattern[]>(
+    []
+  );
+  const [unlockedCourses, setUnlockedCourses] = useState<PurchasedCourse[]>([]);
+  const [liveBookings, setLiveBookings] = useState<LiveBooking[]>([]);
+  const [lmsTutorialVideo, setLmsTutorialVideo] =
+    useState<LmsTutorialVideoConfig | null>(null);
   const [dashboardStats, setDashboardStats] =
-    useState<DashboardStats>(DEFAULT_STATS);
+    useState<DashboardStats>(EMPTY_STATS);
   const [activeCheckout, setActiveCheckout] =
     useState<CheckoutItemPayload | null>(null);
   const [apiSource, setApiSource] = useState<"api" | "fallback">("fallback");
   const [isHydrated, setIsHydrated] = useState(false);
 
-  // Hydrate auth & library state from localStorage
+  // Hydrate authenticated session cleanly
   useEffect(() => {
     try {
+      const token = getStoredToken();
       const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw) {
+      if (token && raw) {
         const parsed = JSON.parse(raw);
         if (parsed.user) setUser(parsed.user);
-        if (typeof parsed.demoPreview === "boolean") {
-          setDemoPreview(parsed.demoPreview);
-        }
-        if (Array.isArray(parsed.unlockedPatterns)) {
-          setUnlockedPatterns(parsed.unlockedPatterns);
-        }
-        if (Array.isArray(parsed.unlockedCourses)) {
-          setUnlockedCourses(parsed.unlockedCourses);
-        }
-        if (Array.isArray(parsed.liveBookings)) {
-          setLiveBookings(parsed.liveBookings);
-        }
+      } else if (!token && raw) {
+        window.localStorage.removeItem(STORAGE_KEY);
       }
     } catch {
       // Ignore corrupted localStorage
@@ -268,69 +197,53 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  // Persist changes to localStorage
+  // Persist user profile cache cleanly while authenticated
   useEffect(() => {
     if (!isHydrated) return;
     try {
+      if (!user) {
+        window.localStorage.removeItem(STORAGE_KEY);
+        return;
+      }
       window.localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({
-          user,
-          demoPreview,
-          unlockedPatterns,
-          unlockedCourses,
-          liveBookings,
-        })
+        JSON.stringify({ user })
       );
     } catch {
       // Ignore storage quota errors
     }
-  }, [
-    user,
-    demoPreview,
-    unlockedPatterns,
-    unlockedCourses,
-    liveBookings,
-    isHydrated,
-  ]);
+  }, [user, isHydrated]);
 
   const login = useCallback(
     async (
       email: string,
-      password = "demo-password",
-      name?: string,
-      skillLevel: SkillLevelChoice = "Beginner"
+      password = ""
     ): Promise<{ ok: boolean; error?: string }> => {
-      const cleanEmail = email.trim() || "maker@mimsy.crafts";
-      const apiRes = await loginUser({ email: cleanEmail, password });
+      const cleanEmail = email.trim();
+      if (!cleanEmail || !password) {
+        return { ok: false, error: "Email and password are required." };
+      }
 
+      const apiRes = await loginUser({ email: cleanEmail, password });
       if (apiRes.source === "api") {
         if (apiRes.error) {
           return { ok: false, error: apiRes.error };
         }
         if (apiRes.user) {
           setApiSource("api");
+          setUnlockedPatterns([]);
+          setUnlockedCourses([]);
+          setLiveBookings([]);
+          setDashboardStats(EMPTY_STATS);
           setUser(apiRes.user);
           return { ok: true };
         }
       }
 
-      setApiSource("fallback");
-      const derivedName =
-        name?.trim() ||
-        cleanEmail
-          .split("@")[0]
-          .replace(/[._-]+/g, " ")
-          .replace(/\b\w/g, (c) => c.toUpperCase());
-
-      setUser({
-        name: derivedName,
-        email: cleanEmail,
-        skillLevel,
-        timezone: "Asia/Karachi",
-        activeDays: 12,
-      });
-      return { ok: true };
+      return {
+        ok: false,
+        error: "Unable to connect to the MIMSY server. Please try again.",
+      };
     },
     []
   );
@@ -339,11 +252,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     async (
       name: string,
       email: string,
-      password = "demo-password",
+      password = "",
       skillLevel: SkillLevelChoice = "Beginner"
     ): Promise<{ ok: boolean; error?: string }> => {
-      const cleanEmail = email.trim() || "maker@mimsy.crafts";
-      const cleanName = name.trim() || "Maker";
+      const cleanEmail = email.trim();
+      const cleanName = name.trim();
+      if (!cleanName || !cleanEmail || !password) {
+        return { ok: false, error: "Name, email, and password are required." };
+      }
 
       const apiRes = await registerUser({
         name: cleanName,
@@ -358,20 +274,39 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
         if (apiRes.user) {
           setApiSource("api");
+          setUnlockedPatterns([]);
+          setUnlockedCourses([]);
+          setLiveBookings([]);
+          setDashboardStats(EMPTY_STATS);
           setUser(apiRes.user);
           return { ok: true };
         }
       }
 
-      setApiSource("fallback");
-      setUser({
-        name: cleanName,
-        email: cleanEmail,
-        skillLevel,
-        timezone: "Asia/Karachi",
-        activeDays: 12,
-      });
-      return { ok: true };
+      return {
+        ok: false,
+        error: "Unable to connect to the MIMSY server. Please try again.",
+      };
+    },
+    []
+  );
+
+  const googleLogin = useCallback(
+    async (idToken: string): Promise<{ ok: boolean; error?: string }> => {
+      const apiRes = await googleLoginUser(idToken);
+      if (apiRes.source === "api" && !apiRes.error && apiRes.user) {
+        setApiSource("api");
+        setUnlockedPatterns([]);
+        setUnlockedCourses([]);
+        setLiveBookings([]);
+        setDashboardStats(EMPTY_STATS);
+        setUser(apiRes.user);
+        return { ok: true };
+      }
+      return {
+        ok: false,
+        error: apiRes.error || "Google Sign-In could not be completed.",
+      };
     },
     []
   );
@@ -379,6 +314,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = useCallback(() => {
     setStoredToken(null);
     setUser(null);
+    setUnlockedPatterns([]);
+    setUnlockedCourses([]);
+    setLiveBookings([]);
+    setDashboardStats(EMPTY_STATS);
     setActiveCheckout(null);
     router.push("/");
   }, [router]);
@@ -412,32 +351,35 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   const refreshDashboard = useCallback(async () => {
-    const result = await fetchDashboardOverview(demoPreview);
+    const result = await fetchDashboardOverview();
     setApiSource(result.source);
 
     if (result.source === "api" && result.data) {
       if (result.data.user) {
         setUser(result.data.user);
       }
-      if (Array.isArray(result.data.unlockedPatterns)) {
-        setUnlockedPatterns(result.data.unlockedPatterns);
-      }
-      if (Array.isArray(result.data.unlockedCourses)) {
-        setUnlockedCourses(result.data.unlockedCourses);
-      }
-      if (Array.isArray(result.data.liveBookings)) {
-        setLiveBookings(result.data.liveBookings);
-      }
-      if (result.data.stats) {
-        setDashboardStats({
-          coursesInProgress: result.data.stats.coursesInProgress ?? 1,
-          completedCourses: result.data.stats.completedCourses ?? 3,
-          totalHoursWatched: result.data.stats.totalHoursWatched ?? 18.5,
-          certificatesEarned: result.data.stats.certificatesEarned ?? 2,
-        });
-      }
+      setUnlockedPatterns(
+        Array.isArray(result.data.unlockedPatterns)
+          ? result.data.unlockedPatterns
+          : []
+      );
+      setUnlockedCourses(
+        Array.isArray(result.data.unlockedCourses)
+          ? result.data.unlockedCourses
+          : []
+      );
+      setLiveBookings(
+        Array.isArray(result.data.liveBookings) ? result.data.liveBookings : []
+      );
+      setLmsTutorialVideo(result.data.lmsTutorialVideo || null);
+      setDashboardStats({
+        coursesInProgress: result.data.stats?.coursesInProgress ?? 0,
+        completedCourses: result.data.stats?.completedCourses ?? 0,
+        totalHoursWatched: result.data.stats?.totalHoursWatched ?? 0,
+        certificatesEarned: result.data.stats?.certificatesEarned ?? 0,
+      });
     }
-  }, [demoPreview]);
+  }, []);
 
   const completePurchase = useCallback(
     async (
@@ -679,15 +621,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         user,
         isHydrated,
         apiSource,
-        demoPreview,
-        setDemoPreview,
         unlockedPatterns,
         unlockedCourses,
         liveBookings,
+        lmsTutorialVideo,
         dashboardStats,
         activeCheckout,
         login,
         signup,
+        googleLogin,
         logout,
         openCheckout,
         closeCheckout,

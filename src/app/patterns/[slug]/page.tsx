@@ -1,50 +1,67 @@
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+"use client";
+
+import { use, useEffect, useState } from "react";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { PatternDetailClient } from "@/components/PatternDetailClient";
-import { getPatternBySlug, PATTERNS } from "@/data/patterns";
+import type { PatternItem } from "@/data/patterns";
+import { fetchPublicPatternBySlugApi } from "@/lib/api";
+import { mapPublicPatternToPatternItem } from "@/lib/publicCatalog";
 
-interface PatternPageProps {
-  params: Promise<{ slug: string }>;
-}
-
-export function generateStaticParams() {
-  return PATTERNS.map((pattern) => ({
-    slug: pattern.slug,
-  }));
-}
-
-export async function generateMetadata({
+export default function PatternDetailPage({
   params,
-}: PatternPageProps): Promise<Metadata> {
-  const { slug } = await params;
-  const pattern = getPatternBySlug(slug);
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = use(params);
+  const [pattern, setPattern] = useState<PatternItem | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
-  if (!pattern) {
-    return {
-      title: "Pattern Not Found — MIMSY",
+  useEffect(() => {
+    let active = true;
+    fetchPublicPatternBySlugApi(slug).then((record) => {
+      if (!active) return;
+      setPattern(record ? mapPublicPatternToPatternItem(record) : null);
+      setIsLoading(false);
+    });
+    return () => {
+      active = false;
     };
-  }
-
-  return {
-    title: `${pattern.title} — MIMSY Crochet Patterns`,
-    description: pattern.shortDescription,
-  };
-}
-
-export default async function PatternDetailPage({ params }: PatternPageProps) {
-  const { slug } = await params;
-  const pattern = getPatternBySlug(slug);
-
-  if (!pattern) {
-    notFound();
-  }
+  }, [slug]);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF6F2] text-[#231915]">
       <Navbar />
-      <PatternDetailClient pattern={pattern} />
+
+      {isLoading ? (
+        <main className="flex-1 flex items-center justify-center p-8 text-sm text-[#5E504A]">
+          Loading crochet pattern details...
+        </main>
+      ) : !pattern ? (
+        <main className="flex-1 flex items-center justify-center px-4 py-16">
+          <div className="max-w-md w-full bg-white border border-[#EFE4DD] rounded-2xl p-8 text-center shadow-card">
+            <h1 className="font-serif font-bold text-2xl text-[#231915]">
+              Pattern not found
+            </h1>
+            <p className="mt-2 text-sm text-[#5E504A]">
+              This pattern may have been moved to draft or removed from the studio
+              catalog.
+            </p>
+            <Link
+              href="/patterns"
+              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#C86442] hover:bg-[#B25333] text-white font-bold text-sm px-5 py-2.5 transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Browse Patterns Catalog
+            </Link>
+          </div>
+        </main>
+      ) : (
+        <PatternDetailClient pattern={pattern} />
+      )}
+
       <Footer />
     </div>
   );

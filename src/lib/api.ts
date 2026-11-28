@@ -43,11 +43,12 @@ import type {
   AdminStitchQuestionRecord,
   AdminStudentProgressData,
 } from "@/data/adminStudentProgress";
-import {
-  type AdminStudioSettings,
-  FALLBACK_RECEIVING_ACCOUNTS,
-  type PublicReceivingAccountsData,
+import type {
+  AdminStudioSettings,
+  LmsTutorialVideoConfig,
+  PublicReceivingAccountsData,
 } from "@/data/adminSettings";
+import { FALLBACK_RECEIVING_ACCOUNTS } from "@/data/adminSettings";
 
 export const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"
@@ -125,7 +126,7 @@ function mapUser(raw: Record<string, unknown>): UserProfile {
     timezone: String(raw.timezone || "Asia/Karachi"),
     avatarUrl: typeof raw.avatarUrl === "string" ? raw.avatarUrl : "",
     twoFactorEnabled: Boolean(raw.twoFactorEnabled),
-    activeDays: Number(raw.activeDays ?? 12),
+    activeDays: Number(raw.activeDays ?? 1),
   };
 }
 
@@ -210,6 +211,44 @@ export async function registerUser(input: {
   }
 }
 
+export async function googleLoginUser(idToken: string): Promise<AuthApiResult> {
+  try {
+    const response = await fetchWithTimeout(
+      `${API_BASE_URL}/auth/google`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idToken }),
+      },
+      15000
+    );
+
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      return {
+        source: "api",
+        error:
+          data?.message || "Google sign-in could not be verified. Please try again.",
+      };
+    }
+
+    if (data.token) {
+      setStoredToken(data.token);
+    }
+
+    return {
+      source: "api",
+      token: data.token,
+      user: mapUser(data.user || {}),
+    };
+  } catch {
+    return {
+      source: "fallback",
+      error: "Could not connect to authentication server for Google Sign-In.",
+    };
+  }
+}
+
 export interface DashboardOverviewData {
   user?: UserProfile;
   activeCourse?: PurchasedCourse | null;
@@ -217,6 +256,7 @@ export interface DashboardOverviewData {
   unlockedCourses?: PurchasedCourse[];
   upcomingLiveSession?: LiveBooking | null;
   liveBookings?: LiveBooking[];
+  lmsTutorialVideo?: LmsTutorialVideoConfig | null;
   stats?: {
     coursesInProgress?: number;
     completedCourses?: number;
@@ -237,25 +277,22 @@ export interface DashboardOverviewResult {
 
 /**
  * Fetches aggregated student dashboard data from GET /api/dashboard/overview.
- * Falls back cleanly to local state if the backend is offline or unauthenticated.
  */
-export async function fetchDashboardOverview(
-  demo = true
-): Promise<DashboardOverviewResult> {
+export async function fetchDashboardOverview(): Promise<DashboardOverviewResult> {
   const token = getStoredToken();
   if (!token) {
     return { source: "fallback", data: null };
   }
 
   try {
-    const query = demo ? "?demo=1" : "";
     const response = await fetchWithTimeout(
-      `${API_BASE_URL}/dashboard/overview${query}`,
+      `${API_BASE_URL}/dashboard/overview`,
       {
         method: "GET",
         headers: buildAuthHeaders(),
         cache: "no-store",
-      }
+      },
+      10000
     );
 
     if (!response.ok) {
@@ -266,6 +303,178 @@ export async function fetchDashboardOverview(
     return { source: "api", data: json };
   } catch {
     return { source: "fallback", data: null };
+  }
+}
+
+export interface PublicPatternRecord {
+  id: string;
+  slug: string;
+  title: string;
+  category: string;
+  hookSize: string;
+  yarnWeight: string;
+  estimatedTime: string;
+  thumbnailUrl?: string;
+  isFree: boolean;
+  downloadsCount: number;
+  priceUsd: number;
+  pricePkr: number;
+  beginnerTier?: {
+    priceUSD: number;
+    pricePKR: number;
+    pdfUrl: string;
+    pdfFileName?: string;
+    youtubeId: string;
+    youtubeUrl?: string;
+    totalRows: number;
+    steps?: { rowNumber: number; instruction: string }[];
+  } | null;
+  advancedTier?: {
+    priceUSD: number;
+    pricePKR: number;
+    pdfUrl: string;
+    pdfFileName?: string;
+    youtubeId: string;
+    youtubeUrl?: string;
+    totalRows: number;
+    steps?: { rowNumber: number; instruction: string }[];
+  } | null;
+  createdAt?: string;
+}
+
+export async function fetchPublicPatternsApi(): Promise<PublicPatternRecord[]> {
+  try {
+    const res = await fetchWithTimeout(
+      `${API_BASE_URL}/patterns/public`,
+      { method: "GET", cache: "no-store" },
+      10000
+    );
+    if (!res.ok) return [];
+    const data = await res.json();
+    return Array.isArray(data?.patterns)
+      ? (data.patterns as PublicPatternRecord[])
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function fetchPublicPatternBySlugApi(
+  slug: string
+): Promise<PublicPatternRecord | null> {
+  try {
+    const res = await fetchWithTimeout(
+      `${API_BASE_URL}/patterns/public/${encodeURIComponent(slug)}`,
+      { method: "GET", cache: "no-store" },
+      10000
+    );
+    if (!res.ok) return null;
+    const data = await res.json();
+    return (data?.pattern as PublicPatternRecord) || null;
+  } catch {
+    return null;
+  }
+}
+
+export interface PublicCourseRecord {
+  id: string;
+  slug: string;
+  title: string;
+  category: string;
+  level: "Beginner" | "Beginner to Intermediate" | "Advanced";
+  description: string;
+  thumbnailUrl?: string;
+  priceUSD: number;
+  pricePKR: number;
+  totalLectures: number;
+  totalHours: number;
+  pdfCount: number;
+  previewYoutubeId?: string;
+  previewYoutubeUrl?: string;
+  pdfGuideUrl?: string;
+  pdfFileName?: string;
+  createdAt?: string;
+}
+
+export async function fetchPublicCoursesApi(): Promise<PublicCourseRecord[]> {
+  try {
+    const res = await fetchWithTimeout(
+      `${API_BASE_URL}/courses/public`,
+      { method: "GET", cache: "no-store" },
+      10000
+    );
+    if (!res.ok) return [];
+    const data = await res.json();
+    return Array.isArray(data?.courses)
+      ? (data.courses as PublicCourseRecord[])
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+export interface PublicStarterPdfRecord {
+  id: string;
+  slug: string;
+  title: string;
+  subtitle: string;
+  category: string;
+  pdfUrl: string;
+  pdfFileName: string;
+  thumbnailUrl?: string;
+  totalRows: number;
+}
+
+export interface PublicStitchVideoRecord {
+  id: string;
+  slug: string;
+  title: string;
+  topic: string;
+  skillLevel: string;
+  durationLabel: string;
+  description: string;
+  youtubeId: string;
+  timestamps: { time: string; label: string }[];
+}
+
+export interface PublicResourcesResponse {
+  starterPdfs: PublicStarterPdfRecord[];
+  stitchVideos: PublicStitchVideoRecord[];
+  conversionChart: ConversionChartRow[];
+  lmsTutorialVideo: LmsTutorialVideoConfig | null;
+}
+
+export async function fetchPublicResourcesApi(): Promise<PublicResourcesResponse> {
+  try {
+    const res = await fetchWithTimeout(
+      `${API_BASE_URL}/resources/public`,
+      { method: "GET", cache: "no-store" },
+      10000
+    );
+    if (!res.ok) {
+      return {
+        starterPdfs: [],
+        stitchVideos: [],
+        conversionChart: [],
+        lmsTutorialVideo: null,
+      };
+    }
+    const data = await res.json();
+    return {
+      starterPdfs: Array.isArray(data?.starterPdfs) ? data.starterPdfs : [],
+      stitchVideos: Array.isArray(data?.stitchVideos) ? data.stitchVideos : [],
+      conversionChart: Array.isArray(data?.conversionChart)
+        ? data.conversionChart
+        : [],
+      lmsTutorialVideo: data?.lmsTutorialVideo || null,
+    };
+  } catch {
+    return {
+      starterPdfs: [],
+      stitchVideos: [],
+      conversionChart: [],
+      lmsTutorialVideo: null,
+    };
   }
 }
 

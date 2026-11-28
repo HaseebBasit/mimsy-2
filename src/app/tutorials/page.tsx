@@ -1,39 +1,88 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Bookmark, ChevronRight, RotateCcw, Search } from "lucide-react";
+import {
+  ArrowRight,
+  Bookmark,
+  ChevronRight,
+  RotateCcw,
+  Search,
+  Video,
+} from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { MediaPlaceholder } from "@/components/MediaPlaceholder";
 import { TutorialPlayerModal } from "@/components/TutorialPlayerModal";
+import type { TutorialItem } from "@/data/tutorials";
+import type { LmsTutorialVideoConfig } from "@/data/adminSettings";
 import {
-  TUTORIAL_TOPICS,
-  TutorialItem,
-  TUTORIALS,
-  TutorialTopicCategory,
-} from "@/data/tutorials";
+  fetchPublicResourcesApi,
+  type PublicStitchVideoRecord,
+} from "@/lib/api";
+
+function mapVideoToTutorialItem(vid: PublicStitchVideoRecord): TutorialItem {
+  return {
+    id: vid.id,
+    title: vid.title,
+    topic: "Foundation Stitches",
+    skillLevel: vid.skillLevel.toLowerCase().includes("inter")
+      ? "Intermediate"
+      : "Beginner",
+    duration: vid.durationLabel || "Video Guide",
+    viewsLabel: "Unlisted HD Video",
+    instructor: "Mimsy",
+    thumbnailLabel: vid.title,
+    description:
+      vid.description || "Step-by-step crochet tutorial taught by Mimsy.",
+    chapters: vid.timestamps || [],
+    youtubeId: vid.youtubeId || undefined,
+  };
+}
 
 export default function TutorialsPage() {
-  const [activeTopic, setActiveTopic] = useState<TutorialTopicCategory>("All Tutorials");
+  const [tutorials, setTutorials] = useState<TutorialItem[]>([]);
+  const [lmsTutorialVideo, setLmsTutorialVideo] =
+    useState<LmsTutorialVideoConfig | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [activeTopic, setActiveTopic] = useState<string>("All Tutorials");
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTutorial, setActiveTutorial] = useState<TutorialItem | null>(null);
   const [bookmarkedIds, setBookmarkedIds] = useState<string[]>([]);
 
+  useEffect(() => {
+    let active = true;
+    fetchPublicResourcesApi().then((res) => {
+      if (!active) return;
+      setLmsTutorialVideo(res.lmsTutorialVideo);
+      setTutorials(res.stitchVideos.map(mapVideoToTutorialItem));
+      setIsLoading(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const topicTabs = useMemo(() => {
+    const distinct = Array.from(new Set(tutorials.map((t) => t.topic)));
+    return ["All Tutorials", ...distinct];
+  }, [tutorials]);
+
   const filteredTutorials = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
 
-    return TUTORIALS.filter((tutorial) => {
+    return tutorials.filter((tutorial) => {
       if (activeTopic !== "All Tutorials" && tutorial.topic !== activeTopic) {
         return false;
       }
       if (query) {
-        const haystack = `${tutorial.title} ${tutorial.description} ${tutorial.topic} ${tutorial.skillLevel}`.toLowerCase();
+        const haystack =
+          `${tutorial.title} ${tutorial.description} ${tutorial.topic} ${tutorial.skillLevel}`.toLowerCase();
         if (!haystack.includes(query)) return false;
       }
       return true;
     });
-  }, [activeTopic, searchQuery]);
+  }, [tutorials, activeTopic, searchQuery]);
 
   const toggleBookmark = (id: string) => {
     setBookmarkedIds((prev) =>
@@ -64,22 +113,51 @@ export default function TutorialsPage() {
               Step-by-Step Crochet Video Tutorials
             </h1>
             <p className="mt-3 text-base md:text-lg text-[#5E504A] leading-relaxed max-w-2xl">
-              Learn essential stitches and fix common crochet mistakes with clear, close-up video
-              guides from Mimsy.
+              Learn essential stitches, watch our MIMSY studio platform walkthrough, and fix common
+              crochet mistakes with clear video guides from Mimsy.
             </p>
           </div>
         </section>
 
-        {/* B. Topic Filter Pills, Search Bar & C. 3x2 Tutorial Video Cards Grid */}
+        {/* Dedicated Admin-Controlled LMS Platform Tutorial Video */}
+        {lmsTutorialVideo?.youtubeId && (
+          <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
+            <div className="bg-white border border-[#EFE4DD] rounded-2xl p-6 shadow-card grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              <div className="lg:col-span-5 space-y-3">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4E7E0] px-3 py-1 text-xs font-bold text-[#C86442]">
+                  <Video className="w-3.5 h-3.5" aria-hidden="true" />
+                  LMS Platform Walkthrough
+                </span>
+                <h2 className="font-serif font-bold text-2xl sm:text-3xl text-[#231915] leading-tight">
+                  {lmsTutorialVideo.title || "How to Use MIMSY Crochet Portal"}
+                </h2>
+                <p className="text-sm text-[#5E504A] leading-relaxed">
+                  {lmsTutorialVideo.description ||
+                    "Watch this quick studio walkthrough to learn how to browse patterns, track stitch rows, unlock courses, and book live 1-on-1 calls."}
+                </p>
+              </div>
+              <div className="lg:col-span-7">
+                <MediaPlaceholder
+                  type="video"
+                  youtubeId={lmsTutorialVideo.youtubeId}
+                  aspectClassName="aspect-video"
+                  label={lmsTutorialVideo.title || "LMS Walkthrough Video"}
+                  className="rounded-xl"
+                />
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* B. Topic Filter Pills, Search Bar & C. Tutorial Video Cards Grid */}
         <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14">
-          {/* Interactive Topic Filter Pills & Search Bar */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div
               role="tablist"
               aria-label="Filter tutorials by topic"
               className="flex flex-wrap items-center gap-2"
             >
-              {TUTORIAL_TOPICS.map((topic) => {
+              {topicTabs.map((topic) => {
                 const isActive = activeTopic === topic;
                 return (
                   <button
@@ -116,8 +194,21 @@ export default function TutorialsPage() {
             </div>
           </div>
 
-          {/* 3x2 Tutorial Video Cards Grid */}
-          {filteredTutorials.length === 0 ? (
+          {isLoading ? (
+            <div className="mt-8 bg-white border border-[#EFE4DD] rounded-2xl p-10 text-center shadow-card text-sm text-[#5E504A]">
+              Loading video tutorials...
+            </div>
+          ) : tutorials.length === 0 ? (
+            <div className="mt-8 bg-white border border-dashed border-[#D5C2B7] rounded-2xl p-10 text-center shadow-card">
+              <Video className="w-8 h-8 text-[#C86442] mx-auto mb-2" aria-hidden="true" />
+              <h2 className="font-serif font-bold text-2xl text-[#231915]">
+                New stitch tutorials are being recorded by Mimsy — check back soon!
+              </h2>
+              <p className="mt-2 text-sm text-[#5E504A] max-w-md mx-auto">
+                Free video lessons published by Mimsy will appear right here automatically.
+              </p>
+            </div>
+          ) : filteredTutorials.length === 0 ? (
             <div className="mt-8 bg-white border border-[#EFE4DD] rounded-2xl p-10 text-center shadow-card">
               <h2 className="font-serif font-bold text-2xl text-[#231915]">
                 No tutorials match that search
@@ -155,7 +246,6 @@ export default function TutorialsPage() {
                       >
                         <MediaPlaceholder
                           type="video"
-                          src={tutorial.src}
                           youtubeId={tutorial.youtubeId}
                           aspectClassName="aspect-[16/10]"
                           showPlayButton
@@ -166,7 +256,6 @@ export default function TutorialsPage() {
                         />
                       </button>
 
-                      {/* Tags Row */}
                       <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-2">
                           <span
@@ -210,9 +299,7 @@ export default function TutorialsPage() {
                     </div>
 
                     <div className="mt-auto pt-4 border-t border-[#EFE4DD] flex items-center justify-between gap-2 text-xs text-[#5E504A]">
-                      <span>
-                        Instructor: {tutorial.instructor} • {tutorial.viewsLabel}
-                      </span>
+                      <span>Instructor: {tutorial.instructor}</span>
                       <button
                         type="button"
                         onClick={() => setActiveTutorial(tutorial)}
@@ -250,7 +337,6 @@ export default function TutorialsPage() {
 
       <Footer />
 
-      {/* D. Interactive Video Player Lightbox Modal */}
       <TutorialPlayerModal
         key={activeTutorial?.id ?? "closed"}
         tutorial={activeTutorial}

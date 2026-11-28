@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Check, Star } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -10,8 +10,8 @@ import {
   COURSE_FILTER_TABS,
   CourseFilterCategory,
   CourseLevelTone,
-  COURSES,
 } from "@/data/courses";
+import { fetchPublicCoursesApi, type PublicCourseRecord } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 
 function getLevelPillClasses(tone: CourseLevelTone): string {
@@ -25,24 +25,55 @@ function getLevelPillClasses(tone: CourseLevelTone): string {
   }
 }
 
+function getToneForLevel(level: string): CourseLevelTone {
+  const lower = level.toLowerCase();
+  if (lower.includes("advanced")) return "advanced";
+  if (lower.includes("intermediate")) return "intermediate";
+  return "beginner";
+}
+
 export default function CoursesPage() {
   const { startPaidAction, unlockedCourses } = useAuth();
+  const [courses, setCourses] = useState<PublicCourseRecord[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [activeCategory, setActiveCategory] =
     useState<CourseFilterCategory>("All Courses");
 
-  const filteredCourses = useMemo(() => {
-    if (activeCategory === "All Courses") return COURSES;
-    return COURSES.filter((course) => course.categories.includes(activeCategory));
-  }, [activeCategory]);
+  useEffect(() => {
+    let active = true;
+    fetchPublicCoursesApi().then((list) => {
+      if (!active) return;
+      setCourses(list);
+      setIsLoading(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
-  const handleEnroll = (course: (typeof COURSES)[number]) => {
+  const filteredCourses = useMemo(() => {
+    if (activeCategory === "All Courses") return courses;
+    if (activeCategory === "Beginner") {
+      return courses.filter((c) => c.level.toLowerCase().includes("beginner"));
+    }
+    if (activeCategory === "Advanced") {
+      return courses.filter((c) => c.level.toLowerCase().includes("advanced"));
+    }
+    return courses.filter((c) =>
+      `${c.title} ${c.category} ${c.description}`
+        .toLowerCase()
+        .includes(activeCategory.toLowerCase().split(" ")[0])
+    );
+  }, [courses, activeCategory]);
+
+  const handleEnroll = (course: PublicCourseRecord) => {
     startPaidAction({
       type: "course",
-      slug: course.id,
+      slug: course.slug,
       title: course.title,
-      priceUsd: course.priceUsd,
-      pricePkr: course.priceUsd * 280,
-      tierLabel: course.levelLabel,
+      priceUsd: course.priceUSD,
+      pricePkr: course.pricePKR,
+      tierLabel: course.level,
     });
   };
 
@@ -94,72 +125,92 @@ export default function CoursesPage() {
             </div>
 
             {/* 3-Column Course Cards Grid */}
-            <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
-              {filteredCourses.map((course) => {
-                const isEnrolled = unlockedCourses.some((c) => c.id === course.id);
+            {isLoading ? (
+              <div className="mt-8 bg-white border border-[#EFE4DD] rounded-2xl p-10 text-center shadow-card text-sm text-[#5E504A]">
+                Loading crochet courses...
+              </div>
+            ) : filteredCourses.length === 0 ? (
+              <div className="mt-8 bg-white border border-dashed border-[#D5C2B7] rounded-2xl p-10 text-center shadow-card">
+                <h2 className="font-serif font-bold text-2xl text-[#231915]">
+                  New crochet courses are being filmed by Mimsy — check back soon!
+                </h2>
+                <p className="mt-2 text-sm text-[#5E504A] max-w-md mx-auto">
+                  Published masterclasses uploaded by Mimsy will appear right here automatically.
+                </p>
+              </div>
+            ) : (
+              <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+                {filteredCourses.map((course) => {
+                  const isEnrolled = unlockedCourses.some(
+                    (c) => c.slug === course.slug || c.id === course.id
+                  );
+                  const tone = getToneForLevel(course.level);
 
-                return (
-                  <article
-                    key={course.id}
-                    className="flex flex-col h-full bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-[0_4px_20px_rgba(35,25,21,0.04)] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_10px_28px_rgba(200,100,66,0.10)]"
-                  >
-                    <div className="flex-1">
-                      <MediaPlaceholder
-                        type="video"
-                        src={course.src}
-                        aspectClassName="aspect-[16/10]"
-                        showPlayButton
-                        playButtonVariant="dark"
-                        label={course.previewLabel}
-                        className="rounded-xl"
-                      />
+                  return (
+                    <article
+                      key={course.id}
+                      className="flex flex-col h-full bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-[0_4px_20px_rgba(35,25,21,0.04)] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_10px_28px_rgba(200,100,66,0.10)]"
+                    >
+                      <div className="flex-1">
+                        <MediaPlaceholder
+                          type="video"
+                          src={course.thumbnailUrl || undefined}
+                          youtubeId={course.previewYoutubeId || undefined}
+                          aspectClassName="aspect-[16/10]"
+                          showPlayButton
+                          playButtonVariant="dark"
+                          label={`${course.title} Course Preview`}
+                          className="rounded-xl"
+                        />
 
-                      <h2 className="mt-4 font-serif font-bold text-xl text-[#231915] leading-snug">
-                        {course.title}
-                      </h2>
+                        <h2 className="mt-4 font-serif font-bold text-xl text-[#231915] leading-snug">
+                          {course.title}
+                        </h2>
 
-                      <p className="mt-2 text-sm text-[#5E504A] leading-relaxed">
-                        {course.summary}
-                      </p>
+                        <p className="mt-2 text-sm text-[#5E504A] leading-relaxed">
+                          {course.description ||
+                            "Step-by-step guided crochet video lessons with printable PDF companion sheets."}
+                        </p>
 
-                      {/* Metadata Pills */}
-                      <div className="mt-4 flex flex-wrap items-center gap-2">
-                        <span
-                          className={`px-2.5 py-1 rounded-full text-xs font-bold ${getLevelPillClasses(
-                            course.levelTone
-                          )}`}
-                        >
-                          {course.levelLabel}
-                        </span>
-                        <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-[#FAF6F2] border border-[#EFE4DD] text-[#5E504A]">
-                          {course.lecturesLabel}
-                        </span>
-                        <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-[#FAF6F2] border border-[#EFE4DD] text-[#5E504A]">
-                          {course.includesLabel}
-                        </span>
+                        {/* Metadata Pills */}
+                        <div className="mt-4 flex flex-wrap items-center gap-2">
+                          <span
+                            className={`px-2.5 py-1 rounded-full text-xs font-bold ${getLevelPillClasses(
+                              tone
+                            )}`}
+                          >
+                            {course.level}
+                          </span>
+                          <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-[#FAF6F2] border border-[#EFE4DD] text-[#5E504A]">
+                            {course.totalLectures} Lessons • {course.totalHours} hrs
+                          </span>
+                          <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-[#FAF6F2] border border-[#EFE4DD] text-[#5E504A]">
+                            {course.pdfCount} PDF Guides
+                          </span>
+                        </div>
+
+                        <p className="mt-4 flex items-center gap-1.5 text-sm text-[#5E504A]">
+                          <Star
+                            className="w-4 h-4 text-[#C86442] fill-[#C86442]"
+                            aria-hidden="true"
+                          />
+                          <span>Studio Guided Track • Instant Portal Access</span>
+                        </p>
                       </div>
 
-                      {/* Rating */}
-                      <p className="mt-4 flex items-center gap-1.5 text-sm text-[#5E504A]">
-                        <span className="font-bold text-[#231915]">
-                          {course.rating.toFixed(1)}
-                        </span>
-                        <Star
-                          className="w-4 h-4 text-[#C86442] fill-[#C86442]"
-                          aria-hidden="true"
-                        />
-                        <span>({course.reviewCount.toLocaleString()} reviews)</span>
-                      </p>
-                    </div>
+                      {/* Footer Row */}
+                      <div className="mt-auto pt-4 border-t border-[#EFE4DD] flex items-center justify-between gap-3">
+                        <div>
+                          <span className="text-[#C86442] font-bold text-lg">
+                            {course.priceUSD === 0 ? "Free" : `$${course.priceUSD}`}
+                          </span>
+                          {course.pricePKR > 0 && (
+                            <span className="block text-[11px] text-[#5E504A]">
+                              PKR {course.pricePKR.toLocaleString()}
+                            </span>
+                          )}
+                        </div>
 
-                    {/* Footer Row */}
-                    <div className="mt-auto pt-4 border-t border-[#EFE4DD] flex items-center justify-between gap-3">
-                      <span className="text-[#C86442] font-bold text-lg">
-                        ${course.priceUsd}
-                      </span>
-
-                      <div className="flex items-center gap-2.5">
-                        <span className="text-xs text-[#8A7B74]">or</span>
                         <button
                           type="button"
                           onClick={() => handleEnroll(course)}
@@ -179,11 +230,11 @@ export default function CoursesPage() {
                           )}
                         </button>
                       </div>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </section>
 

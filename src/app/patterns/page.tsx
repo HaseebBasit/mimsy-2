@@ -20,13 +20,15 @@ import {
   matchesPriceFilter,
   matchesSkillLevel,
   PATTERN_CATEGORIES,
-  PATTERNS,
   PatternCategory,
   PatternFormat,
+  type PatternItem,
   PRICE_FILTERS,
   PriceRangeFilter,
   SkillLevelFilter,
 } from "@/data/patterns";
+import { fetchPublicPatternsApi } from "@/lib/api";
+import { mapPublicPatternToPatternItem } from "@/lib/publicCatalog";
 
 type SortOption = "Popular" | "Newest" | "Price: Low to High" | "Free First";
 
@@ -38,6 +40,8 @@ function PatternsCatalogContent() {
   const { startPaidAction } = useAuth();
   const initialQuery = searchParams.get("q") ?? "";
 
+  const [patterns, setPatterns] = useState<PatternItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [sortBy, setSortBy] = useState<SortOption>("Popular");
   const [skillLevel, setSkillLevel] = useState<SkillLevelFilter>("All");
@@ -51,6 +55,18 @@ function PatternsCatalogContent() {
     setSearchQuery(initialQuery);
     setCurrentPage(1);
   }, [initialQuery]);
+
+  useEffect(() => {
+    let active = true;
+    fetchPublicPatternsApi().then((records) => {
+      if (!active) return;
+      setPatterns(records.map((p, idx) => mapPublicPatternToPatternItem(p, idx)));
+      setIsLoading(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const toggleItem = <T,>(list: T[], value: T, setter: (next: T[]) => void) => {
     setter(list.includes(value) ? list.filter((item) => item !== value) : [...list, value]);
@@ -72,7 +88,7 @@ function PatternsCatalogContent() {
     const query = searchQuery.trim().toLowerCase();
     return PATTERN_CATEGORIES.reduce(
       (acc, category) => {
-        acc[category] = PATTERNS.filter((pattern) => {
+        acc[category] = patterns.filter((pattern) => {
           if (pattern.category !== category) return false;
           if (!matchesSkillLevel(pattern, skillLevel)) return false;
           if (!matchesPriceFilter(pattern, selectedPrices)) return false;
@@ -89,12 +105,12 @@ function PatternsCatalogContent() {
       },
       {} as Record<PatternCategory, number>
     );
-  }, [searchQuery, skillLevel, selectedPrices, selectedFormats]);
+  }, [patterns, searchQuery, skillLevel, selectedPrices, selectedFormats]);
 
   const filteredPatterns = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
 
-    const filtered = PATTERNS.filter((pattern) => {
+    const filtered = patterns.filter((pattern) => {
       if (!matchesSkillLevel(pattern, skillLevel)) return false;
       if (selectedCategories.length > 0 && !selectedCategories.includes(pattern.category)) {
         return false;
@@ -124,7 +140,7 @@ function PatternsCatalogContent() {
           return a.popularRank - b.popularRank;
       }
     });
-  }, [searchQuery, skillLevel, selectedCategories, selectedPrices, selectedFormats, sortBy]);
+  }, [patterns, searchQuery, skillLevel, selectedCategories, selectedPrices, selectedFormats, sortBy]);
 
   const totalPages = Math.max(1, Math.ceil(filteredPatterns.length / PAGE_SIZE));
   const safePage = Math.min(currentPage, totalPages);
@@ -384,7 +400,21 @@ function PatternsCatalogContent() {
 
             {/* Right Column: 3-Column Pattern Cards Grid + Pagination */}
             <div>
-              {paginatedPatterns.length === 0 ? (
+              {isLoading ? (
+                <div className="bg-white border border-[#EFE4DD] rounded-2xl p-10 text-center shadow-card text-sm text-[#5E504A]">
+                  Loading Mimsy pattern collection...
+                </div>
+              ) : patterns.length === 0 ? (
+                <div className="bg-white border border-dashed border-[#D5C2B7] rounded-2xl p-10 text-center shadow-card">
+                  <h2 className="font-serif font-bold text-2xl text-[#231915]">
+                    New patterns are being stitched by Mimsy — check back soon!
+                  </h2>
+                  <p className="mt-2 text-sm text-[#5E504A] max-w-md mx-auto">
+                    As soon as Mimsy publishes Beginner-Friendly or Advanced crochet
+                    patterns in the studio catalog, they will appear right here.
+                  </p>
+                </div>
+              ) : paginatedPatterns.length === 0 ? (
                 <div className="bg-white border border-[#EFE4DD] rounded-2xl p-10 text-center shadow-card">
                   <h2 className="font-serif font-bold text-2xl text-[#231915]">
                     No patterns match those filters

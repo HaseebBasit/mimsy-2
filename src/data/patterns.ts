@@ -52,6 +52,7 @@ export interface PatternItem {
   mainImageLabel: string;
   galleryLabels: string[];
   src?: string;
+  freePdfUrl?: string;
   popularRank: number;
   newestRank: number;
   tiers: PatternTier[];

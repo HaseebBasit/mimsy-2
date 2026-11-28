@@ -1,13 +1,15 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   CheckCircle2,
   ChevronRight,
   Download,
+  FileText,
   Search,
   Sparkles,
+  Video,
   X,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
@@ -15,28 +17,105 @@ import { Footer } from "@/components/Footer";
 import { MediaPlaceholder } from "@/components/MediaPlaceholder";
 import { StitchVideoModal } from "@/components/StitchVideoModal";
 import {
-  STARTER_PDF_PATTERNS,
-  STITCH_VIDEO_LESSONS,
+  type StitchVideoLesson,
   YARN_CONVERSION_ROWS,
 } from "@/data/freeResources";
+import {
+  fetchPublicResourcesApi,
+  type PublicStarterPdfRecord,
+  type PublicStitchVideoRecord,
+} from "@/lib/api";
+
+function mapStitchRecordToLesson(
+  vid: PublicStitchVideoRecord,
+  idx: number
+): StitchVideoLesson {
+  return {
+    id: vid.id,
+    numberLabel: `Lesson ${idx + 1}`,
+    title: vid.title,
+    durationBadge: `${vid.durationLabel} • ${vid.skillLevel}`,
+    levelTone: vid.skillLevel.toLowerCase().includes("beginner")
+      ? "beginner"
+      : "intermediate",
+    note: vid.description || "Close-up crochet demonstration by Mimsy.",
+    thumbnailLabel: vid.title,
+    abbreviations: [
+      { code: "ch", meaning: "Chain Stitch" },
+      { code: "sc", meaning: "Single Crochet" },
+    ],
+    quickTip: vid.description || "Keep hook tension relaxed and count every stitch.",
+    src: undefined,
+  };
+}
 
 export default function FreeResourcesPage() {
+  const [starterPdfs, setStarterPdfs] = useState<PublicStarterPdfRecord[]>([]);
+  const [stitchVideos, setStitchVideos] = useState<PublicStitchVideoRecord[]>(
+    []
+  );
+  const [chartRows, setChartRows] = useState(YARN_CONVERSION_ROWS);
+  const [isLoading, setIsLoading] = useState(true);
+
   const [chartFilter, setChartFilter] = useState("");
   const [activeVideoIndex, setActiveVideoIndex] = useState<number | null>(null);
   const [downloadToastFile, setDownloadToastFile] = useState<string | null>(null);
 
+  useEffect(() => {
+    let active = true;
+    fetchPublicResourcesApi().then((res) => {
+      if (!active) return;
+      setStarterPdfs(res.starterPdfs);
+      setStitchVideos(res.stitchVideos);
+      if (res.conversionChart.length > 0) {
+        setChartRows(
+          res.conversionChart.map((r) => ({
+            cycCategory: r.cycCategory,
+            metricHook: r.metricHook,
+            usHook: r.usHook,
+            bestUsedFor: r.recommendedProjects,
+          }))
+        );
+      }
+      setIsLoading(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const mappedModalLessons = useMemo(
+    () => stitchVideos.map(mapStitchRecordToLesson),
+    [stitchVideos]
+  );
+
   const filteredRows = useMemo(() => {
     const query = chartFilter.trim().toLowerCase();
-    if (!query) return YARN_CONVERSION_ROWS;
-    return YARN_CONVERSION_ROWS.filter((row) =>
+    if (!query) return chartRows;
+    return chartRows.filter((row) =>
       `${row.cycCategory} ${row.metricHook} ${row.usHook} ${row.bestUsedFor}`
         .toLowerCase()
         .includes(query)
     );
-  }, [chartFilter]);
+  }, [chartFilter, chartRows]);
 
-  const triggerDownloadFeedback = (fileName: string) => {
-    setDownloadToastFile(fileName);
+  const handleDownloadPdf = (title: string, rawPdfUrl: string) => {
+    const cleanUrl = String(rawPdfUrl || "").trim();
+    if (
+      cleanUrl &&
+      (cleanUrl.startsWith("https://") ||
+        cleanUrl.startsWith("http://") ||
+        cleanUrl.startsWith("/uploads/"))
+    ) {
+      const apiOrigin = (
+        process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"
+      ).replace(/\/api\/?$/, "");
+      const resolvedUrl = cleanUrl.startsWith("/")
+        ? `${apiOrigin}${cleanUrl}`
+        : cleanUrl;
+      window.open(resolvedUrl, "_blank", "noopener,noreferrer");
+    }
+    setDownloadToastFile(title);
   };
 
   return (
@@ -82,46 +161,62 @@ export default function FreeResourcesPage() {
             </p>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
-            {STARTER_PDF_PATTERNS.map((pattern) => (
-              <article
-                key={pattern.id}
-                className="flex flex-col h-full bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-[0_4px_20px_rgba(35,25,21,0.04)] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_10px_28px_rgba(200,100,66,0.10)]"
-              >
-                <div className="flex-1">
-                  <MediaPlaceholder
-                    type="pdf"
-                    src={pattern.src}
-                    aspectClassName="aspect-[4/3]"
-                    label={pattern.imageLabel}
-                    className="rounded-xl"
-                  />
+          {isLoading ? (
+            <div className="mt-8 bg-white border border-[#EFE4DD] rounded-2xl p-8 text-center text-sm text-[#5E504A]">
+              Loading free starter PDF patterns...
+            </div>
+          ) : starterPdfs.length === 0 ? (
+            <div className="mt-8 bg-white border border-dashed border-[#D5C2B7] rounded-2xl p-10 text-center shadow-card">
+              <FileText className="w-8 h-8 text-[#C86442] mx-auto mb-2" aria-hidden="true" />
+              <h3 className="font-serif font-bold text-xl text-[#231915]">
+                No free PDF patterns published yet
+              </h3>
+              <p className="mt-1.5 text-sm text-[#5E504A] max-w-md mx-auto">
+                Free starter crochet patterns published by Mimsy will appear right here for instant download.
+              </p>
+            </div>
+          ) : (
+            <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+              {starterPdfs.map((pattern) => (
+                <article
+                  key={pattern.id}
+                  className="flex flex-col h-full bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-[0_4px_20px_rgba(35,25,21,0.04)] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_10px_28px_rgba(200,100,66,0.10)]"
+                >
+                  <div className="flex-1">
+                    <MediaPlaceholder
+                      type="pdf"
+                      src={pattern.thumbnailUrl || undefined}
+                      aspectClassName="aspect-[4/3]"
+                      label={pattern.title}
+                      className="rounded-xl"
+                    />
 
-                  <span className="inline-block mt-4 px-2.5 py-1 rounded-full text-xs font-bold bg-[#DCE3D6] text-[#4D5E46]">
-                    Free Starter • {pattern.pagesCount} Pages
-                  </span>
+                    <span className="inline-block mt-4 px-2.5 py-1 rounded-full text-xs font-bold bg-[#DCE3D6] text-[#4D5E46]">
+                      Free Starter • {pattern.totalRows} Rows
+                    </span>
 
-                  <h3 className="mt-2.5 font-serif font-bold text-xl text-[#231915] leading-snug">
-                    {pattern.title}
-                  </h3>
-                  <p className="mt-1.5 text-sm text-[#5E504A] leading-relaxed">
-                    {pattern.subtitle}
-                  </p>
-                </div>
+                    <h3 className="mt-2.5 font-serif font-bold text-xl text-[#231915] leading-snug">
+                      {pattern.title}
+                    </h3>
+                    <p className="mt-1.5 text-sm text-[#5E504A] leading-relaxed">
+                      {pattern.subtitle}
+                    </p>
+                  </div>
 
-                <div className="mt-auto pt-4">
-                  <button
-                    type="button"
-                    onClick={() => triggerDownloadFeedback(pattern.fileName)}
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#6B8063] hover:bg-[#586B51] text-white font-bold text-sm px-4 py-3 shadow-sm transition-all duration-200 active:scale-[0.98]"
-                  >
-                    <Download className="w-4 h-4" aria-hidden="true" />
-                    Free PDF Download
-                  </button>
-                </div>
-              </article>
-            ))}
-          </div>
+                  <div className="mt-auto pt-4">
+                    <button
+                      type="button"
+                      onClick={() => handleDownloadPdf(pattern.pdfFileName || pattern.title, pattern.pdfUrl)}
+                      className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#6B8063] hover:bg-[#586B51] text-white font-bold text-sm px-4 py-3 shadow-sm transition-all duration-200 active:scale-[0.98]"
+                    >
+                      <Download className="w-4 h-4" aria-hidden="true" />
+                      Free PDF Download
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
         </section>
 
         {/* C. Section 2: Essential Stitch Video Library (4-Column Grid) */}
@@ -137,51 +232,59 @@ export default function FreeResourcesPage() {
               </p>
             </div>
 
-            <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
-              {STITCH_VIDEO_LESSONS.map((lesson, index) => (
-                <button
-                  key={lesson.id}
-                  type="button"
-                  onClick={() => setActiveVideoIndex(index)}
-                  className="text-left flex flex-col h-full bg-white border border-[#EFE4DD] rounded-2xl p-4 shadow-[0_4px_20px_rgba(35,25,21,0.04)] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_10px_28px_rgba(200,100,66,0.10)] group"
-                >
-                  <div className="w-full flex-1">
-                    <MediaPlaceholder
-                      type="video"
-                      src={lesson.src}
-                      aspectClassName="aspect-[16/10]"
-                      showPlayButton
-                      playButtonVariant="dark"
-                      compact
-                      label={lesson.thumbnailLabel}
-                      className="rounded-xl"
-                    />
+            {stitchVideos.length === 0 ? (
+              <div className="mt-8 bg-white border border-dashed border-[#D5C2B7] rounded-2xl p-10 text-center shadow-card">
+                <Video className="w-8 h-8 text-[#C86442] mx-auto mb-2" aria-hidden="true" />
+                <h3 className="font-serif font-bold text-xl text-[#231915]">
+                  New stitch video guides are coming soon!
+                </h3>
+                <p className="mt-1.5 text-sm text-[#5E504A] max-w-md mx-auto">
+                  Video tutorials uploaded by Mimsy will show up cleanly in this library.
+                </p>
+              </div>
+            ) : (
+              <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
+                {stitchVideos.map((lesson, index) => (
+                  <div
+                    key={lesson.id}
+                    className="flex flex-col h-full bg-white border border-[#EFE4DD] rounded-2xl p-4 shadow-[0_4px_20px_rgba(35,25,21,0.04)] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_10px_28px_rgba(200,100,66,0.10)] group"
+                  >
+                    <div className="w-full flex-1">
+                      <MediaPlaceholder
+                        type="video"
+                        youtubeId={lesson.youtubeId || undefined}
+                        aspectClassName="aspect-[16/10]"
+                        showPlayButton
+                        playButtonVariant="dark"
+                        compact
+                        label={lesson.title}
+                        className="rounded-xl"
+                      />
 
-                    <span
-                      className={`inline-block mt-3.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
-                        lesson.levelTone === "beginner"
-                          ? "bg-[#DCE3D6] text-[#4D5E46]"
-                          : "bg-[#F7E3DC] text-[#9E472A]"
-                      }`}
+                      <span className="inline-block mt-3.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#DCE3D6] text-[#4D5E46]">
+                        {lesson.durationLabel}
+                      </span>
+
+                      <h3 className="mt-2 font-serif font-bold text-base text-[#231915] group-hover:text-[#C86442] leading-snug transition-colors">
+                        {lesson.title}
+                      </h3>
+
+                      <p className="mt-1.5 text-xs text-[#5E504A] leading-relaxed">
+                        {lesson.description}
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setActiveVideoIndex(index)}
+                      className="mt-auto pt-4 text-left text-xs font-bold text-[#C86442] hover:underline underline-offset-4"
                     >
-                      {lesson.durationBadge}
-                    </span>
-
-                    <h3 className="mt-2 font-serif font-bold text-base text-[#231915] group-hover:text-[#C86442] leading-snug transition-colors">
-                      {lesson.title}
-                    </h3>
-
-                    <p className="mt-1.5 text-xs text-[#5E504A] leading-relaxed">
-                      {lesson.note}
-                    </p>
+                      Open Lesson Notes →
+                    </button>
                   </div>
-
-                  <span className="mt-auto pt-4 text-xs font-bold text-[#C86442] group-hover:underline underline-offset-4">
-                    Watch Free Lesson →
-                  </span>
-                </button>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         </section>
 
@@ -191,38 +294,11 @@ export default function FreeResourcesPage() {
             {/* Header Row */}
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 pb-6 border-b border-[#EFE4DD]">
               <div className="flex items-start gap-4">
-                {/* Terracotta Yarn Icon Badge */}
                 <div
                   className="w-12 h-12 rounded-xl bg-[#F4E7E0] border border-[#EBD7CC] flex items-center justify-center text-[#C86442] shrink-0"
                   aria-hidden="true"
                 >
-                  <svg
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <circle cx="11.5" cy="12.5" r="7.5" stroke="currentColor" strokeWidth="1.9" />
-                    <path
-                      d="M5.5 9.5C8.5 8.5 13.5 9.2 17.5 12.5"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                    />
-                    <path
-                      d="M9 5.5C8 9 8.5 14 11 19"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                    />
-                    <path
-                      d="M17 18C18.8 19.2 20.5 18.8 21.8 17.6"
-                      stroke="currentColor"
-                      strokeWidth="1.6"
-                      strokeLinecap="round"
-                    />
-                  </svg>
+                  <Sparkles className="w-5 h-5" />
                 </div>
 
                 <div>
@@ -236,7 +312,6 @@ export default function FreeResourcesPage() {
                 </div>
               </div>
 
-              {/* Filter Input */}
               <div className="relative w-full lg:w-72 shrink-0">
                 <Search
                   className="w-4 h-4 text-[#5E504A] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
@@ -279,8 +354,7 @@ export default function FreeResourcesPage() {
                         colSpan={4}
                         className="px-4 py-8 text-center text-[#5E504A]"
                       >
-                        No yarn weights match &ldquo;{chartFilter}&rdquo;. Try searching for
-                        &ldquo;DK&rdquo;, &ldquo;amigurumi&rdquo;, or &ldquo;4.5 mm&rdquo;.
+                        No yarn weights match &ldquo;{chartFilter}&rdquo;.
                       </td>
                     </tr>
                   ) : (
@@ -307,23 +381,6 @@ export default function FreeResourcesPage() {
                 </tbody>
               </table>
             </div>
-
-            {/* Card Footer */}
-            <div className="mt-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-              <p className="text-xs text-[#5E504A]">
-                Tip: Always make a small 4&quot; swatch if your project sizing matters, such as
-                sweaters or fitted hats.
-              </p>
-              <button
-                type="button"
-                onClick={() =>
-                  triggerDownloadFeedback("Mimsy Hook & Yarn Conversion Chart.pdf")
-                }
-                className="inline-flex items-center gap-1.5 text-sm font-bold text-[#C86442] hover:text-[#B25333] hover:underline underline-offset-4 transition-colors shrink-0"
-              >
-                ↓ Download Printable Reference Card (PDF)
-              </button>
-            </div>
           </div>
         </section>
       </main>
@@ -331,12 +388,14 @@ export default function FreeResourcesPage() {
       <Footer />
 
       {/* Stitch Video Lightbox Modal */}
-      <StitchVideoModal
-        lessons={STITCH_VIDEO_LESSONS}
-        activeIndex={activeVideoIndex}
-        onClose={() => setActiveVideoIndex(null)}
-        onSelectIndex={(nextIndex) => setActiveVideoIndex(nextIndex)}
-      />
+      {mappedModalLessons.length > 0 && (
+        <StitchVideoModal
+          lessons={mappedModalLessons}
+          activeIndex={activeVideoIndex}
+          onClose={() => setActiveVideoIndex(null)}
+          onSelectIndex={(nextIndex) => setActiveVideoIndex(nextIndex)}
+        />
+      )}
 
       {/* Download Feedback Toast */}
       {downloadToastFile && (
@@ -351,7 +410,7 @@ export default function FreeResourcesPage() {
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-bold text-[#231915]">
-                Downloading {downloadToastFile} — No account required!
+                Opening {downloadToastFile} — No account required!
               </p>
               <p className="mt-1 text-xs text-[#5E504A] flex items-center gap-1.5 flex-wrap">
                 <Sparkles className="w-3.5 h-3.5 text-[#C86442] shrink-0" aria-hidden="true" />

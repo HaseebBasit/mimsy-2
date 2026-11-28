@@ -19,8 +19,6 @@ import {
 import { MediaPlaceholder } from "@/components/MediaPlaceholder";
 import {
   FALLBACK_CONVERSION_CHART,
-  FALLBACK_STITCH_NOTES,
-  FALLBACK_STUDENT_RESOURCES,
   type ConversionChartRow,
   type SavedStitchNote,
   type StudentResourceItem,
@@ -33,21 +31,8 @@ import {
 
 type ResourceTab = "all" | "pdfs" | "videos" | "chart" | "notes";
 
-const LOCAL_RESOURCES_KEY = "mimsy_student_resources_v1";
-const LOCAL_NOTES_KEY = "mimsy_stitch_notes_v1";
-
-function loadStoredResources(): StudentResourceItem[] {
-  if (typeof window === "undefined") return FALLBACK_STUDENT_RESOURCES;
-  try {
-    const raw = window.localStorage.getItem(LOCAL_RESOURCES_KEY);
-    if (!raw) return FALLBACK_STUDENT_RESOURCES;
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-  } catch {
-    // Ignore malformed cache
-  }
-  return FALLBACK_STUDENT_RESOURCES;
-}
+const LOCAL_RESOURCES_KEY = "mimsy_student_resources_v2";
+const LOCAL_NOTES_KEY = "mimsy_stitch_notes_v2";
 
 function saveStoredResources(items: StudentResourceItem[]) {
   if (typeof window === "undefined") return;
@@ -56,19 +41,6 @@ function saveStoredResources(items: StudentResourceItem[]) {
   } catch {
     // Ignore storage limits
   }
-}
-
-function loadStoredNotes(): SavedStitchNote[] {
-  if (typeof window === "undefined") return FALLBACK_STITCH_NOTES;
-  try {
-    const raw = window.localStorage.getItem(LOCAL_NOTES_KEY);
-    if (!raw) return FALLBACK_STITCH_NOTES;
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-  } catch {
-    // Ignore malformed cache
-  }
-  return FALLBACK_STITCH_NOTES;
 }
 
 function saveStoredNotes(notes: SavedStitchNote[]) {
@@ -81,15 +53,11 @@ function saveStoredNotes(notes: SavedStitchNote[]) {
 }
 
 export default function DashboardResourcesPage() {
-  const [resources, setResources] = useState<StudentResourceItem[]>(
-    FALLBACK_STUDENT_RESOURCES
-  );
+  const [resources, setResources] = useState<StudentResourceItem[]>([]);
   const [conversionChart, setConversionChart] = useState<ConversionChartRow[]>(
     FALLBACK_CONVERSION_CHART
   );
-  const [stitchNotes, setStitchNotes] = useState<SavedStitchNote[]>(
-    FALLBACK_STITCH_NOTES
-  );
+  const [stitchNotes, setStitchNotes] = useState<SavedStitchNote[]>([]);
 
   const [activeTab, setActiveTab] = useState<ResourceTab>("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -106,8 +74,6 @@ export default function DashboardResourcesPage() {
 
   useEffect(() => {
     let active = true;
-    setResources(loadStoredResources());
-    setStitchNotes(loadStoredNotes());
 
     fetchStudentResourceLibrary().then((res) => {
       if (!active) return;
@@ -117,10 +83,8 @@ export default function DashboardResourcesPage() {
         if (res.conversionChart.length > 0) {
           setConversionChart(res.conversionChart);
         }
-        if (res.savedStitchNotes.length > 0) {
-          setStitchNotes(res.savedStitchNotes);
-          saveStoredNotes(res.savedStitchNotes);
-        }
+        setStitchNotes(res.savedStitchNotes || []);
+        saveStoredNotes(res.savedStitchNotes || []);
       }
     });
 

@@ -13,6 +13,8 @@
   --accent-sage-text: #4D5E46;
   --text-espresso: #231915;
   --text-muted: #5E504A;
+  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: 'Fraunces', Georgia, serif;
   --font-dm-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-fraunces: 'Fraunces', Georgia, serif;
 }
@@ -22,21 +24,34 @@
     scroll-behavior: smooth;
     background-color: var(--bg-cream);
     color: var(--text-espresso);
+    font-family: var(--font-sans);
   }
 
   body {
     background-color: var(--bg-cream);
     color: var(--text-espresso);
-    font-family: var(--font-dm-sans), "DM Sans", system-ui, sans-serif;
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   h1,
   h2,
-  h3 {
-    font-family: var(--font-fraunces), "Fraunces", Georgia, serif;
+  h3,
+  h4,
+  .font-serif,
+  .font-fraunces {
+    font-family: var(--font-serif);
   }
+}
+
+.font-sans {
+  font-family: var(--font-sans);
+}
+
+.font-serif,
+.font-fraunces {
+  font-family: var(--font-serif);
 }
 
 @keyframes fadeUp {

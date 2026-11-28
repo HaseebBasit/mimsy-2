@@ -34,57 +34,6 @@ const TIMEZONE_OPTIONS = [
   { value: "America/New_York", label: "America/New_York (EST GMT-5)" },
 ];
 
-const FALLBACK_BILLING_ORDERS: BillingOrderItem[] = [
-  {
-    id: "ord-masterclass-1",
-    itemTitle: "Basic Crochet Masterclass",
-    itemType: "course",
-    tier: "All Levels",
-    amountUSD: 29,
-    amountPKR: 8100,
-    paymentMethod: "bank_transfer",
-    transactionId: "IBFT-401928",
-    status: "approved",
-    createdAt: "2026-11-08T10:30:00.000Z",
-  },
-  {
-    id: "ord-wallet-2",
-    itemTitle: "Crochet Pocket Wallet",
-    itemType: "pattern",
-    tier: "Advanced",
-    amountUSD: 15,
-    amountPKR: 4200,
-    paymentMethod: "jazzcash",
-    transactionId: "JC-992014",
-    status: "approved",
-    createdAt: "2026-11-16T14:20:00.000Z",
-  },
-  {
-    id: "ord-bunny-3",
-    itemTitle: "Amigurumi Bunny Plushie",
-    itemType: "pattern",
-    tier: "Beginner",
-    amountUSD: 8,
-    amountPKR: 2200,
-    paymentMethod: "easypaisa",
-    transactionId: "EP-773105",
-    status: "approved",
-    createdAt: "2026-11-24T09:15:00.000Z",
-  },
-  {
-    id: "ord-live-4",
-    itemTitle: "Live 1-on-1 Coaching (Pending Check)",
-    itemType: "live_session",
-    tier: "Dec Slot",
-    amountUSD: 45,
-    amountPKR: 12500,
-    paymentMethod: "bank_transfer",
-    transactionId: "RAAST-665109",
-    status: "pending",
-    createdAt: "2026-11-27T16:45:00.000Z",
-  },
-];
-
 function formatOrderMethod(method: string): string {
   if (method === "jazzcash") return "JazzCash";
   if (method === "easypaisa") return "EasyPaisa";
@@ -95,9 +44,9 @@ function formatOrderMethod(method: string): string {
 export default function DashboardSettingsPage() {
   const { user, updateProfile } = useAuth();
 
-  const [name, setName] = useState(user?.name || "Ayesha Khan");
+  const [name, setName] = useState(user?.name || "");
   const [skillLevel, setSkillLevel] = useState<SkillLevelChoice>(
-    user?.skillLevel || "Advanced"
+    user?.skillLevel || "Beginner"
   );
   const [timezone, setTimezone] = useState(user?.timezone || "Asia/Karachi");
   const [avatarUrl, setAvatarUrl] = useState(user?.avatarUrl || "");
@@ -106,9 +55,7 @@ export default function DashboardSettingsPage() {
   );
   const [isSavingProfile, setIsSavingProfile] = useState(false);
 
-  const [orders, setOrders] = useState<BillingOrderItem[]>(
-    FALLBACK_BILLING_ORDERS
-  );
+  const [orders, setOrders] = useState<BillingOrderItem[]>([]);
   const [selectedReceipt, setSelectedReceipt] =
     useState<BillingOrderItem | null>(null);
 
@@ -146,9 +93,7 @@ export default function DashboardSettingsPage() {
         setTimezone(res.profile.timezone || "Asia/Karachi");
         setAvatarUrl(res.profile.avatarUrl || "");
         setTwoFactorEnabled(Boolean(res.profile.twoFactorEnabled));
-        if (res.orders.length > 0) {
-          setOrders(res.orders);
-        }
+        setOrders(res.orders);
       }
     });
     return () => {

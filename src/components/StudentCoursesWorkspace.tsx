@@ -18,8 +18,7 @@ import {
 import { MediaPlaceholder } from "@/components/MediaPlaceholder";
 import { CourseReceiptModal } from "@/components/CourseReceiptModal";
 import {
-  FALLBACK_STUDENT_COURSES,
-  StudentCatalogCourse,
+  type StudentCatalogCourse,
 } from "@/data/studentCourses";
 import {
   fetchCourseQuestionsApi,
@@ -38,7 +37,7 @@ type CatalogFilter =
 
 type LessonTab = "notes" | "pdfs" | "qa";
 
-const LOCAL_CATALOG_KEY = "mimsy_student_courses_catalog_v1";
+const LOCAL_CATALOG_KEY = "mimsy_student_courses_catalog_v2";
 
 interface StudentCoursesWorkspaceProps {
   initialCourseSlug?: string;
@@ -49,18 +48,17 @@ export function StudentCoursesWorkspace({
 }: StudentCoursesWorkspaceProps) {
   const playerSectionRef = useRef<HTMLElement | null>(null);
 
-  const [courses, setCourses] = useState<StudentCatalogCourse[]>(
-    FALLBACK_STUDENT_COURSES
-  );
+  const [courses, setCourses] = useState<StudentCatalogCourse[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [filterTab, setFilterTab] = useState<CatalogFilter>("All Courses");
   const [receiptTargetCourse, setReceiptTargetCourse] =
     useState<StudentCatalogCourse | null>(null);
   const [activeCourseSlug, setActiveCourseSlug] = useState<string>(
-    initialCourseSlug || "basic-crochet-masterclass"
+    initialCourseSlug || ""
   );
   const [activeLectureId, setActiveLectureId] = useState<string>("");
   const [activeChapterTime, setActiveChapterTime] = useState<string>("08:15");
-  const [openModuleIndexes, setOpenModuleIndexes] = useState<number[]>([2]);
+  const [openModuleIndexes, setOpenModuleIndexes] = useState<number[]>([0]);
   const [lessonTab, setLessonTab] = useState<LessonTab>("notes");
   const [qaInput, setQaInput] = useState("");
   const [qaComments, setQaComments] = useState<
@@ -71,41 +69,20 @@ export function StudentCoursesWorkspace({
       instructorReply?: string;
       status?: string;
     }[]
-  >([
-    {
-      author: "Sara K.",
-      text: "Leaving a longer 5-inch tail really helped me close the center ring tightly!",
-      time: "08:15 • 2 days ago",
-      instructorReply:
-        "Skip the slip stitch and keep working in continuous rounds — place your locking marker on stitch 1!",
-      status: "resolved",
-    },
-  ]);
+  >([]);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  // Hydrate catalog from backend API or localStorage fallback
+  // Hydrate catalog strictly from backend API
   useEffect(() => {
     let active = true;
     async function loadCatalog() {
       const apiRes = await fetchStudentCourseCatalog();
       if (!active) return;
 
-      if (apiRes.source === "api" && apiRes.courses && apiRes.courses.length > 0) {
+      if (apiRes.source === "api" && Array.isArray(apiRes.courses)) {
         setCourses(apiRes.courses);
-        return;
       }
-
-      try {
-        const raw = window.localStorage.getItem(LOCAL_CATALOG_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw) as StudentCatalogCourse[];
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            setCourses(parsed);
-          }
-        }
-      } catch {
-        // Ignore invalid local storage
-      }
+      setIsLoading(false);
     }
     void loadCatalog();
     return () => {
@@ -414,6 +391,24 @@ export function StudentCoursesWorkspace({
         </div>
 
         {/* 3-Column Course Cards Grid */}
+        {isLoading ? (
+          <div className="mt-6 bg-white border border-[#EFE4DD] rounded-2xl p-10 text-center text-sm text-[#5E504A] mb-8">
+            Loading courses catalog...
+          </div>
+        ) : filteredCourses.length === 0 ? (
+          <div className="mt-6 bg-white border border-dashed border-[#D5C2B7] rounded-2xl p-10 text-center mb-8 space-y-2">
+            <h2 className="font-serif font-bold text-xl text-[#231915]">
+              {courses.length === 0
+                ? "New courses are being filmed by Mimsy — check back soon!"
+                : "No courses match this filter"}
+            </h2>
+            <p className="text-sm text-[#5E504A] max-w-md mx-auto">
+              {courses.length === 0
+                ? "As soon as Mimsy publishes video courses in the admin studio, they will appear right here."
+                : "Switch back to All Courses to explore available masterclasses."}
+            </p>
+          </div>
+        ) : (
         <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-5 mb-8 items-stretch">
           {filteredCourses.map((course) => {
             const isUnlocked = course.enrollmentStatus === "unlocked";
@@ -551,6 +546,7 @@ export function StudentCoursesWorkspace({
             );
           })}
         </div>
+        )}
       </section>
 
       {/* 3. Bottom Section: Active Course Video Player & Curriculum Workspace */}

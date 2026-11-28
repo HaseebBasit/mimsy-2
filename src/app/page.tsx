@@ -1,10 +1,74 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, Download } from "lucide-react";
+import { ArrowRight, BookOpen, Check, Download, Sparkles } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { MediaPlaceholder } from "@/components/MediaPlaceholder";
 import { Footer } from "@/components/Footer";
+import {
+  fetchPublicCoursesApi,
+  fetchPublicPatternsApi,
+  fetchPublicResourcesApi,
+  type PublicCourseRecord,
+  type PublicPatternRecord,
+  type PublicResourcesResponse,
+} from "@/lib/api";
 
 export default function HomePage() {
+  const [patterns, setPatterns] = useState<PublicPatternRecord[]>([]);
+  const [courses, setCourses] = useState<PublicCourseRecord[]>([]);
+  const [resources, setResources] = useState<PublicResourcesResponse>({
+    starterPdfs: [],
+    stitchVideos: [],
+    conversionChart: [],
+    lmsTutorialVideo: null,
+  });
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      fetchPublicPatternsApi(),
+      fetchPublicCoursesApi(),
+      fetchPublicResourcesApi(),
+    ]).then(([patList, courseList, resData]) => {
+      if (!active) return;
+      setPatterns(patList);
+      setCourses(courseList);
+      setResources(resData);
+      setLoaded(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const beginnerPatterns = patterns.filter((p) => !p.isFree && p.beginnerTier).slice(0, 3);
+  const advancedPatterns = patterns.filter((p) => !p.isFree && p.advancedTier).slice(0, 3);
+  const starterItems = [
+    ...resources.stitchVideos.slice(0, 2).map((v) => ({
+      id: v.id,
+      kind: "video" as const,
+      title: v.title,
+      badge: `${v.durationLabel} • ${v.skillLevel}`,
+      youtubeId: v.youtubeId,
+      href: "/tutorials",
+      ctaLabel: "Watch Now",
+    })),
+    ...resources.starterPdfs.slice(0, 2).map((p) => ({
+      id: p.id,
+      kind: "pdf" as const,
+      title: p.title,
+      badge: `${p.category} • Free PDF Download`,
+      youtubeId: "",
+      href: `/patterns/${p.slug}`,
+      ctaLabel: "Download Free Pattern",
+    })),
+  ].slice(0, 3);
+
+  const featuredCourses = courses.slice(0, 2);
+
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF6F2] text-[#231915]">
       {/* A. Sticky Top Navigation Bar */}
@@ -53,7 +117,7 @@ export default function HomePage() {
                     <span className="w-7 h-7 rounded-full bg-[#EBD7CC] border-2 border-white -ml-2 inline-block" />
                   </div>
                   <p className="text-xs sm:text-sm font-medium text-[#5E504A]">
-                    15,000+ Makers • Free Starter Patterns • Live 1-on-1 Help
+                    Handmade Studio Patterns • Unlisted HD Tutorials • Live 1-on-1 Help
                   </p>
                 </div>
               </div>
@@ -61,9 +125,10 @@ export default function HomePage() {
               {/* Right Column (48%) */}
               <div>
                 <MediaPlaceholder
-                  type="image"
+                  type={resources.lmsTutorialVideo?.youtubeId ? "video" : "image"}
+                  youtubeId={resources.lmsTutorialVideo?.youtubeId || undefined}
                   aspectClassName="aspect-[16/11]"
-                  label="Hero Showcase Image Placeholder (Amigurumi & Yarn)"
+                  label="MIMSY Crochet Studio Showcase"
                   className="rounded-2xl shadow-card"
                 />
               </div>
@@ -80,7 +145,7 @@ export default function HomePage() {
             <span className="text-[#C86442] tracking-wider text-base" aria-label="5 out of 5 stars">
               ★★★★★
             </span>
-            <span>4.9/5 Rating from global makers • No credit card required to start free</span>
+            <span>Curated by Mimsy • Beginner &amp; Advanced Tiers • Worldwide Timezone Sync</span>
           </p>
         </section>
 
@@ -90,120 +155,76 @@ export default function HomePage() {
           className="w-full bg-[#FAF6F2] scroll-mt-28 md:scroll-mt-32"
         >
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20">
-            {/* Section Header + #tutorials anchor keeps heading visible below sticky navbar */}
             <div id="tutorials" className="text-center max-w-2xl mx-auto scroll-mt-28 md:scroll-mt-32">
               <h2 className="font-serif font-bold text-3xl md:text-4xl text-[#C86442]">
                 Free Beginner Tutorials &amp; Starter Patterns
               </h2>
               <p className="mt-3 text-[#5E504A] text-base md:text-lg">
-                Pick up your hook today with our most-loved beginner lessons and printable guides.
+                Pick up your hook today with our beginner stitch lessons and printable starter guides.
               </p>
             </div>
 
-            {/* 3-Column Card Grid */}
-            <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
-              {/* Card 1 */}
-              <article className="flex flex-col h-full bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-[0_4px_20px_rgba(35,25,21,0.04)] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_10px_28px_rgba(200,100,66,0.10)]">
-                <div className="flex-1 flex items-start gap-4">
-                  <div className="w-24 h-24 sm:w-28 sm:h-28 shrink-0">
-                    <MediaPlaceholder
-                      type="video"
-                      aspectClassName="aspect-square"
-                      showPlayButton
-                      playButtonVariant="dark"
-                      compact
-                      label="Video Thumbnail Placeholder (12 mins)"
-                      className="rounded-xl h-full"
-                    />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <h3 className="font-serif font-bold text-lg text-[#231915] leading-snug">
-                      Crochet 101: The Slip Knot &amp; Chain Stitch
-                    </h3>
-                    <span className="inline-block mt-2.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#F4E7E0] text-[#5E504A]">
-                      12 mins • Beginner
-                    </span>
-                  </div>
-                </div>
-                <div className="mt-auto pt-4 border-t border-[#EFE4DD] flex items-center justify-between text-xs font-medium text-[#5E504A]">
-                  <span>Free Video Lesson</span>
-                  <Link
-                    href="/tutorials"
-                    className="inline-flex items-center gap-1 text-[#C86442] hover:text-[#B25333] font-bold transition-colors"
-                  >
-                    Watch Now
-                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                  </Link>
-                </div>
-              </article>
-
-              {/* Card 2 */}
-              <article className="flex flex-col h-full bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-[0_4px_20px_rgba(35,25,21,0.04)] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_10px_28px_rgba(200,100,66,0.10)]">
-                <div className="flex-1 flex items-start gap-4">
-                  <div className="w-24 h-24 sm:w-28 sm:h-28 shrink-0">
-                    <MediaPlaceholder
-                      type="image"
-                      aspectClassName="aspect-square"
-                      compact
-                      label="Pattern Image Placeholder"
-                      className="rounded-xl h-full"
-                    />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <h3 className="font-serif font-bold text-lg text-[#231915] leading-snug">
-                      Easy Floral Coaster Pattern
-                    </h3>
-                    <span className="inline-block mt-2.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#DCE3D6] text-[#4D5E46]">
-                      Beginner Friendly • Free PDF Download
-                    </span>
-                  </div>
-                </div>
-                <div className="mt-auto pt-4">
+            {loaded && starterItems.length === 0 ? (
+              <div className="mt-10 bg-white border border-dashed border-[#D5C2B7] rounded-2xl p-8 text-center shadow-card">
+                <Sparkles className="w-7 h-7 text-[#C86442] mx-auto mb-2" aria-hidden="true" />
+                <h3 className="font-serif font-bold text-xl text-[#231915]">
+                  Free starter patterns &amp; tutorials are coming soon!
+                </h3>
+                <p className="mt-1.5 text-sm text-[#5E504A] max-w-md mx-auto">
+                  Mimsy publishes free starter guides and video tutorials directly from the studio catalog.
+                </p>
+                <div className="mt-4">
                   <Link
                     href="/free-resources"
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-[#D9C5B9] bg-[#FAF6F2] hover:border-[#C86442] hover:text-[#C86442] text-[#231915] font-bold text-sm px-4 py-2.5 transition-all duration-200 active:scale-[0.98]"
+                    className="inline-flex items-center gap-1.5 text-sm font-bold text-[#C86442] hover:underline"
                   >
-                    <Download className="w-4 h-4" aria-hidden="true" />
-                    Download Free Pattern
+                    Visit Free Resources &amp; Conversion Chart
+                    <ArrowRight className="w-4 h-4" />
                   </Link>
                 </div>
-              </article>
-
-              {/* Card 3 */}
-              <article className="flex flex-col h-full bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-[0_4px_20px_rgba(35,25,21,0.04)] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_10px_28px_rgba(200,100,66,0.10)]">
-                <div className="flex-1 flex items-start gap-4">
-                  <div className="w-24 h-24 sm:w-28 sm:h-28 shrink-0">
-                    <MediaPlaceholder
-                      type="video"
-                      aspectClassName="aspect-square"
-                      showPlayButton
-                      playButtonVariant="dark"
-                      compact
-                      label="Video Thumbnail Placeholder (8 mins)"
-                      className="rounded-xl h-full"
-                    />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <h3 className="font-serif font-bold text-lg text-[#231915] leading-snug">
-                      How to Read Crochet Patterns
-                    </h3>
-                    <span className="inline-block mt-2.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#F4E7E0] text-[#5E504A]">
-                      8 mins • Beginner Guide
-                    </span>
-                  </div>
-                </div>
-                <div className="mt-auto pt-4 border-t border-[#EFE4DD] flex items-center justify-between text-xs font-medium text-[#5E504A]">
-                  <span>Free Video Lesson</span>
-                  <Link
-                    href="/tutorials"
-                    className="inline-flex items-center gap-1 text-[#C86442] hover:text-[#B25333] font-bold transition-colors"
+              </div>
+            ) : (
+              <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+                {starterItems.map((item) => (
+                  <article
+                    key={item.id}
+                    className="flex flex-col h-full bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-[0_4px_20px_rgba(35,25,21,0.04)] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_10px_28px_rgba(200,100,66,0.10)]"
                   >
-                    Watch Now
-                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                  </Link>
-                </div>
-              </article>
-            </div>
+                    <div className="flex-1 flex items-start gap-4">
+                      <div className="w-24 h-24 sm:w-28 sm:h-28 shrink-0">
+                        <MediaPlaceholder
+                          type={item.kind}
+                          youtubeId={item.youtubeId || undefined}
+                          aspectClassName="aspect-square"
+                          showPlayButton={item.kind === "video"}
+                          playButtonVariant="dark"
+                          compact
+                          label={item.kind === "video" ? "Video" : "PDF"}
+                          className="rounded-xl h-full"
+                        />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <h3 className="font-serif font-bold text-lg text-[#231915] leading-snug">
+                          {item.title}
+                        </h3>
+                        <span className="inline-block mt-2.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#DCE3D6] text-[#4D5E46]">
+                          {item.badge}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="mt-auto pt-4 border-t border-[#EFE4DD]">
+                      <Link
+                        href={item.href}
+                        className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-[#D9C5B9] bg-[#FAF6F2] hover:border-[#C86442] hover:text-[#C86442] text-[#231915] font-bold text-sm px-4 py-2.5 transition-all duration-200"
+                      >
+                        {item.kind === "pdf" && <Download className="w-4 h-4" aria-hidden="true" />}
+                        {item.ctaLabel}
+                      </Link>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
           </div>
         </section>
 
@@ -218,8 +239,8 @@ export default function HomePage() {
                 Crochet Patterns for Every Skill Level
               </h2>
               <p className="mt-3 text-[#5E504A] text-base md:text-lg">
-                Pick a written PDF pattern that fits your hands today—from quick weekend scarves to
-                detailed handmade sweaters.
+                Pick a written PDF pattern that fits your hands today—from quick beginner projects to
+                detailed handmade pieces.
               </p>
             </div>
 
@@ -241,25 +262,27 @@ export default function HomePage() {
                   <div className="mt-5">
                     <MediaPlaceholder
                       type="image"
+                      src={beginnerPatterns[0]?.thumbnailUrl || undefined}
                       aspectClassName="aspect-[16/10]"
-                      label="Beginner-Friendly Patterns Placeholder (Coasters, Scarves & Totes)"
+                      label="Beginner-Friendly Crochet Patterns"
                       className="rounded-xl"
                     />
                   </div>
 
                   <ul className="mt-5 space-y-2.5 text-sm text-[#231915]">
-                    <li className="flex items-center gap-2.5">
-                      <Check className="w-4 h-4 text-[#4D5E46] shrink-0" aria-hidden="true" />
-                      <span>Chunky Ribbed Scarf &amp; Beanie Set</span>
-                    </li>
-                    <li className="flex items-center gap-2.5">
-                      <Check className="w-4 h-4 text-[#4D5E46] shrink-0" aria-hidden="true" />
-                      <span>Everyday Cotton Market Tote</span>
-                    </li>
-                    <li className="flex items-center gap-2.5">
-                      <Check className="w-4 h-4 text-[#4D5E46] shrink-0" aria-hidden="true" />
-                      <span>Granny Square Cushion Cover</span>
-                    </li>
+                    {beginnerPatterns.length > 0 ? (
+                      beginnerPatterns.map((p) => (
+                        <li key={p.slug} className="flex items-center gap-2.5">
+                          <Check className="w-4 h-4 text-[#4D5E46] shrink-0" aria-hidden="true" />
+                          <span>{p.title}</span>
+                        </li>
+                      ))
+                    ) : (
+                      <li className="flex items-center gap-2.5 text-[#5E504A]">
+                        <Check className="w-4 h-4 text-[#4D5E46] shrink-0" aria-hidden="true" />
+                        <span>New Beginner-Friendly patterns uploaded weekly by Mimsy</span>
+                      </li>
+                    )}
                   </ul>
                 </div>
 
@@ -291,25 +314,27 @@ export default function HomePage() {
                   <div className="mt-5">
                     <MediaPlaceholder
                       type="image"
+                      src={advancedPatterns[0]?.thumbnailUrl || undefined}
                       aspectClassName="aspect-[16/10]"
-                      label="Advanced Patterns Placeholder (Sweaters, Lace & Amigurumi)"
+                      label="Advanced Crochet Patterns"
                       className="rounded-xl"
                     />
                   </div>
 
                   <ul className="mt-5 space-y-2.5 text-sm text-[#231915]">
-                    <li className="flex items-center gap-2.5">
-                      <Check className="w-4 h-4 text-[#C86442] shrink-0" aria-hidden="true" />
-                      <span>Cabled Raglan Sweater (XS–4XL)</span>
-                    </li>
-                    <li className="flex items-center gap-2.5">
-                      <Check className="w-4 h-4 text-[#C86442] shrink-0" aria-hidden="true" />
-                      <span>Botanical Lace Wrap &amp; Shawl</span>
-                    </li>
-                    <li className="flex items-center gap-2.5">
-                      <Check className="w-4 h-4 text-[#C86442] shrink-0" aria-hidden="true" />
-                      <span>Woodland Fox &amp; Outfit Amigurumi</span>
-                    </li>
+                    {advancedPatterns.length > 0 ? (
+                      advancedPatterns.map((p) => (
+                        <li key={p.slug} className="flex items-center gap-2.5">
+                          <Check className="w-4 h-4 text-[#C86442] shrink-0" aria-hidden="true" />
+                          <span>{p.title}</span>
+                        </li>
+                      ))
+                    ) : (
+                      <li className="flex items-center gap-2.5 text-[#5E504A]">
+                        <Check className="w-4 h-4 text-[#C86442] shrink-0" aria-hidden="true" />
+                        <span>New Advanced tier patterns published directly by Mimsy</span>
+                      </li>
+                    )}
                   </ul>
                 </div>
 
@@ -344,69 +369,64 @@ export default function HomePage() {
             </div>
 
             <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
-              <article className="flex flex-col h-full bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-[0_4px_20px_rgba(35,25,21,0.04)] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_10px_28px_rgba(200,100,66,0.10)]">
-                <div className="flex-1">
-                  <MediaPlaceholder
-                    type="video"
-                    aspectClassName="aspect-[16/10]"
-                    showPlayButton
-                    playButtonVariant="dark"
-                    label="Course Preview Placeholder (6 Lessons)"
-                    className="rounded-xl"
-                  />
-                  <span className="inline-block mt-4 px-2.5 py-1 rounded-full text-xs font-medium bg-[#DCE3D6] text-[#4D5E46]">
-                    6 Lessons • 2h 15m
-                  </span>
-                  <h3 className="mt-2.5 font-serif font-bold text-xl text-[#231915]">
-                    First Stitches &amp; Cozy Dishcloths
-                  </h3>
-                  <p className="mt-2 text-sm text-[#5E504A] leading-relaxed">
-                    Learn how to hold your yarn comfortably, keep straight edges, and finish your
-                    first three projects.
-                  </p>
-                </div>
-                <div className="mt-auto pt-4 border-t border-[#EFE4DD]">
-                  <Link
-                    href="/courses"
-                    className="inline-flex items-center gap-1.5 text-sm font-bold text-[#C86442] hover:text-[#B25333] transition-colors"
+              {featuredCourses.length > 0 ? (
+                featuredCourses.map((course) => (
+                  <article
+                    key={course.id}
+                    className="flex flex-col h-full bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-[0_4px_20px_rgba(35,25,21,0.04)] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_10px_28px_rgba(200,100,66,0.10)]"
                   >
-                    View Class Syllabus
-                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                  </Link>
-                </div>
-              </article>
-
-              <article className="flex flex-col h-full bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-[0_4px_20px_rgba(35,25,21,0.04)] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_10px_28px_rgba(200,100,66,0.10)]">
-                <div className="flex-1">
-                  <MediaPlaceholder
-                    type="video"
-                    aspectClassName="aspect-[16/10]"
-                    showPlayButton
-                    playButtonVariant="dark"
-                    label="Course Preview Placeholder (8 Lessons)"
-                    className="rounded-xl"
-                  />
-                  <span className="inline-block mt-4 px-2.5 py-1 rounded-full text-xs font-medium bg-[#F4E7E0] text-[#5E504A]">
-                    8 Lessons • 3h 40m
-                  </span>
-                  <h3 className="mt-2.5 font-serif font-bold text-xl text-[#231915]">
-                    Amigurumi &amp; Plushie Shaping
+                    <div className="flex-1">
+                      <MediaPlaceholder
+                        type="video"
+                        src={course.thumbnailUrl || undefined}
+                        youtubeId={course.previewYoutubeId || undefined}
+                        aspectClassName="aspect-[16/10]"
+                        showPlayButton
+                        playButtonVariant="dark"
+                        label={course.title}
+                        className="rounded-xl"
+                      />
+                      <span className="inline-block mt-4 px-2.5 py-1 rounded-full text-xs font-medium bg-[#DCE3D6] text-[#4D5E46]">
+                        {course.totalLectures} Lessons • {course.totalHours} hrs
+                      </span>
+                      <h3 className="mt-2.5 font-serif font-bold text-xl text-[#231915]">
+                        {course.title}
+                      </h3>
+                      <p className="mt-2 text-sm text-[#5E504A] leading-relaxed">
+                        {course.description || "Guided video masterclass by Mimsy."}
+                      </p>
+                    </div>
+                    <div className="mt-auto pt-4 border-t border-[#EFE4DD]">
+                      <Link
+                        href="/courses"
+                        className="inline-flex items-center gap-1.5 text-sm font-bold text-[#C86442] hover:text-[#B25333] transition-colors"
+                      >
+                        View Course Details
+                        <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </article>
+                ))
+              ) : (
+                <article className="md:col-span-2 flex flex-col justify-center bg-white border border-dashed border-[#D5C2B7] rounded-2xl p-8 text-center shadow-card">
+                  <BookOpen className="w-8 h-8 text-[#C86442] mx-auto mb-2" aria-hidden="true" />
+                  <h3 className="font-serif font-bold text-xl text-[#231915]">
+                    Video Courses Coming Soon
                   </h3>
-                  <p className="mt-2 text-sm text-[#5E504A] leading-relaxed">
-                    Build neat magic rings, invisible decreases, and smooth color changes for
-                    handmade gifts and plushies.
+                  <p className="mt-1.5 text-sm text-[#5E504A] max-w-md mx-auto">
+                    Structured crochet masterclasses published by Mimsy will appear right here as soon as they go live.
                   </p>
-                </div>
-                <div className="mt-auto pt-4 border-t border-[#EFE4DD]">
-                  <Link
-                    href="/courses"
-                    className="inline-flex items-center gap-1.5 text-sm font-bold text-[#C86442] hover:text-[#B25333] transition-colors"
-                  >
-                    View Class Syllabus
-                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                  </Link>
-                </div>
-              </article>
+                  <div className="mt-4">
+                    <Link
+                      href="/courses"
+                      className="inline-flex items-center gap-1.5 text-sm font-bold text-[#C86442] hover:underline"
+                    >
+                      Explore Courses Catalog
+                      <ArrowRight className="w-4 h-4" />
+                    </Link>
+                  </div>
+                </article>
+              )}
 
               <article className="flex flex-col h-full bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-[0_4px_20px_rgba(35,25,21,0.04)] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_10px_28px_rgba(200,100,66,0.10)]">
                 <div className="flex-1">
@@ -419,7 +439,7 @@ export default function HomePage() {
                     className="rounded-xl"
                   />
                   <span className="inline-block mt-4 px-2.5 py-1 rounded-full text-xs font-medium bg-[#F4E7E0] text-[#C86442]">
-                    30-Min Video Call • 1-on-1
+                    45-Min Video Call • 1-on-1
                   </span>
                   <h3 className="mt-2.5 font-serif font-bold text-xl text-[#231915]">
                     Live Row Help &amp; Stitch Check-Ins
@@ -488,16 +508,20 @@ export default function HomePage() {
                 </div>
               </div>
 
-              {/* Right Column: Wide 16:9 Video Player Placeholder Card */}
+              {/* Right Column: Wide 16:9 LMS Walkthrough Video Card */}
               <div className="lg:col-span-6">
                 <div className="bg-white border border-[#EFE4DD] rounded-2xl p-2.5 shadow-card">
                   <MediaPlaceholder
                     type="video"
+                    youtubeId={resources.lmsTutorialVideo?.youtubeId || undefined}
                     aspectClassName="aspect-video"
                     showPlayButton
                     playButtonVariant="terracotta"
-                    topOverlayTitle="Welcome to Mimsy: Tour the Platform & Course Library (3:15)"
-                    label="Founder Intro Video (3:15)"
+                    topOverlayTitle={
+                      resources.lmsTutorialVideo?.title ||
+                      "Welcome to Mimsy: Tour the Platform & Course Library"
+                    }
+                    label="LMS Walkthrough Video"
                     className="rounded-xl"
                   />
                 </div>
@@ -507,7 +531,6 @@ export default function HomePage() {
         </section>
       </main>
 
-      {/* H. Clean Brand Footer (#C86442 Terracotta Bar) */}
       <Footer />
     </div>
   );

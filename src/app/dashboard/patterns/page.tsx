@@ -13,7 +13,6 @@ import InteractivePatternReader from "@/components/InteractivePatternReader";
 import { MediaPlaceholder } from "@/components/MediaPlaceholder";
 import PatternReceiptModal from "@/components/PatternReceiptModal";
 import {
-  FALLBACK_STUDENT_PATTERNS,
   type PatternAccessStatus,
   type StudentPatternItem,
 } from "@/data/studentPatterns";
@@ -26,22 +25,7 @@ import {
 
 type FilterTab = "all" | "unlocked" | "pending" | "locked";
 
-const LOCAL_PATTERNS_STORAGE_KEY = "mimsy_student_patterns_library_v1";
-
-function loadStoredPatterns(): StudentPatternItem[] {
-  if (typeof window === "undefined") return FALLBACK_STUDENT_PATTERNS;
-  try {
-    const raw = window.localStorage.getItem(LOCAL_PATTERNS_STORAGE_KEY);
-    if (!raw) return FALLBACK_STUDENT_PATTERNS;
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed) && parsed.length > 0) {
-      return parsed;
-    }
-  } catch {
-    // Ignore malformed local storage
-  }
-  return FALLBACK_STUDENT_PATTERNS;
-}
+const LOCAL_PATTERNS_STORAGE_KEY = "mimsy_student_patterns_library_v2";
 
 function saveStoredPatterns(patterns: StudentPatternItem[]) {
   if (typeof window === "undefined") return;
@@ -56,9 +40,8 @@ function saveStoredPatterns(patterns: StudentPatternItem[]) {
 }
 
 export default function StudentPatternsLibraryPage() {
-  const [patterns, setPatterns] = useState<StudentPatternItem[]>(
-    FALLBACK_STUDENT_PATTERNS
-  );
+  const [patterns, setPatterns] = useState<StudentPatternItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState<FilterTab>("all");
   const [activeReaderSlug, setActiveReaderSlug] = useState<string | null>(null);
@@ -71,7 +54,6 @@ export default function StudentPatternsLibraryPage() {
 
   useEffect(() => {
     let active = true;
-    setPatterns(loadStoredPatterns());
 
     fetchStudentPatternsLibrary().then((res) => {
       if (!active) return;
@@ -79,6 +61,7 @@ export default function StudentPatternsLibraryPage() {
         setPatterns(res.patterns);
         saveStoredPatterns(res.patterns);
       }
+      setIsLoading(false);
     });
 
     return () => {
@@ -346,13 +329,21 @@ export default function StudentPatternsLibraryPage() {
       </div>
 
       {/* Patterns 3-Column Grid */}
-      {filteredPatterns.length === 0 ? (
-        <div className="rounded-3xl bg-white border border-[#EFE4DD] p-10 text-center space-y-2">
-          <p className="font-serif text-xl font-semibold text-[#231915]">
-            No matching crochet patterns found
-          </p>
+      {isLoading ? (
+        <div className="rounded-3xl bg-white border border-[#EFE4DD] p-10 text-center text-sm text-[#5E504A]">
+          Loading your stitch &amp; pattern library...
+        </div>
+      ) : filteredPatterns.length === 0 ? (
+        <div className="rounded-3xl bg-white border border-dashed border-[#D5C2B7] p-10 text-center space-y-2">
+          <h2 className="font-serif text-xl font-bold text-[#231915]">
+            {patterns.length === 0
+              ? "New patterns are being stitched by Mimsy — check back soon!"
+              : "No patterns match this filter"}
+          </h2>
           <p className="text-sm text-[#5E504A]">
-            Try clearing your search or switching to All Patterns.
+            {patterns.length === 0
+              ? "Once Mimsy publishes free starter guides or dual-tier patterns, they will appear right here."
+              : "Try clearing your search or switching filter tabs."}
           </p>
         </div>
       ) : (
