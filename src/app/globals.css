@@ -13,6 +13,8 @@
   --accent-sage-text: #4D5E46;
   --text-espresso: #231915;
   --text-muted: #5E504A;
+  --font-dm-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-fraunces: 'Fraunces', Georgia, serif;
 }
 
 @layer base {
