@@ -1,0 +1,94 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-cream: #FAF6F2;
+  --bg-blush: #F4E7E0;
+  --border-peach: #EBD7CC;
+  --bg-card: #FFFFFF;
+  --accent-terracotta: #C86442;
+  --accent-terracotta-hover: #B25333;
+  --accent-sage: #DCE3D6;
+  --accent-sage-text: #4D5E46;
+  --text-espresso: #231915;
+  --text-muted: #5E504A;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--bg-cream);
+    color: var(--text-espresso);
+  }
+
+  body {
+    background-color: var(--bg-cream);
+    color: var(--text-espresso);
+    font-family: var(--font-dm-sans), "DM Sans", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-fraunces), "Fraunces", Georgia, serif;
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes yarnBob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-modal-pop {
+  animation: modalPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-yarn-bob {
+  animation: yarnBob 3s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-fade-up,
+  .animate-modal-pop,
+  .animate-yarn-bob {
+    animation: none;
+  }
+}

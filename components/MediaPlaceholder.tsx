@@ -1,0 +1,156 @@
+import { FileText, ImageIcon, Play, User, Video } from "lucide-react";
+
+export interface MediaPlaceholderProps {
+  /** Optional real image/thumbnail URL to swap in later without layout changes. */
+  src?: string;
+  /** Optional unlisted YouTube video ID to embed in place of the placeholder frame later. */
+  youtubeId?: string;
+  /** Accessible alt text when `src` is provided. */
+  alt?: string;
+  /** Descriptive placeholder label shown inside the frame. */
+  label: string;
+  /** Controls the placeholder icon and overlay affordances. */
+  type?: "image" | "video" | "pdf" | "portrait";
+  /** Tailwind aspect ratio utility, e.g. "aspect-[16/10]", "aspect-square", "aspect-video". */
+  aspectClassName?: string;
+  /** Extra classes for the outer container. */
+  className?: string;
+  /** Renders a centered play icon badge when true (useful for video placeholders). */
+  showPlayButton?: boolean;
+  /** Visual variant for the play badge. */
+  playButtonVariant?: "dark" | "terracotta";
+  /** Optional top overlay header banner (e.g. founder tour video title). */
+  topOverlayTitle?: string;
+  /** Optional bottom-right duration pill (e.g. "8 mins", "12 mins"). */
+  durationBadge?: string;
+  /** Compact mode for small square card thumbnails. */
+  compact?: boolean;
+}
+
+/**
+ * Reusable swappable media frame using Mimsy's craft-toned dashed aesthetic.
+ * Renders zero broken external URLs or `<video>` tags while supporting future `src` or `youtubeId` drops.
+ */
+export function MediaPlaceholder({
+  src,
+  youtubeId,
+  alt,
+  label,
+  type = "image",
+  aspectClassName = "aspect-[16/10]",
+  className = "",
+  showPlayButton = false,
+  playButtonVariant = "dark",
+  topOverlayTitle,
+  durationBadge,
+  compact = false,
+}: MediaPlaceholderProps) {
+  const Icon =
+    type === "video"
+      ? Video
+      : type === "pdf"
+        ? FileText
+        : type === "portrait"
+          ? User
+          : ImageIcon;
+
+  const playButtonClasses =
+    playButtonVariant === "terracotta"
+      ? "bg-[#C86442] hover:bg-[#B25333] text-white shadow-md"
+      : "bg-[#231915]/85 hover:bg-[#231915] text-white shadow-sm";
+
+  return (
+    <div
+      className={`relative w-full overflow-hidden bg-[#EFE4DD] border-2 border-dashed border-[#D5C2B7] flex items-center justify-center ${aspectClassName} ${className}`}
+      role={youtubeId ? undefined : "img"}
+      aria-label={youtubeId ? undefined : alt || label}
+    >
+      {youtubeId ? (
+        <iframe
+          src={`https://www.youtube-nocookie.com/embed/${youtubeId}`}
+          title={alt || label}
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowFullScreen
+          className="h-full w-full border-0"
+        />
+      ) : src ? (
+        /* Swappable image/poster render without modifying surrounding layout or requiring remotePatterns */
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={src}
+          alt={alt || label}
+          className="h-full w-full object-cover"
+        />
+      ) : (
+        <div
+          className={`flex flex-col items-center justify-center text-center ${
+            compact ? "px-2 py-2 gap-1.5" : "px-6 py-8 gap-3"
+          } ${topOverlayTitle ? "pt-10" : ""}`}
+        >
+          {!showPlayButton && (
+            <div
+              className={`rounded-full bg-[#FAF6F2]/80 border border-[#D5C2B7] flex items-center justify-center text-[#8B7569] ${
+                compact ? "w-8 h-8" : "w-12 h-12"
+              }`}
+            >
+              <Icon className={compact ? "w-4 h-4" : "w-6 h-6"} aria-hidden="true" />
+            </div>
+          )}
+
+          {showPlayButton && (
+            <div
+              className={`rounded-full flex items-center justify-center transition-transform duration-200 ${playButtonClasses} ${
+                compact ? "w-9 h-9" : "w-14 h-14"
+              }`}
+              aria-hidden="true"
+            >
+              <Play
+                className={`${compact ? "w-4 h-4 ml-0.5" : "w-6 h-6 ml-0.5"} fill-current`}
+              />
+            </div>
+          )}
+
+          <span
+            className={`font-medium text-[#5E504A] leading-snug ${
+              compact ? "text-[10px] line-clamp-2" : "text-xs sm:text-sm max-w-xs"
+            }`}
+          >
+            {label}
+          </span>
+        </div>
+      )}
+
+      {topOverlayTitle && !youtubeId && (
+        <div className="absolute top-0 inset-x-0 bg-[#FAF6F2]/90 backdrop-blur-sm border-b border-[#E5D8D0] px-4 py-2.5 flex items-center justify-between gap-2">
+          <span className="text-xs sm:text-sm font-semibold text-[#231915] truncate">
+            {topOverlayTitle}
+          </span>
+          <span className="shrink-0 inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#EFE4DD] text-[#5E504A]">
+            HD Tour
+          </span>
+        </div>
+      )}
+
+      {src && showPlayButton && !youtubeId && (
+        <div className="absolute inset-0 flex items-center justify-center bg-[#231915]/20">
+          <div
+            className={`rounded-full flex items-center justify-center transition-transform duration-200 ${playButtonClasses} ${
+              compact ? "w-9 h-9" : "w-14 h-14"
+            }`}
+            aria-hidden="true"
+          >
+            <Play
+              className={`${compact ? "w-4 h-4 ml-0.5" : "w-6 h-6 ml-0.5"} fill-current`}
+            />
+          </div>
+        </div>
+      )}
+
+      {durationBadge && !youtubeId && (
+        <span className="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-md bg-[#231915]/85 text-white text-[11px] font-bold tracking-wide shadow-sm">
+          {durationBadge}
+        </span>
+      )}
+    </div>
+  );
+}
