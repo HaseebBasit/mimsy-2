@@ -4,8 +4,8 @@ import React, { useEffect, useMemo, useState } from "react";
 import {
   Check,
   Copy,
-  CreditCard,
   Image as ImageIcon,
+  Landmark,
   Layers,
   ShieldCheck,
   Sparkles,
@@ -25,7 +25,7 @@ interface PatternReceiptModalProps {
   onClose: () => void;
   onSubmit: (payload: {
     tier: "beginner" | "advanced";
-    paymentMethod: "bank_transfer" | "jazzcash" | "easypaisa";
+    paymentMethod: "Local Bank" | "JazzCash" | "EasyPaisa";
     transactionId: string;
     receiptImageUrl: string;
     receiptFile?: File | null;
@@ -54,8 +54,8 @@ export default function PatternReceiptModal({
   const paymentChannels = useMemo(
     () => [
       {
-        id: "bank_transfer" as const,
-        shortLabel: receivingData.receivingAccounts.bankTransfer.bankName,
+        id: "Local Bank" as const,
+        shortLabel: "Local Bank Transfer",
         label: `${receivingData.receivingAccounts.bankTransfer.bankName} Transfer`,
         accountTitle:
           receivingData.receivingAccounts.bankTransfer.accountTitle,
@@ -63,7 +63,7 @@ export default function PatternReceiptModal({
         helper: `Account #: ${receivingData.receivingAccounts.bankTransfer.accountNumber}`,
       },
       {
-        id: "jazzcash" as const,
+        id: "JazzCash" as const,
         shortLabel: "JazzCash",
         label: "JazzCash Mobile Wallet",
         accountTitle: receivingData.receivingAccounts.jazzCash.accountTitle,
@@ -71,7 +71,7 @@ export default function PatternReceiptModal({
         helper: "Send via JazzCash App to Mobile Account",
       },
       {
-        id: "easypaisa" as const,
+        id: "EasyPaisa" as const,
         shortLabel: "EasyPaisa",
         label: "EasyPaisa Mobile Wallet",
         accountTitle: receivingData.receivingAccounts.easyPaisa.accountTitle,
@@ -85,8 +85,8 @@ export default function PatternReceiptModal({
     "beginner"
   );
   const [paymentMethod, setPaymentMethod] = useState<
-    "bank_transfer" | "jazzcash" | "easypaisa"
-  >("bank_transfer");
+    "Local Bank" | "JazzCash" | "EasyPaisa"
+  >("Local Bank");
   const [transactionId, setTransactionId] = useState("");
   const [receiptPreview, setReceiptPreview] = useState("");
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
@@ -308,7 +308,7 @@ export default function PatternReceiptModal({
                   }`}
                 >
                   <div className="flex items-center gap-1.5 text-xs font-semibold">
-                    <CreditCard className="w-3.5 h-3.5 text-[#C86442]" />
+                    <Landmark className="w-3.5 h-3.5 text-[#C86442]" />
                     {channel.shortLabel}
                   </div>
                 </button>

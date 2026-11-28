@@ -147,7 +147,7 @@ export default function DashboardLiveClassesPage() {
     timeSlotGMT8: string;
     timeSlotStudentLocal: string;
     platform: "Google Meet" | "Zoom";
-    paymentMethod: "bank_transfer" | "jazzcash" | "easypaisa";
+    paymentMethod: "Local Bank" | "JazzCash" | "EasyPaisa";
     transactionId: string;
     receiptImageUrl: string;
     receiptFile?: File | null;

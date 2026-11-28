@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
-  CheckCircle2,
-  CreditCard,
+  Check,
+  Copy,
   Landmark,
   Lock,
   ShieldCheck,
@@ -11,30 +11,80 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import type { PublicReceivingAccountsData } from "@/data/adminSettings";
+import {
+  fetchPublicReceivingAccountsApi,
+  getCachedReceivingAccounts,
+} from "@/lib/api";
 
-type PaymentTab = "stripe" | "local";
+type ManualChannel = "Local Bank" | "JazzCash" | "EasyPaisa";
+
+const PAYMENT_CHANNELS: { id: ManualChannel; label: string }[] = [
+  { id: "Local Bank", label: "Local Bank Transfer" },
+  { id: "JazzCash", label: "JazzCash" },
+  { id: "EasyPaisa", label: "EasyPaisa" },
+];
 
 /**
- * Dual-payment checkout modal supporting instant Stripe unlock and
- * local Bank Transfer / JazzCash / EasyPaisa receipt upload.
+ * Manual receipt checkout modal supporting Local Bank Transfer, JazzCash, and EasyPaisa.
  */
 export function CheckoutModal() {
   const { activeCheckout, closeCheckout, completePurchase, user } = useAuth();
-  const [paymentTab, setPaymentTab] = useState<PaymentTab>("stripe");
+  const [channel, setChannel] = useState<ManualChannel>("Local Bank");
   const [transactionId, setTransactionId] = useState("");
+  const [receiptFile, setReceiptFile] = useState<File | null>(null);
+  const [receiptPreviewUrl, setReceiptPreviewUrl] = useState("");
   const [receiptFileName, setReceiptFileName] = useState("");
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [localError, setLocalError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [receivingData, setReceivingData] =
+    useState<PublicReceivingAccountsData>(getCachedReceivingAccounts);
+
+  useEffect(() => {
+    if (!activeCheckout) return;
+    let active = true;
+    fetchPublicReceivingAccountsApi().then((res) => {
+      if (active) setReceivingData(res.data);
+    });
+    return () => {
+      active = false;
+    };
+  }, [activeCheckout]);
 
   if (!activeCheckout) return null;
 
-  const handleStripePay = async () => {
-    setIsSubmitting(true);
+  const bank = receivingData.receivingAccounts.bankTransfer;
+  const jazz = receivingData.receivingAccounts.jazzCash;
+  const easy = receivingData.receivingAccounts.easyPaisa;
+
+  const handleCopy = async (key: string, value: string) => {
     try {
-      await completePurchase(activeCheckout, "stripe");
-    } finally {
-      setIsSubmitting(false);
+      await navigator.clipboard.writeText(value);
+      setCopiedKey(key);
+      setTimeout(() => setCopiedKey(null), 1800);
+    } catch {
+      // Ignore clipboard permission errors
     }
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 6 * 1024 * 1024) {
+      setLocalError("Please choose a receipt screenshot smaller than 6 MB.");
+      return;
+    }
+    setLocalError("");
+    setReceiptFile(file);
+    setReceiptFileName(file.name);
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setReceiptPreviewUrl(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleLocalSubmit = async (e: React.FormEvent) => {
@@ -43,13 +93,19 @@ export function CheckoutModal() {
       setLocalError("Please enter your Transaction ID or reference number.");
       return;
     }
+    if (!receiptPreviewUrl) {
+      setLocalError("Please upload your payment receipt screenshot.");
+      return;
+    }
     setLocalError("");
     setIsSubmitting(true);
     try {
       await completePurchase(
         activeCheckout,
-        "local",
-        `${transactionId.trim()}${receiptFileName ? ` (${receiptFileName})` : ""}`
+        channel,
+        transactionId.trim(),
+        receiptFile,
+        receiptPreviewUrl
       );
     } finally {
       setIsSubmitting(false);
@@ -105,8 +161,13 @@ export function CheckoutModal() {
               )}
               {activeCheckout.slot && (
                 <p className="text-xs text-[#5E504A] mt-1">
-                  Live Slot: <span className="font-bold text-[#231915]">{activeCheckout.slot}</span>
-                  {activeCheckout.platform ? ` • via ${activeCheckout.platform}` : ""}
+                  Live Slot:{" "}
+                  <span className="font-bold text-[#231915]">
+                    {activeCheckout.slot}
+                  </span>
+                  {activeCheckout.platform
+                    ? ` • via ${activeCheckout.platform}`
+                    : ""}
                 </p>
               )}
             </div>
@@ -121,163 +182,237 @@ export function CheckoutModal() {
           </div>
         </div>
 
-        {/* Payment Method Tabs */}
-        <div className="mt-5">
-          <div
-            role="tablist"
-            aria-label="Payment Methods"
-            className="bg-[#EFE4DD] p-1 rounded-xl grid grid-cols-1 sm:grid-cols-2 gap-1"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={paymentTab === "stripe"}
-              onClick={() => setPaymentTab("stripe")}
-              className={`inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all ${
-                paymentTab === "stripe"
-                  ? "bg-white text-[#231915] shadow-sm"
-                  : "text-[#5E504A] hover:text-[#231915]"
-              }`}
-            >
-              <CreditCard className="w-4 h-4 text-[#C86442]" aria-hidden="true" />
-              International Card / Stripe
-            </button>
-
-            <button
-              type="button"
-              role="tab"
-              aria-selected={paymentTab === "local"}
-              onClick={() => setPaymentTab("local")}
-              className={`inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all ${
-                paymentTab === "local"
-                  ? "bg-white text-[#231915] shadow-sm"
-                  : "text-[#5E504A] hover:text-[#231915]"
-              }`}
-            >
-              <Landmark className="w-4 h-4 text-[#C86442]" aria-hidden="true" />
-              Bank / JazzCash / EasyPaisa
-            </button>
+        {/* Payment Channel Selector Pills */}
+        <div className="mt-5 space-y-4">
+          <div>
+            <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#5E504A] mb-2">
+              <Landmark className="w-3.5 h-3.5 text-[#C86442]" />
+              Select Payment Method
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              {PAYMENT_CHANNELS.map((item) => {
+                const active = channel === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setChannel(item.id)}
+                    className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition-colors ${
+                      active
+                        ? "border-2 border-[#C86442] bg-white text-[#C86442] shadow-sm"
+                        : "border-[#E5D8D0] bg-white/70 text-[#5E504A] hover:border-[#C86442]"
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          {paymentTab === "stripe" ? (
-            <div className="mt-4 bg-white border border-[#EFE4DD] rounded-xl p-5 space-y-4">
-              <div className="flex items-start gap-3">
-                <CheckCircle2
-                  className="w-5 h-5 text-[#4D5E46] shrink-0 mt-0.5"
-                  aria-hidden="true"
-                />
-                <div className="text-sm text-[#5E504A]">
-                  <p className="font-bold text-[#231915]">Instant Auto-Unlock</p>
-                  <p className="mt-0.5 text-xs sm:text-sm">
-                    Pay securely with Visa, Mastercard, or Stripe. Your pattern, course, or live
-                    booking appears in your Student Dashboard immediately.
-                  </p>
-                </div>
-              </div>
+          <form
+            onSubmit={handleLocalSubmit}
+            className="bg-white border border-[#EFE4DD] rounded-xl p-5 space-y-4"
+          >
+            {/* Dynamic Receiving Account Details */}
+            <div className="bg-[#F9EFEA] border border-[#EBD7CC] rounded-xl p-3.5 text-xs sm:text-sm space-y-2">
+              <p className="font-bold text-[#231915]">
+                Transfer PKR {activeCheckout.pricePkr.toLocaleString()} to:
+              </p>
 
-              <div className="flex flex-wrap gap-2 text-[11px] font-bold text-[#5E504A]">
-                {["Stripe", "VISA", "Mastercard", "Apple Pay"].map((badge) => (
-                  <span
-                    key={badge}
-                    className="px-2.5 py-1 rounded-md bg-[#FAF6F2] border border-[#E5D8D0]"
+              {channel === "Local Bank" && (
+                <div className="flex items-start justify-between gap-3">
+                  <div className="space-y-0.5 text-[#5E504A]">
+                    <p>
+                      <span className="font-bold text-[#231915]">
+                        {bank.bankName}:
+                      </span>{" "}
+                      {bank.accountTitle}
+                    </p>
+                    <p className="font-mono text-xs text-[#231915]">
+                      Account #: {bank.accountNumber}
+                    </p>
+                    <p className="font-mono text-xs font-semibold text-[#231915]">
+                      IBAN: {bank.iban}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void handleCopy("iban", bank.iban)}
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#C86442] hover:text-[#B25333] shrink-0"
                   >
-                    {badge}
-                  </span>
-                ))}
-              </div>
-
-              <button
-                type="button"
-                disabled={isSubmitting}
-                onClick={handleStripePay}
-                className="w-full bg-[#C86442] hover:bg-[#B25333] disabled:opacity-60 text-white font-bold text-sm sm:text-base py-3.5 rounded-xl shadow-sm transition-colors"
-              >
-                {isSubmitting
-                  ? "Processing..."
-                  : `Pay Now & Unlock Instantly ($${activeCheckout.priceUsd.toFixed(2)})`}
-              </button>
-            </div>
-          ) : (
-            <form
-              onSubmit={handleLocalSubmit}
-              className="mt-4 bg-white border border-[#EFE4DD] rounded-xl p-5 space-y-4"
-            >
-              <div className="bg-[#F9EFEA] border border-[#EBD7CC] rounded-xl p-3.5 text-xs sm:text-sm space-y-1.5">
-                <p className="font-bold text-[#231915]">
-                  Transfer PKR {activeCheckout.pricePkr.toLocaleString()} to:
-                </p>
-                <p className="text-[#5E504A]">
-                  <span className="font-bold text-[#231915]">Meezan Bank:</span> Mimsy Crafts Studio •
-                  IBAN PK36MEZN0002810104921844
-                </p>
-                <p className="text-[#5E504A]">
-                  <span className="font-bold text-[#231915]">JazzCash / EasyPaisa:</span>{" "}
-                  0300-4189204 (Mimsy)
-                </p>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="local-tx-id"
-                  className="block text-xs font-bold uppercase tracking-wider text-[#5E504A] mb-1.5"
-                >
-                  Transaction ID / Reference Number
-                </label>
-                <input
-                  id="local-tx-id"
-                  type="text"
-                  value={transactionId}
-                  onChange={(e) => {
-                    setTransactionId(e.target.value);
-                    setLocalError("");
-                  }}
-                  placeholder="e.g., TID-94827104"
-                  className="w-full bg-[#FAF6F2]/60 border border-[#E5D8D0] focus:border-[#C86442] focus:bg-white focus:outline-none rounded-lg px-3.5 py-2.5 text-sm text-[#231915] placeholder:text-[#8A7B74]"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="receipt-upload"
-                  className="block text-xs font-bold uppercase tracking-wider text-[#5E504A] mb-1.5"
-                >
-                  Receipt Screenshot (Optional for Demo)
-                </label>
-                <label
-                  htmlFor="receipt-upload"
-                  className="flex flex-col items-center justify-center gap-1.5 bg-[#EFE4DD]/70 border-2 border-dashed border-[#D5C2B7] hover:border-[#C86442] rounded-xl px-4 py-4 cursor-pointer transition-colors text-center"
-                >
-                  <Upload className="w-5 h-5 text-[#C86442]" aria-hidden="true" />
-                  <span className="text-xs font-medium text-[#231915]">
-                    {receiptFileName
-                      ? `Selected: ${receiptFileName}`
-                      : "Click to upload JazzCash, EasyPaisa, or Bank receipt screenshot"}
-                  </span>
-                  <input
-                    id="receipt-upload"
-                    type="file"
-                    accept="image/*"
-                    className="sr-only"
-                    onChange={(e) =>
-                      setReceiptFileName(e.target.files?.[0]?.name || "")
-                    }
-                  />
-                </label>
-              </div>
-
-              {localError && (
-                <p className="text-xs font-bold text-[#9E472A]">{localError}</p>
+                    {copiedKey === "iban" ? (
+                      <>
+                        <Check className="w-3.5 h-3.5" /> Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" /> Copy IBAN
+                      </>
+                    )}
+                  </button>
+                </div>
               )}
 
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full bg-[#C86442] hover:bg-[#B25333] disabled:opacity-60 text-white font-bold text-sm sm:text-base py-3.5 rounded-xl shadow-sm transition-colors"
+              {channel === "JazzCash" && (
+                <div className="flex items-center justify-between gap-3">
+                  <div className="space-y-0.5 text-[#5E504A]">
+                    <p>
+                      <span className="font-bold text-[#231915]">
+                        JazzCash Account Title:
+                      </span>{" "}
+                      {jazz.accountTitle}
+                    </p>
+                    <p className="font-mono text-sm font-bold text-[#231915]">
+                      {jazz.mobileNumber}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      void handleCopy(
+                        "jazzcash",
+                        jazz.mobileNumber.replace(/-/g, "")
+                      )
+                    }
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#C86442] hover:text-[#B25333] shrink-0"
+                  >
+                    {copiedKey === "jazzcash" ? (
+                      <>
+                        <Check className="w-3.5 h-3.5" /> Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" /> Copy Number
+                      </>
+                    )}
+                  </button>
+                </div>
+              )}
+
+              {channel === "EasyPaisa" && (
+                <div className="flex items-center justify-between gap-3">
+                  <div className="space-y-0.5 text-[#5E504A]">
+                    <p>
+                      <span className="font-bold text-[#231915]">
+                        EasyPaisa Account Title:
+                      </span>{" "}
+                      {easy.accountTitle}
+                    </p>
+                    <p className="font-mono text-sm font-bold text-[#231915]">
+                      {easy.mobileNumber}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      void handleCopy(
+                        "easypaisa",
+                        easy.mobileNumber.replace(/-/g, "")
+                      )
+                    }
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#C86442] hover:text-[#B25333] shrink-0"
+                  >
+                    {copiedKey === "easypaisa" ? (
+                      <>
+                        <Check className="w-3.5 h-3.5" /> Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" /> Copy Number
+                      </>
+                    )}
+                  </button>
+                </div>
+              )}
+
+              {receivingData.paymentInstructionsNote && (
+                <p className="text-[11px] text-[#5E504A] pt-1 border-t border-[#EBD7CC]">
+                  {receivingData.paymentInstructionsNote}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label
+                htmlFor="local-tx-id"
+                className="block text-xs font-bold uppercase tracking-wider text-[#5E504A] mb-1.5"
               >
-                {isSubmitting ? "Submitting..." : "Submit Payment Proof"}
-              </button>
-            </form>
-          )}
+                Transaction ID (TID)
+              </label>
+              <input
+                id="local-tx-id"
+                type="text"
+                required
+                value={transactionId}
+                onChange={(e) => {
+                  setTransactionId(e.target.value);
+                  setLocalError("");
+                }}
+                placeholder="e.g., TID-94827104"
+                className="w-full bg-[#FAF6F2]/60 border border-[#E5D8D0] focus:border-[#C86442] focus:bg-white focus:outline-none rounded-lg px-3.5 py-2.5 text-sm text-[#231915] placeholder:text-[#8A7B74]"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="receipt-upload"
+                className="block text-xs font-bold uppercase tracking-wider text-[#5E504A] mb-1.5"
+              >
+                Upload Payment Receipt Screenshot
+              </label>
+              <label
+                htmlFor="receipt-upload"
+                className="flex flex-col items-center justify-center gap-1.5 bg-[#EFE4DD]/70 border-2 border-dashed border-[#D5C2B7] hover:border-[#C86442] rounded-xl px-4 py-4 cursor-pointer transition-colors text-center"
+              >
+                {receiptPreviewUrl ? (
+                  <div className="space-y-2 w-full flex flex-col items-center">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={receiptPreviewUrl}
+                      alt="Uploaded payment receipt preview"
+                      className="max-h-32 rounded-lg border border-[#D5C2B7] object-contain"
+                    />
+                    <span className="text-xs font-bold text-[#4D5E46]">
+                      Attached: {receiptFileName} (Click to replace)
+                    </span>
+                  </div>
+                ) : (
+                  <>
+                    <Upload
+                      className="w-5 h-5 text-[#C86442]"
+                      aria-hidden="true"
+                    />
+                    <span className="text-xs font-medium text-[#231915]">
+                      Click to upload Local Bank, JazzCash, or EasyPaisa receipt
+                      screenshot
+                    </span>
+                  </>
+                )}
+                <input
+                  id="receipt-upload"
+                  type="file"
+                  accept="image/*"
+                  className="sr-only"
+                  onChange={handleFileChange}
+                />
+              </label>
+            </div>
+
+            {localError && (
+              <p className="text-xs font-bold text-[#9E472A]">{localError}</p>
+            )}
+
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full bg-[#C86442] hover:bg-[#B25333] disabled:opacity-60 text-white font-bold text-sm sm:text-base py-3.5 rounded-xl shadow-sm transition-colors"
+            >
+              {isSubmitting
+                ? "Submitting Receipt..."
+                : "Submit Payment Screenshot for Verification"}
+            </button>
+          </form>
         </div>
 
         <p className="mt-4 flex items-center justify-center gap-1.5 text-xs text-[#5E504A]">

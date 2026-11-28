@@ -150,7 +150,7 @@ export function StudentCoursesWorkspace({
   };
 
   const handleSubmitReceipt = async (payload: {
-    paymentMethod: "bank_transfer" | "jazzcash" | "easypaisa";
+    paymentMethod: "Local Bank" | "JazzCash" | "EasyPaisa";
     transactionId: string;
     receiptImageUrl: string;
     receiptFile?: File | null;

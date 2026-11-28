@@ -331,10 +331,8 @@ export function PatternDetailClient({ pattern }: PatternDetailClientProps) {
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 {[
-                  "Stripe / Cards",
-                  "VISA",
-                  "Mastercard",
-                  "Local Bank / JazzCash",
+                  "Local Bank Transfer",
+                  "JazzCash",
                   "EasyPaisa",
                 ].map((badge) => (
                   <span

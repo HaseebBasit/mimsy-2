@@ -9,7 +9,7 @@ import {
   getCachedReceivingAccounts,
 } from "@/lib/api";
 
-type PaymentChannel = "bank_transfer" | "jazzcash" | "easypaisa";
+type PaymentChannel = "Local Bank" | "JazzCash" | "EasyPaisa";
 
 interface CourseReceiptModalProps {
   course: StudentCatalogCourse | null;
@@ -23,9 +23,9 @@ interface CourseReceiptModalProps {
 }
 
 const CHANNELS: { id: PaymentChannel; label: string }[] = [
-  { id: "bank_transfer", label: "Bank Transfer" },
-  { id: "jazzcash", label: "JazzCash" },
-  { id: "easypaisa", label: "EasyPaisa" },
+  { id: "Local Bank", label: "Local Bank Transfer" },
+  { id: "JazzCash", label: "JazzCash" },
+  { id: "EasyPaisa", label: "EasyPaisa" },
 ];
 
 export function CourseReceiptModal({
@@ -33,7 +33,7 @@ export function CourseReceiptModal({
   onClose,
   onSubmitReceipt,
 }: CourseReceiptModalProps) {
-  const [channel, setChannel] = useState<PaymentChannel>("bank_transfer");
+  const [channel, setChannel] = useState<PaymentChannel>("Local Bank");
   const [transactionId, setTransactionId] = useState("");
   const [receiptPreviewUrl, setReceiptPreviewUrl] = useState("");
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
@@ -88,6 +88,10 @@ export function CourseReceiptModal({
     e.preventDefault();
     if (!transactionId.trim()) {
       setError("Please enter your Transaction ID or reference number.");
+      return;
+    }
+    if (!receiptPreviewUrl) {
+      setError("Please upload your payment receipt screenshot.");
       return;
     }
 
@@ -146,63 +150,135 @@ export function CourseReceiptModal({
           </p>
         </div>
 
-        {/* Step 1 — Payment Transfer Instructions Box */}
-        <div className="mt-5 bg-[#F9EFEA] border border-[#EBD7CC] rounded-xl p-4 space-y-2.5 text-xs sm:text-sm">
+        {/* Step 1 — Payment Method Pills & Active Account Details */}
+        <div className="mt-5 bg-[#F9EFEA] border border-[#EBD7CC] rounded-xl p-4 space-y-3 text-xs sm:text-sm">
           <p className="font-bold text-[#231915]">
-            Step 1: Send PKR {course.pricePKR.toLocaleString()} (${course.priceUSD}{" "}
-            USD) to Mimsy Crafts
+            Step 1: Choose Payment Method &amp; Send PKR{" "}
+            {course.pricePKR.toLocaleString()} (${course.priceUSD} USD)
           </p>
 
-          <div className="bg-white/90 border border-[#EFE4DD] rounded-lg p-3 space-y-2">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[#5E504A]">
-                <strong className="text-[#231915]">
-                  {bank.bankName} IBAN:
-                </strong>{" "}
-                {bank.iban} ({bank.accountTitle})
-              </span>
-              <button
-                type="button"
-                onClick={() => void handleCopy("iban", bank.iban)}
-                className="inline-flex items-center gap-1 text-[11px] font-bold text-[#C86442] hover:text-[#B25333] shrink-0"
-              >
-                {copiedKey === "iban" ? (
-                  <>
-                    <Check className="w-3.5 h-3.5" /> Copied
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-3.5 h-3.5" /> Copy
-                  </>
-                )}
-              </button>
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            {CHANNELS.map((item) => {
+              const active = channel === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setChannel(item.id)}
+                  className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition-colors ${
+                    active
+                      ? "border-2 border-[#C86442] bg-white text-[#C86442] shadow-sm"
+                      : "border-[#E5D8D0] bg-white/70 text-[#5E504A] hover:border-[#C86442]"
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
 
-            <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#EFE4DD]">
-              <span className="text-[#5E504A]">
-                <strong className="text-[#231915]">
-                  JazzCash ({jazz.mobileNumber}) / EasyPaisa ({easy.mobileNumber}):
-                </strong>{" "}
-                {jazz.accountTitle}
-              </span>
-              <button
-                type="button"
-                onClick={() =>
-                  void handleCopy("mobile", jazz.mobileNumber.replace(/-/g, ""))
-                }
-                className="inline-flex items-center gap-1 text-[11px] font-bold text-[#C86442] hover:text-[#B25333] shrink-0"
-              >
-                {copiedKey === "mobile" ? (
-                  <>
-                    <Check className="w-3.5 h-3.5" /> Copied
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-3.5 h-3.5" /> Copy
-                  </>
-                )}
-              </button>
-            </div>
+          <div className="bg-white/95 border border-[#EFE4DD] rounded-lg p-3.5 space-y-1.5">
+            {channel === "Local Bank" && (
+              <div className="flex items-start justify-between gap-3">
+                <div className="space-y-0.5 text-[#5E504A]">
+                  <p>
+                    <strong className="text-[#231915]">Bank:</strong>{" "}
+                    {bank.bankName} •{" "}
+                    <strong className="text-[#231915]">Title:</strong>{" "}
+                    {bank.accountTitle}
+                  </p>
+                  <p className="font-mono text-xs text-[#231915]">
+                    Account #: {bank.accountNumber}
+                  </p>
+                  <p className="font-mono text-xs font-semibold text-[#231915]">
+                    IBAN: {bank.iban}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void handleCopy("iban", bank.iban)}
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-[#C86442] hover:text-[#B25333] shrink-0"
+                >
+                  {copiedKey === "iban" ? (
+                    <>
+                      <Check className="w-3.5 h-3.5" /> Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" /> Copy IBAN
+                    </>
+                  )}
+                </button>
+              </div>
+            )}
+
+            {channel === "JazzCash" && (
+              <div className="flex items-center justify-between gap-3">
+                <div className="space-y-0.5 text-[#5E504A]">
+                  <p>
+                    <strong className="text-[#231915]">JazzCash Title:</strong>{" "}
+                    {jazz.accountTitle}
+                  </p>
+                  <p className="font-mono text-sm font-bold text-[#231915]">
+                    {jazz.mobileNumber}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    void handleCopy(
+                      "jazzcash",
+                      jazz.mobileNumber.replace(/-/g, "")
+                    )
+                  }
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-[#C86442] hover:text-[#B25333] shrink-0"
+                >
+                  {copiedKey === "jazzcash" ? (
+                    <>
+                      <Check className="w-3.5 h-3.5" /> Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" /> Copy Number
+                    </>
+                  )}
+                </button>
+              </div>
+            )}
+
+            {channel === "EasyPaisa" && (
+              <div className="flex items-center justify-between gap-3">
+                <div className="space-y-0.5 text-[#5E504A]">
+                  <p>
+                    <strong className="text-[#231915]">EasyPaisa Title:</strong>{" "}
+                    {easy.accountTitle}
+                  </p>
+                  <p className="font-mono text-sm font-bold text-[#231915]">
+                    {easy.mobileNumber}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    void handleCopy(
+                      "easypaisa",
+                      easy.mobileNumber.replace(/-/g, "")
+                    )
+                  }
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-[#C86442] hover:text-[#B25333] shrink-0"
+                >
+                  {copiedKey === "easypaisa" ? (
+                    <>
+                      <Check className="w-3.5 h-3.5" /> Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" /> Copy Number
+                    </>
+                  )}
+                </button>
+              </div>
+            )}
           </div>
 
           <p className="text-xs text-[#5E504A]">
@@ -212,30 +288,6 @@ export function CourseReceiptModal({
 
         {/* Step 2 — Receipt Proof Form */}
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-[#5E504A] mb-2">
-              Step 2: Select Payment Channel
-            </p>
-            <div className="grid grid-cols-3 gap-2">
-              {CHANNELS.map((item) => {
-                const active = channel === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setChannel(item.id)}
-                    className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition-colors ${
-                      active
-                        ? "border-2 border-[#C86442] bg-white text-[#C86442] shadow-sm"
-                        : "border-[#E5D8D0] bg-white/70 text-[#5E504A] hover:border-[#C86442]"
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
 
           <div>
             <label

@@ -6,8 +6,8 @@ import {
   Check,
   Clock,
   Copy,
-  CreditCard,
   Image as ImageIcon,
+  Landmark,
   ShieldCheck,
   Upload,
   Video,
@@ -31,7 +31,7 @@ interface BookLiveClassModalProps {
     timeSlotGMT8: string;
     timeSlotStudentLocal: string;
     platform: "Google Meet" | "Zoom";
-    paymentMethod: "bank_transfer" | "jazzcash" | "easypaisa";
+    paymentMethod: "Local Bank" | "JazzCash" | "EasyPaisa";
     transactionId: string;
     receiptImageUrl: string;
     receiptFile?: File | null;
@@ -74,8 +74,8 @@ export default function BookLiveClassModal({
   const paymentChannels = useMemo(
     () => [
       {
-        id: "bank_transfer" as const,
-        shortLabel: receivingData.receivingAccounts.bankTransfer.bankName,
+        id: "Local Bank" as const,
+        shortLabel: "Local Bank Transfer",
         label: `${receivingData.receivingAccounts.bankTransfer.bankName} Transfer`,
         accountTitle:
           receivingData.receivingAccounts.bankTransfer.accountTitle,
@@ -83,7 +83,7 @@ export default function BookLiveClassModal({
         helper: `Account #: ${receivingData.receivingAccounts.bankTransfer.accountNumber}`,
       },
       {
-        id: "jazzcash" as const,
+        id: "JazzCash" as const,
         shortLabel: "JazzCash",
         label: "JazzCash Mobile Account",
         accountTitle: receivingData.receivingAccounts.jazzCash.accountTitle,
@@ -91,7 +91,7 @@ export default function BookLiveClassModal({
         helper: "Send via JazzCash App to Mobile Wallet",
       },
       {
-        id: "easypaisa" as const,
+        id: "EasyPaisa" as const,
         shortLabel: "EasyPaisa",
         label: "EasyPaisa Mobile Account",
         accountTitle: receivingData.receivingAccounts.easyPaisa.accountTitle,
@@ -124,8 +124,8 @@ export default function BookLiveClassModal({
   );
   const [patternSlug, setPatternSlug] = useState("amigurumi-bunny-plushie");
   const [paymentMethod, setPaymentMethod] = useState<
-    "bank_transfer" | "jazzcash" | "easypaisa"
-  >("bank_transfer");
+    "Local Bank" | "JazzCash" | "EasyPaisa"
+  >("Local Bank");
   const [transactionId, setTransactionId] = useState("");
   const [receiptPreview, setReceiptPreview] = useState("");
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
@@ -397,7 +397,7 @@ export default function BookLiveClassModal({
                       : "border-[#E6D6CC] bg-[#FAF6F2] text-[#5E504A]"
                   }`}
                 >
-                  <CreditCard className="w-3.5 h-3.5 text-[#C86442]" />
+                  <Landmark className="w-3.5 h-3.5 text-[#C86442]" />
                   {channel.shortLabel}
                 </button>
               ))}

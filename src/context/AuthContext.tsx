@@ -139,8 +139,10 @@ interface AuthContextValue {
   refreshDashboard: () => Promise<void>;
   completePurchase: (
     item: CheckoutItemPayload,
-    method: "stripe" | "local",
-    receiptRef?: string
+    method: "Local Bank" | "JazzCash" | "EasyPaisa",
+    receiptRef?: string,
+    receiptFile?: File | null,
+    receiptImageUrl?: string
   ) => Promise<void>;
   toggleCourseLecture: (
     courseSlug: string,
@@ -417,8 +419,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const completePurchase = useCallback(
     async (
       item: CheckoutItemPayload,
-      method: "stripe" | "local",
-      receiptRef?: string
+      method: "Local Bank" | "JazzCash" | "EasyPaisa",
+      receiptRef?: string,
+      receiptFile?: File | null,
+      receiptImageUrl?: string
     ) => {
       const result = await submitCheckout({
         item,
@@ -426,6 +430,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         userEmail: user?.email || "maker@mimsy.crafts",
         userName: user?.name || "Maker",
         receiptRef,
+        receiptFile,
+        receiptImageUrl,
       });
 
       setApiSource(result.source);

@@ -33,10 +33,10 @@ function formatCompactPKR(amount: number): string {
 }
 
 function formatChannelName(method: string): string {
-  if (method === "jazzcash") return "JazzCash";
-  if (method === "easypaisa") return "EasyPaisa";
-  if (method === "stripe") return "Card";
-  return "Meezan Bank";
+  const lower = String(method || "").toLowerCase();
+  if (lower === "jazzcash") return "JazzCash";
+  if (lower === "easypaisa") return "EasyPaisa";
+  return "Local Bank";
 }
 
 export default function AdminOverviewPage() {

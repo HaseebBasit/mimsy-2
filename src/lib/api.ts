@@ -524,10 +524,12 @@ export async function fetchPublicResourcesApi(): Promise<PublicResourcesResponse
 
 export interface SubmitCheckoutInput {
   item: CheckoutItemPayload;
-  method: "stripe" | "local";
+  method: "Local Bank" | "JazzCash" | "EasyPaisa";
   userEmail: string;
   userName: string;
   receiptRef?: string;
+  receiptFile?: File | null;
+  receiptImageUrl?: string;
 }
 
 export interface SubmitCheckoutResult {
@@ -537,18 +539,13 @@ export interface SubmitCheckoutResult {
 }
 
 /**
- * Submits a checkout order to POST /api/orders/checkout.
- * Gracefully falls back to local state if the backend server is offline.
+ * Submits a manual payment receipt order to POST /api/orders/upload-receipt (Cloudinary)
+ * or POST /api/orders/checkout, always starting in "Pending Verification" for Admin review.
  */
 export async function submitCheckout(
   payload: SubmitCheckoutInput
 ): Promise<SubmitCheckoutResult> {
-  const fallbackStatus: SubmitCheckoutResult["status"] =
-    payload.method === "stripe"
-      ? payload.item.type === "live"
-        ? "Confirmed"
-        : "Unlocked"
-      : "Pending Verification";
+  const fallbackStatus: SubmitCheckoutResult["status"] = "Pending Verification";
 
   const token = getStoredToken();
   if (!token) {
@@ -558,27 +555,59 @@ export async function submitCheckout(
   try {
     const itemType =
       payload.item.type === "live" ? "live_session" : payload.item.type;
-    const paymentMethod =
-      payload.method === "stripe" ? "stripe" : "local_transfer";
 
-    const response = await fetchWithTimeout(`${API_BASE_URL}/orders/checkout`, {
-      method: "POST",
-      headers: buildAuthHeaders(),
-      body: JSON.stringify({
-        itemType,
-        itemId: payload.item.slug,
-        itemTitle: payload.item.title,
-        tier: payload.item.tier || payload.item.tierLabel || "standard",
-        amountUSD: payload.item.priceUsd,
-        amountPKR: payload.item.pricePkr,
-        paymentMethod,
-        transactionRef: payload.receiptRef || "",
-        receiptImageUrl: "",
-        slot: payload.item.slot,
-        platform: payload.item.platform,
-        topic: payload.item.note,
-      }),
-    });
+    let response: Response;
+    if (payload.receiptFile) {
+      const formData = new FormData();
+      formData.append("receipt", payload.receiptFile);
+      formData.append("itemType", itemType);
+      formData.append("itemId", payload.item.slug);
+      formData.append("itemTitle", payload.item.title);
+      formData.append(
+        "tier",
+        payload.item.tier || payload.item.tierLabel || "standard"
+      );
+      formData.append("amountUSD", String(payload.item.priceUsd));
+      formData.append("amountPKR", String(payload.item.pricePkr));
+      formData.append("paymentMethod", payload.method);
+      formData.append("transactionId", payload.receiptRef || "");
+      if (payload.item.slot) formData.append("dateStr", payload.item.slot);
+      if (payload.item.platform)
+        formData.append("platform", payload.item.platform);
+      if (payload.item.note) formData.append("topic", payload.item.note);
+
+      response = await fetchWithTimeout(
+        `${API_BASE_URL}/orders/upload-receipt`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          body: formData,
+        },
+        30000
+      );
+    } else {
+      response = await fetchWithTimeout(`${API_BASE_URL}/orders/checkout`, {
+        method: "POST",
+        headers: buildAuthHeaders(),
+        body: JSON.stringify({
+          itemType,
+          itemId: payload.item.slug,
+          itemTitle: payload.item.title,
+          tier: payload.item.tier || payload.item.tierLabel || "standard",
+          amountUSD: payload.item.priceUsd,
+          amountPKR: payload.item.pricePkr,
+          paymentMethod: payload.method,
+          transactionId: payload.receiptRef || "",
+          transactionRef: payload.receiptRef || "",
+          receiptImageUrl: payload.receiptImageUrl || "",
+          slot: payload.item.slot,
+          platform: payload.item.platform,
+          topic: payload.item.note,
+        }),
+      });
+    }
 
     if (!response.ok) {
       return { source: "fallback", status: fallbackStatus };
@@ -710,7 +739,7 @@ export async function fetchStudentCourseCatalog(): Promise<{
 export async function submitCourseReceipt(
   slug: string,
   payload: {
-    paymentMethod: "bank_transfer" | "jazzcash" | "easypaisa";
+    paymentMethod: "Local Bank" | "JazzCash" | "EasyPaisa";
     transactionId: string;
     receiptImageUrl: string;
     receiptFile?: File | null;
@@ -865,7 +894,7 @@ export async function submitPatternReceipt(
   slug: string,
   payload: {
     tier: "beginner" | "advanced";
-    paymentMethod: "bank_transfer" | "jazzcash" | "easypaisa";
+    paymentMethod: "Local Bank" | "JazzCash" | "EasyPaisa";
     transactionId: string;
     receiptImageUrl: string;
     receiptFile?: File | null;
@@ -1067,7 +1096,7 @@ export async function submitLiveBookingReceipt(payload: {
   timeSlotGMT8: string;
   timeSlotStudentLocal: string;
   platform: "Google Meet" | "Zoom";
-  paymentMethod: "bank_transfer" | "jazzcash" | "easypaisa";
+  paymentMethod: "Local Bank" | "JazzCash" | "EasyPaisa";
   transactionId: string;
   receiptImageUrl: string;
   receiptFile?: File | null;
@@ -1523,7 +1552,7 @@ export async function fetchAdminMeApi(): Promise<{
         timezone: "Asia/Shanghai (GMT+8)",
         sslActive: true,
         systemSyncStatus: "Active",
-        connectedPlatforms: ["Google Meet", "Zoom", "Stripe"],
+        connectedPlatforms: ["Google Meet", "Zoom"],
       },
     };
   }
@@ -1563,7 +1592,7 @@ export async function fetchAdminMeApi(): Promise<{
           timezone: "Asia/Shanghai (GMT+8)",
           sslActive: true,
           systemSyncStatus: "Active",
-          connectedPlatforms: ["Google Meet", "Zoom", "Stripe"],
+          connectedPlatforms: ["Google Meet", "Zoom"],
         },
       };
     }

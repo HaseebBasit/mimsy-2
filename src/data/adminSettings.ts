@@ -12,16 +12,10 @@ export interface ReceivingWalletConfig {
   mobileNumber: string;
 }
 
-export interface ReceivingStripeConfig {
-  enabled: boolean;
-  publishableKeyPreview: string;
-}
-
 export interface ReceivingAccountsConfig {
   bankTransfer: ReceivingBankTransferConfig;
   jazzCash: ReceivingWalletConfig;
   easyPaisa: ReceivingWalletConfig;
-  stripe: ReceivingStripeConfig;
 }
 
 export interface LmsTutorialVideoConfig {
@@ -68,10 +62,6 @@ export const FALLBACK_RECEIVING_ACCOUNTS: PublicReceivingAccountsData = {
       accountTitle: "Mimsy Crafts",
       mobileNumber: "0345-8492014",
     },
-    stripe: {
-      enabled: true,
-      publishableKeyPreview: "pk_live_mimsy_••••••••94a2",
-    },
   },
   usdToPkrRate: 278,
   paymentInstructionsNote:
@@ -100,10 +90,6 @@ export const EMPTY_ADMIN_STUDIO_SETTINGS: AdminStudioSettings = {
       enabled: false,
       accountTitle: "",
       mobileNumber: "",
-    },
-    stripe: {
-      enabled: false,
-      publishableKeyPreview: "",
     },
   },
   paymentInstructionsNote: "",

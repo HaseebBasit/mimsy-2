@@ -257,7 +257,7 @@ export default function AdminLoginPage() {
                 <div className="flex items-center justify-between gap-2 text-[#231915]">
                   <span className="text-[#5E504A]">Connected Platforms:</span>
                   <span className="font-medium text-right">
-                    Google Meet • Zoom • Stripe
+                    Google Meet • Zoom • Manual Receipt Gateway
                   </span>
                 </div>
               </div>

@@ -42,7 +42,7 @@ export interface LiveSessionRecord {
   timeSlotGMT8: string;
   timeSlotStudentLocal: string;
   platform: "Google Meet" | "Zoom";
-  paymentMethod: "bank_transfer" | "jazzcash" | "easypaisa" | "stripe";
+  paymentMethod: "Local Bank" | "JazzCash" | "EasyPaisa";
   transactionId: string;
   status: LiveBookingStatus;
   meetingLink: string;
@@ -237,7 +237,7 @@ export const FALLBACK_LIVE_SESSIONS: LiveSessionRecord[] = [
     timeSlotGMT8: "06:00 PM – 06:45 PM (GMT+8)",
     timeSlotStudentLocal: "03:00 PM – 03:45 PM (PKT)",
     platform: "Google Meet",
-    paymentMethod: "bank_transfer",
+    paymentMethod: "Local Bank",
     transactionId: "DEMO-LIVE-2026",
     status: "confirmed",
     meetingLink: "https://meet.google.com/mimsy-crochet-live",
@@ -273,7 +273,7 @@ export const FALLBACK_LIVE_SESSIONS: LiveSessionRecord[] = [
     timeSlotGMT8: "04:00 PM – 04:45 PM (GMT+8)",
     timeSlotStudentLocal: "01:00 PM – 01:45 PM (PKT)",
     platform: "Google Meet",
-    paymentMethod: "jazzcash",
+    paymentMethod: "JazzCash",
     transactionId: "JC-884210",
     status: "completed",
     meetingLink: "https://meet.google.com/mimsy-crochet-live",
@@ -304,7 +304,7 @@ export const FALLBACK_LIVE_SESSIONS: LiveSessionRecord[] = [
     timeSlotGMT8: "02:30 PM – 03:15 PM (GMT+8)",
     timeSlotStudentLocal: "11:30 AM – 12:15 PM (PKT)",
     platform: "Zoom",
-    paymentMethod: "easypaisa",
+    paymentMethod: "EasyPaisa",
     transactionId: "EP-319402",
     status: "completed",
     meetingLink: "https://zoom.us/j/8945123490",

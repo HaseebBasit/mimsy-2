@@ -35,10 +35,10 @@ const TIMEZONE_OPTIONS = [
 ];
 
 function formatOrderMethod(method: string): string {
-  if (method === "jazzcash") return "JazzCash";
-  if (method === "easypaisa") return "EasyPaisa";
-  if (method === "stripe") return "Card / Stripe";
-  return "Meezan Bank Transfer";
+  const lower = String(method || "").toLowerCase();
+  if (lower === "jazzcash") return "JazzCash";
+  if (lower === "easypaisa") return "EasyPaisa";
+  return "Local Bank Transfer";
 }
 
 export default function DashboardSettingsPage() {

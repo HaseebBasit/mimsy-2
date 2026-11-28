@@ -18,7 +18,7 @@ import {
   verifyAdminOrderLedgerApi,
 } from "@/lib/api";
 
-type OrderTab = "all" | "pending" | "stripe" | "rejected";
+type OrderTab = "all" | "pending" | "approved" | "rejected";
 
 function escapeCsvCell(value: string | number): string {
   const str = String(value ?? "");
@@ -58,7 +58,7 @@ export default function AdminOrdersLedgerPage() {
           setOrders(res.orders);
           window.dispatchEvent(
             new CustomEvent("mimsy-admin-pending-updated", {
-              detail: res.counts.pendingManualReceipts,
+              detail: res.counts.pending,
             })
           );
         }
@@ -74,11 +74,9 @@ export default function AdminOrdersLedgerPage() {
   const counts = useMemo(() => {
     return {
       all: orders.length,
-      pendingManualReceipts: orders.filter((o) => o.status === "pending").length,
-      stripeAutoApproved: orders.filter(
-        (o) => o.paymentMethod === "Stripe" && o.status === "approved"
-      ).length,
-      refundsOrFlagged: orders.filter((o) => o.status === "rejected").length,
+      pending: orders.filter((o) => o.status === "pending").length,
+      approved: orders.filter((o) => o.status === "approved").length,
+      rejected: orders.filter((o) => o.status === "rejected").length,
     };
   }, [orders]);
 
@@ -90,8 +88,8 @@ export default function AdminOrdersLedgerPage() {
           ? true
           : activeTab === "pending"
             ? item.status === "pending"
-            : activeTab === "stripe"
-              ? item.paymentMethod === "Stripe" && item.status === "approved"
+            : activeTab === "approved"
+              ? item.status === "approved"
               : item.status === "rejected";
 
       if (!matchesTab) return false;
@@ -306,20 +304,20 @@ export default function AdminOrdersLedgerPage() {
                     : "bg-[#C86442] text-white"
                 }`}
               >
-                {counts.pendingManualReceipts}
+                {counts.pending}
               </span>
             </button>
 
             <button
               type="button"
-              onClick={() => setActiveTab("stripe")}
+              onClick={() => setActiveTab("approved")}
               className={`rounded-full px-4 py-2 text-xs sm:text-sm font-semibold transition-colors ${
-                activeTab === "stripe"
+                activeTab === "approved"
                   ? "bg-[#C86442] text-white"
                   : "bg-[#F4E7E0] text-[#5E504A] hover:bg-[#EBD7CC]"
               }`}
             >
-              Stripe / International Auto-Approved ({counts.stripeAutoApproved})
+              Approved (Unlocked) ({counts.approved})
             </button>
 
             <button
@@ -331,7 +329,7 @@ export default function AdminOrdersLedgerPage() {
                   : "bg-[#F4E7E0] text-[#5E504A] hover:bg-[#EBD7CC]"
               }`}
             >
-              Refunds / Flagged ({counts.refundsOrFlagged})
+              Rejected ({counts.rejected})
             </button>
           </div>
 
@@ -580,9 +578,7 @@ export default function AdminOrdersLedgerPage() {
                     ? "Pending Review"
                     : isRejected
                       ? "Rejected"
-                      : item.paymentMethod === "Stripe"
-                        ? "Auto-Approved"
-                        : "Approved";
+                      : "Approved (Unlocked)";
 
                   return (
                     <tr key={item.id} className="hover:bg-[#FAF6F2]/75">

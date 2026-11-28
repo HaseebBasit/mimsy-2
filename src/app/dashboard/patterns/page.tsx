@@ -117,7 +117,7 @@ export default function StudentPatternsLibraryPage() {
 
   const handleReceiptSubmit = async (payload: {
     tier: "beginner" | "advanced";
-    paymentMethod: "bank_transfer" | "jazzcash" | "easypaisa";
+    paymentMethod: "Local Bank" | "JazzCash" | "EasyPaisa";
     transactionId: string;
     receiptImageUrl: string;
     receiptFile?: File | null;

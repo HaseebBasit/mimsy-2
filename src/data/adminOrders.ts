@@ -8,7 +8,7 @@ export interface AdminOrderLedgerItem {
   itemType: "pattern" | "course" | "live_session";
   itemTitle: string;
   tier: string;
-  paymentMethod: "JazzCash" | "EasyPaisa" | "Local Bank" | "Stripe";
+  paymentMethod: "JazzCash" | "EasyPaisa" | "Local Bank";
   amountUSD: number;
   amountPKR: number;
   transactionId: string;
@@ -19,9 +19,9 @@ export interface AdminOrderLedgerItem {
 
 export interface AdminOrderLedgerCounts {
   all: number;
-  pendingManualReceipts: number;
-  stripeAutoApproved: number;
-  refundsOrFlagged: number;
+  pending: number;
+  approved: number;
+  rejected: number;
 }
 
 export const FALLBACK_ADMIN_ORDERS: AdminOrderLedgerItem[] = [
@@ -89,13 +89,13 @@ export const FALLBACK_ADMIN_ORDERS: AdminOrderLedgerItem[] = [
     itemType: "course",
     itemTitle: "Amigurumi Masterclass: From Magic Ring to Plushies",
     tier: "All Levels",
-    paymentMethod: "Stripe",
+    paymentMethod: "JazzCash",
     amountUSD: 39,
     amountPKR: 10900,
-    transactionId: "ch_3QdL912MIMSY",
+    transactionId: "JC-39120411",
     receiptImageUrl: "",
     status: "approved",
-    adminNote: "Stripe automated settlement",
+    adminNote: "Verified JazzCash receipt",
   },
   {
     id: "ord-ledger-5",
@@ -107,13 +107,13 @@ export const FALLBACK_ADMIN_ORDERS: AdminOrderLedgerItem[] = [
     itemType: "pattern",
     itemTitle: "Floral Granny Square Tote Bag",
     tier: "Beginner-Friendly Tier",
-    paymentMethod: "Stripe",
+    paymentMethod: "EasyPaisa",
     amountUSD: 9,
     amountPKR: 2500,
-    transactionId: "ch_3QcM840MIMSY",
+    transactionId: "EP-84019283",
     receiptImageUrl: "",
     status: "approved",
-    adminNote: "Stripe automated settlement",
+    adminNote: "Verified EasyPaisa receipt",
   },
   {
     id: "ord-ledger-6",
