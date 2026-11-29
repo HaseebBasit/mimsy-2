@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BookOpen, Check, Download, Sparkles } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
@@ -123,13 +124,14 @@ export default function HomePage() {
               </div>
 
               {/* Right Column (48%) */}
-              <div>
-                <MediaPlaceholder
-                  type={resources.lmsTutorialVideo?.youtubeId ? "video" : "image"}
-                  youtubeId={resources.lmsTutorialVideo?.youtubeId || undefined}
-                  aspectClassName="aspect-[16/11]"
-                  label="MIMSY Crochet Studio Showcase"
-                  className="rounded-2xl shadow-card"
+              <div className="w-full">
+                <Image
+                  src="/images/hero-crochet.jpg"
+                  alt="Hands crocheting an intricate pattern at MIMSY"
+                  width={1200}
+                  height={675}
+                  className="w-full h-auto rounded-3xl object-cover shadow-lg border border-[#EBD7CC]"
+                  priority
                 />
               </div>
             </div>
