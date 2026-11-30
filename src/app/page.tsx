@@ -76,69 +76,63 @@ export default function HomePage() {
       <Navbar />
 
       <main className="flex-1">
-        {/* B. Full-Bleed Editorial Hero Banner */}
+        {/* B. Hero Banner (#F4E7E0 Full-Bleed Container) */}
         <section
           id="home"
-          className="w-full bg-[#FAF6F2] scroll-mt-28 md:scroll-mt-32"
+          className="w-full bg-[#F4E7E0] scroll-mt-28 md:scroll-mt-32"
         >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12">
-            <div className="relative w-full min-h-[540px] sm:min-h-[580px] lg:min-h-[640px] rounded-[28px] overflow-hidden bg-[#FAF6F2] border border-[#EBD7CC] shadow-sm flex items-center">
-              <Image
-                src="/images/hero-crochet.jpg"
-                alt="Artisan hands crocheting with pattern book and yarn at MIMSY"
-                fill
-                priority
-                sizes="(max-width: 1280px) 100vw, 1280px"
-                className="object-cover object-[75%_center] md:object-right lg:object-center pointer-events-none select-none"
-              />
-
-              {/* Mobile contrast scrim */}
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 z-10 pointer-events-none bg-[#FAF6F2]/75 md:bg-transparent"
-              />
-
-              {/* Left-only cream gradient fade keeping right focal area full color */}
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 z-10 pointer-events-none bg-gradient-to-r from-[#FAF6F2] via-[#FAF6F2]/[0.92] md:via-[#FAF6F2]/80 to-transparent"
-              />
-
-              {/* Delicate inner terracotta dashed border frame */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-3 sm:inset-4 z-20 rounded-[20px] border border-dashed border-[#C86442]/50"
-              />
-
-              {/* Left-aligned hero typography & CTAs */}
-              <div className="relative z-30 w-full max-w-xl lg:max-w-2xl px-7 sm:px-12 lg:px-16 py-12 text-left animate-fade-up">
-                <h1 className="font-serif text-4xl sm:text-5xl lg:text-[56px] font-bold text-[#231915] leading-[1.12] tracking-tight mb-4">
-                  Master the Art of Crochet, Stitch by Stitch.
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16 lg:py-20">
+            <div className="grid grid-cols-1 lg:grid-cols-[52fr_48fr] gap-10 lg:gap-12 items-center">
+              {/* Left Column (52%) */}
+              <div className="animate-fade-up">
+                <h1 className="font-serif font-bold text-4xl md:text-5xl text-[#231915] leading-[1.15] tracking-tight">
+                  Learn Crochet at Your Own Pace, Stitch by Stitch.
                 </h1>
 
-                <p className="font-sans text-base sm:text-lg text-[#4A3E38] leading-relaxed mb-8 max-w-lg">
-                  Discover written PDF patterns, step-by-step video courses, and live 1-on-1
-                  mentorship from your very first chain stitch to intricate garments.
+                <p className="mt-5 text-[#5E504A] text-base md:text-lg leading-relaxed max-w-xl">
+                  Download easy-to-follow PDF patterns, watch step-by-step video lessons, and
+                  book live 1-on-1 help whenever you get stuck on a row.
                 </p>
 
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 mb-8">
+                {/* Button Row */}
+                <div className="mt-7 flex flex-wrap items-center gap-4">
                   <Link
-                    href="/signup"
-                    className="bg-[#C86442] hover:bg-[#B25435] text-white font-medium px-6 py-3.5 rounded-xl shadow-sm transition text-center"
+                    href="#free-resources"
+                    className="inline-flex items-center justify-center rounded-xl bg-[#C86442] hover:bg-[#B25333] text-white font-bold text-sm md:text-base px-6 py-3.5 shadow-sm transition-all duration-200 active:scale-[0.98]"
                   >
                     Start Learning Free
                   </Link>
                   <Link
                     href="/patterns"
-                    className="bg-[#FAF6F2]/95 hover:bg-[#F4E7E0] text-[#231915] border border-[#D8C2B6] font-medium px-6 py-3.5 rounded-xl transition text-center"
+                    className="inline-flex items-center justify-center rounded-xl bg-[#FAF6F2] border border-[#D9C5B9] hover:border-[#C86442] text-[#231915] hover:text-[#C86442] font-bold text-sm md:text-base px-6 py-3.5 transition-all duration-200 active:scale-[0.98]"
                   >
                     Explore Patterns
                   </Link>
                 </div>
 
-                <p className="text-xs sm:text-sm font-medium text-[#4D5E46]">
-                  15,000+ Stitchers • Free Beginner Patterns • Live 1-on-1 Coaching
-                </p>
+                {/* Social Proof Pill */}
+                <div className="mt-7 inline-flex flex-wrap sm:flex-nowrap items-center gap-3 bg-white border border-[#EFE4DD] rounded-xl px-4 py-2.5 shadow-sm">
+                  <div className="flex items-center shrink-0" aria-hidden="true">
+                    <span className="w-7 h-7 rounded-full bg-[#EBD7CC] border-2 border-white inline-block" />
+                    <span className="w-7 h-7 rounded-full bg-[#EBD7CC] border-2 border-white -ml-2 inline-block" />
+                    <span className="w-7 h-7 rounded-full bg-[#EBD7CC] border-2 border-white -ml-2 inline-block" />
+                  </div>
+                  <p className="text-xs sm:text-sm font-medium text-[#5E504A]">
+                    Handmade Studio Patterns • Unlisted HD Tutorials • Live 1-on-1 Help
+                  </p>
+                </div>
+              </div>
+
+              {/* Right Column (48%) */}
+              <div className="w-full">
+                <Image
+                  src="/images/hero-crochet.jpg"
+                  alt="Hands crocheting an intricate pattern at MIMSY"
+                  width={1200}
+                  height={675}
+                  className="w-full h-auto rounded-3xl object-cover shadow-lg border border-[#EBD7CC]"
+                  priority
+                />
               </div>
             </div>
           </div>
