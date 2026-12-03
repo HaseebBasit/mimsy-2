@@ -61,9 +61,11 @@ function normalizeApiBaseUrl(raw?: string): string {
     : `${normalizedApiSuffix}/api`;
 }
 
-export const API_BASE_URL = normalizeApiBaseUrl(
-  process.env.NEXT_PUBLIC_API_URL
-);
+export const API_BASE_URL =
+  typeof window !== "undefined" &&
+  process.env.NEXT_PUBLIC_USE_DIRECT_API !== "true"
+    ? "/api"
+    : normalizeApiBaseUrl(process.env.NEXT_PUBLIC_API_URL);
 
 export function resolveApiAssetUrl(rawUrl: string): string {
   const clean = String(rawUrl || "").trim();
@@ -72,6 +74,9 @@ export function resolveApiAssetUrl(rawUrl: string): string {
     return clean;
   }
   const apiOrigin = API_BASE_URL.replace(/\/api\/?$/, "");
+  if (clean.startsWith("/uploads/")) {
+    return `${API_BASE_URL}${clean}`;
+  }
   return clean.startsWith("/") ? `${apiOrigin}${clean}` : clean;
 }
 

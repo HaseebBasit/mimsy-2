@@ -46,6 +46,14 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async rewrites() {
+    return [
+      {
+        source: "/api/:path*",
+        destination: "https://mimsy-crochets.onrender.com/api/:path*",
+      },
+    ];
+  },
   async headers() {
     return [
       {
