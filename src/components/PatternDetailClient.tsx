@@ -14,6 +14,7 @@ import {
 import { MediaPlaceholder } from "@/components/MediaPlaceholder";
 import { PatternItem } from "@/data/patterns";
 import { useAuth } from "@/context/AuthContext";
+import { resolveApiAssetUrl } from "@/lib/api";
 
 interface PatternDetailClientProps {
   pattern: PatternItem;
@@ -45,12 +46,7 @@ export function PatternDetailClient({ pattern }: PatternDetailClientProps) {
           rawPdfUrl.startsWith("http://") ||
           rawPdfUrl.startsWith("/uploads/"))
       ) {
-        const apiOrigin = (
-          process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"
-        ).replace(/\/api\/?$/, "");
-        const resolvedUrl = rawPdfUrl.startsWith("/")
-          ? `${apiOrigin}${rawPdfUrl}`
-          : rawPdfUrl;
+        const resolvedUrl = resolveApiAssetUrl(rawPdfUrl);
         window.open(resolvedUrl, "_blank", "noopener,noreferrer");
       }
       setFreeDownloaded(true);

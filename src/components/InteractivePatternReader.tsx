@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { MediaPlaceholder } from "@/components/MediaPlaceholder";
 import type { StudentPatternItem } from "@/data/studentPatterns";
+import { resolveApiAssetUrl } from "@/lib/api";
 
 interface InteractivePatternReaderProps {
   pattern: StudentPatternItem;
@@ -64,12 +65,7 @@ export default function InteractivePatternReader({
         rawPdfUrl.startsWith("http://") ||
         rawPdfUrl.startsWith("/uploads/"))
     ) {
-      const apiOrigin = (
-        process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"
-      ).replace(/\/api\/?$/, "");
-      const resolvedUrl = rawPdfUrl.startsWith("/")
-        ? `${apiOrigin}${rawPdfUrl}`
-        : rawPdfUrl;
+      const resolvedUrl = resolveApiAssetUrl(rawPdfUrl);
 
       window.open(resolvedUrl, "_blank", "noopener,noreferrer");
       setDownloadFeedback("Opening printable pattern PDF in a new tab!");

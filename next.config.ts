@@ -1,11 +1,12 @@
 import type { NextConfig } from "next";
 
 function getApiOrigin(): string {
-  const raw = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+  const raw =
+    process.env.NEXT_PUBLIC_API_URL || "https://mimsy-crochets.onrender.com/api";
   try {
     return new URL(raw).origin;
   } catch {
-    return "http://localhost:5000";
+    return "https://mimsy-crochets.onrender.com";
   }
 }
 

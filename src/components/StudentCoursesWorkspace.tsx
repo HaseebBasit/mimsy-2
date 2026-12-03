@@ -24,6 +24,7 @@ import {
   fetchCourseQuestionsApi,
   fetchStudentCourseCatalog,
   postCourseQuestionApi,
+  resolveApiAssetUrl,
   submitCourseReceipt,
   toggleCatalogLectureApi,
 } from "@/lib/api";
@@ -301,12 +302,7 @@ export function StudentCoursesWorkspace({
         rawPdfUrl.startsWith("http://") ||
         rawPdfUrl.startsWith("/uploads/"))
     ) {
-      const apiOrigin = (
-        process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"
-      ).replace(/\/api\/?$/, "");
-      const resolvedUrl = rawPdfUrl.startsWith("/")
-        ? `${apiOrigin}${rawPdfUrl}`
-        : rawPdfUrl;
+      const resolvedUrl = resolveApiAssetUrl(rawPdfUrl);
 
       window.open(resolvedUrl, "_blank", "noopener,noreferrer");
       setToastMessage('Opening "Magic Ring Stitch Guide.pdf"!');

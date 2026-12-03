@@ -50,11 +50,32 @@ import type {
 } from "@/data/adminSettings";
 import { FALLBACK_RECEIVING_ACCOUNTS } from "@/data/adminSettings";
 
-export const API_BASE_URL = (
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"
-).replace(/\/$/, "");
+const DEFAULT_API_BASE_URL = "https://mimsy-crochets.onrender.com/api";
 
-const REQUEST_TIMEOUT_MS = 3500;
+function normalizeApiBaseUrl(raw?: string): string {
+  const trimmed = String(raw || "").trim().replace(/\/+$/, "");
+  if (!trimmed) return DEFAULT_API_BASE_URL;
+  const normalizedApiSuffix = trimmed.replace(/(\/api)+$/i, "/api");
+  return normalizedApiSuffix.endsWith("/api")
+    ? normalizedApiSuffix
+    : `${normalizedApiSuffix}/api`;
+}
+
+export const API_BASE_URL = normalizeApiBaseUrl(
+  process.env.NEXT_PUBLIC_API_URL
+);
+
+export function resolveApiAssetUrl(rawUrl: string): string {
+  const clean = String(rawUrl || "").trim();
+  if (!clean) return "";
+  if (clean.startsWith("https://") || clean.startsWith("http://")) {
+    return clean;
+  }
+  const apiOrigin = API_BASE_URL.replace(/\/api\/?$/, "");
+  return clean.startsWith("/") ? `${apiOrigin}${clean}` : clean;
+}
+
+const REQUEST_TIMEOUT_MS = 15000;
 const TOKEN_STORAGE_KEY = "mimsy_jwt_token_v1";
 
 export function getStoredToken(): string | null {
@@ -163,11 +184,13 @@ export async function loginUser(input: {
       15000
     );
 
-    const data = await response.json();
+    const data = await response.json().catch(() => ({}));
     if (!response.ok) {
       return {
         source: "api",
-        error: data?.message || "Invalid email or password.",
+        error:
+          data?.message ||
+          `Could not sign in (HTTP ${response.status}).`,
       };
     }
 
@@ -1430,17 +1453,50 @@ export async function loginAdminApi(input: {
   error?: string;
 }> {
   try {
-    const res = await fetchWithTimeout(`${API_BASE_URL}/admin/auth/login`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(input),
-    });
-    const data = await res.json().catch(() => ({}));
+    const res = await fetchWithTimeout(
+      `${API_BASE_URL}/admin/auth/login`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(input),
+      },
+      30000
+    );
+
+    const rawText = await res.text();
+    let data: {
+      message?: string;
+      error?: string;
+      token?: string;
+      admin?: {
+        id?: string;
+        name?: string;
+        email?: string;
+        avatarUrl?: string;
+      };
+    } = {};
+    try {
+      data = rawText ? JSON.parse(rawText) : {};
+    } catch {
+      data = {};
+    }
+
     if (!res.ok) {
       return {
         ok: false,
         source: "api",
-        error: data?.message || "Invalid administrator credentials.",
+        error:
+          data?.message ||
+          data?.error ||
+          `Administrator login failed (HTTP ${res.status}).`,
+      };
+    }
+
+    if (!data.token) {
+      return {
+        ok: false,
+        source: "api",
+        error: "Administrator login response did not include a session token.",
       };
     }
 
