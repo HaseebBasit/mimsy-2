@@ -9,7 +9,7 @@ import {
   Check,
   Download,
   HeartHandshake,
-  Sparkles,
+  Scissors,
   Video,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
@@ -123,7 +123,7 @@ export default function HomePage() {
                 <div className="mt-7 inline-flex flex-wrap sm:flex-nowrap items-center gap-3 bg-white border border-[#EFE4DD] rounded-xl px-4 py-2.5 shadow-sm max-w-full">
                   <div className="flex items-center -space-x-1.5 shrink-0" aria-hidden="true">
                     <span className="w-7 h-7 rounded-full bg-[#F4E7E0] border-2 border-white inline-flex items-center justify-center text-[#9E4427]">
-                      <Sparkles className="w-3.5 h-3.5" />
+                      <Scissors className="w-3.5 h-3.5" />
                     </span>
                     <span className="w-7 h-7 rounded-full bg-[#DCE3D6] border-2 border-white inline-flex items-center justify-center text-[#4D5E46]">
                       <Video className="w-3.5 h-3.5" />
@@ -205,7 +205,7 @@ export default function HomePage() {
               </div>
             ) : starterItems.length === 0 ? (
               <div className="mt-10 min-h-[260px] flex flex-col items-center justify-center bg-white border border-dashed border-[#D5C2B7] rounded-2xl p-8 text-center shadow-card">
-                <Sparkles className="w-7 h-7 text-[#C86442] mx-auto mb-2" aria-hidden="true" />
+                <BookOpen className="w-7 h-7 text-[#9E4427] mx-auto mb-2" aria-hidden="true" />
                 <h3 className="font-serif font-bold text-xl text-[#231915]">
                   Free starter patterns &amp; tutorials are coming soon!
                 </h3>
@@ -593,7 +593,7 @@ export default function HomePage() {
                   <div className="bg-white border border-[#EFE4DD] rounded-2xl p-6 sm:p-8 shadow-card space-y-5">
                     <div className="flex items-center gap-3">
                       <div className="w-11 h-11 rounded-xl bg-[#F4E7E0] text-[#9E4427] flex items-center justify-center shrink-0">
-                        <Sparkles className="w-5 h-5" aria-hidden="true" />
+                        <BookOpen className="w-5 h-5" aria-hidden="true" />
                       </div>
                       <div>
                         <p className="text-xs font-bold uppercase tracking-wider text-[#9E4427]">
