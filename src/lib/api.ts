@@ -533,9 +533,11 @@ export interface SubmitCheckoutInput {
 }
 
 export interface SubmitCheckoutResult {
-  source: "api" | "fallback";
+  ok: boolean;
+  source: "api";
   orderId?: string;
   status: "Unlocked" | "Confirmed" | "Pending Verification";
+  error?: string;
 }
 
 /**
@@ -545,11 +547,16 @@ export interface SubmitCheckoutResult {
 export async function submitCheckout(
   payload: SubmitCheckoutInput
 ): Promise<SubmitCheckoutResult> {
-  const fallbackStatus: SubmitCheckoutResult["status"] = "Pending Verification";
+  const pendingStatus: SubmitCheckoutResult["status"] = "Pending Verification";
 
   const token = getStoredToken();
   if (!token) {
-    return { source: "fallback", status: fallbackStatus };
+    return {
+      ok: false,
+      source: "api",
+      status: pendingStatus,
+      error: "Please sign in to submit your payment receipt.",
+    };
   }
 
   try {
@@ -567,8 +574,6 @@ export async function submitCheckout(
         "tier",
         payload.item.tier || payload.item.tierLabel || "standard"
       );
-      formData.append("amountUSD", String(payload.item.priceUsd));
-      formData.append("amountPKR", String(payload.item.pricePkr));
       formData.append("paymentMethod", payload.method);
       formData.append("transactionId", payload.receiptRef || "");
       if (payload.item.slot) formData.append("dateStr", payload.item.slot);
@@ -596,8 +601,6 @@ export async function submitCheckout(
           itemId: payload.item.slug,
           itemTitle: payload.item.title,
           tier: payload.item.tier || payload.item.tierLabel || "standard",
-          amountUSD: payload.item.priceUsd,
-          amountPKR: payload.item.pricePkr,
           paymentMethod: payload.method,
           transactionId: payload.receiptRef || "",
           transactionRef: payload.receiptRef || "",
@@ -609,40 +612,36 @@ export async function submitCheckout(
       });
     }
 
-    if (!response.ok) {
-      return { source: "fallback", status: fallbackStatus };
-    }
-
-    const json = (await response.json()) as {
+    const json = (await response.json().catch(() => ({}))) as {
       orderId?: string;
       status?: SubmitCheckoutResult["status"];
+      message?: string;
     };
+
+    if (!response.ok) {
+      return {
+        ok: false,
+        source: "api",
+        status: pendingStatus,
+        error:
+          json?.message ||
+          "Could not submit payment receipt. Please verify your details and try again.",
+      };
+    }
 
     return {
+      ok: true,
       source: "api",
       orderId: json.orderId,
-      status: json.status || fallbackStatus,
+      status: json.status || pendingStatus,
     };
   } catch {
-    return { source: "fallback", status: fallbackStatus };
-  }
-}
-
-export async function approveOrderApi(orderId: string): Promise<boolean> {
-  const token = getStoredToken();
-  if (!token || !orderId) return false;
-
-  try {
-    const response = await fetchWithTimeout(
-      `${API_BASE_URL}/orders/${encodeURIComponent(orderId)}/approve`,
-      {
-        method: "PATCH",
-        headers: buildAuthHeaders(),
-      }
-    );
-    return response.ok;
-  } catch {
-    return false;
+    return {
+      ok: false,
+      source: "api",
+      status: pendingStatus,
+      error: "Unable to connect to the MIMSY server. Please try again.",
+    };
   }
 }
 
@@ -688,9 +687,15 @@ export async function updateUserProfileApi(input: {
   timezone: string;
   avatarUrl?: string;
   twoFactorEnabled?: boolean;
-}): Promise<{ source: "api" | "fallback"; user?: UserProfile }> {
+}): Promise<{ ok: boolean; source: "api"; user?: UserProfile; error?: string }> {
   const token = getStoredToken();
-  if (!token) return { source: "fallback" };
+  if (!token) {
+    return {
+      ok: false,
+      source: "api",
+      error: "Please sign in again to update your profile.",
+    };
+  }
 
   try {
     const response = await fetchWithTimeout(
@@ -701,11 +706,21 @@ export async function updateUserProfileApi(input: {
         body: JSON.stringify(input),
       }
     );
-    if (!response.ok) return { source: "fallback" };
-    const data = await response.json();
-    return { source: "api", user: mapUser(data.user || {}) };
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      return {
+        ok: false,
+        source: "api",
+        error: data?.message || "Could not update profile.",
+      };
+    }
+    return { ok: true, source: "api", user: mapUser(data.user || {}) };
   } catch {
-    return { source: "fallback" };
+    return {
+      ok: false,
+      source: "api",
+      error: "Unable to connect to the MIMSY server. Profile was not saved.",
+    };
   }
 }
 
@@ -750,14 +765,12 @@ export async function submitCourseReceipt(
   error?: string;
 }> {
   const token = getStoredToken();
-  const fallbackOrder: PendingCourseOrderInfo = {
-    orderId: `local-${Date.now()}`,
-    paymentMethod: payload.paymentMethod,
-    transactionId: payload.transactionId,
-    submittedAt: new Date().toISOString(),
-  };
-
-  if (!token) return { source: "fallback", order: fallbackOrder };
+  if (!token) {
+    return {
+      source: "fallback",
+      error: "Please sign in to submit your payment receipt.",
+    };
+  }
 
   try {
     let response: Response;
@@ -791,7 +804,7 @@ export async function submitCourseReceipt(
       );
     }
 
-    const data = await response.json();
+    const data = await response.json().catch(() => ({}));
     if (!response.ok) {
       return {
         source: "api",
@@ -799,33 +812,12 @@ export async function submitCourseReceipt(
       };
     }
 
-    return { source: "api", order: data.order || fallbackOrder };
+    return { source: "api", order: data.order };
   } catch {
-    return { source: "fallback", order: fallbackOrder };
-  }
-}
-
-export async function verifyCourseOrderApi(
-  orderId: string,
-  action: "approve" | "reject" = "approve"
-): Promise<{ source: "api" | "fallback"; ok: boolean }> {
-  const token = getStoredToken();
-  if (!token || orderId.startsWith("local-")) {
-    return { source: "fallback", ok: true };
-  }
-
-  try {
-    const response = await fetchWithTimeout(
-      `${API_BASE_URL}/courses/orders/${encodeURIComponent(orderId)}/verify`,
-      {
-        method: "PATCH",
-        headers: buildAuthHeaders(),
-        body: JSON.stringify({ action }),
-      }
-    );
-    return { source: "api", ok: response.ok };
-  } catch {
-    return { source: "fallback", ok: true };
+    return {
+      source: "fallback",
+      error: "Unable to connect to the MIMSY server. Please try again.",
+    };
   }
 }
 
@@ -959,40 +951,6 @@ export async function submitPatternReceipt(
         transactionId: payload.transactionId,
         submittedAt: data.order?.submittedAt || new Date().toISOString(),
       },
-    };
-  } catch {
-    return { source: "fallback" };
-  }
-}
-
-export async function verifyPatternOrderApi(
-  orderId: string,
-  action: "approve" | "reject"
-): Promise<
-  | { source: "api"; accessStatus: "unlocked" | "locked" }
-  | { source: "fallback" }
-> {
-  const token = getStoredToken();
-  if (!token) {
-    return { source: "fallback" };
-  }
-
-  try {
-    const res = await fetchWithTimeout(
-      `${API_BASE_URL}/patterns/orders/${encodeURIComponent(orderId)}/verify`,
-      {
-        method: "PATCH",
-        headers: buildAuthHeaders(),
-        body: JSON.stringify({ action }),
-      }
-    );
-    if (!res.ok) {
-      return { source: "fallback" };
-    }
-    const data = await res.json();
-    return {
-      source: "api",
-      accessStatus: data.accessStatus === "unlocked" ? "unlocked" : "locked",
     };
   } catch {
     return { source: "fallback" };
@@ -1147,39 +1105,6 @@ export async function submitLiveBookingReceipt(payload: {
     if (!res.ok || !data?.booking) {
       return { source: "fallback", error: data?.message };
     }
-    return { source: "api", booking: data.booking as LiveSessionRecord };
-  } catch {
-    return { source: "fallback" };
-  }
-}
-
-export async function verifyLiveBookingApi(
-  bookingId: string,
-  payload: {
-    action: "approve" | "reject";
-    customMeetingLink?: string;
-    customPasscode?: string;
-  }
-): Promise<
-  { source: "api"; booking: LiveSessionRecord } | { source: "fallback" }
-> {
-  const token = getStoredToken();
-  if (!token || bookingId.startsWith("local-")) {
-    return { source: "fallback" };
-  }
-
-  try {
-    const res = await fetchWithTimeout(
-      `${API_BASE_URL}/live/${encodeURIComponent(bookingId)}/verify`,
-      {
-        method: "PATCH",
-        headers: buildAuthHeaders(),
-        body: JSON.stringify(payload),
-      }
-    );
-    if (!res.ok) return { source: "fallback" };
-    const data = await res.json();
-    if (!data?.booking) return { source: "fallback" };
     return { source: "api", booking: data.booking as LiveSessionRecord };
   } catch {
     return { source: "fallback" };
@@ -1378,13 +1303,13 @@ export async function fetchDashboardSettings(): Promise<
 export async function updatePasswordApi(payload: {
   currentPassword: string;
   newPassword: string;
-}): Promise<{ ok: boolean; source: "api" | "fallback"; message: string }> {
+}): Promise<{ ok: boolean; source: "api"; message: string }> {
   const token = getStoredToken();
   if (!token) {
     return {
-      ok: true,
-      source: "fallback",
-      message: "Password updated in demo session.",
+      ok: false,
+      source: "api",
+      message: "Please sign in again to update your password.",
     };
   }
 
@@ -1409,9 +1334,9 @@ export async function updatePasswordApi(payload: {
     };
   } catch {
     return {
-      ok: true,
-      source: "fallback",
-      message: "Password updated locally (offline demo mode).",
+      ok: false,
+      source: "api",
+      message: "Unable to connect to the MIMSY server. Password was not updated.",
     };
   }
 }
@@ -1532,30 +1457,12 @@ export async function loginAdminApi(input: {
 
 export async function fetchAdminMeApi(): Promise<{
   ok: boolean;
-  source: "api" | "fallback";
+  source: "api";
   admin?: AdminProfile;
   operationalStatus?: AdminOperationalStatus;
 }> {
   const token = getStoredAdminToken();
-  if (!token) return { ok: false, source: "fallback" };
-
-  if (token.startsWith("demo-admin-jwt-")) {
-    const cachedAdmin = getStoredAdminProfile();
-    if (!cachedAdmin || cachedAdmin.role !== "admin") {
-      return { ok: false, source: "fallback" };
-    }
-    return {
-      ok: true,
-      source: "fallback",
-      admin: cachedAdmin,
-      operationalStatus: {
-        timezone: "Asia/Shanghai (GMT+8)",
-        sslActive: true,
-        systemSyncStatus: "Active",
-        connectedPlatforms: ["Google Meet", "Zoom"],
-      },
-    };
-  }
+  if (!token) return { ok: false, source: "api" };
 
   try {
     const res = await fetchWithTimeout(`${API_BASE_URL}/admin/auth/me`, {
@@ -1582,21 +1489,7 @@ export async function fetchAdminMeApi(): Promise<{
       operationalStatus: data.operationalStatus as AdminOperationalStatus,
     };
   } catch {
-    const cachedAdmin = getStoredAdminProfile();
-    if (cachedAdmin && cachedAdmin.role === "admin") {
-      return {
-        ok: true,
-        source: "fallback",
-        admin: cachedAdmin,
-        operationalStatus: {
-          timezone: "Asia/Shanghai (GMT+8)",
-          sslActive: true,
-          systemSyncStatus: "Active",
-          connectedPlatforms: ["Google Meet", "Zoom"],
-        },
-      };
-    }
-    return { ok: false, source: "fallback" };
+    return { ok: false, source: "api" };
   }
 }
 
@@ -1604,7 +1497,7 @@ export async function fetchAdminOverviewApi(): Promise<
   { source: "api"; data: AdminOverviewData } | { source: "fallback" }
 > {
   const token = getStoredAdminToken();
-  if (!token || token.startsWith("demo-admin-jwt-")) {
+  if (!token) {
     return { source: "fallback" };
   }
 
@@ -1630,17 +1523,10 @@ export async function quickVerifyAdminOrderApi(
   orderId: string,
   action: "approve" | "reject",
   adminNote?: string
-): Promise<{ ok: boolean; source: "api" | "fallback"; message?: string }> {
+): Promise<{ ok: boolean; source: "api"; message?: string }> {
   const token = getStoredAdminToken();
-  if (!token || token.startsWith("demo-admin-jwt-") || orderId.startsWith("pending-")) {
-    return {
-      ok: true,
-      source: "fallback",
-      message:
-        action === "approve"
-          ? "Approved and unlocked in demo session."
-          : "Receipt marked as rejected in demo session.",
-    };
+  if (!token) {
+    return { ok: false, source: "api", message: "Administrator session required." };
   }
 
   try {
@@ -1661,7 +1547,11 @@ export async function quickVerifyAdminOrderApi(
     }
     return { ok: true, source: "api", message: data?.message };
   } catch {
-    return { ok: true, source: "fallback" };
+    return {
+      ok: false,
+      source: "api",
+      message: "Unable to reach MIMSY server to verify order.",
+    };
   }
 }
 
@@ -1674,7 +1564,7 @@ export async function fetchAdminCatalogApi(): Promise<
   | { source: "fallback" }
 > {
   const token = getStoredAdminToken();
-  if (!token || token.startsWith("demo-admin-jwt-")) {
+  if (!token) {
     return { source: "fallback" };
   }
 
@@ -1706,18 +1596,17 @@ export async function uploadAdminPdfApi(payload: {
   base64Data?: string;
 }): Promise<{
   ok: boolean;
-  source: "api" | "fallback";
+  source: "api";
   pdfUrl: string;
   pdfPublicId?: string;
   pdfFileName: string;
 }> {
   const token = getStoredAdminToken();
-  if (!token || token.startsWith("demo-admin-jwt-")) {
+  if (!token) {
     return {
-      ok: true,
-      source: "fallback",
-      pdfUrl: `/uploads/pdfs/${encodeURIComponent(payload.fileName)}`,
-      pdfPublicId: `local/pdfs/${payload.fileName}`,
+      ok: false,
+      source: "api",
+      pdfUrl: "",
       pdfFileName: payload.fileName,
     };
   }
@@ -1754,10 +1643,9 @@ export async function uploadAdminPdfApi(payload: {
     }
     if (!res.ok) {
       return {
-        ok: true,
-        source: "fallback",
-        pdfUrl: `/uploads/pdfs/${encodeURIComponent(payload.fileName)}`,
-        pdfPublicId: `local/pdfs/${payload.fileName}`,
+        ok: false,
+        source: "api",
+        pdfUrl: "",
         pdfFileName: payload.fileName,
       };
     }
@@ -1771,10 +1659,9 @@ export async function uploadAdminPdfApi(payload: {
     };
   } catch {
     return {
-      ok: true,
-      source: "fallback",
-      pdfUrl: `/uploads/pdfs/${encodeURIComponent(payload.fileName)}`,
-      pdfPublicId: `local/pdfs/${payload.fileName}`,
+      ok: false,
+      source: "api",
+      pdfUrl: "",
       pdfFileName: payload.fileName,
     };
   }
@@ -1790,7 +1677,7 @@ export async function uploadAdminVideoApi(payload: {
   error?: string;
 }> {
   const token = getStoredAdminToken();
-  if (!token || token.startsWith("demo-admin-jwt-")) {
+  if (!token) {
     return {
       ok: false,
       error: "Sign in as a live Admin to upload .mp4 videos directly to YouTube.",
@@ -1864,16 +1751,11 @@ export async function saveAdminCatalogItemApi(
   payload: UpsertAdminCatalogPayload
 ): Promise<
   | { ok: true; source: "api"; item: AdminCatalogItem }
-  | { ok: true; source: "fallback" }
-  | { ok: false; source: "api" | "fallback"; error?: string }
+  | { ok: false; source: "api"; error?: string }
 > {
   const token = getStoredAdminToken();
-  if (
-    !token ||
-    token.startsWith("demo-admin-jwt-") ||
-    (editingId && editingId.startsWith("cat-"))
-  ) {
-    return { ok: true, source: "fallback" };
+  if (!token) {
+    return { ok: false, source: "api", error: "Administrator session required." };
   }
 
   try {
@@ -1892,13 +1774,17 @@ export async function saveAdminCatalogItemApi(
     if (!res.ok || !data?.item) {
       return {
         ok: false,
-        source: "fallback",
+        source: "api",
         error: data?.message || "Could not save catalog item.",
       };
     }
     return { ok: true, source: "api", item: data.item as AdminCatalogItem };
   } catch {
-    return { ok: true, source: "fallback" };
+    return {
+      ok: false,
+      source: "api",
+      error: "Unable to connect to the MIMSY server.",
+    };
   }
 }
 
@@ -1909,7 +1795,7 @@ export async function toggleAdminCatalogPublishApi(
   | { source: "fallback" }
 > {
   const token = getStoredAdminToken();
-  if (!token || token.startsWith("demo-admin-jwt-") || id.startsWith("cat-")) {
+  if (!token) {
     return { source: "fallback" };
   }
 
@@ -1938,10 +1824,10 @@ export async function toggleAdminCatalogPublishApi(
 
 export async function deleteAdminCatalogItemApi(
   id: string
-): Promise<{ ok: boolean; source: "api" | "fallback" }> {
+): Promise<{ ok: boolean; source: "api" }> {
   const token = getStoredAdminToken();
-  if (!token || token.startsWith("demo-admin-jwt-") || id.startsWith("cat-")) {
-    return { ok: true, source: "fallback" };
+  if (!token) {
+    return { ok: false, source: "api" };
   }
 
   try {
@@ -1957,7 +1843,7 @@ export async function deleteAdminCatalogItemApi(
     );
     return { ok: res.ok, source: "api" };
   } catch {
-    return { ok: true, source: "fallback" };
+    return { ok: false, source: "api" };
   }
 }
 
@@ -1970,7 +1856,7 @@ export async function fetchAdminLiveSlotsApi(): Promise<
   | { source: "fallback" }
 > {
   const token = getStoredAdminToken();
-  if (!token || token.startsWith("demo-admin-jwt-")) {
+  if (!token) {
     return { source: "fallback" };
   }
 
@@ -2000,12 +1886,11 @@ export async function updateAdminLiveSettingsApi(
   settings: Partial<AdminLiveSettings>
 ): Promise<
   | { ok: true; source: "api"; settings: AdminLiveSettings }
-  | { ok: true; source: "fallback" }
   | { ok: false; source: "api"; error?: string }
 > {
   const token = getStoredAdminToken();
-  if (!token || token.startsWith("demo-admin-jwt-")) {
-    return { ok: true, source: "fallback" };
+  if (!token) {
+    return { ok: false, source: "api", error: "Administrator session required." };
   }
 
   try {
@@ -2030,7 +1915,11 @@ export async function updateAdminLiveSettingsApi(
       settings: data.settings as AdminLiveSettings,
     };
   } catch {
-    return { ok: true, source: "fallback" };
+    return {
+      ok: false,
+      source: "api",
+      error: "Unable to save live slot settings.",
+    };
   }
 }
 
@@ -2039,11 +1928,11 @@ export async function addAdminCustomLiveSlotApi(payload: {
   slotLabel: string;
 }): Promise<
   | { ok: true; source: "api"; settings: AdminLiveSettings }
-  | { ok: true; source: "fallback" }
+  | { ok: false; source: "api" }
 > {
   const token = getStoredAdminToken();
-  if (!token || token.startsWith("demo-admin-jwt-")) {
-    return { ok: true, source: "fallback" };
+  if (!token) {
+    return { ok: false, source: "api" };
   }
 
   try {
@@ -2060,7 +1949,7 @@ export async function addAdminCustomLiveSlotApi(payload: {
     );
     const data = await res.json().catch(() => ({}));
     if (!res.ok || !data?.settings) {
-      return { ok: true, source: "fallback" };
+      return { ok: false, source: "api" };
     }
     return {
       ok: true,
@@ -2068,7 +1957,7 @@ export async function addAdminCustomLiveSlotApi(payload: {
       settings: data.settings as AdminLiveSettings,
     };
   } catch {
-    return { ok: true, source: "fallback" };
+    return { ok: false, source: "api" };
   }
 }
 
@@ -2081,15 +1970,11 @@ export async function updateAdminBookingLinkApi(
   }
 ): Promise<
   | { ok: true; source: "api"; booking: AdminLiveBookedSession }
-  | { ok: true; source: "fallback" }
+  | { ok: false; source: "api" }
 > {
   const token = getStoredAdminToken();
-  if (
-    !token ||
-    token.startsWith("demo-admin-jwt-") ||
-    bookingId.startsWith("slot-q-")
-  ) {
-    return { ok: true, source: "fallback" };
+  if (!token) {
+    return { ok: false, source: "api" };
   }
 
   try {
@@ -2106,7 +1991,7 @@ export async function updateAdminBookingLinkApi(
     );
     const data = await res.json().catch(() => ({}));
     if (!res.ok || !data?.booking) {
-      return { ok: true, source: "fallback" };
+      return { ok: false, source: "api" };
     }
     return {
       ok: true,
@@ -2114,7 +1999,7 @@ export async function updateAdminBookingLinkApi(
       booking: data.booking as AdminLiveBookedSession,
     };
   } catch {
-    return { ok: true, source: "fallback" };
+    return { ok: false, source: "api" };
   }
 }
 
@@ -2131,7 +2016,7 @@ export async function fetchAdminOrdersApi(params?: {
   | { source: "fallback" }
 > {
   const token = getStoredAdminToken();
-  if (!token || token.startsWith("demo-admin-jwt-")) {
+  if (!token) {
     return { source: "fallback" };
   }
 
@@ -2170,17 +2055,17 @@ export async function verifyAdminOrderLedgerApi(
   payload: { action: "approve" | "reject"; adminNote?: string }
 ): Promise<{
   ok: boolean;
-  source: "api" | "fallback";
+  source: "api";
   pendingManualReceipts?: number;
   error?: string;
 }> {
   const token = getStoredAdminToken();
-  if (
-    !token ||
-    token.startsWith("demo-admin-jwt-") ||
-    id.startsWith("ord-ledger-")
-  ) {
-    return { ok: true, source: "fallback" };
+  if (!token) {
+    return {
+      ok: false,
+      source: "api",
+      error: "Administrator session required.",
+    };
   }
 
   try {
@@ -2208,7 +2093,11 @@ export async function verifyAdminOrderLedgerApi(
           : undefined,
     };
   } catch {
-    return { ok: true, source: "fallback" };
+    return {
+      ok: false,
+      source: "api",
+      error: "Unable to verify order right now.",
+    };
   }
 }
 
@@ -2218,7 +2107,7 @@ export async function fetchAdminOrdersCsvApi(params?: {
   range?: string;
 }): Promise<{ source: "api"; csvText: string } | { source: "fallback" }> {
   const token = getStoredAdminToken();
-  if (!token || token.startsWith("demo-admin-jwt-")) {
+  if (!token) {
     return { source: "fallback" };
   }
 
@@ -2321,7 +2210,7 @@ export async function fetchAdminStudentProgressApi(): Promise<
   | { source: "fallback" }
 > {
   const token = getStoredAdminToken();
-  if (!token || token.startsWith("demo-admin-jwt-")) {
+  if (!token) {
     return { source: "fallback" };
   }
 
@@ -2351,17 +2240,13 @@ export async function replyAdminStitchQuestionApi(
   payload: { replyText: string; markResolved: boolean }
 ): Promise<{
   ok: boolean;
-  source: "api" | "fallback";
+  source: "api";
   question?: AdminStitchQuestionRecord;
   unansweredQuestionsCount?: number;
 }> {
   const token = getStoredAdminToken();
-  if (
-    !token ||
-    token.startsWith("demo-admin-jwt-") ||
-    id.startsWith("sq-")
-  ) {
-    return { ok: true, source: "fallback" };
+  if (!token) {
+    return { ok: false, source: "api" };
   }
 
   try {
@@ -2390,7 +2275,7 @@ export async function replyAdminStitchQuestionApi(
           : undefined,
     };
   } catch {
-    return { ok: true, source: "fallback" };
+    return { ok: false, source: "api" };
   }
 }
 
@@ -2466,7 +2351,7 @@ export async function fetchAdminStudioSettingsApi(): Promise<
   | { source: "fallback" }
 > {
   const token = getStoredAdminToken();
-  if (!token || token.startsWith("demo-admin-jwt-")) {
+  if (!token) {
     return { source: "fallback" };
   }
 
@@ -2511,11 +2396,11 @@ export async function updateAdminGeneralSettingsApi(
   }
 
   const token = getStoredAdminToken();
-  if (!token || token.startsWith("demo-admin-jwt-")) {
+  if (!token) {
     return {
-      ok: true,
-      source: "fallback",
-      message: "Saved payment accounts & studio settings in demo mode.",
+      ok: false,
+      source: "api",
+      message: "Administrator session required.",
     };
   }
 
@@ -2547,9 +2432,9 @@ export async function updateAdminGeneralSettingsApi(
     };
   } catch {
     return {
-      ok: true,
-      source: "fallback",
-      message: "Saved settings locally (offline mode).",
+      ok: false,
+      source: "api",
+      message: "Unable to connect to the MIMSY server. Settings were not saved.",
     };
   }
 }
@@ -2560,15 +2445,15 @@ export async function updateAdminSecuritySettingsApi(payload: {
   newAccessKey?: string;
 }): Promise<{
   ok: boolean;
-  source: "api" | "fallback";
+  source: "api";
   adminAccessKey?: string;
   message?: string;
 }> {
   const token = getStoredAdminToken();
-  if (!token || token.startsWith("demo-admin-jwt-")) {
+  if (!token) {
     return {
       ok: false,
-      source: "fallback",
+      source: "api",
       message: "Sign in as a live Admin to rotate security credentials.",
     };
   }
@@ -2601,10 +2486,9 @@ export async function updateAdminSecuritySettingsApi(payload: {
     };
   } catch {
     return {
-      ok: true,
-      source: "fallback",
-      adminAccessKey: payload.newAccessKey,
-      message: "Updated security settings locally (offline mode).",
+      ok: false,
+      source: "api",
+      message: "Unable to connect to the MIMSY server. Security settings were not updated.",
     };
   }
 }

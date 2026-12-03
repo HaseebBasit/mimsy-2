@@ -26,7 +26,6 @@ import {
   postCourseQuestionApi,
   submitCourseReceipt,
   toggleCatalogLectureApi,
-  verifyCourseOrderApi,
 } from "@/lib/api";
 
 type CatalogFilter =
@@ -159,8 +158,11 @@ export function StudentCoursesWorkspace({
     const targetSlug = receiptTargetCourse.slug;
 
     const res = await submitCourseReceipt(targetSlug, payload);
-    if (res.error) {
-      setToastMessage(res.error);
+    const submittedOrder = res.order;
+    if (res.error || res.source !== "api" || !submittedOrder) {
+      setToastMessage(
+        res.error || "Unable to submit payment receipt. Please try again."
+      );
       return;
     }
 
@@ -170,12 +172,7 @@ export function StudentCoursesWorkspace({
           ? {
               ...c,
               enrollmentStatus: "pending",
-              pendingOrder: res.order || {
-                orderId: `local-${Date.now()}`,
-                paymentMethod: payload.paymentMethod,
-                transactionId: payload.transactionId,
-                submittedAt: new Date().toISOString(),
-              },
+              pendingOrder: submittedOrder,
             }
           : c
       )
@@ -185,25 +182,6 @@ export function StudentCoursesWorkspace({
     setToastMessage(
       `Receipt submitted for ${receiptTargetCourse.title}! Status: Receipt Under Review.`
     );
-  };
-
-  const handleSimulateVerify = async (course: StudentCatalogCourse) => {
-    const orderId = course.pendingOrder?.orderId || "local-demo";
-    await verifyCourseOrderApi(orderId, "approve");
-
-    setCourses((prev) =>
-      prev.map((c) =>
-        c.slug === course.slug
-          ? {
-              ...c,
-              enrollmentStatus: "unlocked",
-              pendingOrder: null,
-            }
-          : c
-      )
-    );
-    setActiveCourseSlug(course.slug);
-    setToastMessage(`${course.title} approved and unlocked!`);
   };
 
   const handleToggleLectureComplete = async () => {
@@ -516,22 +494,13 @@ export function StudentCoursesWorkspace({
                       Continue Watching
                     </button>
                   ) : isPending ? (
-                    <>
-                      <button
-                        type="button"
-                        disabled
-                        className="w-full rounded-xl bg-[#EFE4DD] text-[#5E504A] font-bold text-sm px-4 py-3 cursor-not-allowed"
-                      >
-                        Verification Pending
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void handleSimulateVerify(course)}
-                        className="w-full text-center text-xs font-bold text-[#C86442] hover:underline"
-                      >
-                        Simulate Admin Approval →
-                      </button>
-                    </>
+                    <button
+                      type="button"
+                      disabled
+                      className="w-full rounded-xl bg-[#EFE4DD] text-[#5E504A] font-bold text-sm px-4 py-3 cursor-not-allowed"
+                    >
+                      Verification Pending
+                    </button>
                   ) : (
                     <button
                       type="button"

@@ -187,7 +187,7 @@ export default function AdminLoginPage() {
               type="button"
               onClick={() =>
                 setHelperNotice(
-                  "IT Helpdesk: Contact studio-support@mimsy.crafts.com or use 'Fill Demo Admin Credentials' below for local testing."
+                  "IT Helpdesk: Please contact your studio administrator for account assistance."
                 )
               }
               className="inline-flex items-center gap-1 text-xs font-semibold text-[#C86442] hover:underline"
@@ -314,7 +314,7 @@ export default function AdminLoginPage() {
                     type="button"
                     onClick={() =>
                       setHelperNotice(
-                        "Password resets for instructor accounts require verifying your 6-digit Master Secret Key via /api/admin/auth/setup."
+                        "Password resets for instructor accounts must be performed by your system administrator."
                       )
                     }
                     className="text-xs font-semibold text-[#C86442] hover:underline"
@@ -416,8 +416,7 @@ export default function AdminLoginPage() {
           <div className="flex items-center gap-2">
             <Lock className="w-3.5 h-3.5 text-[#4D5E46]" />
             <span>
-              🔒 Encrypted AES-256 Gated Session • All admin activities are
-              audited.
+              🔒 HTTPS Gated Admin Session • Role-verified access.
             </span>
           </div>
 
@@ -430,7 +429,7 @@ export default function AdminLoginPage() {
               type="button"
               onClick={() =>
                 setHelperNotice(
-                  "2FA Key Recovery: Use the 6-digit Master Key configured in BACKEND/.env (ADMIN_ACCESS_KEY) or contact IT Helpdesk."
+                  "2FA Key Recovery: Contact your system administrator to rotate your 6-digit access key."
                 )
               }
               className="font-semibold text-[#C86442] hover:underline"

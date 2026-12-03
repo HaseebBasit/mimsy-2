@@ -136,7 +136,7 @@ export default function DashboardSettingsPage() {
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSavingProfile(true);
-    await updateProfile({
+    const res = await updateProfile({
       name: name.trim() || user?.name || "Student",
       skillLevel,
       timezone,
@@ -144,19 +144,28 @@ export default function DashboardSettingsPage() {
       twoFactorEnabled,
     });
     setIsSavingProfile(false);
-    showToast("Profile preferences & timezone synced!");
+    showToast(
+      res.ok
+        ? "Profile preferences & timezone synced!"
+        : res.error || "Could not save profile changes."
+    );
   };
 
   const handleToggle2FA = async () => {
     const next = !twoFactorEnabled;
     setTwoFactorEnabled(next);
-    await updateProfile({
+    const res = await updateProfile({
       name: name.trim() || user?.name || "Student",
       skillLevel,
       timezone,
       avatarUrl,
       twoFactorEnabled: next,
     });
+    if (!res.ok) {
+      setTwoFactorEnabled(!next);
+      showToast(res.error || "Could not update Two-Factor Authentication.");
+      return;
+    }
     showToast(
       next
         ? "Two-Factor Authentication (2FA) enabled for your account."

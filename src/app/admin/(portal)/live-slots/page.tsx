@@ -159,32 +159,11 @@ export default function AdminLiveSlotsPage() {
       slotLabel: clean,
     });
 
-    if (res.source === "api") {
-      setSettings(res.settings);
-    } else {
-      const optionsKey =
-        customPeriod === "morning"
-          ? "morningOptionsGMT8"
-          : customPeriod === "evening"
-            ? "eveningOptionsGMT8"
-            : "afternoonOptionsGMT8";
-      const enabledKey =
-        customPeriod === "morning"
-          ? "morningSlotsGMT8"
-          : customPeriod === "evening"
-            ? "eveningSlotsGMT8"
-            : "afternoonSlotsGMT8";
-
-      setSettings((prev) => ({
-        ...prev,
-        [optionsKey]: prev[optionsKey].includes(clean)
-          ? prev[optionsKey]
-          : [...prev[optionsKey], clean],
-        [enabledKey]: prev[enabledKey].includes(clean)
-          ? prev[enabledKey]
-          : [...prev[enabledKey], clean],
-      }));
+    if (!res.ok) {
+      showToast("Could not save custom slot. Please try again.");
+      return;
     }
+    setSettings(res.settings);
 
     setShowCustomSlotForm(false);
     showToast(`Added custom 45-min slot "${clean}"!`);
@@ -208,18 +187,13 @@ export default function AdminLiveSlotsPage() {
       meetingPasscode: cleanPass,
     });
 
+    if (!res.ok) {
+      showToast("Could not update classroom link. Please try again.");
+      return;
+    }
+
     setQueue((prev) =>
-      prev.map((item) =>
-        item.id === editingBooking.id
-          ? res.source === "api"
-            ? res.booking
-            : {
-                ...item,
-                meetingLink: cleanUrl,
-                meetingPasscode: cleanPass,
-              }
-          : item
-      )
+      prev.map((item) => (item.id === editingBooking.id ? res.booking : item))
     );
     setEditingBooking(null);
     showToast(`Updated classroom link for ${editingBooking.studentName}.`);

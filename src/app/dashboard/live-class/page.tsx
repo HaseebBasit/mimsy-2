@@ -34,7 +34,6 @@ import {
   fetchMyLiveSessions,
   submitLiveBookingReceipt,
   updateLiveChecklistApi,
-  verifyLiveBookingApi,
 } from "@/lib/api";
 
 const LOCAL_LIVE_SESSIONS_KEY = "mimsy_live_sessions_v2";
@@ -59,7 +58,6 @@ export default function DashboardLiveClassesPage() {
   const [sessions, setSessions] = useState<LiveSessionRecord[]>([]);
   const [showBookModal, setShowBookModal] = useState(false);
   const [isSubmittingBooking, setIsSubmittingBooking] = useState(false);
-  const [verifyingId, setVerifyingId] = useState<string | null>(null);
   const [savingChecklist, setSavingChecklist] = useState(false);
   const [copiedField, setCopiedField] = useState<"id" | "passcode" | null>(
     null
@@ -155,87 +153,22 @@ export default function DashboardLiveClassesPage() {
     setIsSubmittingBooking(true);
     const apiRes = await submitLiveBookingReceipt(payload);
 
-    const newRecord: LiveSessionRecord =
-      apiRes.source === "api"
-        ? apiRes.booking
-        : {
-            id: `local-live-${Date.now()}`,
-            studentName: user?.name || "Student",
-            topic: payload.topic,
-            mentorName: "Mimsy",
-            patternSlug: payload.patternSlug,
-            dateStr: payload.dateStr,
-            timeSlotGMT8: payload.timeSlotGMT8,
-            timeSlotStudentLocal: payload.timeSlotStudentLocal,
-            platform: payload.platform,
-            paymentMethod: payload.paymentMethod,
-            transactionId: payload.transactionId,
-            status: "pending_verification",
-            meetingLink: "",
-            meetingId: "",
-            meetingPasscode: "",
-            instructorNotes:
-              "Notes will appear here once Mimsy joins your live stitch review.",
-            postClassChecklist: [
-              {
-                id: "chk-new-1",
-                label:
-                  "Keep your current yarn swatch and stitch markers handy before joining",
-                done: false,
-              },
-              {
-                id: "chk-new-2",
-                label:
-                  "Highlight the specific stitch or decrease row you want to review",
-                done: false,
-              },
-            ],
-            createdAt: new Date().toISOString(),
-          };
+    if (apiRes.source !== "api") {
+      setIsSubmittingBooking(false);
+      setBannerNotice(
+        apiRes.error ||
+          "Unable to submit your booking receipt right now. Please try again."
+      );
+      return;
+    }
 
-    const updated = [newRecord, ...sessions];
+    const updated = [apiRes.booking, ...sessions];
     setSessions(updated);
     saveStoredLiveSessions(updated);
     setIsSubmittingBooking(false);
     setShowBookModal(false);
     setBannerNotice(
       `Booking submitted for "${payload.topic}" on ${payload.dateStr}. Pending Mimsy's receipt check.`
-    );
-  };
-
-  const handleSimulateAdminApproval = async (session: LiveSessionRecord) => {
-    setVerifyingId(session.id);
-
-    const apiRes = await verifyLiveBookingApi(session.id, { action: "approve" });
-
-    const defaultLink =
-      session.platform === "Zoom"
-        ? "https://zoom.us/j/8945123490"
-        : "https://meet.google.com/mimsy-crochet-live";
-    const defaultMeetingId =
-      session.platform === "Zoom" ? "8945123490" : "mimsy-crochet-live";
-
-    const updated = sessions.map((item) => {
-      if (item.id !== session.id) return item;
-      if (apiRes.source === "api") {
-        return apiRes.booking;
-      }
-      return {
-        ...item,
-        status: "confirmed" as const,
-        meetingLink: defaultLink,
-        meetingId: defaultMeetingId,
-        meetingPasscode: "813740",
-        instructorNotes:
-          "Mimsy's feedback: Looking forward to checking your stitch tension and walking through your pattern row by row!",
-      };
-    });
-
-    setSessions(updated);
-    saveStoredLiveSessions(updated);
-    setVerifyingId(null);
-    setBannerNotice(
-      `Approved! Your ${session.platform} classroom link is now unlocked in the Active Classroom Lobby.`
     );
   };
 
@@ -366,16 +299,6 @@ export default function DashboardLiveClassesPage() {
               payment receipt before unlocking your {pending.platform} link.
             </p>
           </div>
-          <button
-            type="button"
-            disabled={verifyingId === pending.id}
-            onClick={() => handleSimulateAdminApproval(pending)}
-            className="rounded-full bg-white border border-[#F59E0B]/60 px-4 py-2 text-xs font-semibold text-[#92400E] hover:bg-[#FEF3C7] transition-colors shrink-0 self-start lg:self-auto"
-          >
-            {verifyingId === pending.id
-              ? "Unlocking Classroom..."
-              : "Simulate Admin Approval"}
-          </button>
         </div>
       ))}
 

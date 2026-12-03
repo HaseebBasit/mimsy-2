@@ -9,7 +9,6 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import {
-  approveOrderApi,
   fetchDashboardOverview,
   getStoredToken,
   loginUser,
@@ -155,12 +154,7 @@ interface AuthContextValue {
     timezone: string;
     avatarUrl?: string;
     twoFactorEnabled?: boolean;
-  }) => Promise<void>;
-  simulateAdminApproval: (
-    kind: "pattern" | "course" | "live",
-    identifier: string,
-    orderId?: string
-  ) => Promise<void>;
+  }) => Promise<{ ok: boolean; error?: string }>;
 }
 
 const STORAGE_KEY = "mimsy_auth_state_v3";
@@ -434,9 +428,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         receiptImageUrl,
       });
 
-      setApiSource(result.source);
+      if (!result.ok) {
+        throw new Error(
+          result.error || "Could not submit payment receipt. Please try again."
+        );
+      }
+
+      setApiSource("api");
       const isPending = result.status === "Pending Verification";
-      const todayLabel = "Nov 28, 2026";
+      const todayLabel = new Date().toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      });
 
       if (item.type === "pattern") {
         const tierSuffix = item.tierLabel ? ` - ${item.tierLabel}` : "";
@@ -594,62 +598,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       timezone: string;
       avatarUrl?: string;
       twoFactorEnabled?: boolean;
-    }) => {
+    }): Promise<{ ok: boolean; error?: string }> => {
       const res = await updateUserProfileApi(input);
-      if (res.source === "api" && res.user) {
+      if (res.ok && res.user) {
         setApiSource("api");
         setUser(res.user);
-        return;
+        return { ok: true };
       }
-      setUser((prev) =>
-        prev
-          ? {
-              ...prev,
-              name: input.name.trim() || prev.name,
-              skillLevel: input.skillLevel,
-              timezone: input.timezone,
-              ...(typeof input.avatarUrl === "string"
-                ? { avatarUrl: input.avatarUrl }
-                : {}),
-              ...(typeof input.twoFactorEnabled === "boolean"
-                ? { twoFactorEnabled: input.twoFactorEnabled }
-                : {}),
-            }
-          : prev
-      );
-    },
-    []
-  );
-
-  const simulateAdminApproval = useCallback(
-    async (
-      kind: "pattern" | "course" | "live",
-      identifier: string,
-      orderId?: string
-    ) => {
-      if (orderId) {
-        await approveOrderApi(orderId);
-      }
-
-      if (kind === "pattern") {
-        setUnlockedPatterns((prev) =>
-          prev.map((p) =>
-            p.slug === identifier ? { ...p, status: "Unlocked" } : p
-          )
-        );
-      } else if (kind === "course") {
-        setUnlockedCourses((prev) =>
-          prev.map((c) =>
-            c.id === identifier ? { ...c, status: "Unlocked" } : c
-          )
-        );
-      } else {
-        setLiveBookings((prev) =>
-          prev.map((b) =>
-            b.id === identifier ? { ...b, status: "Confirmed" } : b
-          )
-        );
-      }
+      return {
+        ok: false,
+        error: res.error || "Could not save profile changes.",
+      };
     },
     []
   );
@@ -678,7 +637,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         completePurchase,
         toggleCourseLecture,
         updateProfile,
-        simulateAdminApproval,
       }}
     >
       {children}

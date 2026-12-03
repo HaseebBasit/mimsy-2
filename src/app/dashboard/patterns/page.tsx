@@ -20,7 +20,6 @@ import {
   fetchStudentPatternsLibrary,
   submitPatternReceipt,
   togglePatternRowApi,
-  verifyPatternOrderApi,
 } from "@/lib/api";
 
 type FilterTab = "all" | "unlocked" | "pending" | "locked";
@@ -48,7 +47,6 @@ export default function StudentPatternsLibraryPage() {
   const [purchaseTarget, setPurchaseTarget] =
     useState<StudentPatternItem | null>(null);
   const [isSubmittingReceipt, setIsSubmittingReceipt] = useState(false);
-  const [verifyingOrderId, setVerifyingOrderId] = useState<string | null>(null);
   const [togglingRow, setTogglingRow] = useState<number | null>(null);
   const [bannerNotice, setBannerNotice] = useState<string>("");
 
@@ -127,23 +125,21 @@ export default function StudentPatternsLibraryPage() {
 
     const apiRes = await submitPatternReceipt(purchaseTarget.slug, payload);
 
-    const pendingOrder =
-      apiRes.source === "api"
-        ? apiRes.order
-        : {
-            orderId: `local-order-${Date.now()}`,
-            tier: payload.tier,
-            paymentMethod: payload.paymentMethod,
-            transactionId: payload.transactionId,
-            submittedAt: new Date().toISOString(),
-          };
+    if (apiRes.source !== "api") {
+      setIsSubmittingReceipt(false);
+      setBannerNotice(
+        apiRes.error ||
+          "Unable to submit your payment receipt right now. Please try again."
+      );
+      return;
+    }
 
     const updated = patterns.map((item) =>
       item.slug === purchaseTarget.slug
         ? {
             ...item,
             accessStatus: "pending" as PatternAccessStatus,
-            pendingOrder,
+            pendingOrder: apiRes.order,
           }
         : item
     );
@@ -154,42 +150,6 @@ export default function StudentPatternsLibraryPage() {
     setPurchaseTarget(null);
     setBannerNotice(
       `Receipt submitted for ${purchaseTarget.title} (${payload.tier} tier). Pending verification.`
-    );
-  };
-
-  const handleSimulateAdminApproval = async (pattern: StudentPatternItem) => {
-    if (!pattern.pendingOrder) return;
-    const orderId = pattern.pendingOrder.orderId;
-    const targetTier = pattern.pendingOrder.tier;
-    setVerifyingOrderId(orderId);
-
-    await verifyPatternOrderApi(orderId, "approve");
-
-    const updated = patterns.map((item) => {
-      if (item.slug !== pattern.slug) return item;
-      const tierTotalRows =
-        targetTier === "advanced"
-          ? item.advancedTier.totalRows
-          : item.beginnerTier.totalRows;
-      return {
-        ...item,
-        accessStatus: "unlocked" as PatternAccessStatus,
-        unlockedTier: targetTier,
-        pendingOrder: null,
-        progress: {
-          currentRow: 0,
-          totalRows: tierTotalRows,
-          completedRows: [],
-          percentComplete: 0,
-        },
-      };
-    });
-
-    setPatterns(updated);
-    saveStoredPatterns(updated);
-    setVerifyingOrderId(null);
-    setBannerNotice(
-      `${pattern.title} (${targetTier} tier) has been unlocked! Open it to start stitching.`
     );
   };
 
@@ -496,27 +456,13 @@ export default function StudentPatternsLibraryPage() {
                     )}
 
                     {isPending && pattern.pendingOrder && (
-                      <>
-                        <button
-                          type="button"
-                          disabled
-                          className="w-full rounded-full bg-[#F4E7E0] px-4 py-2.5 text-sm font-medium text-[#92400E] cursor-not-allowed"
-                        >
-                          Awaiting Receipt Verification
-                        </button>
-                        <button
-                          type="button"
-                          disabled={
-                            verifyingOrderId === pattern.pendingOrder.orderId
-                          }
-                          onClick={() => handleSimulateAdminApproval(pattern)}
-                          className="w-full rounded-full border border-[#C86442] bg-white px-4 py-2 text-xs font-semibold text-[#C86442] hover:bg-[#FFF9F6] transition-colors"
-                        >
-                          {verifyingOrderId === pattern.pendingOrder.orderId
-                            ? "Approving..."
-                            : "Simulate Admin Approval"}
-                        </button>
-                      </>
+                      <button
+                        type="button"
+                        disabled
+                        className="w-full rounded-full bg-[#F4E7E0] px-4 py-2.5 text-sm font-medium text-[#92400E] cursor-not-allowed"
+                      >
+                        Awaiting Receipt Verification
+                      </button>
                     )}
 
                     {isLocked && (

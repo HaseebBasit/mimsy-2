@@ -107,6 +107,12 @@ export function CheckoutModal() {
         receiptFile,
         receiptPreviewUrl
       );
+    } catch (err) {
+      setLocalError(
+        err instanceof Error
+          ? err.message
+          : "Could not submit payment receipt. Please try again."
+      );
     } finally {
       setIsSubmitting(false);
     }

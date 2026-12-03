@@ -29,7 +29,6 @@ export default function StudentDashboardPage() {
     lmsTutorialVideo,
     dashboardStats,
     refreshDashboard,
-    simulateAdminApproval,
   } = useAuth();
 
   const [downloadToast, setDownloadToast] = useState<string | null>(null);
@@ -384,19 +383,9 @@ export default function StudentDashboardPage() {
                     </div>
 
                     {pattern.status === "Pending Verification" ? (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          void simulateAdminApproval(
-                            "pattern",
-                            pattern.slug,
-                            pattern.orderId
-                          )
-                        }
-                        className="shrink-0 px-2.5 py-1.5 rounded-lg bg-[#FEF3C7] text-[#92400E] text-[11px] font-bold"
-                      >
+                      <span className="shrink-0 px-2.5 py-1.5 rounded-lg bg-[#FEF3C7] text-[#92400E] text-[11px] font-bold">
                         Pending
-                      </button>
+                      </span>
                     ) : (
                       <button
                         type="button"
