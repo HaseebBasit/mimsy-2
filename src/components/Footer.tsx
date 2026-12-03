@@ -7,9 +7,13 @@ const FOOTER_LINKS = [
   { label: "Courses", href: "/courses" },
   { label: "Patterns", href: "/patterns" },
   { label: "Free Tutorials", href: "/free-resources" },
-  { label: "Support", href: "/courses#live-coaching" },
-  { label: "Contact", href: "/about" },
+  { label: "Contact", href: "/contact" },
+  { label: "Terms", href: "/terms" },
+  { label: "Privacy", href: "/privacy" },
 ];
+
+const INSTAGRAM_URL = (process.env.NEXT_PUBLIC_INSTAGRAM_URL || "").trim();
+const YOUTUBE_URL = (process.env.NEXT_PUBLIC_YOUTUBE_URL || "").trim();
 
 export function Footer() {
   return (
@@ -35,30 +39,38 @@ export function Footer() {
             </ul>
           </nav>
 
-          {/* Right: Social Icons + Copyright */}
+          {/* Right: Configured Social / Mail Links + Copyright */}
           <div className="flex flex-col sm:flex-row items-center gap-4">
             <div className="flex items-center gap-2.5">
-              <Link
-                href="/#home"
-                aria-label="Mimsy on Instagram"
-                className="w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition-colors"
-              >
-                <Instagram className="w-4 h-4" aria-hidden="true" />
-              </Link>
-              <Link
-                href="/tutorials"
-                aria-label="Mimsy on YouTube"
-                className="w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition-colors"
-              >
-                <Youtube className="w-4 h-4" aria-hidden="true" />
-              </Link>
-              <Link
-                href="/#about"
+              {INSTAGRAM_URL && (
+                <a
+                  href={INSTAGRAM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Mimsy on Instagram"
+                  className="w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition-colors"
+                >
+                  <Instagram className="w-4 h-4" aria-hidden="true" />
+                </a>
+              )}
+              {YOUTUBE_URL && (
+                <a
+                  href={YOUTUBE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Mimsy on YouTube"
+                  className="w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition-colors"
+                >
+                  <Youtube className="w-4 h-4" aria-hidden="true" />
+                </a>
+              )}
+              <a
+                href="mailto:admin@mimsy.crafts.com"
                 aria-label="Email Mimsy Crafts"
                 className="w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition-colors"
               >
                 <Mail className="w-4 h-4" aria-hidden="true" />
-              </Link>
+              </a>
             </div>
             <p className="text-xs text-white/95 text-center sm:text-left">
               © 2026 Mimsy Crafts. All rights reserved.

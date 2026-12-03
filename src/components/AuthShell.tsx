@@ -109,7 +109,7 @@ function AuthShellInner({
     setAuthError("");
     setIsSubmitting(true);
     try {
-      const res = await login(loginEmail, loginPassword);
+      const res = await login(loginEmail, loginPassword, rememberMe);
       if (!res.ok) {
         setAuthError(res.error || "Could not sign in.");
         return;
@@ -548,16 +548,32 @@ function AuthShellInner({
                     </div>
                   </div>
 
-                  <label className="flex items-center min-h-[44px] gap-2.5 text-xs text-[#5E504A] cursor-pointer pt-1">
+                  <div className="flex items-start min-h-[44px] gap-2.5 text-xs text-[#5E504A] pt-1">
                     <input
+                      id="signup-agree-terms"
                       type="checkbox"
                       required
                       checked={agreedTerms}
                       onChange={(e) => setAgreedTerms(e.target.checked)}
-                      className="w-4 h-4 rounded border-[#D5C2B7] text-[#9E4427] focus:ring-[#9E4427]"
+                      className="mt-0.5 w-4 h-4 rounded border-[#D5C2B7] text-[#9E4427] focus:ring-[#9E4427] cursor-pointer"
                     />
-                    <span>I agree to the Terms of Service &amp; Privacy Policy</span>
-                  </label>
+                    <label htmlFor="signup-agree-terms" className="leading-relaxed">
+                      I agree to the{" "}
+                      <Link
+                        href="/terms"
+                        className="font-bold text-[#9E4427] hover:text-[#85381F] underline underline-offset-2"
+                      >
+                        Terms of Service
+                      </Link>{" "}
+                      &amp;{" "}
+                      <Link
+                        href="/privacy"
+                        className="font-bold text-[#9E4427] hover:text-[#85381F] underline underline-offset-2"
+                      >
+                        Privacy Policy
+                      </Link>
+                    </label>
+                  </div>
 
                   <button
                     type="submit"
@@ -589,7 +605,7 @@ function AuthShellInner({
                   className="space-y-5 animate-fade-up"
                 >
                   <div className="bg-[#FAF6F2] border border-[#EBD7CC] rounded-xl p-4 flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-full bg-[#F4E7E0] text-[#C86442] flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-full bg-[#F4E7E0] text-[#9E4427] flex items-center justify-center shrink-0">
                       <MailCheck className="w-5 h-5" aria-hidden="true" />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -606,7 +622,7 @@ function AuthShellInner({
                           setOtpCode("");
                           setSignupStep("details");
                         }}
-                        className="mt-1 text-xs font-bold text-[#C86442] hover:text-[#B25333] hover:underline underline-offset-2"
+                        className="mt-1 inline-flex items-center min-h-[44px] text-xs font-bold text-[#9E4427] hover:text-[#85381F] hover:underline underline-offset-2"
                       >
                         Change email
                       </button>
@@ -633,14 +649,14 @@ function AuthShellInner({
                         setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))
                       }
                       placeholder="••••••"
-                      className="w-full bg-[#FAF6F2] border-2 border-[#E5D8D0] focus:border-[#C86442] focus:bg-white focus:outline-none rounded-xl px-4 py-3.5 text-center font-mono text-2xl sm:text-3xl font-bold tracking-[0.45em] text-[#231915] placeholder:text-[#C8B8B0] transition-colors"
+                      className="w-full min-h-[52px] bg-[#FAF6F2] border-2 border-[#E5D8D0] focus:border-[#9E4427] focus:bg-white rounded-xl px-4 py-3.5 text-center font-mono text-2xl sm:text-3xl font-bold tracking-[0.45em] text-[#231915] placeholder:text-[#7A6B64] transition-colors"
                     />
                   </div>
 
                   <button
                     type="submit"
                     disabled={isSubmitting || otpCode.length !== 6}
-                    className="w-full bg-[#C86442] hover:bg-[#B25333] disabled:opacity-60 text-white py-3 rounded-xl font-semibold text-sm sm:text-base shadow-sm transition-colors"
+                    className="w-full min-h-[44px] bg-[#9E4427] hover:bg-[#85381F] disabled:opacity-60 text-white py-3 rounded-xl font-semibold text-sm sm:text-base shadow-sm transition-colors"
                   >
                     {isSubmitting
                       ? "Verifying & Creating Account..."
@@ -650,7 +666,7 @@ function AuthShellInner({
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-[#5E504A] pt-1">
                     <span>Didn&apos;t receive the email? Check spam or resend:</span>
                     {resendSeconds > 0 ? (
-                      <span className="font-semibold text-[#8A7B74] tabular-nums">
+                      <span className="font-semibold text-[#5E504A] tabular-nums">
                         Resend code in {resendSeconds}s
                       </span>
                     ) : (
@@ -658,7 +674,7 @@ function AuthShellInner({
                         type="button"
                         disabled={isSubmitting}
                         onClick={handleResendOtp}
-                        className="font-bold text-[#C86442] hover:text-[#B25333] hover:underline underline-offset-2 disabled:opacity-50"
+                        className="inline-flex items-center min-h-[44px] font-bold text-[#9E4427] hover:text-[#85381F] hover:underline underline-offset-2 disabled:opacity-50"
                       >
                         Resend Code
                       </button>

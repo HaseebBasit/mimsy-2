@@ -1,0 +1,51 @@
+import type { Metadata } from "next";
+
+interface PageMetadataOptions {
+  title: string;
+  description: string;
+  path: string;
+  noIndex?: boolean;
+  imageUrl?: string;
+}
+
+/**
+ * Shared SEO metadata builder ensuring canonical URLs, Open Graph,
+ * and Twitter Card metadata across public routes.
+ */
+export function buildPageMetadata({
+  title,
+  description,
+  path,
+  noIndex = false,
+  imageUrl = "/images/hero-crochet.jpg",
+}: PageMetadataOptions): Metadata {
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: path,
+    },
+    ...(noIndex ? { robots: { index: false, follow: false } } : {}),
+    openGraph: {
+      type: "website",
+      url: path,
+      title,
+      description,
+      siteName: "MIMSY Crochet",
+      images: [
+        {
+          url: imageUrl,
+          width: 1200,
+          height: 675,
+          alt: title,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [imageUrl],
+    },
+  };
+}

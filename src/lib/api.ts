@@ -60,18 +60,31 @@ const TOKEN_STORAGE_KEY = "mimsy_jwt_token_v1";
 export function getStoredToken(): string | null {
   if (typeof window === "undefined") return null;
   try {
-    return window.localStorage.getItem(TOKEN_STORAGE_KEY);
+    return (
+      window.localStorage.getItem(TOKEN_STORAGE_KEY) ||
+      window.sessionStorage.getItem(TOKEN_STORAGE_KEY)
+    );
   } catch {
     return null;
   }
 }
 
-export function setStoredToken(token: string | null): void {
+export function setStoredToken(
+  token: string | null,
+  persist: boolean = true
+): void {
   if (typeof window === "undefined") return;
   try {
-    if (token) {
+    if (!token) {
+      window.localStorage.removeItem(TOKEN_STORAGE_KEY);
+      window.sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+      return;
+    }
+    if (persist) {
       window.localStorage.setItem(TOKEN_STORAGE_KEY, token);
+      window.sessionStorage.removeItem(TOKEN_STORAGE_KEY);
     } else {
+      window.sessionStorage.setItem(TOKEN_STORAGE_KEY, token);
       window.localStorage.removeItem(TOKEN_STORAGE_KEY);
     }
   } catch {
@@ -137,6 +150,7 @@ function mapUser(raw: Record<string, unknown>): UserProfile {
 export async function loginUser(input: {
   email: string;
   password: string;
+  rememberMe?: boolean;
 }): Promise<AuthApiResult> {
   try {
     const response = await fetchWithTimeout(
@@ -144,7 +158,7 @@ export async function loginUser(input: {
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(input),
+        body: JSON.stringify({ email: input.email, password: input.password }),
       },
       15000
     );
@@ -158,7 +172,7 @@ export async function loginUser(input: {
     }
 
     if (data.token) {
-      setStoredToken(data.token);
+      setStoredToken(data.token, input.rememberMe ?? true);
     }
 
     return {

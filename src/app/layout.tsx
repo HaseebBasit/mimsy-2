@@ -18,10 +18,50 @@ const fraunces = Fraunces({
   display: "swap",
 });
 
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL || "https://mimsy-sable.vercel.app";
+
 export const metadata: Metadata = {
-  title: "MIMSY — Crochet Patterns & Classes",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "MIMSY — Crochet Patterns & Classes",
+    template: "%s | MIMSY Crochet",
+  },
   description:
     "Download easy-to-follow PDF patterns, watch step-by-step video lessons, and book live 1-on-1 help whenever you get stuck on a row.",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: "/",
+    siteName: "MIMSY Crochet",
+    title: "MIMSY — Crochet Patterns & Classes",
+    description:
+      "Download easy-to-follow PDF patterns, watch step-by-step video lessons, and book live 1-on-1 help whenever you get stuck on a row.",
+    images: [
+      {
+        url: "/images/hero-crochet.jpg",
+        width: 1200,
+        height: 675,
+        alt: "Handcrafted crochet projects and yarn by Mimsy",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "MIMSY — Crochet Patterns & Classes",
+    description:
+      "Download easy-to-follow PDF patterns, watch step-by-step video lessons, and book live 1-on-1 help whenever you get stuck on a row.",
+    images: ["/images/hero-crochet.jpg"],
+  },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+    ],
+  },
 };
 
 export default function RootLayout({

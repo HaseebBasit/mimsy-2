@@ -113,7 +113,8 @@ interface AuthContextValue {
   activeCheckout: CheckoutItemPayload | null;
   login: (
     email: string,
-    password?: string
+    password?: string,
+    rememberMe?: boolean
   ) => Promise<{ ok: boolean; error?: string }>;
   signup: (
     name: string,
@@ -183,21 +184,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [activeCheckout, setActiveCheckout] =
     useState<CheckoutItemPayload | null>(null);
   const [apiSource, setApiSource] = useState<"api" | "fallback">("fallback");
+  const [persistSession, setPersistSession] = useState(true);
   const [isHydrated, setIsHydrated] = useState(false);
 
   // Hydrate authenticated session cleanly
   useEffect(() => {
     try {
       const token = getStoredToken();
-      const raw = window.localStorage.getItem(STORAGE_KEY);
+      const localRaw = window.localStorage.getItem(STORAGE_KEY);
+      const sessionRaw = window.sessionStorage.getItem(STORAGE_KEY);
+      const raw = localRaw || sessionRaw;
       if (token && raw) {
         const parsed = JSON.parse(raw);
         if (parsed.user) setUser(parsed.user);
+        setPersistSession(Boolean(localRaw || !sessionRaw));
       } else if (!token && raw) {
         window.localStorage.removeItem(STORAGE_KEY);
+        window.sessionStorage.removeItem(STORAGE_KEY);
       }
     } catch {
-      // Ignore corrupted localStorage
+      // Ignore corrupted storage
     } finally {
       setIsHydrated(true);
     }
@@ -209,33 +215,43 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       if (!user) {
         window.localStorage.removeItem(STORAGE_KEY);
+        window.sessionStorage.removeItem(STORAGE_KEY);
         return;
       }
-      window.localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({ user })
-      );
+      if (persistSession) {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ user }));
+        window.sessionStorage.removeItem(STORAGE_KEY);
+      } else {
+        window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ user }));
+        window.localStorage.removeItem(STORAGE_KEY);
+      }
     } catch {
       // Ignore storage quota errors
     }
-  }, [user, isHydrated]);
+  }, [user, isHydrated, persistSession]);
 
   const login = useCallback(
     async (
       email: string,
-      password = ""
+      password = "",
+      rememberMe = true
     ): Promise<{ ok: boolean; error?: string }> => {
       const cleanEmail = email.trim();
       if (!cleanEmail || !password) {
         return { ok: false, error: "Email and password are required." };
       }
 
-      const apiRes = await loginUser({ email: cleanEmail, password });
+      const apiRes = await loginUser({
+        email: cleanEmail,
+        password,
+        rememberMe,
+      });
       if (apiRes.source === "api") {
         if (apiRes.error) {
           return { ok: false, error: apiRes.error };
         }
         if (apiRes.user) {
+          setPersistSession(rememberMe);
           setApiSource("api");
           setUnlockedPatterns([]);
           setUnlockedCourses([]);
