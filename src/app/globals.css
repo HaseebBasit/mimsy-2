@@ -8,15 +8,14 @@
   --border-peach: #EBD7CC;
   --bg-card: #FFFFFF;
   --accent-terracotta: #C86442;
-  --accent-terracotta-hover: #B25333;
+  --accent-terracotta-accessible: #9E4427;
+  --accent-terracotta-hover: #85381F;
   --accent-sage: #DCE3D6;
   --accent-sage-text: #4D5E46;
   --text-espresso: #231915;
   --text-muted: #5E504A;
-  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-serif: 'Fraunces', Georgia, serif;
-  --font-dm-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-fraunces: 'Fraunces', Georgia, serif;
+  --font-sans: var(--font-dm-sans), 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: var(--font-fraunces), 'Fraunces', Georgia, serif;
 }
 
 @layer base {
@@ -25,7 +24,7 @@
     scroll-behavior: smooth;
     background-color: var(--bg-cream);
     color: var(--text-espresso);
-    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: var(--font-dm-sans), 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -35,18 +34,23 @@
   h3,
   .font-serif,
   .font-fraunces {
-    font-family: 'Fraunces', Georgia, serif;
+    font-family: var(--font-fraunces), 'Fraunces', Georgia, serif;
     font-variation-settings: "SOFT" 50, "WONK" 0;
+  }
+
+  :focus-visible {
+    outline: 2px solid #9E4427;
+    outline-offset: 2px;
   }
 }
 
 .font-sans {
-  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-dm-sans), 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 .font-serif,
 .font-fraunces {
-  font-family: 'Fraunces', Georgia, serif;
+  font-family: var(--font-fraunces), 'Fraunces', Georgia, serif;
   font-variation-settings: "SOFT" 50, "WONK" 0;
 }
 
@@ -103,5 +107,11 @@
   .animate-modal-pop,
   .animate-yarn-bob {
     animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
   }
 }

@@ -69,13 +69,13 @@ export function PatternDetailClient({ pattern }: PatternDetailClientProps) {
   };
 
   return (
-    <main className="flex-1">
+    <main id="main-content" tabIndex={-1} className="flex-1">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
         {/* Top Back Link & Breadcrumbs */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-6 border-b border-[#EFE4DD]">
           <Link
             href="/patterns"
-            className="inline-flex items-center gap-2 text-sm font-bold text-[#C86442] hover:text-[#B25333] transition-colors"
+            className="inline-flex items-center gap-2 min-h-[44px] text-sm font-bold text-[#9E4427] hover:text-[#85381F] transition-colors"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             Back to Patterns Catalog
@@ -84,14 +84,14 @@ export function PatternDetailClient({ pattern }: PatternDetailClientProps) {
           <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-sm">
             <Link
               href="/"
-              className="font-medium text-[#C86442] hover:text-[#B25333] transition-colors"
+              className="inline-flex items-center min-h-[44px] px-1 font-medium text-[#9E4427] hover:text-[#85381F] transition-colors"
             >
               Home
             </Link>
             <ChevronRight className="w-4 h-4 text-[#8A7B74]" aria-hidden="true" />
             <Link
               href="/patterns"
-              className="font-medium text-[#C86442] hover:text-[#B25333] transition-colors"
+              className="inline-flex items-center min-h-[44px] px-1 font-medium text-[#9E4427] hover:text-[#85381F] transition-colors"
             >
               Patterns
             </Link>
@@ -236,9 +236,9 @@ export function PatternDetailClient({ pattern }: PatternDetailClientProps) {
                               {tier.name}
                             </span>
                             <span
-                              className={`ml-2 inline-block px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                              className={`ml-2 inline-block px-2 py-0.5 rounded-full text-xs font-bold ${
                                 tier.id === "advanced"
-                                  ? "bg-[#F7E3DC] text-[#9E472A]"
+                                  ? "bg-[#F7E3DC] text-[#9E4427]"
                                   : "bg-[#DCE3D6] text-[#4D5E46]"
                               }`}
                             >
@@ -246,7 +246,7 @@ export function PatternDetailClient({ pattern }: PatternDetailClientProps) {
                             </span>
                           </div>
                         </div>
-                        <span className="font-bold text-sm sm:text-base text-[#C86442] whitespace-nowrap">
+                        <span className="font-bold text-sm sm:text-base text-[#9E4427]">
                           {formattedPrice}
                         </span>
                       </div>
@@ -288,7 +288,7 @@ export function PatternDetailClient({ pattern }: PatternDetailClientProps) {
               <button
                 type="button"
                 onClick={handlePrimaryAction}
-                className="flex-1 inline-flex items-center justify-center gap-2 rounded-lg bg-[#C86442] hover:bg-[#B25333] text-white font-bold text-sm sm:text-base px-6 py-3.5 shadow-sm transition-colors"
+                className="flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 rounded-lg bg-[#9E4427] hover:bg-[#85381F] text-white font-bold text-sm sm:text-base px-6 py-3.5 shadow-sm transition-colors"
               >
                 {activePriceUsd === 0 ? (
                   <>
@@ -309,14 +309,14 @@ export function PatternDetailClient({ pattern }: PatternDetailClientProps) {
                 type="button"
                 onClick={() => setWishlisted((prev) => !prev)}
                 aria-pressed={wishlisted}
-                className={`inline-flex items-center justify-center gap-2 rounded-lg border px-5 py-3.5 text-sm font-bold transition-colors ${
+                className={`min-h-[48px] inline-flex items-center justify-center gap-2 rounded-lg border px-5 py-3.5 text-sm font-bold transition-colors ${
                   wishlisted
-                    ? "border-[#C86442] bg-[#FDF7F4] text-[#C86442]"
-                    : "border-[#D9C5B9] bg-[#FAF6F2] text-[#231915] hover:border-[#C86442] hover:text-[#C86442]"
+                    ? "border-[#9E4427] bg-[#FDF7F4] text-[#9E4427]"
+                    : "border-[#D9C5B9] bg-[#FAF6F2] text-[#231915] hover:border-[#9E4427] hover:text-[#9E4427]"
                 }`}
               >
                 <Heart
-                  className={`w-4 h-4 ${wishlisted ? "fill-[#C86442]" : ""}`}
+                  className={`w-4 h-4 ${wishlisted ? "fill-[#9E4427]" : ""}`}
                   aria-hidden="true"
                 />
                 {wishlisted ? "Saved to Wishlist" : "Save to Wishlist"}
@@ -337,7 +337,7 @@ export function PatternDetailClient({ pattern }: PatternDetailClientProps) {
                 ].map((badge) => (
                   <span
                     key={badge}
-                    className="px-2.5 py-1 rounded-md bg-white border border-[#E5D8D0] text-[11px] font-bold text-[#5E504A]"
+                    className="px-2.5 py-1 rounded-md bg-white border border-[#E5D8D0] text-xs font-bold text-[#5E504A]"
                   >
                     {badge}
                   </span>

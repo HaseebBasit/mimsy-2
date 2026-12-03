@@ -1,7 +1,22 @@
 import type { Metadata } from "next";
+import { DM_Sans, Fraunces } from "next/font/google";
 import { AuthProvider } from "@/context/AuthContext";
 import { CheckoutModal } from "@/components/CheckoutModal";
 import "./globals.css";
+
+const dmSans = DM_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-dm-sans",
+  display: "swap",
+});
+
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  weight: ["400", "600", "700"],
+  variable: "--font-fraunces",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "MIMSY — Crochet Patterns & Classes",
@@ -15,21 +30,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="scroll-smooth">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link
-          href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&display=swap"
-          rel="stylesheet"
-        />
-      </head>
-      <body className="min-h-screen bg-[#FAF6F2] text-[#231915] font-sans antialiased overflow-x-hidden">
+    <html
+      lang="en"
+      className={`${dmSans.variable} ${fraunces.variable} scroll-smooth overflow-x-clip`}
+    >
+      <body className="min-h-screen bg-[#FAF6F2] text-[#231915] font-sans antialiased overflow-x-clip">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-xl focus:bg-[#9E4427] focus:text-white focus:px-4 focus:py-3 focus:text-sm focus:font-bold focus:shadow-lg"
+        >
+          Skip to main content
+        </a>
         <AuthProvider>
           {children}
           <CheckoutModal />

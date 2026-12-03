@@ -122,18 +122,18 @@ export default function FreeResourcesPage() {
     <div className="min-h-screen flex flex-col bg-[#FAF6F2] text-[#231915]">
       <Navbar />
 
-      <main className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
         {/* A. Header & Breadcrumbs */}
         <section className="w-full bg-[#FAF6F2] border-b border-[#EFE4DD]">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-10 md:pt-10 md:pb-12">
             <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm">
               <Link
                 href="/"
-                className="font-medium text-[#C86442] hover:text-[#B25333] transition-colors"
+                className="inline-flex items-center min-h-[44px] font-medium text-[#9E4427] hover:text-[#85381F] transition-colors"
               >
                 Home
               </Link>
-              <ChevronRight className="w-4 h-4 text-[#8A7B74]" aria-hidden="true" />
+              <ChevronRight className="w-4 h-4 text-[#6E5E57]" aria-hidden="true" />
               <span className="text-[#5E504A] font-medium">
                 Free Resources &amp; Tutorials
               </span>
@@ -207,7 +207,7 @@ export default function FreeResourcesPage() {
                     <button
                       type="button"
                       onClick={() => handleDownloadPdf(pattern.pdfFileName || pattern.title, pattern.pdfUrl)}
-                      className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#6B8063] hover:bg-[#586B51] text-white font-bold text-sm px-4 py-3 shadow-sm transition-all duration-200 active:scale-[0.98]"
+                      className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#4D5E46] hover:bg-[#3E4C38] text-white font-bold text-sm px-4 py-3 shadow-sm transition-all duration-200 active:scale-[0.98]"
                     >
                       <Download className="w-4 h-4" aria-hidden="true" />
                       Free PDF Download
@@ -277,7 +277,7 @@ export default function FreeResourcesPage() {
                     <button
                       type="button"
                       onClick={() => setActiveVideoIndex(index)}
-                      className="mt-auto pt-4 text-left text-xs font-bold text-[#C86442] hover:underline underline-offset-4"
+                      className="mt-auto pt-4 min-h-[44px] text-left text-xs font-bold text-[#9E4427] hover:underline underline-offset-4"
                     >
                       Open Lesson Notes →
                     </button>
@@ -323,14 +323,14 @@ export default function FreeResourcesPage() {
                   onChange={(e) => setChartFilter(e.target.value)}
                   placeholder="Filter by yarn weight or project..."
                   aria-label="Filter by yarn weight or project"
-                  className="w-full bg-[#FAF6F2] border border-[#E5D8D0] focus:border-[#C86442] focus:bg-white focus:outline-none rounded-lg pl-10 pr-4 py-2.5 text-sm text-[#231915] placeholder:text-[#8A7B74] transition-colors"
+                  className="w-full min-h-[44px] bg-[#FAF6F2] border border-[#E5D8D0] focus:border-[#9E4427] focus:bg-white rounded-lg pl-10 pr-4 py-2.5 text-sm text-[#231915] placeholder:text-[#6E5E57] transition-colors"
                 />
               </div>
             </div>
 
             {/* Responsive Reference Table */}
             <div className="mt-6 overflow-x-auto rounded-xl border border-[#EFE4DD]">
-              <table className="w-full text-left border-collapse min-w-[640px]">
+              <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="bg-[#F4E7E0] text-[#231915] text-xs font-bold uppercase tracking-wider">
                     <th scope="col" className="px-4 py-3.5">
@@ -366,7 +366,7 @@ export default function FreeResourcesPage() {
                         <td className="px-4 py-3.5 font-bold text-[#231915]">
                           {row.cycCategory}
                         </td>
-                        <td className="px-4 py-3.5 font-medium text-[#C86442]">
+                        <td className="px-4 py-3.5 font-semibold text-[#9E4427]">
                           {row.metricHook}
                         </td>
                         <td className="px-4 py-3.5 text-[#231915]">

@@ -22,6 +22,8 @@ export interface LiveAvailabilityResponse {
   sessionPriceUSD: number;
   sessionPricePKR: number;
   sessionDurationMins: number;
+  acceptingBookings?: boolean;
+  vacationMode?: boolean;
   weeklyAvailability: LiveAvailabilityDay[];
 }
 

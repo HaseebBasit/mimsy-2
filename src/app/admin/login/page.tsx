@@ -12,7 +12,6 @@ import {
   Lock,
   ShieldCheck,
 } from "lucide-react";
-import { MediaPlaceholder } from "@/components/MediaPlaceholder";
 import { MimsyMark } from "@/components/MimsyLogo";
 import { getStoredAdminToken, loginAdminApi } from "@/lib/api";
 
@@ -172,7 +171,7 @@ export default function AdminLoginPage() {
 
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#5E504A] hover:text-[#C86442] transition-colors"
+            className="inline-flex items-center gap-1.5 min-h-[44px] text-xs sm:text-sm font-medium text-[#5E504A] hover:text-[#9E4427] transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             ← Back to Public Storefront &amp; Courses
@@ -190,7 +189,7 @@ export default function AdminLoginPage() {
                   "IT Helpdesk: Please contact your studio administrator for account assistance."
                 )
               }
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#C86442] hover:underline"
+              className="inline-flex items-center gap-1 min-h-[44px] px-1 text-xs font-semibold text-[#9E4427] hover:underline"
             >
               <HelpCircle className="w-3.5 h-3.5" />
               Support / IT Helpdesk
@@ -200,31 +199,25 @@ export default function AdminLoginPage() {
       </header>
 
       {/* 2. Main Split-Screen Admin Terminal Card */}
-      <main className="px-4 sm:px-6 flex-1 flex flex-col justify-center">
+      <main id="main-content" tabIndex={-1} className="px-4 sm:px-6 flex-1 flex flex-col justify-center focus:outline-none">
         <div className="w-full max-w-5xl mx-auto my-8 bg-white border border-[#EFE4DD] rounded-2xl shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-12">
           {/* Left Column (5 Columns) — Soft Blush Operational Terminal */}
           <aside className="lg:col-span-5 bg-[#F4E7E0] p-8 flex flex-col justify-between gap-6">
             <div className="space-y-5">
-              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#231915] text-center">
+              <p className="font-serif text-2xl sm:text-3xl font-bold text-[#231915] text-center">
                 Mimsy Crafts Admin Terminal
-              </h2>
+              </p>
 
               <div className="flex justify-center py-2">
                 <div className="h-24 w-24 rounded-full bg-white/80 border border-[#EBD7CC] shadow-xs flex items-center justify-center">
-                  <MimsyMark color="#C86442" size={56} />
+                  <MimsyMark color="#9E4427" size={56} />
                 </div>
               </div>
 
               {/* Instructor Identity Card */}
               <div className="bg-white/90 border border-[#EBD7CC] rounded-xl p-3.5 flex items-center gap-3 my-4">
-                <div className="h-12 w-12 shrink-0">
-                  <MediaPlaceholder
-                    type="portrait"
-                    aspectClassName="aspect-square"
-                    compact
-                    label="Mimsy"
-                    className="rounded-full h-full w-full"
-                  />
+                <div className="h-12 w-12 shrink-0 rounded-full bg-[#F4E7E0] border border-[#EBD7CC] flex items-center justify-center">
+                  <MimsyMark color="#9E4427" size={26} />
                 </div>
                 <div className="min-w-0">
                   <p className="font-serif font-bold text-sm text-[#231915] truncate">
@@ -238,7 +231,7 @@ export default function AdminLoginPage() {
 
               {/* Operational Status Card */}
               <div className="bg-white/80 border border-[#EBD7CC] rounded-xl p-4 space-y-2.5 text-xs">
-                <p className="font-bold uppercase tracking-wider text-[11px] text-[#9A4B30]">
+                <p className="font-bold uppercase tracking-wider text-xs text-[#9E4427]">
                   Operational Status
                 </p>
                 <div className="flex items-center justify-between gap-2 text-[#231915]">
@@ -263,7 +256,7 @@ export default function AdminLoginPage() {
               </div>
             </div>
 
-            <p className="text-[11px] text-center font-medium text-[#7D6C63]">
+            <p className="text-xs text-center font-medium text-[#5E504A]">
               Authorized Personnel Only • IP &amp; Device Logging Active
             </p>
           </aside>
@@ -298,7 +291,7 @@ export default function AdminLoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="admin@mimsy.crafts.com"
-                  className="w-full rounded-xl border border-[#E5D8D0] bg-white px-4 py-2.5 text-sm text-[#231915] placeholder:text-[#9C8B82] focus:border-[#C86442] focus:outline-none"
+                  className="w-full min-h-[44px] rounded-xl border border-[#E5D8D0] bg-white px-4 py-2.5 text-sm text-[#231915] placeholder:text-[#6E5E57] focus:border-[#9E4427]"
                 />
               </div>
 
@@ -317,7 +310,7 @@ export default function AdminLoginPage() {
                         "Password resets for instructor accounts must be performed by your system administrator."
                       )
                     }
-                    className="text-xs font-semibold text-[#C86442] hover:underline"
+                    className="min-h-[44px] px-1 text-xs font-semibold text-[#9E4427] hover:underline"
                   >
                     Forgot Password?
                   </button>
@@ -330,7 +323,7 @@ export default function AdminLoginPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter administrator password"
-                    className="w-full rounded-xl border border-[#E5D8D0] bg-white pl-4 pr-11 py-2.5 text-sm text-[#231915] placeholder:text-[#9C8B82] focus:border-[#C86442] focus:outline-none"
+                    className="w-full min-h-[44px] rounded-xl border border-[#E5D8D0] bg-white pl-4 pr-12 py-2.5 text-sm text-[#231915] placeholder:text-[#6E5E57] focus:border-[#9E4427]"
                   />
                   <button
                     type="button"
@@ -338,7 +331,7 @@ export default function AdminLoginPage() {
                     aria-label={
                       showPassword ? "Hide password" : "Show password"
                     }
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#7D6C63] hover:text-[#231915]"
+                    className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-[#5E504A] hover:text-[#231915] rounded-lg"
                   >
                     {showPassword ? (
                       <EyeOff className="w-4 h-4" />
@@ -355,7 +348,7 @@ export default function AdminLoginPage() {
                   <p className="text-xs font-bold text-[#231915]">
                     Two-Factor (2FA) &amp; Secret Admin Access Key
                   </p>
-                  <p className="text-[11px] text-[#5E504A] mt-0.5">
+                  <p className="text-xs text-[#5E504A] mt-0.5">
                     Enter your 6-digit authenticator code or Secret Security Key
                   </p>
                 </div>
@@ -375,7 +368,7 @@ export default function AdminLoginPage() {
                       onChange={(e) => handleDigitChange(idx, e.target.value)}
                       onKeyDown={(e) => handleDigitKeyDown(idx, e)}
                       onPaste={(e) => handleDigitPaste(e, idx)}
-                      className="w-10 h-11 sm:w-11 sm:h-12 text-center font-mono text-lg font-bold rounded-xl border border-[#DFC7BA] bg-white text-[#231915] focus:border-[#C86442] focus:outline-none shadow-2xs"
+                      className="w-11 h-12 text-center font-mono text-lg font-bold rounded-xl border border-[#DFC7BA] bg-white text-[#231915] focus:border-[#9E4427] shadow-2xs"
                     />
                   ))}
                 </div>
@@ -396,7 +389,7 @@ export default function AdminLoginPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full inline-flex items-center justify-center gap-2 bg-[#C86442] hover:bg-[#B25333] disabled:opacity-60 text-white py-3 rounded-xl font-semibold text-sm shadow-xs transition-colors"
+                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 bg-[#9E4427] hover:bg-[#85381F] disabled:opacity-60 text-white py-3 rounded-xl font-semibold text-sm shadow-xs transition-colors"
               >
                 <KeyRound className="w-4 h-4" />
                 {isSubmitting
@@ -404,7 +397,7 @@ export default function AdminLoginPage() {
                   : "🔑 Sign In to Control Portal"}
               </button>
 
-              <p className="text-[11px] text-center text-[#7D6C63]">
+              <p className="text-xs text-center text-[#5E504A]">
                 Session remains active for 12 hours on this trusted device.
               </p>
             </form>
@@ -432,7 +425,7 @@ export default function AdminLoginPage() {
                   "2FA Key Recovery: Contact your system administrator to rotate your 6-digit access key."
                 )
               }
-              className="font-semibold text-[#C86442] hover:underline"
+              className="min-h-[44px] px-1 font-semibold text-[#9E4427] hover:underline"
             >
               Forgot Admin Key / Reset 2FA Access?
             </button>

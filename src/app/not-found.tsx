@@ -7,7 +7,7 @@ export default function NotFoundPage() {
     <div className="min-h-screen flex flex-col bg-[#FAF6F2] text-[#231915]">
       <Navbar />
 
-      <main className="flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-8 py-14 md:py-20">
+      <main id="main-content" tabIndex={-1} className="flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-8 py-14 md:py-20 focus:outline-none">
         <div className="max-w-xl w-full text-center animate-fade-up">
           {/* Custom Cute Tangled Yarn Ball + Wooden Crochet Hook SVG */}
           <div className="mx-auto w-44 h-36 flex items-center justify-center animate-yarn-bob">
@@ -141,13 +141,13 @@ export default function NotFoundPage() {
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
             <Link
               href="/"
-              className="w-full sm:w-auto inline-flex items-center justify-center rounded-xl bg-[#C86442] hover:bg-[#B25333] text-white font-bold text-sm sm:text-base px-6 py-3.5 shadow-sm transition-all duration-200 active:scale-[0.98]"
+              className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center rounded-xl bg-[#9E4427] hover:bg-[#85381F] text-white font-bold text-sm sm:text-base px-6 py-3.5 shadow-sm transition-all duration-200 active:scale-[0.98]"
             >
               Back to Home
             </Link>
             <Link
               href="/patterns"
-              className="w-full sm:w-auto inline-flex items-center justify-center rounded-xl bg-white border border-[#D9C5B9] hover:border-[#C86442] text-[#231915] hover:text-[#C86442] font-bold text-sm sm:text-base px-6 py-3.5 transition-all duration-200 active:scale-[0.98]"
+              className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center rounded-xl bg-white border border-[#D9C5B9] hover:border-[#9E4427] text-[#231915] hover:text-[#9E4427] font-bold text-sm sm:text-base px-6 py-3.5 transition-all duration-200 active:scale-[0.98]"
             >
               Browse Free Patterns
             </Link>
@@ -157,21 +157,21 @@ export default function NotFoundPage() {
           <div className="mt-8 pt-6 border-t border-[#EFE4DD] flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-xs sm:text-sm text-[#5E504A]">
             <Link
               href="/free-resources"
-              className="font-medium text-[#C86442] hover:underline underline-offset-4"
+              className="inline-flex items-center min-h-[44px] font-medium text-[#9E4427] hover:underline underline-offset-4"
             >
               Free Starter Coasters
             </Link>
             <span aria-hidden="true">•</span>
             <Link
               href="/tutorials"
-              className="font-medium text-[#C86442] hover:underline underline-offset-4"
+              className="inline-flex items-center min-h-[44px] font-medium text-[#9E4427] hover:underline underline-offset-4"
             >
               Magic Ring Tutorial
             </Link>
             <span aria-hidden="true">•</span>
             <Link
               href="/courses#live-coaching"
-              className="font-medium text-[#C86442] hover:underline underline-offset-4"
+              className="inline-flex items-center min-h-[44px] font-medium text-[#9E4427] hover:underline underline-offset-4"
             >
               Book 1-on-1 Help
             </Link>

@@ -56,12 +56,12 @@ export function MediaPlaceholder({
 
   const playButtonClasses =
     playButtonVariant === "terracotta"
-      ? "bg-[#C86442] hover:bg-[#B25333] text-white shadow-md"
-      : "bg-[#231915]/85 hover:bg-[#231915] text-white shadow-sm";
+      ? "bg-[#9E4427] hover:bg-[#85381F] text-white shadow-md"
+      : "bg-[#231915]/90 hover:bg-[#231915] text-white shadow-sm";
 
   return (
     <div
-      className={`relative w-full overflow-hidden bg-[#EFE4DD] border-2 border-dashed border-[#D5C2B7] flex items-center justify-center ${aspectClassName} ${className}`}
+      className={`relative w-full overflow-hidden bg-[#F4E7E0] border border-[#EBD7CC] flex items-center justify-center ${aspectClassName} ${className}`}
       role={youtubeId ? undefined : "img"}
       aria-label={youtubeId ? undefined : alt || label}
     >
@@ -69,6 +69,7 @@ export function MediaPlaceholder({
         <iframe
           src={`https://www.youtube-nocookie.com/embed/${youtubeId}?rel=0&modestbranding=1`}
           title={alt || label}
+          loading="lazy"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           allowFullScreen
           className="h-full w-full border-0"
@@ -79,6 +80,8 @@ export function MediaPlaceholder({
         <img
           src={src}
           alt={alt || label}
+          loading="lazy"
+          decoding="async"
           className="h-full w-full object-cover"
         />
       ) : (
@@ -89,7 +92,7 @@ export function MediaPlaceholder({
         >
           {!showPlayButton && (
             <div
-              className={`rounded-full bg-[#FAF6F2]/80 border border-[#D5C2B7] flex items-center justify-center text-[#8B7569] ${
+              className={`rounded-full bg-[#FAF6F2]/90 border border-[#D5C2B7] flex items-center justify-center text-[#8B7569] ${
                 compact ? "w-8 h-8" : "w-12 h-12"
               }`}
             >
@@ -112,7 +115,7 @@ export function MediaPlaceholder({
 
           <span
             className={`font-medium text-[#5E504A] leading-snug ${
-              compact ? "text-[10px] line-clamp-2" : "text-xs sm:text-sm max-w-xs"
+              compact ? "text-xs line-clamp-2" : "text-xs sm:text-sm max-w-xs"
             }`}
           >
             {label}
@@ -121,11 +124,11 @@ export function MediaPlaceholder({
       )}
 
       {topOverlayTitle && !youtubeId && (
-        <div className="absolute top-0 inset-x-0 bg-[#FAF6F2]/90 backdrop-blur-sm border-b border-[#E5D8D0] px-4 py-2.5 flex items-center justify-between gap-2">
+        <div className="absolute top-0 inset-x-0 bg-[#FAF6F2]/95 backdrop-blur-sm border-b border-[#E5D8D0] px-4 py-2.5 flex items-center justify-between gap-2">
           <span className="text-xs sm:text-sm font-semibold text-[#231915] truncate">
             {topOverlayTitle}
           </span>
-          <span className="shrink-0 inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#EFE4DD] text-[#5E504A]">
+          <span className="shrink-0 inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-[#EFE4DD] text-[#5E504A]">
             HD Tour
           </span>
         </div>
@@ -147,7 +150,7 @@ export function MediaPlaceholder({
       )}
 
       {durationBadge && !youtubeId && (
-        <span className="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-md bg-[#231915]/85 text-white text-[11px] font-bold tracking-wide shadow-sm">
+        <span className="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-md bg-[#231915]/90 text-white text-xs font-bold tracking-wide shadow-sm">
           {durationBadge}
         </span>
       )}

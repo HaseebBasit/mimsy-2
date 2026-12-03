@@ -161,22 +161,22 @@ function PatternsCatalogContent() {
     <div className="min-h-screen flex flex-col bg-[#FAF6F2] text-[#231915]">
       <Navbar />
 
-      <main className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
         {/* Page Header & Breadcrumbs */}
         <section className="w-full bg-[#F4E7E0]/60 border-b border-[#EBD7CC]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10">
             <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm">
               <Link
                 href="/"
-                className="font-medium text-[#C86442] hover:text-[#B25333] transition-colors"
+                className="inline-flex items-center min-h-[44px] font-medium text-[#9E4427] hover:text-[#85381F] transition-colors"
               >
                 Home
               </Link>
-              <ChevronRight className="w-4 h-4 text-[#8A7B74]" aria-hidden="true" />
+              <ChevronRight className="w-4 h-4 text-[#6E5E57]" aria-hidden="true" />
               <span className="text-[#5E504A] font-medium">Patterns Catalog</span>
             </nav>
 
-            <h1 className="mt-3 font-serif font-bold text-3xl sm:text-4xl text-[#231915] tracking-tight">
+            <h1 className="mt-2 font-serif font-bold text-3xl sm:text-4xl text-[#231915] tracking-tight">
               Crochet Patterns Catalog
             </h1>
             <p className="mt-2 text-[#5E504A] text-base md:text-lg max-w-2xl">
@@ -204,19 +204,19 @@ function PatternsCatalogContent() {
                 }}
                 placeholder="Search patterns by name, yarn, or hook size..."
                 aria-label="Search patterns by name, yarn, or hook size"
-                className="w-full bg-white border border-[#E5D8D0] focus:border-[#C86442] focus:outline-none focus:ring-2 focus:ring-[#C86442]/15 rounded-xl pl-10 pr-4 py-2.5 text-sm text-[#231915] placeholder:text-[#8A7B74] transition-colors"
+                className="w-full min-h-[44px] bg-white border border-[#E5D8D0] focus:border-[#9E4427] rounded-xl pl-10 pr-4 py-2.5 text-sm text-[#231915] placeholder:text-[#6E5E57] transition-colors"
               />
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               {/* Mobile Filter Accordion Toggle (< md) */}
               <button
                 type="button"
                 onClick={() => setMobileFiltersOpen((prev) => !prev)}
                 aria-expanded={mobileFiltersOpen}
-                className="md:hidden inline-flex items-center gap-2 rounded-xl border border-[#E5D8D0] bg-white px-4 py-2.5 text-sm font-bold text-[#231915] hover:border-[#C86442] transition-colors"
+                className="md:hidden min-h-[44px] inline-flex items-center gap-2 rounded-xl border border-[#E5D8D0] bg-white px-4 py-2.5 text-sm font-bold text-[#231915] hover:border-[#9E4427] transition-colors"
               >
-                <SlidersHorizontal className="w-4 h-4 text-[#C86442]" aria-hidden="true" />
+                <SlidersHorizontal className="w-4 h-4 text-[#9E4427]" aria-hidden="true" />
                 Filter Patterns
               </button>
 
@@ -234,7 +234,7 @@ function PatternsCatalogContent() {
                     setSortBy(e.target.value as SortOption);
                     setCurrentPage(1);
                   }}
-                  className="w-full md:w-auto bg-white border border-[#E5D8D0] focus:border-[#C86442] focus:outline-none rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#231915]"
+                  className="w-full md:w-auto min-h-[44px] bg-white border border-[#E5D8D0] focus:border-[#9E4427] rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#231915]"
                 >
                   <option value="Popular">Popular</option>
                   <option value="Newest">Newest</option>
@@ -262,7 +262,7 @@ function PatternsCatalogContent() {
                   type="button"
                   onClick={resetFilters}
                   disabled={!hasActiveFilters}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#C86442] hover:text-[#B25333] disabled:text-[#A89A92] disabled:cursor-not-allowed transition-colors"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-2 text-xs font-bold text-[#9E4427] hover:text-[#85381F] disabled:text-[#6E5E57] disabled:cursor-not-allowed transition-colors"
                 >
                   <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                   Reset
@@ -289,9 +289,9 @@ function PatternsCatalogContent() {
                           setSkillLevel(pill);
                           setCurrentPage(1);
                         }}
-                        className={`text-left px-3 py-2 rounded-lg text-xs font-bold transition-colors ${
+                        className={`text-left min-h-[44px] px-3 py-2 rounded-lg text-xs font-bold transition-colors ${
                           active
-                            ? "bg-[#C86442] text-white shadow-sm"
+                            ? "bg-[#9E4427] text-white shadow-sm"
                             : "text-[#5E504A] hover:text-[#231915] hover:bg-white/70"
                         }`}
                       >
@@ -426,7 +426,7 @@ function PatternsCatalogContent() {
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#C86442] hover:bg-[#B25333] text-white font-bold text-sm px-5 py-2.5 transition-colors"
+                    className="mt-5 min-h-[44px] inline-flex items-center gap-2 rounded-lg bg-[#9E4427] hover:bg-[#85381F] text-white font-bold text-sm px-5 py-2.5 transition-colors"
                   >
                     <RotateCcw className="w-4 h-4" aria-hidden="true" />
                     Reset All Filters
@@ -532,7 +532,7 @@ function PatternsCatalogContent() {
                           {pattern.isFree ? (
                             <Link
                               href={`/patterns/${pattern.slug}`}
-                              className="w-full inline-flex items-center justify-center gap-2 rounded-xl font-bold text-sm px-4 py-2.5 transition-all duration-200 active:scale-[0.98] bg-[#FAF6F2] border border-[#D9C5B9] hover:border-[#C86442] text-[#231915] hover:text-[#C86442]"
+                              className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl font-bold text-sm px-4 py-2.5 transition-all duration-200 active:scale-[0.98] bg-[#FAF6F2] border border-[#D9C5B9] hover:border-[#9E4427] text-[#231915] hover:text-[#9E4427]"
                             >
                               <Download className="w-4 h-4" aria-hidden="true" />
                               Download Free
@@ -556,7 +556,7 @@ function PatternsCatalogContent() {
                                   tierLabel: defaultTier?.name,
                                 });
                               }}
-                              className="w-full inline-flex items-center justify-center gap-2 rounded-xl font-bold text-sm px-4 py-2.5 transition-all duration-200 active:scale-[0.98] bg-[#C86442] hover:bg-[#B25333] text-white shadow-sm"
+                              className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl font-bold text-sm px-4 py-2.5 transition-all duration-200 active:scale-[0.98] bg-[#9E4427] hover:bg-[#85381F] text-white shadow-sm"
                             >
                               Get Pattern
                             </button>
@@ -576,7 +576,7 @@ function PatternsCatalogContent() {
                   patterns
                 </p>
 
-                <nav aria-label="Catalog Pagination" className="flex items-center gap-1.5">
+                <nav aria-label="Catalog Pagination" className="flex flex-wrap items-center gap-1.5">
                   {Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => {
                     const isActive = page === safePage;
                     return (
@@ -585,10 +585,10 @@ function PatternsCatalogContent() {
                         type="button"
                         onClick={() => setCurrentPage(page)}
                         aria-current={isActive ? "page" : undefined}
-                        className={`w-9 h-9 rounded-lg text-sm font-bold transition-colors ${
+                        className={`min-w-[44px] min-h-[44px] px-3 rounded-lg text-sm font-bold transition-colors ${
                           isActive
-                            ? "bg-[#C86442] text-white shadow-sm"
-                            : "bg-white border border-[#E5D8D0] text-[#5E504A] hover:border-[#C86442] hover:text-[#C86442]"
+                            ? "bg-[#9E4427] text-white shadow-sm"
+                            : "bg-white border border-[#E5D8D0] text-[#5E504A] hover:border-[#9E4427] hover:text-[#9E4427]"
                         }`}
                       >
                         {page}
@@ -599,7 +599,7 @@ function PatternsCatalogContent() {
                     type="button"
                     disabled={safePage >= totalPages}
                     onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                    className="px-3.5 h-9 rounded-lg text-sm font-bold bg-white border border-[#E5D8D0] text-[#231915] hover:border-[#C86442] hover:text-[#C86442] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    className="px-4 min-h-[44px] rounded-lg text-sm font-bold bg-white border border-[#E5D8D0] text-[#231915] hover:border-[#9E4427] hover:text-[#9E4427] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                   >
                     Next
                   </button>

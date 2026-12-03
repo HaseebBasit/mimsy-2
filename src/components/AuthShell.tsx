@@ -1,13 +1,13 @@
 "use client";
 
 import { Suspense, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Check, Eye, EyeOff, Lock, MailCheck } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { MimsyMark } from "@/components/MimsyLogo";
-import { MediaPlaceholder } from "@/components/MediaPlaceholder";
 import { SkillLevelChoice, useAuth } from "@/context/AuthContext";
 
 type AuthMode = "login" | "signup";
@@ -199,14 +199,14 @@ function AuthShellInner({
     <div className="min-h-screen flex flex-col bg-[#FAF6F2] text-[#231915]">
       <Navbar />
 
-      <main className="flex-1 px-4 sm:px-6 lg:px-8">
+      <main id="main-content" tabIndex={-1} className="flex-1 px-4 sm:px-6 lg:px-8 focus:outline-none">
         <div className="max-w-5xl mx-auto my-8 md:my-10 bg-white border border-[#EFE4DD] rounded-2xl shadow-card overflow-hidden grid grid-cols-1 lg:grid-cols-12">
           {/* Left Column: Brand Welcome & Maker Social Proof */}
           <div className="lg:col-span-5 bg-[#F4E7E0] p-8 md:p-10 flex flex-col justify-between gap-6">
             <div>
               <div className="flex items-center gap-2.5">
-                <MimsyMark color="#C86442" size={34} />
-                <span className="text-xs font-bold uppercase tracking-wider text-[#C86442]">
+                <MimsyMark color="#9E4427" size={34} />
+                <span className="text-xs font-bold uppercase tracking-wider text-[#9E4427]">
                   Welcome to Mimsy
                 </span>
               </div>
@@ -221,36 +221,42 @@ function AuthShellInner({
               </p>
 
               {/* Founder Pull-Quote Card */}
-              <div className="bg-white/90 border border-[#EBD7CC] rounded-xl p-4 my-6 flex items-start gap-3">
-                <div className="w-11 h-11 shrink-0">
-                  <MediaPlaceholder
-                    type="portrait"
-                    src={founderAvatarSrc}
-                    aspectClassName="aspect-square"
-                    compact
-                    label="Founder Avatar (44x44)"
-                    className="rounded-full h-full"
-                  />
+              <div className="bg-white/95 border border-[#EBD7CC] rounded-xl p-4 my-6 flex items-start gap-3">
+                <div className="w-11 h-11 shrink-0 rounded-full bg-[#FAF6F2] border border-[#EBD7CC] flex items-center justify-center overflow-hidden">
+                  {founderAvatarSrc ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={founderAvatarSrc}
+                      alt="Mimsy, Founder"
+                      loading="lazy"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <MimsyMark color="#9E4427" size={24} />
+                  )}
                 </div>
                 <div>
                   <p className="text-xs sm:text-sm italic text-[#231915] leading-relaxed">
                     &ldquo;Stitch by stitch, anyone can learn crochet. Whether you’re tying your
                     first slip knot or shaping a cardigan, you belong here.&rdquo;
                   </p>
-                  <p className="mt-1.5 text-xs font-bold text-[#9E472A]">
+                  <p className="mt-1.5 text-xs font-bold text-[#9E4427]">
                     — Mimsy, Founder
                   </p>
                 </div>
               </div>
             </div>
 
-            <MediaPlaceholder
-              type="image"
-              src={showcaseImageSrc}
-              aspectClassName="aspect-[16/10]"
-              label="Amigurumi Bear, Bunny & Yarn Illustration (16:10)"
-              className="rounded-xl"
-            />
+            <div className="relative w-full aspect-[16/10] rounded-xl overflow-hidden border border-[#EBD7CC]">
+              <Image
+                src={showcaseImageSrc || "/images/hero-crochet.jpg"}
+                alt="Handcrafted crochet stitchwork by Mimsy"
+                fill
+                sizes="(max-width: 1024px) 100vw, 40vw"
+                loading="lazy"
+                className="object-cover"
+              />
+            </div>
           </div>
 
           {/* Right Column: Email Sign In & 2-Step Verified Signup */}
@@ -281,9 +287,9 @@ function AuthShellInner({
                   role="tab"
                   aria-selected={mode === "login"}
                   onClick={() => switchMode("login")}
-                  className={`pb-3.5 text-sm sm:text-base font-bold transition-colors border-b-2 -mb-px ${
+                  className={`min-h-[44px] pb-3.5 pt-2 text-sm sm:text-base font-bold transition-colors border-b-2 -mb-px ${
                     mode === "login"
-                      ? "text-[#C86442] border-[#C86442]"
+                      ? "text-[#9E4427] border-[#9E4427]"
                       : "text-[#5E504A] border-transparent hover:text-[#231915]"
                   }`}
                 >
@@ -294,9 +300,9 @@ function AuthShellInner({
                   role="tab"
                   aria-selected={mode === "signup"}
                   onClick={() => switchMode("signup")}
-                  className={`pb-3.5 text-sm sm:text-base font-bold transition-colors border-b-2 -mb-px ${
+                  className={`min-h-[44px] pb-3.5 pt-2 text-sm sm:text-base font-bold transition-colors border-b-2 -mb-px ${
                     mode === "signup"
-                      ? "text-[#C86442] border-[#C86442]"
+                      ? "text-[#9E4427] border-[#9E4427]"
                       : "text-[#5E504A] border-transparent hover:text-[#231915]"
                   }`}
                 >
@@ -327,7 +333,7 @@ function AuthShellInner({
                       value={loginEmail}
                       onChange={(e) => setLoginEmail(e.target.value)}
                       placeholder="e.g., haseeb@example.com"
-                      className="w-full bg-[#FAF6F2]/50 border border-[#E5D8D0] focus:border-[#C86442] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C86442]/15 rounded-xl px-4 py-2.5 text-sm text-[#231915] placeholder:text-[#8A7B74] transition-colors"
+                      className="w-full min-h-[44px] bg-[#FAF6F2]/50 border border-[#E5D8D0] focus:border-[#9E4427] focus:bg-white rounded-xl px-4 py-2.5 text-sm text-[#231915] placeholder:text-[#6E5E57] transition-colors"
                     />
                   </div>
 
@@ -346,13 +352,13 @@ function AuthShellInner({
                         value={loginPassword}
                         onChange={(e) => setLoginPassword(e.target.value)}
                         placeholder="Enter your password"
-                        className="w-full bg-[#FAF6F2]/50 border border-[#E5D8D0] focus:border-[#C86442] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C86442]/15 rounded-xl pl-4 pr-11 py-2.5 text-sm text-[#231915] placeholder:text-[#8A7B74] transition-colors"
+                        className="w-full min-h-[44px] bg-[#FAF6F2]/50 border border-[#E5D8D0] focus:border-[#9E4427] focus:bg-white rounded-xl pl-4 pr-12 py-2.5 text-sm text-[#231915] placeholder:text-[#6E5E57] transition-colors"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword((prev) => !prev)}
                         aria-label={showPassword ? "Hide password" : "Show password"}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5E504A] hover:text-[#231915] p-1"
+                        className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-[#5E504A] hover:text-[#231915] rounded-lg"
                       >
                         {showPassword ? (
                           <EyeOff className="w-4 h-4" aria-hidden="true" />
@@ -363,13 +369,13 @@ function AuthShellInner({
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 text-xs sm:text-sm">
-                    <label className="inline-flex items-center gap-2 text-[#5E504A] cursor-pointer">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                    <label className="inline-flex items-center min-h-[44px] gap-2 text-[#5E504A] cursor-pointer">
                       <input
                         type="checkbox"
                         checked={rememberMe}
                         onChange={(e) => setRememberMe(e.target.checked)}
-                        className="w-4 h-4 rounded border-[#D5C2B7] text-[#C86442] focus:ring-[#C86442]"
+                        className="w-4 h-4 rounded border-[#D5C2B7] text-[#9E4427] focus:ring-[#9E4427]"
                       />
                       <span>Remember Me</span>
                     </label>
@@ -377,7 +383,7 @@ function AuthShellInner({
                     <button
                       type="button"
                       onClick={() => setForgotNotice(true)}
-                      className="font-semibold text-[#C86442] hover:text-[#B25333] hover:underline underline-offset-2 transition-colors"
+                      className="min-h-[44px] px-1 font-semibold text-[#9E4427] hover:text-[#85381F] hover:underline underline-offset-2 transition-colors"
                     >
                       Forgot Password?
                     </button>
@@ -392,7 +398,7 @@ function AuthShellInner({
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full bg-[#C86442] hover:bg-[#B25333] disabled:opacity-60 text-white py-3 rounded-xl font-semibold text-sm sm:text-base shadow-sm transition-colors"
+                    className="w-full min-h-[44px] bg-[#9E4427] hover:bg-[#85381F] disabled:opacity-60 text-white py-3 rounded-xl font-semibold text-sm sm:text-base shadow-sm transition-colors"
                   >
                     {isSubmitting
                       ? "Signing In..."
@@ -409,7 +415,7 @@ function AuthShellInner({
                         e.preventDefault();
                         switchMode("signup");
                       }}
-                      className="font-bold text-[#C86442] hover:text-[#B25333] hover:underline underline-offset-2"
+                      className="inline-flex items-center min-h-[44px] font-bold text-[#9E4427] hover:text-[#85381F] hover:underline underline-offset-2"
                     >
                       Create a Free Account
                     </Link>
@@ -431,7 +437,7 @@ function AuthShellInner({
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="e.g., Ayesha Khan"
-                      className="w-full bg-[#FAF6F2]/50 border border-[#E5D8D0] focus:border-[#C86442] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C86442]/15 rounded-xl px-4 py-2.5 text-sm text-[#231915] placeholder:text-[#8A7B74] transition-colors"
+                      className="w-full min-h-[44px] bg-[#FAF6F2]/50 border border-[#E5D8D0] focus:border-[#9E4427] focus:bg-white rounded-xl px-4 py-2.5 text-sm text-[#231915] placeholder:text-[#6E5E57] transition-colors"
                     />
                   </div>
 
@@ -449,7 +455,7 @@ function AuthShellInner({
                       value={signupEmail}
                       onChange={(e) => setSignupEmail(e.target.value)}
                       placeholder="e.g., ayesha@example.com"
-                      className="w-full bg-[#FAF6F2]/50 border border-[#E5D8D0] focus:border-[#C86442] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C86442]/15 rounded-xl px-4 py-2.5 text-sm text-[#231915] placeholder:text-[#8A7B74] transition-colors"
+                      className="w-full min-h-[44px] bg-[#FAF6F2]/50 border border-[#E5D8D0] focus:border-[#9E4427] focus:bg-white rounded-xl px-4 py-2.5 text-sm text-[#231915] placeholder:text-[#6E5E57] transition-colors"
                     />
                   </div>
 
@@ -469,13 +475,13 @@ function AuthShellInner({
                         value={signupPassword}
                         onChange={(e) => setSignupPassword(e.target.value)}
                         placeholder="Create a password (min. 6 characters)"
-                        className="w-full bg-[#FAF6F2]/50 border border-[#E5D8D0] focus:border-[#C86442] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C86442]/15 rounded-xl pl-4 pr-11 py-2.5 text-sm text-[#231915] placeholder:text-[#8A7B74] transition-colors"
+                        className="w-full min-h-[44px] bg-[#FAF6F2]/50 border border-[#E5D8D0] focus:border-[#9E4427] focus:bg-white rounded-xl pl-4 pr-12 py-2.5 text-sm text-[#231915] placeholder:text-[#6E5E57] transition-colors"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword((prev) => !prev)}
                         aria-label={showPassword ? "Hide password" : "Show password"}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5E504A] hover:text-[#231915] p-1"
+                        className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-[#5E504A] hover:text-[#231915] rounded-lg"
                       >
                         {showPassword ? (
                           <EyeOff className="w-4 h-4" aria-hidden="true" />
@@ -542,13 +548,13 @@ function AuthShellInner({
                     </div>
                   </div>
 
-                  <label className="flex items-start gap-2.5 text-xs text-[#5E504A] cursor-pointer pt-1">
+                  <label className="flex items-center min-h-[44px] gap-2.5 text-xs text-[#5E504A] cursor-pointer pt-1">
                     <input
                       type="checkbox"
                       required
                       checked={agreedTerms}
                       onChange={(e) => setAgreedTerms(e.target.checked)}
-                      className="mt-0.5 w-4 h-4 rounded border-[#D5C2B7] text-[#C86442] focus:ring-[#C86442]"
+                      className="w-4 h-4 rounded border-[#D5C2B7] text-[#9E4427] focus:ring-[#9E4427]"
                     />
                     <span>I agree to the Terms of Service &amp; Privacy Policy</span>
                   </label>
@@ -556,7 +562,7 @@ function AuthShellInner({
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full bg-[#C86442] hover:bg-[#B25333] disabled:opacity-60 text-white py-3 rounded-xl font-semibold text-sm sm:text-base shadow-sm transition-colors"
+                    className="w-full min-h-[44px] bg-[#9E4427] hover:bg-[#85381F] disabled:opacity-60 text-white py-3 rounded-xl font-semibold text-sm sm:text-base shadow-sm transition-colors"
                   >
                     {isSubmitting
                       ? "Sending Verification Code..."
@@ -571,7 +577,7 @@ function AuthShellInner({
                         e.preventDefault();
                         switchMode("login");
                       }}
-                      className="font-bold text-[#C86442] hover:text-[#B25333] hover:underline underline-offset-2"
+                      className="inline-flex items-center min-h-[44px] font-bold text-[#9E4427] hover:text-[#85381F] hover:underline underline-offset-2"
                     >
                       Sign In
                     </Link>

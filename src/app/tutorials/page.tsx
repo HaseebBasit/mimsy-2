@@ -94,18 +94,18 @@ export default function TutorialsPage() {
     <div className="min-h-screen flex flex-col bg-[#FAF6F2] text-[#231915]">
       <Navbar />
 
-      <main className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
         {/* A. Header & Breadcrumbs */}
         <section className="w-full bg-[#FAF6F2] border-b border-[#EFE4DD]">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-10 md:pt-10 md:pb-12">
             <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm">
               <Link
                 href="/"
-                className="font-medium text-[#C86442] hover:text-[#B25333] transition-colors"
+                className="inline-flex items-center min-h-[44px] font-medium text-[#9E4427] hover:text-[#85381F] transition-colors"
               >
                 Home
               </Link>
-              <ChevronRight className="w-4 h-4 text-[#8A7B74]" aria-hidden="true" />
+              <ChevronRight className="w-4 h-4 text-[#6E5E57]" aria-hidden="true" />
               <span className="text-[#5E504A] font-medium">Tutorials</span>
             </nav>
 
@@ -166,10 +166,10 @@ export default function TutorialsPage() {
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => setActiveTopic(topic)}
-                    className={`px-3.5 py-2 rounded-xl text-sm transition-colors ${
+                    className={`min-h-[44px] px-3.5 py-2 rounded-xl text-sm transition-colors ${
                       isActive
-                        ? "bg-[#C86442] text-white font-medium shadow-sm"
-                        : "bg-white border border-[#EFE4DD] text-[#5E504A] hover:border-[#C86442] hover:text-[#231915] font-medium"
+                        ? "bg-[#9E4427] text-white font-medium shadow-sm"
+                        : "bg-white border border-[#EFE4DD] text-[#5E504A] hover:border-[#9E4427] hover:text-[#231915] font-medium"
                     }`}
                   >
                     {topic}
@@ -189,7 +189,7 @@ export default function TutorialsPage() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search tutorials by stitch or topic..."
                 aria-label="Search tutorials by stitch or topic"
-                className="w-full bg-white border border-[#E5D8D0] focus:border-[#C86442] focus:outline-none focus:ring-2 focus:ring-[#C86442]/15 rounded-lg pl-10 pr-4 py-2 text-sm text-[#231915] placeholder:text-[#8A7B74] transition-colors"
+                className="w-full min-h-[44px] bg-white border border-[#E5D8D0] focus:border-[#9E4427] rounded-lg pl-10 pr-4 py-2 text-sm text-[#231915] placeholder:text-[#6E5E57] transition-colors"
               />
             </div>
           </div>
@@ -325,7 +325,7 @@ export default function TutorialsPage() {
               </p>
               <Link
                 href="/courses"
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#C86442] hover:bg-[#B25333] text-white font-bold text-sm sm:text-base px-6 py-3.5 shadow-sm transition-colors shrink-0"
+                className="inline-flex items-center justify-center min-h-[44px] gap-2 rounded-lg bg-[#9E4427] hover:bg-[#85381F] text-white font-bold text-sm sm:text-base px-6 py-3.5 shadow-sm transition-colors shrink-0"
               >
                 Explore Full Courses
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />

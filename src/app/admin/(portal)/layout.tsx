@@ -350,7 +350,11 @@ export default function AdminPortalGuardLayout({
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 lg:p-8">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 lg:p-8"
+        >
           <div className="max-w-7xl w-full mx-auto">{children}</div>
         </main>
       </div>

@@ -1,117 +1,247 @@
 "use client";
 
-import { Suspense, useEffect, useMemo } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, ShoppingBag } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { CheckoutItemPayload, useAuth } from "@/context/AuthContext";
-import { getPatternBySlug } from "@/data/patterns";
 import {
-  COURSES,
-  SESSION_PRICE_PKR,
-  SESSION_PRICE_USD,
-} from "@/data/courses";
+  fetchLiveAvailability,
+  fetchPublicCoursesApi,
+  fetchPublicPatternBySlugApi,
+  fetchPublicReceivingAccountsApi,
+} from "@/lib/api";
+import { SESSION_PRICE_PKR, SESSION_PRICE_USD } from "@/data/courses";
+
+function formatDefaultUpcomingSlot(): string {
+  const nextDay = new Date();
+  nextDay.setDate(nextDay.getDate() + 1);
+  const label = nextDay.toLocaleDateString("en-US", {
+    weekday: "long",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+  return `${label} • 2:30 PM`;
+}
 
 function CheckoutContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { user, isHydrated, openCheckout } = useAuth();
 
-  const itemPayload = useMemo<CheckoutItemPayload | null>(() => {
-    const type = searchParams.get("type") as "pattern" | "course" | "live" | null;
-    const slug = searchParams.get("slug") || "";
-    const tierParam = searchParams.get("tier") as "beginner" | "advanced" | null;
-    const slotParam = searchParams.get("slot") || undefined;
-    const platformParam =
-      (searchParams.get("platform") as "Google Meet" | "Zoom" | null) ||
-      "Google Meet";
+  const type = searchParams.get("type") as "pattern" | "course" | "live" | null;
+  const slug = searchParams.get("slug") || "";
+  const tierParam = searchParams.get("tier") as "beginner" | "advanced" | null;
+  const slotParam = searchParams.get("slot") || undefined;
+  const platformParam =
+    (searchParams.get("platform") as "Google Meet" | "Zoom" | null) ||
+    "Google Meet";
 
-    if (type === "pattern") {
-      const pattern = getPatternBySlug(slug);
-      if (!pattern) return null;
-      const tier =
-        pattern.tiers.find((t) => t.id === tierParam) ?? pattern.tiers[0];
-      return {
-        type: "pattern",
-        slug: pattern.slug,
-        title: pattern.title,
-        priceUsd: tier ? tier.priceUsd : pattern.priceUsd,
-        pricePkr: tier ? tier.pricePkr : pattern.pricePkr,
-        tier: tier?.id,
-        tierLabel: tier?.name,
-      };
+  const hasValidType =
+    type === "pattern" || type === "course" || type === "live";
+
+  const [itemPayload, setItemPayload] = useState<CheckoutItemPayload | null>(
+    null
+  );
+  const [loadingItem, setLoadingItem] = useState<boolean>(hasValidType);
+  const [itemNotFound, setItemNotFound] = useState<boolean>(false);
+  const openedKeyRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    if (!hasValidType) {
+      setItemPayload(null);
+      setItemNotFound(false);
+      setLoadingItem(false);
+      return;
     }
 
-    if (type === "course") {
-      const course = COURSES.find((c) => c.id === slug) ?? COURSES[0];
-      return {
-        type: "course",
-        slug: course.id,
-        title: course.title,
-        priceUsd: course.priceUsd,
-        pricePkr: course.priceUsd * 280,
-        tierLabel: course.levelLabel,
-      };
-    }
+    setLoadingItem(true);
+    setItemNotFound(false);
 
-    if (type === "live") {
-      return {
-        type: "live",
-        slug: slug || "session-1",
-        title: "Live 1-on-1 Mentorship & Stitch Review",
-        priceUsd: SESSION_PRICE_USD,
-        pricePkr: SESSION_PRICE_PKR,
-        slot: slotParam || "Thursday, Dec 17, 2026 • 2:30 PM",
-        platform: platformParam,
-      };
-    }
+    (async () => {
+      const accountsRes = await fetchPublicReceivingAccountsApi();
+      const usdToPkrRate = accountsRes.data?.usdToPkrRate || 278;
 
-    return null;
-  }, [searchParams]);
+      if (type === "pattern") {
+        if (!slug) {
+          if (!cancelled) {
+            setItemPayload(null);
+            setItemNotFound(true);
+            setLoadingItem(false);
+          }
+          return;
+        }
+        const pattern = await fetchPublicPatternBySlugApi(slug);
+        if (cancelled) return;
+
+        if (!pattern) {
+          setItemPayload(null);
+          setItemNotFound(true);
+          setLoadingItem(false);
+          return;
+        }
+
+        const chosenTier =
+          tierParam === "advanced" && pattern.advancedTier
+            ? { id: "advanced" as const, label: "Advanced Tier", data: pattern.advancedTier }
+            : pattern.beginnerTier
+              ? { id: "beginner" as const, label: "Beginner Tier", data: pattern.beginnerTier }
+              : pattern.advancedTier
+                ? { id: "advanced" as const, label: "Advanced Tier", data: pattern.advancedTier }
+                : null;
+
+        const priceUsd = pattern.isFree
+          ? 0
+          : chosenTier?.data.priceUSD ?? pattern.priceUsd;
+        const pricePkr = pattern.isFree
+          ? 0
+          : chosenTier?.data.pricePKR ||
+            Math.round(priceUsd * usdToPkrRate) ||
+            pattern.pricePkr;
+
+        setItemPayload({
+          type: "pattern",
+          slug: pattern.slug,
+          title: pattern.title,
+          priceUsd,
+          pricePkr,
+          tier: chosenTier?.id,
+          tierLabel: chosenTier?.label,
+        });
+        setLoadingItem(false);
+        return;
+      }
+
+      if (type === "course") {
+        const courses = await fetchPublicCoursesApi();
+        if (cancelled) return;
+
+        const matchedCourse = slug
+          ? courses.find((c) => c.slug === slug || c.id === slug)
+          : courses[0];
+
+        if (!matchedCourse) {
+          setItemPayload(null);
+          setItemNotFound(true);
+          setLoadingItem(false);
+          return;
+        }
+
+        const priceUsd = matchedCourse.priceUSD;
+        const pricePkr =
+          matchedCourse.pricePKR || Math.round(priceUsd * usdToPkrRate);
+
+        setItemPayload({
+          type: "course",
+          slug: matchedCourse.slug || matchedCourse.id,
+          title: matchedCourse.title,
+          priceUsd,
+          pricePkr,
+          tierLabel: `${matchedCourse.level} Course`,
+        });
+        setLoadingItem(false);
+        return;
+      }
+
+      if (type === "live") {
+        const availRes = await fetchLiveAvailability();
+        if (cancelled) return;
+
+        const priceUsd =
+          availRes.source === "api"
+            ? availRes.availability.sessionPriceUSD
+            : SESSION_PRICE_USD;
+        const pricePkr =
+          availRes.source === "api"
+            ? availRes.availability.sessionPricePKR ||
+              Math.round(priceUsd * usdToPkrRate)
+            : Math.round(priceUsd * usdToPkrRate) || SESSION_PRICE_PKR;
+
+        setItemPayload({
+          type: "live",
+          slug: slug || `session-${new Date().toISOString().slice(0, 10)}`,
+          title: "Live 1-on-1 Mentorship & Stitch Review",
+          priceUsd,
+          pricePkr,
+          slot: slotParam || formatDefaultUpcomingSlot(),
+          platform: platformParam,
+        });
+        setLoadingItem(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [hasValidType, type, slug, tierParam, slotParam, platformParam]);
 
   useEffect(() => {
     if (!isHydrated) return;
 
     if (!user) {
       const qs = searchParams.toString();
-      router.replace(qs ? `/login?redirect=/checkout&${qs}` : "/login?redirect=/checkout");
+      router.replace(
+        qs ? `/login?redirect=/checkout&${qs}` : "/login?redirect=/checkout"
+      );
       return;
     }
 
-    if (itemPayload) {
-      openCheckout(itemPayload);
+    if (!loadingItem && itemPayload) {
+      const itemKey = `${itemPayload.type}:${itemPayload.slug}:${itemPayload.tier || ""}:${itemPayload.slot || ""}`;
+      if (openedKeyRef.current !== itemKey) {
+        openedKeyRef.current = itemKey;
+        openCheckout(itemPayload);
+      }
     }
-  }, [isHydrated, user, itemPayload, openCheckout, router, searchParams]);
+  }, [isHydrated, user, loadingItem, itemPayload, openCheckout, router, searchParams]);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF6F2] text-[#231915]">
       <Navbar />
 
-      <main className="flex-1 max-w-2xl mx-auto w-full px-4 sm:px-6 py-14">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="flex-1 max-w-2xl mx-auto w-full px-4 sm:px-6 py-14"
+      >
         <Link
           href="/patterns"
-          className="inline-flex items-center gap-2 text-sm font-bold text-[#C86442] hover:text-[#B25333]"
+          className="inline-flex items-center gap-2 min-h-[44px] text-sm font-bold text-[#9E4427] hover:text-[#85381F] transition-colors"
         >
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           Back to Patterns Catalog
         </Link>
 
-        <div className="mt-6 bg-white border border-[#EFE4DD] rounded-2xl p-6 sm:p-8 shadow-card">
+        <div className="mt-6 bg-white border border-[#EFE4DD] rounded-2xl p-6 sm:p-8 shadow-card min-h-[220px]">
           <h1 className="font-serif font-bold text-2xl sm:text-3xl text-[#231915]">
-            {itemPayload ? "Ready to Complete Your Order" : "Your Checkout Cart"}
+            {loadingItem
+              ? "Loading Order Details..."
+              : itemPayload
+                ? "Ready to Complete Your Order"
+                : itemNotFound
+                  ? "Item Not Found"
+                  : "Your Checkout Cart"}
           </h1>
 
-          {itemPayload ? (
+          {loadingItem ? (
+            <div className="mt-5 space-y-4 animate-pulse" aria-busy="true">
+              <div className="h-20 rounded-xl bg-[#F4E7E0]/70" />
+              <div className="h-12 rounded-xl bg-[#EFE4DD]" />
+            </div>
+          ) : itemPayload ? (
             <div className="mt-5 space-y-5">
-              <div className="bg-[#F4E7E0] border border-[#EBD7CC] rounded-xl p-4 flex items-center justify-between gap-4">
+              <div className="bg-[#F4E7E0] border border-[#EBD7CC] rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <p className="font-serif font-bold text-lg text-[#231915]">
                     {itemPayload.title}
                   </p>
                   {itemPayload.tierLabel && (
-                    <p className="text-xs font-bold text-[#9E472A] mt-0.5">
+                    <p className="text-xs font-bold text-[#9E4427] mt-0.5">
                       {itemPayload.tierLabel}
                     </p>
                   )}
@@ -122,7 +252,7 @@ function CheckoutContent() {
                   )}
                 </div>
                 <div className="text-right">
-                  <p className="font-bold text-lg text-[#C86442]">
+                  <p className="font-bold text-lg text-[#9E4427]">
                     ${itemPayload.priceUsd.toFixed(2)}
                   </p>
                   <p className="text-xs text-[#5E504A]">
@@ -134,7 +264,7 @@ function CheckoutContent() {
               <button
                 type="button"
                 onClick={() => openCheckout(itemPayload)}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#C86442] hover:bg-[#B25333] text-white font-bold py-3.5 px-6 shadow-sm transition-colors"
+                className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#9E4427] hover:bg-[#85381F] text-white font-bold py-3.5 px-6 shadow-sm transition-colors"
               >
                 <ShoppingBag className="w-4 h-4" aria-hidden="true" />
                 Open Payment Options
@@ -143,14 +273,24 @@ function CheckoutContent() {
           ) : (
             <div className="mt-4 space-y-4">
               <p className="text-sm text-[#5E504A]">
-                Pick a crochet pattern, course, or live 1-on-1 session to check out.
+                {itemNotFound
+                  ? "We could not find that pattern or course in the live studio catalog."
+                  : "Pick a crochet pattern, course, or live 1-on-1 session to check out."}
               </p>
-              <Link
-                href="/patterns"
-                className="inline-flex items-center justify-center rounded-lg bg-[#C86442] hover:bg-[#B25333] text-white font-bold text-sm px-5 py-2.5"
-              >
-                Browse Patterns
-              </Link>
+              <div className="flex flex-wrap gap-3">
+                <Link
+                  href="/patterns"
+                  className="inline-flex items-center justify-center min-h-[44px] rounded-lg bg-[#9E4427] hover:bg-[#85381F] text-white font-bold text-sm px-5 py-2.5 transition-colors"
+                >
+                  Browse Patterns
+                </Link>
+                <Link
+                  href="/courses"
+                  className="inline-flex items-center justify-center min-h-[44px] rounded-lg border border-[#D9C5B9] bg-[#FAF6F2] hover:border-[#9E4427] text-[#231915] hover:text-[#9E4427] font-bold text-sm px-5 py-2.5 transition-colors"
+                >
+                  Explore Courses
+                </Link>
+              </div>
             </div>
           )}
         </div>

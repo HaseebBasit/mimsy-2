@@ -13,20 +13,20 @@ const FOOTER_LINKS = [
 
 export function Footer() {
   return (
-    <footer className="bg-[#C86442] text-white">
+    <footer className="bg-[#9E4427] text-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-9">
-        <div className="flex flex-col lg:flex-row items-center justify-between gap-8">
+        <div className="flex flex-col xl:flex-row items-center justify-between gap-8">
           {/* Left: White MIMSY Lockup */}
           <MimsyLogo variant="white" />
 
           {/* Center: Footer Navigation Links */}
           <nav aria-label="Footer Navigation">
-            <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm font-medium text-white/90">
+            <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-sm font-medium text-white">
               {FOOTER_LINKS.map((link) => (
                 <li key={link.label}>
                   <Link
                     href={link.href}
-                    className="hover:text-white hover:underline underline-offset-4 transition-colors"
+                    className="inline-flex items-center min-h-[44px] px-1.5 hover:underline underline-offset-4 transition-colors rounded"
                   >
                     {link.label}
                   </Link>
@@ -41,26 +41,26 @@ export function Footer() {
               <Link
                 href="/#home"
                 aria-label="Mimsy on Instagram"
-                className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition-colors"
+                className="w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition-colors"
               >
                 <Instagram className="w-4 h-4" aria-hidden="true" />
               </Link>
               <Link
                 href="/tutorials"
                 aria-label="Mimsy on YouTube"
-                className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition-colors"
+                className="w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition-colors"
               >
                 <Youtube className="w-4 h-4" aria-hidden="true" />
               </Link>
               <Link
                 href="/#about"
                 aria-label="Email Mimsy Crafts"
-                className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition-colors"
+                className="w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition-colors"
               >
                 <Mail className="w-4 h-4" aria-hidden="true" />
               </Link>
             </div>
-            <p className="text-xs text-white/85 whitespace-nowrap">
+            <p className="text-xs text-white/95 text-center sm:text-left">
               © 2026 Mimsy Crafts. All rights reserved.
             </p>
           </div>

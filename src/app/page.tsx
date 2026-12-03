@@ -3,9 +3,18 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Check, Download, Sparkles } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpen,
+  Check,
+  Download,
+  HeartHandshake,
+  Sparkles,
+  Video,
+} from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { MediaPlaceholder } from "@/components/MediaPlaceholder";
+import { MimsyMark } from "@/components/MimsyLogo";
 import { Footer } from "@/components/Footer";
 import {
   fetchPublicCoursesApi,
@@ -75,7 +84,7 @@ export default function HomePage() {
       {/* A. Sticky Top Navigation Bar */}
       <Navbar />
 
-      <main className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
         {/* B. Hero Banner (#F4E7E0 Full-Bleed Container) */}
         <section
           id="home"
@@ -85,7 +94,7 @@ export default function HomePage() {
             <div className="grid grid-cols-1 lg:grid-cols-[52fr_48fr] gap-10 lg:gap-12 items-center">
               {/* Left Column (52%) */}
               <div className="animate-fade-up">
-                <h1 className="font-serif font-bold text-4xl md:text-5xl text-[#231915] leading-[1.15] tracking-tight">
+                <h1 className="font-serif font-bold text-3xl sm:text-4xl md:text-5xl text-[#231915] leading-[1.15] tracking-tight">
                   Learn Crochet at Your Own Pace, Stitch by Stitch.
                 </h1>
 
@@ -98,24 +107,30 @@ export default function HomePage() {
                 <div className="mt-7 flex flex-wrap items-center gap-4">
                   <Link
                     href="#free-resources"
-                    className="inline-flex items-center justify-center rounded-xl bg-[#C86442] hover:bg-[#B25333] text-white font-bold text-sm md:text-base px-6 py-3.5 shadow-sm transition-all duration-200 active:scale-[0.98]"
+                    className="inline-flex items-center justify-center min-h-[44px] rounded-xl bg-[#9E4427] hover:bg-[#85381F] text-white font-bold text-sm md:text-base px-6 py-3.5 shadow-sm transition-all duration-200 active:scale-[0.98]"
                   >
                     Start Learning Free
                   </Link>
                   <Link
                     href="/patterns"
-                    className="inline-flex items-center justify-center rounded-xl bg-[#FAF6F2] border border-[#D9C5B9] hover:border-[#C86442] text-[#231915] hover:text-[#C86442] font-bold text-sm md:text-base px-6 py-3.5 transition-all duration-200 active:scale-[0.98]"
+                    className="inline-flex items-center justify-center min-h-[44px] rounded-xl bg-[#FAF6F2] border border-[#D9C5B9] hover:border-[#9E4427] text-[#231915] hover:text-[#9E4427] font-bold text-sm md:text-base px-6 py-3.5 transition-all duration-200 active:scale-[0.98]"
                   >
                     Explore Patterns
                   </Link>
                 </div>
 
                 {/* Social Proof Pill */}
-                <div className="mt-7 inline-flex flex-wrap sm:flex-nowrap items-center gap-3 bg-white border border-[#EFE4DD] rounded-xl px-4 py-2.5 shadow-sm">
-                  <div className="flex items-center shrink-0" aria-hidden="true">
-                    <span className="w-7 h-7 rounded-full bg-[#EBD7CC] border-2 border-white inline-block" />
-                    <span className="w-7 h-7 rounded-full bg-[#EBD7CC] border-2 border-white -ml-2 inline-block" />
-                    <span className="w-7 h-7 rounded-full bg-[#EBD7CC] border-2 border-white -ml-2 inline-block" />
+                <div className="mt-7 inline-flex flex-wrap sm:flex-nowrap items-center gap-3 bg-white border border-[#EFE4DD] rounded-xl px-4 py-2.5 shadow-sm max-w-full">
+                  <div className="flex items-center -space-x-1.5 shrink-0" aria-hidden="true">
+                    <span className="w-7 h-7 rounded-full bg-[#F4E7E0] border-2 border-white inline-flex items-center justify-center text-[#9E4427]">
+                      <Sparkles className="w-3.5 h-3.5" />
+                    </span>
+                    <span className="w-7 h-7 rounded-full bg-[#DCE3D6] border-2 border-white inline-flex items-center justify-center text-[#4D5E46]">
+                      <Video className="w-3.5 h-3.5" />
+                    </span>
+                    <span className="w-7 h-7 rounded-full bg-[#F4E7E0] border-2 border-white inline-flex items-center justify-center text-[#9E4427]">
+                      <HeartHandshake className="w-3.5 h-3.5" />
+                    </span>
                   </div>
                   <p className="text-xs sm:text-sm font-medium text-[#5E504A]">
                     Handmade Studio Patterns • Unlisted HD Tutorials • Live 1-on-1 Help
@@ -130,6 +145,7 @@ export default function HomePage() {
                   alt="Hands crocheting an intricate pattern at MIMSY"
                   width={1200}
                   height={675}
+                  sizes="(max-width: 1024px) 100vw, 50vw"
                   className="w-full h-auto rounded-3xl object-cover shadow-lg border border-[#EBD7CC]"
                   priority
                 />
@@ -144,7 +160,7 @@ export default function HomePage() {
           className="w-full bg-[#F9EFEA] border-y border-[#EBD7CC] py-3 px-4 text-center text-sm text-[#4A3D37]"
         >
           <p className="max-w-5xl mx-auto flex flex-wrap items-center justify-center gap-2 font-medium">
-            <span className="text-[#C86442] tracking-wider text-base" aria-label="5 out of 5 stars">
+            <span className="text-[#9E4427] tracking-wider text-base font-bold" aria-label="5 out of 5 stars">
               ★★★★★
             </span>
             <span>Curated by Mimsy • Beginner &amp; Advanced Tiers • Worldwide Timezone Sync</span>
@@ -166,8 +182,29 @@ export default function HomePage() {
               </p>
             </div>
 
-            {loaded && starterItems.length === 0 ? (
-              <div className="mt-10 bg-white border border-dashed border-[#D5C2B7] rounded-2xl p-8 text-center shadow-card">
+            {!loaded ? (
+              <div
+                aria-label="Loading starter resources"
+                className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch min-h-[260px]"
+              >
+                {[0, 1, 2].map((idx) => (
+                  <div
+                    key={idx}
+                    className="flex flex-col justify-between h-full min-h-[260px] bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-[0_4px_20px_rgba(35,25,21,0.04)] animate-pulse"
+                  >
+                    <div className="flex items-start gap-4">
+                      <div className="w-24 h-24 rounded-xl bg-[#F4E7E0] shrink-0" />
+                      <div className="flex-1 space-y-2.5 pt-1">
+                        <div className="h-5 bg-[#EFE4DD] rounded w-4/5" />
+                        <div className="h-4 bg-[#F4E7E0] rounded w-2/3" />
+                      </div>
+                    </div>
+                    <div className="h-11 bg-[#F4E7E0] rounded-xl w-full mt-6" />
+                  </div>
+                ))}
+              </div>
+            ) : starterItems.length === 0 ? (
+              <div className="mt-10 min-h-[260px] flex flex-col items-center justify-center bg-white border border-dashed border-[#D5C2B7] rounded-2xl p-8 text-center shadow-card">
                 <Sparkles className="w-7 h-7 text-[#C86442] mx-auto mb-2" aria-hidden="true" />
                 <h3 className="font-serif font-bold text-xl text-[#231915]">
                   Free starter patterns &amp; tutorials are coming soon!
@@ -178,33 +215,46 @@ export default function HomePage() {
                 <div className="mt-4">
                   <Link
                     href="/free-resources"
-                    className="inline-flex items-center gap-1.5 text-sm font-bold text-[#C86442] hover:underline"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] px-3 text-sm font-bold text-[#9E4427] hover:underline"
                   >
                     Visit Free Resources &amp; Conversion Chart
-                    <ArrowRight className="w-4 h-4" />
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </Link>
                 </div>
               </div>
             ) : (
-              <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+              <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch min-h-[260px]">
                 {starterItems.map((item) => (
                   <article
                     key={item.id}
-                    className="flex flex-col h-full bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-[0_4px_20px_rgba(35,25,21,0.04)] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_10px_28px_rgba(200,100,66,0.10)]"
+                    className="flex flex-col h-full min-h-[260px] bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-[0_4px_20px_rgba(35,25,21,0.04)] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_10px_28px_rgba(200,100,66,0.10)]"
                   >
                     <div className="flex-1 flex items-start gap-4">
-                      <div className="w-24 h-24 sm:w-28 sm:h-28 shrink-0">
-                        <MediaPlaceholder
-                          type={item.kind}
-                          youtubeId={item.youtubeId || undefined}
-                          aspectClassName="aspect-square"
-                          showPlayButton={item.kind === "video"}
-                          playButtonVariant="dark"
-                          compact
-                          label={item.kind === "video" ? "Video" : "PDF"}
-                          className="rounded-xl h-full"
-                        />
-                      </div>
+                      {item.youtubeId ? (
+                        <div className="w-24 h-24 sm:w-28 sm:h-28 shrink-0">
+                          <MediaPlaceholder
+                            type={item.kind}
+                            youtubeId={item.youtubeId}
+                            aspectClassName="aspect-square"
+                            showPlayButton={item.kind === "video"}
+                            playButtonVariant="dark"
+                            compact
+                            label={item.kind === "video" ? "Video" : "PDF"}
+                            className="rounded-xl h-full"
+                          />
+                        </div>
+                      ) : (
+                        <div
+                          className="w-16 h-16 rounded-xl bg-[#F4E7E0] border border-[#EBD7CC] flex items-center justify-center text-[#9E4427] shrink-0"
+                          aria-hidden="true"
+                        >
+                          {item.kind === "video" ? (
+                            <Video className="w-7 h-7" />
+                          ) : (
+                            <Download className="w-7 h-7" />
+                          )}
+                        </div>
+                      )}
                       <div className="min-w-0 flex-1">
                         <h3 className="font-serif font-bold text-lg text-[#231915] leading-snug">
                           {item.title}
@@ -217,7 +267,7 @@ export default function HomePage() {
                     <div className="mt-auto pt-4 border-t border-[#EFE4DD]">
                       <Link
                         href={item.href}
-                        className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-[#D9C5B9] bg-[#FAF6F2] hover:border-[#C86442] hover:text-[#C86442] text-[#231915] font-bold text-sm px-4 py-2.5 transition-all duration-200"
+                        className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl border border-[#D9C5B9] bg-[#FAF6F2] hover:border-[#9E4427] hover:text-[#9E4427] text-[#231915] font-bold text-sm px-4 py-2.5 transition-all duration-200"
                       >
                         {item.kind === "pdf" && <Download className="w-4 h-4" aria-hidden="true" />}
                         {item.ctaLabel}
@@ -261,15 +311,17 @@ export default function HomePage() {
                     steps, and yarn weight suggestions.
                   </p>
 
-                  <div className="mt-5">
-                    <MediaPlaceholder
-                      type="image"
-                      src={beginnerPatterns[0]?.thumbnailUrl || undefined}
-                      aspectClassName="aspect-[16/10]"
-                      label="Beginner-Friendly Crochet Patterns"
-                      className="rounded-xl"
-                    />
-                  </div>
+                  {beginnerPatterns[0]?.thumbnailUrl && (
+                    <div className="mt-5">
+                      <MediaPlaceholder
+                        type="image"
+                        src={beginnerPatterns[0].thumbnailUrl}
+                        aspectClassName="aspect-[16/10]"
+                        label="Beginner-Friendly Crochet Patterns"
+                        className="rounded-xl"
+                      />
+                    </div>
+                  )}
 
                   <ul className="mt-5 space-y-2.5 text-sm text-[#231915]">
                     {beginnerPatterns.length > 0 ? (
@@ -291,7 +343,7 @@ export default function HomePage() {
                 <div className="mt-auto pt-6">
                   <Link
                     href="/patterns"
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#FAF6F2] border border-[#D9C5B9] hover:border-[#C86442] text-[#231915] hover:text-[#C86442] font-bold text-sm px-5 py-3 transition-all duration-200 active:scale-[0.98]"
+                    className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#FAF6F2] border border-[#D9C5B9] hover:border-[#9E4427] text-[#231915] hover:text-[#9E4427] font-bold text-sm px-5 py-3 transition-all duration-200 active:scale-[0.98]"
                   >
                     Browse Beginner-Friendly Patterns
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -302,7 +354,7 @@ export default function HomePage() {
               {/* Tier 2: Advanced */}
               <article className="flex flex-col h-full bg-white border border-[#EFE4DD] rounded-2xl p-6 sm:p-8 shadow-[0_4px_20px_rgba(35,25,21,0.04)] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_10px_28px_rgba(200,100,66,0.10)]">
                 <div className="flex-1">
-                  <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-[#F4E7E0] text-[#C86442]">
+                  <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-[#F4E7E0] text-[#9E4427]">
                     Advanced
                   </span>
                   <h3 className="mt-4 font-serif font-bold text-2xl text-[#231915]">
@@ -313,27 +365,29 @@ export default function HomePage() {
                     textured shawls, and intricate amigurumi.
                   </p>
 
-                  <div className="mt-5">
-                    <MediaPlaceholder
-                      type="image"
-                      src={advancedPatterns[0]?.thumbnailUrl || undefined}
-                      aspectClassName="aspect-[16/10]"
-                      label="Advanced Crochet Patterns"
-                      className="rounded-xl"
-                    />
-                  </div>
+                  {advancedPatterns[0]?.thumbnailUrl && (
+                    <div className="mt-5">
+                      <MediaPlaceholder
+                        type="image"
+                        src={advancedPatterns[0].thumbnailUrl}
+                        aspectClassName="aspect-[16/10]"
+                        label="Advanced Crochet Patterns"
+                        className="rounded-xl"
+                      />
+                    </div>
+                  )}
 
                   <ul className="mt-5 space-y-2.5 text-sm text-[#231915]">
                     {advancedPatterns.length > 0 ? (
                       advancedPatterns.map((p) => (
                         <li key={p.slug} className="flex items-center gap-2.5">
-                          <Check className="w-4 h-4 text-[#C86442] shrink-0" aria-hidden="true" />
+                          <Check className="w-4 h-4 text-[#9E4427] shrink-0" aria-hidden="true" />
                           <span>{p.title}</span>
                         </li>
                       ))
                     ) : (
                       <li className="flex items-center gap-2.5 text-[#5E504A]">
-                        <Check className="w-4 h-4 text-[#C86442] shrink-0" aria-hidden="true" />
+                        <Check className="w-4 h-4 text-[#9E4427] shrink-0" aria-hidden="true" />
                         <span>New Advanced tier patterns published directly by Mimsy</span>
                       </li>
                     )}
@@ -343,7 +397,7 @@ export default function HomePage() {
                 <div className="mt-auto pt-6">
                   <Link
                     href="/patterns"
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#C86442] hover:bg-[#B25333] text-white font-bold text-sm px-5 py-3 shadow-sm transition-all duration-200 active:scale-[0.98]"
+                    className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#9E4427] hover:bg-[#85381F] text-white font-bold text-sm px-5 py-3 shadow-sm transition-all duration-200 active:scale-[0.98]"
                   >
                     Explore Advanced Patterns
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -370,25 +424,33 @@ export default function HomePage() {
               </p>
             </div>
 
-            <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
-              {featuredCourses.length > 0 ? (
+            <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch min-h-[260px]">
+              {!loaded ? (
+                <div className="md:col-span-2 min-h-[260px] bg-white border border-[#EFE4DD] rounded-2xl p-8 shadow-card animate-pulse flex flex-col justify-center gap-3">
+                  <div className="h-6 bg-[#EFE4DD] rounded w-1/2 mx-auto" />
+                  <div className="h-4 bg-[#F4E7E0] rounded w-2/3 mx-auto" />
+                  <div className="h-10 bg-[#F4E7E0] rounded-xl w-44 mx-auto mt-2" />
+                </div>
+              ) : featuredCourses.length > 0 ? (
                 featuredCourses.map((course) => (
                   <article
                     key={course.id}
-                    className="flex flex-col h-full bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-[0_4px_20px_rgba(35,25,21,0.04)] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_10px_28px_rgba(200,100,66,0.10)]"
+                    className="flex flex-col h-full min-h-[260px] bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-[0_4px_20px_rgba(35,25,21,0.04)] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_10px_28px_rgba(200,100,66,0.10)]"
                   >
                     <div className="flex-1">
-                      <MediaPlaceholder
-                        type="video"
-                        src={course.thumbnailUrl || undefined}
-                        youtubeId={course.previewYoutubeId || undefined}
-                        aspectClassName="aspect-[16/10]"
-                        showPlayButton
-                        playButtonVariant="dark"
-                        label={course.title}
-                        className="rounded-xl"
-                      />
-                      <span className="inline-block mt-4 px-2.5 py-1 rounded-full text-xs font-medium bg-[#DCE3D6] text-[#4D5E46]">
+                      {(course.thumbnailUrl || course.previewYoutubeId) && (
+                        <MediaPlaceholder
+                          type="video"
+                          src={course.thumbnailUrl || undefined}
+                          youtubeId={course.previewYoutubeId || undefined}
+                          aspectClassName="aspect-[16/10]"
+                          showPlayButton
+                          playButtonVariant="dark"
+                          label={course.title}
+                          className="rounded-xl mb-4"
+                        />
+                      )}
+                      <span className="inline-block px-2.5 py-1 rounded-full text-xs font-medium bg-[#DCE3D6] text-[#4D5E46]">
                         {course.totalLectures} Lessons • {course.totalHours} hrs
                       </span>
                       <h3 className="mt-2.5 font-serif font-bold text-xl text-[#231915]">
@@ -401,7 +463,7 @@ export default function HomePage() {
                     <div className="mt-auto pt-4 border-t border-[#EFE4DD]">
                       <Link
                         href="/courses"
-                        className="inline-flex items-center gap-1.5 text-sm font-bold text-[#C86442] hover:text-[#B25333] transition-colors"
+                        className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-bold text-[#9E4427] hover:text-[#85381F] transition-colors"
                       >
                         View Course Details
                         <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -410,7 +472,7 @@ export default function HomePage() {
                   </article>
                 ))
               ) : (
-                <article className="md:col-span-2 flex flex-col justify-center bg-white border border-dashed border-[#D5C2B7] rounded-2xl p-8 text-center shadow-card">
+                <article className="md:col-span-2 flex flex-col justify-center min-h-[260px] bg-white border border-dashed border-[#D5C2B7] rounded-2xl p-8 text-center shadow-card">
                   <BookOpen className="w-8 h-8 text-[#C86442] mx-auto mb-2" aria-hidden="true" />
                   <h3 className="font-serif font-bold text-xl text-[#231915]">
                     Video Courses Coming Soon
@@ -421,26 +483,31 @@ export default function HomePage() {
                   <div className="mt-4">
                     <Link
                       href="/courses"
-                      className="inline-flex items-center gap-1.5 text-sm font-bold text-[#C86442] hover:underline"
+                      className="inline-flex items-center gap-1.5 min-h-[44px] px-3 text-sm font-bold text-[#9E4427] hover:underline"
                     >
                       Explore Courses Catalog
-                      <ArrowRight className="w-4 h-4" />
+                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
                     </Link>
                   </div>
                 </article>
               )}
 
-              <article className="flex flex-col h-full bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-[0_4px_20px_rgba(35,25,21,0.04)] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_10px_28px_rgba(200,100,66,0.10)]">
+              <article className="flex flex-col h-full min-h-[260px] bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-[0_4px_20px_rgba(35,25,21,0.04)] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_10px_28px_rgba(200,100,66,0.10)]">
                 <div className="flex-1">
-                  <MediaPlaceholder
-                    type="video"
-                    aspectClassName="aspect-[16/10]"
-                    showPlayButton
-                    playButtonVariant="terracotta"
-                    label="Live 1-on-1 Coaching Session Preview"
-                    className="rounded-xl"
-                  />
-                  <span className="inline-block mt-4 px-2.5 py-1 rounded-full text-xs font-medium bg-[#F4E7E0] text-[#C86442]">
+                  <div className="rounded-xl bg-[#F4E7E0] border border-[#EBD7CC] p-4 flex items-center gap-3">
+                    <div className="w-11 h-11 rounded-xl bg-[#9E4427] text-white flex items-center justify-center shrink-0">
+                      <Video className="w-5 h-5" aria-hidden="true" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold text-[#9E4427]">
+                        Google Meet &amp; Zoom
+                      </p>
+                      <p className="text-xs text-[#5E504A]">
+                        Timezone Synced Coaching
+                      </p>
+                    </div>
+                  </div>
+                  <span className="inline-block mt-4 px-2.5 py-1 rounded-full text-xs font-medium bg-[#F4E7E0] text-[#9E4427]">
                     45-Min Video Call • 1-on-1
                   </span>
                   <h3 className="mt-2.5 font-serif font-bold text-xl text-[#231915]">
@@ -454,7 +521,7 @@ export default function HomePage() {
                 <div className="mt-auto pt-4 border-t border-[#EFE4DD]">
                   <Link
                     href="/courses#live-coaching"
-                    className="inline-flex items-center gap-1.5 text-sm font-bold text-[#C86442] hover:text-[#B25333] transition-colors"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-bold text-[#9E4427] hover:text-[#85381F] transition-colors"
                   >
                     Book a Session
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -479,14 +546,8 @@ export default function HomePage() {
                 </h2>
 
                 <div className="mt-6 flex items-center gap-4">
-                  <div className="w-24 h-24 shrink-0">
-                    <MediaPlaceholder
-                      type="image"
-                      aspectClassName="aspect-square"
-                      compact
-                      label="Founder Portrait"
-                      className="rounded-xl h-full"
-                    />
+                  <div className="w-20 h-20 rounded-2xl bg-white border border-[#EBD7CC] flex items-center justify-center shrink-0 shadow-sm">
+                    <MimsyMark color="#9E4427" size={44} />
                   </div>
                   <h3 className="font-serif font-bold text-xl md:text-2xl text-[#231915] leading-snug">
                     Meet Your Instructor &amp; Founder
@@ -502,7 +563,7 @@ export default function HomePage() {
                 <div className="mt-6">
                   <Link
                     href="/about"
-                    className="inline-flex items-center gap-2 rounded-lg border border-[#C86442] text-[#C86442] hover:bg-[#C86442] hover:text-white font-bold text-sm px-5 py-2.5 transition-colors"
+                    className="inline-flex items-center gap-2 min-h-[44px] rounded-lg border border-[#9E4427] text-[#9E4427] hover:bg-[#9E4427] hover:text-white font-bold text-sm px-5 py-2.5 transition-colors"
                   >
                     Learn More About Mimsy
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -510,23 +571,70 @@ export default function HomePage() {
                 </div>
               </div>
 
-              {/* Right Column: Wide 16:9 LMS Walkthrough Video Card */}
+              {/* Right Column: Live LMS Walkthrough Video OR Studio Highlights Card */}
               <div className="lg:col-span-6">
-                <div className="bg-white border border-[#EFE4DD] rounded-2xl p-2.5 shadow-card">
-                  <MediaPlaceholder
-                    type="video"
-                    youtubeId={resources.lmsTutorialVideo?.youtubeId || undefined}
-                    aspectClassName="aspect-video"
-                    showPlayButton
-                    playButtonVariant="terracotta"
-                    topOverlayTitle={
-                      resources.lmsTutorialVideo?.title ||
-                      "Welcome to Mimsy: Tour the Platform & Course Library"
-                    }
-                    label="LMS Walkthrough Video"
-                    className="rounded-xl"
-                  />
-                </div>
+                {resources.lmsTutorialVideo?.youtubeId ? (
+                  <div className="bg-white border border-[#EFE4DD] rounded-2xl p-2.5 shadow-card">
+                    <MediaPlaceholder
+                      type="video"
+                      youtubeId={resources.lmsTutorialVideo.youtubeId}
+                      aspectClassName="aspect-video"
+                      showPlayButton
+                      playButtonVariant="terracotta"
+                      topOverlayTitle={
+                        resources.lmsTutorialVideo.title ||
+                        "Welcome to Mimsy: Tour the Platform & Course Library"
+                      }
+                      label="LMS Walkthrough Video"
+                      className="rounded-xl"
+                    />
+                  </div>
+                ) : (
+                  <div className="bg-white border border-[#EFE4DD] rounded-2xl p-6 sm:p-8 shadow-card space-y-5">
+                    <div className="flex items-center gap-3">
+                      <div className="w-11 h-11 rounded-xl bg-[#F4E7E0] text-[#9E4427] flex items-center justify-center shrink-0">
+                        <Sparkles className="w-5 h-5" aria-hidden="true" />
+                      </div>
+                      <div>
+                        <p className="text-xs font-bold uppercase tracking-wider text-[#9E4427]">
+                          Inside the Mimsy Studio
+                        </p>
+                        <h3 className="font-serif font-bold text-xl text-[#231915]">
+                          Everything You Need in One Portal
+                        </h3>
+                      </div>
+                    </div>
+                    <ul className="space-y-3 text-sm text-[#5E504A]">
+                      <li className="flex items-start gap-2.5">
+                        <Check className="w-4 h-4 text-[#4D5E46] shrink-0 mt-0.5" aria-hidden="true" />
+                        <span>Interactive row-by-row pattern progress tracker saved to your account</span>
+                      </li>
+                      <li className="flex items-start gap-2.5">
+                        <Check className="w-4 h-4 text-[#4D5E46] shrink-0 mt-0.5" aria-hidden="true" />
+                        <span>Direct stitch Q&amp;A and printable PDF companion sheets</span>
+                      </li>
+                      <li className="flex items-start gap-2.5">
+                        <Check className="w-4 h-4 text-[#4D5E46] shrink-0 mt-0.5" aria-hidden="true" />
+                        <span>Worldwide timezone-synced 1-on-1 coaching sessions</span>
+                      </li>
+                    </ul>
+                    <div className="pt-2 flex flex-wrap gap-3">
+                      <Link
+                        href="/tutorials"
+                        className="inline-flex items-center gap-2 min-h-[44px] rounded-xl bg-[#9E4427] hover:bg-[#85381F] text-white font-bold text-sm px-5 py-2.5 transition-colors"
+                      >
+                        Browse Video Tutorials
+                        <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                      </Link>
+                      <Link
+                        href="/free-resources"
+                        className="inline-flex items-center gap-2 min-h-[44px] rounded-xl border border-[#D9C5B9] bg-[#FAF6F2] hover:border-[#9E4427] text-[#231915] hover:text-[#9E4427] font-bold text-sm px-5 py-2.5 transition-colors"
+                      >
+                        Free Hook Chart
+                      </Link>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>

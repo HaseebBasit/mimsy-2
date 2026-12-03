@@ -70,14 +70,14 @@ export function Navbar() {
     <header className="sticky top-0 z-50 w-full bg-[#FAF6F2]/95 backdrop-blur-md border-b border-[#EFE4DD]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Desktop & Mobile Top Row */}
-        <div className="flex items-center justify-between gap-4 lg:gap-8 py-3 lg:py-3.5">
+        <div className="flex items-center justify-between gap-4 xl:gap-8 py-3 xl:py-3.5">
           {/* Left: Brand Lockup */}
           <div className="shrink-0" onClick={() => setSelectedAnchor("Home")}>
             <MimsyLogo variant="brand" />
           </div>
 
-          {/* Center Stack (Desktop): Search Bar Top + 7 Nav Links Bottom */}
-          <div className="hidden lg:flex flex-col flex-1 max-w-2xl items-center gap-2.5">
+          {/* Center Stack (Desktop >= xl 1280px to prevent 1024x768 overflow): Search Bar + 7 Nav Links */}
+          <div className="hidden xl:flex flex-col flex-1 max-w-2xl items-center gap-2">
             {/* Center-Top: Full-width rounded search bar */}
             <form onSubmit={handleSearchSubmit} className="w-full relative">
               <Search
@@ -90,13 +90,13 @@ export function Navbar() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search patterns, courses, techniques..."
                 aria-label="Search patterns, courses, techniques"
-                className="w-full bg-white border border-[#E5D8D0] focus:border-[#C86442] focus:outline-none focus:ring-2 focus:ring-[#C86442]/15 rounded-lg pl-10 pr-4 py-2 text-sm text-[#231915] placeholder:text-[#8A7B74] transition-colors"
+                className="w-full min-h-[44px] bg-white border border-[#E5D8D0] focus:border-[#9E4427] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9E4427]/30 rounded-lg pl-10 pr-4 py-2 text-sm text-[#231915] placeholder:text-[#6E5E57] transition-colors"
               />
             </form>
 
             {/* Center-Bottom: 7 Navigation Links */}
             <nav aria-label="Primary Navigation" className="w-full">
-              <ul className="flex items-center justify-between gap-3 text-[13px] font-medium">
+              <ul className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[13px] font-medium">
                 {navLinks.map((item) => {
                   const isActive = getIsActive(item);
                   return (
@@ -108,10 +108,10 @@ export function Navbar() {
                             item.href.startsWith("/#") ? item.label : null
                           )
                         }
-                        className={`inline-block pb-1 whitespace-nowrap transition-colors border-b-2 ${
+                        className={`inline-flex items-center min-h-[44px] px-1 transition-colors border-b-2 rounded-sm ${
                           isActive
-                            ? "text-[#C86442] border-[#C86442] font-bold"
-                            : "text-[#5E504A] border-transparent hover:text-[#C86442]"
+                            ? "text-[#9E4427] border-[#9E4427] font-bold"
+                            : "text-[#5E504A] border-transparent hover:text-[#9E4427]"
                         }`}
                       >
                         {item.label}
@@ -124,14 +124,14 @@ export function Navbar() {
           </div>
 
           {/* Right: Support Link on Auth Screens, Dashboard when Logged In, or Join CTA */}
-          <div className="hidden lg:block shrink-0">
+          <div className="hidden xl:block shrink-0">
             {isAuthRoute ? (
               <Link
                 href="/courses#live-coaching"
-                className="inline-flex items-center gap-2 rounded-lg border border-[#E5D8D0] bg-white hover:border-[#C86442] text-[#5E504A] hover:text-[#C86442] font-semibold text-sm px-4 py-2.5 transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-2 min-h-[44px] rounded-lg border border-[#E5D8D0] bg-white hover:border-[#9E4427] text-[#5E504A] hover:text-[#9E4427] font-semibold text-sm px-4 py-2.5 transition-colors"
               >
                 <HelpCircle
-                  className="w-4 h-4 text-[#C86442]"
+                  className="w-4 h-4 text-[#9E4427]"
                   aria-hidden="true"
                 />
                 Need Help? Support
@@ -139,7 +139,7 @@ export function Navbar() {
             ) : isLoggedIn ? (
               <Link
                 href="/dashboard"
-                className="inline-flex items-center gap-2 rounded-lg bg-[#C86442] hover:bg-[#B25333] text-white font-bold text-sm px-5 py-2.5 shadow-sm transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-2 min-h-[44px] rounded-lg bg-[#9E4427] hover:bg-[#85381F] text-white font-bold text-sm px-5 py-2.5 shadow-sm transition-colors"
               >
                 <LayoutDashboard className="w-4 h-4" aria-hidden="true" />
                 My Dashboard
@@ -147,18 +147,18 @@ export function Navbar() {
             ) : (
               <Link
                 href="/signup"
-                className="inline-flex items-center justify-center rounded-xl bg-[#C86442] hover:bg-[#B25333] text-white font-bold text-sm px-5 py-2.5 shadow-sm transition-all duration-200 active:scale-[0.98] whitespace-nowrap"
+                className="inline-flex items-center justify-center min-h-[44px] rounded-xl bg-[#9E4427] hover:bg-[#85381F] text-white font-bold text-sm px-5 py-2.5 shadow-sm transition-all duration-200 active:scale-[0.98]"
               >
                 Join Mimsy / Get Started
               </Link>
             )}
           </div>
 
-          {/* Mobile Hamburger Button */}
+          {/* Mobile & Tablet Hamburger Button (< xl 1280px) */}
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="lg:hidden inline-flex items-center justify-center p-2 rounded-lg border border-[#E5D8D0] bg-white text-[#231915] hover:border-[#C86442] hover:text-[#C86442] transition-colors"
+            className="xl:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] p-2.5 rounded-lg border border-[#E5D8D0] bg-white text-[#231915] hover:border-[#9E4427] hover:text-[#9E4427] transition-colors"
             aria-expanded={mobileOpen}
             aria-label={
               mobileOpen ? "Close navigation menu" : "Open navigation menu"
@@ -173,9 +173,9 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* Mobile Collapsible Drawer */}
+      {/* Mobile & Tablet Collapsible Drawer */}
       {mobileOpen && (
-        <div className="lg:hidden border-t border-[#EFE4DD] bg-[#FAF6F2] px-4 py-4 space-y-4 shadow-md animate-fade-up">
+        <div className="xl:hidden border-t border-[#EFE4DD] bg-[#FAF6F2] px-4 py-4 space-y-4 shadow-md animate-fade-up">
           {/* Mobile Search */}
           <form onSubmit={handleSearchSubmit} className="relative">
             <Search
@@ -188,7 +188,7 @@ export function Navbar() {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search patterns, courses, techniques..."
               aria-label="Search patterns, courses, techniques"
-              className="w-full bg-white border border-[#E5D8D0] focus:border-[#C86442] focus:outline-none rounded-lg pl-10 pr-4 py-2.5 text-sm text-[#231915] placeholder:text-[#8A7B74]"
+              className="w-full min-h-[44px] bg-white border border-[#E5D8D0] focus:border-[#9E4427] rounded-lg pl-10 pr-4 py-2.5 text-sm text-[#231915] placeholder:text-[#6E5E57]"
             />
           </form>
 
@@ -207,10 +207,10 @@ export function Navbar() {
                         );
                         setMobileOpen(false);
                       }}
-                      className={`block px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                      className={`flex items-center min-h-[44px] px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                         isActive
-                          ? "bg-[#F4E7E0] text-[#C86442] font-bold border-l-2 border-[#C86442]"
-                          : "text-[#231915] hover:bg-[#F4E7E0]/60 hover:text-[#C86442]"
+                          ? "bg-[#F4E7E0] text-[#9E4427] font-bold border-l-2 border-[#9E4427]"
+                          : "text-[#231915] hover:bg-[#F4E7E0]/60 hover:text-[#9E4427]"
                       }`}
                     >
                       {item.label}
@@ -227,10 +227,10 @@ export function Navbar() {
               <Link
                 href="/courses#live-coaching"
                 onClick={() => setMobileOpen(false)}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-[#E5D8D0] bg-white hover:border-[#C86442] text-[#231915] font-semibold text-sm px-5 py-3 transition-colors"
+                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-lg border border-[#E5D8D0] bg-white hover:border-[#9E4427] text-[#231915] font-semibold text-sm px-5 py-3 transition-colors"
               >
                 <HelpCircle
-                  className="w-4 h-4 text-[#C86442]"
+                  className="w-4 h-4 text-[#9E4427]"
                   aria-hidden="true"
                 />
                 Need Help? Support
@@ -239,7 +239,7 @@ export function Navbar() {
               <Link
                 href="/dashboard"
                 onClick={() => setMobileOpen(false)}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#C86442] hover:bg-[#B25333] text-white font-bold text-sm px-5 py-3 shadow-sm transition-colors"
+                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-lg bg-[#9E4427] hover:bg-[#85381F] text-white font-bold text-sm px-5 py-3 shadow-sm transition-colors"
               >
                 <LayoutDashboard className="w-4 h-4" aria-hidden="true" />
                 My Dashboard
@@ -248,7 +248,7 @@ export function Navbar() {
               <Link
                 href="/signup"
                 onClick={() => setMobileOpen(false)}
-                className="w-full inline-flex items-center justify-center rounded-lg bg-[#C86442] hover:bg-[#B25333] text-white font-bold text-sm px-5 py-3 shadow-sm transition-colors"
+                className="w-full min-h-[44px] inline-flex items-center justify-center rounded-lg bg-[#9E4427] hover:bg-[#85381F] text-white font-bold text-sm px-5 py-3 shadow-sm transition-colors"
               >
                 Join Mimsy / Get Started
               </Link>

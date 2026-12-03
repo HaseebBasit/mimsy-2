@@ -81,7 +81,7 @@ export default function CoursesPage() {
     <div className="min-h-screen flex flex-col bg-[#FAF6F2] text-[#231915]">
       <Navbar />
 
-      <main className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
         {/* Top Section: Structured Crochet Courses (#FAF6F2 Background) */}
         <section className="w-full bg-[#FAF6F2]">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
@@ -111,10 +111,10 @@ export default function CoursesPage() {
                       role="tab"
                       aria-selected={isActive}
                       onClick={() => setActiveCategory(tab)}
-                      className={`px-4 py-2 rounded-lg text-sm transition-all ${
+                      className={`min-h-[44px] px-4 py-2 rounded-lg text-sm transition-all ${
                         isActive
-                          ? "bg-white text-[#231915] shadow-sm font-medium"
-                          : "text-[#5E504A] hover:text-[#231915]"
+                          ? "bg-white text-[#231915] shadow-sm font-bold"
+                          : "text-[#5E504A] hover:text-[#231915] font-medium"
                       }`}
                     >
                       {tab}
@@ -201,11 +201,11 @@ export default function CoursesPage() {
                       {/* Footer Row */}
                       <div className="mt-auto pt-4 border-t border-[#EFE4DD] flex items-center justify-between gap-3">
                         <div>
-                          <span className="text-[#C86442] font-bold text-lg">
+                          <span className="text-[#9E4427] font-bold text-lg">
                             {course.priceUSD === 0 ? "Free" : `$${course.priceUSD}`}
                           </span>
                           {course.pricePKR > 0 && (
-                            <span className="block text-[11px] text-[#5E504A]">
+                            <span className="block text-xs text-[#5E504A]">
                               PKR {course.pricePKR.toLocaleString()}
                             </span>
                           )}
@@ -214,10 +214,10 @@ export default function CoursesPage() {
                         <button
                           type="button"
                           onClick={() => handleEnroll(course)}
-                          className={`inline-flex items-center justify-center gap-1.5 rounded-xl text-sm font-semibold px-4 py-2.5 transition-all duration-200 active:scale-[0.98] ${
+                          className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl text-sm font-semibold px-4 py-2.5 transition-all duration-200 active:scale-[0.98] ${
                             isEnrolled
                               ? "bg-[#DCE3D6] text-[#4D5E46]"
-                              : "bg-[#C86442] hover:bg-[#B25333] text-white shadow-sm"
+                              : "bg-[#9E4427] hover:bg-[#85381F] text-white shadow-sm"
                           }`}
                         >
                           {isEnrolled ? (

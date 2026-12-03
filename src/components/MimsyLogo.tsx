@@ -78,14 +78,14 @@ interface MimsyLogoProps {
  */
 export function MimsyLogo({ variant = "brand", className = "" }: MimsyLogoProps) {
   const isWhite = variant === "white";
-  const primaryColor = isWhite ? "#FFFFFF" : "#C86442";
-  const subtitleColor = isWhite ? "text-white/85" : "text-[#5E504A]";
-  const wordmarkColor = isWhite ? "text-white" : "text-[#C86442]";
+  const primaryColor = isWhite ? "#FFFFFF" : "#9E4427";
+  const subtitleColor = isWhite ? "text-white/95" : "text-[#5E504A]";
+  const wordmarkColor = isWhite ? "text-white" : "text-[#9E4427]";
 
   return (
     <Link
       href="/"
-      className={`inline-flex items-center gap-3 group focus:outline-none ${className}`}
+      className={`inline-flex items-center gap-3 group rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9E4427] focus-visible:ring-offset-2 ${className}`}
       aria-label="Mimsy - Crochet Patterns & Classes Home"
     >
       <MimsyMark
@@ -99,7 +99,7 @@ export function MimsyLogo({ variant = "brand", className = "" }: MimsyLogoProps)
         >
           MIMSY
         </span>
-        <span className={`text-[11px] font-medium tracking-wide mt-0.5 ${subtitleColor}`}>
+        <span className={`text-xs font-medium tracking-wide mt-0.5 ${subtitleColor}`}>
           Crochet Patterns &amp; Classes
         </span>
       </div>
