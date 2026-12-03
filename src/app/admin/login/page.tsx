@@ -120,12 +120,13 @@ export default function AdminLoginPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const accessKey = accessDigits.join("");
-    if (!email.trim() || !password) {
+    const cleanEmail = email.trim().toLowerCase();
+    const accessKey = accessDigits.map((d) => d.trim()).join("");
+    if (!cleanEmail || !password) {
       setErrorMsg("Please enter your administrator email and password.");
       return;
     }
-    if (accessKey.length !== 6) {
+    if (!/^\d{6}$/.test(accessKey)) {
       setErrorMsg("Please enter the complete 6-digit Secret Admin Access Key.");
       return;
     }
@@ -135,7 +136,7 @@ export default function AdminLoginPage() {
     setIsSubmitting(true);
 
     const res = await loginAdminApi({
-      email: email.trim(),
+      email: cleanEmail,
       password,
       accessKey,
     });
