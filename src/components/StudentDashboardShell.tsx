@@ -128,15 +128,15 @@ export function StudentDashboardShell({
 
   const sidebarContent = (
     <>
-      <div className="space-y-6">
+      <div className="space-y-4">
         {/* Top MIMSY Logo */}
         <div>
           <MimsyLogo variant="brand" />
         </div>
 
         {/* Student Profile Card */}
-        <div className="bg-white/90 border border-[#EBD7CC] rounded-2xl p-3.5 flex items-center gap-3 shadow-sm">
-          <div className="w-11 h-11 shrink-0">
+        <div className="bg-white/90 border border-[#EBD7CC] rounded-2xl p-3 flex items-center gap-3 shadow-sm">
+          <div className="w-10 h-10 shrink-0">
             <MediaPlaceholder
               type="portrait"
               src={user.avatarUrl || undefined}
@@ -169,7 +169,7 @@ export function StudentDashboardShell({
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileMenuOpen(false)}
-                className={`min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-all ${
+                className={`min-h-[44px] flex items-center gap-3 px-3.5 py-2 rounded-xl text-sm transition-all ${
                   active
                     ? "bg-[#9E4427] text-white font-medium shadow-sm"
                     : "text-[#5E504A] hover:bg-white/75 hover:text-[#231915] font-medium"
@@ -189,7 +189,7 @@ export function StudentDashboardShell({
       </div>
 
       {/* Bottom Storefront & Support Links */}
-      <div className="pt-5 mt-6 border-t border-[#EBD7CC] space-y-1.5">
+      <div className="pt-4 mt-4 border-t border-[#EBD7CC] space-y-1">
         <Link
           href="/"
           className="min-h-[44px] flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-bold text-[#9E4427] hover:bg-white/75 transition-colors"
@@ -219,11 +219,11 @@ export function StudentDashboardShell({
   );
 
   return (
-    <div className="h-screen overflow-hidden flex flex-col lg:flex-row bg-[#FAF6F2] text-[#231915]">
-      {/* Desktop Persistent Fixed Left Sidebar */}
+    <div className="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row bg-[#FAF6F2] text-[#231915]">
+      {/* Desktop Persistent Sticky Left Sidebar */}
       <aside
         aria-label="Desktop Student Sidebar"
-        className="hidden lg:flex lg:flex-col lg:justify-between lg:w-64 lg:shrink-0 lg:h-screen lg:sticky lg:top-0 overflow-y-auto border-r border-[#EBD7CC] bg-[#F4E7E0] p-5"
+        className="hidden lg:flex lg:flex-col lg:justify-between lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto border-r border-[#EBD7CC] bg-[#F4E7E0] p-4"
       >
         {sidebarContent}
       </aside>
@@ -250,9 +250,9 @@ export function StudentDashboardShell({
       )}
 
       {/* Right-Side Independently Scrollable Workspace */}
-      <div className="flex-1 min-w-0 h-screen flex flex-col overflow-hidden">
-        {/* Top Utility Bar */}
-        <header className="shrink-0 z-30 bg-[#FAF6F2]/95 backdrop-blur-md border-b border-[#EFE4DD] px-4 sm:px-6 lg:px-8 py-3">
+      <div className="flex-1 min-w-0 lg:h-screen lg:overflow-y-auto flex flex-col">
+        {/* Top Sticky Utility Bar */}
+        <header className="sticky top-0 z-30 shrink-0 bg-[#FAF6F2]/95 backdrop-blur-md border-b border-[#EFE4DD] px-4 sm:px-6 lg:px-8 py-3">
           <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
             {/* Mobile Drawer Toggle */}
             <div className="flex items-center gap-3 lg:hidden shrink-0">
@@ -324,7 +324,7 @@ export function StudentDashboardShell({
         <main
           id="main-content"
           tabIndex={-1}
-          className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 lg:p-8"
+          className="flex-1 p-4 sm:p-6 lg:p-8 focus:outline-none"
         >
           <div className="max-w-6xl w-full mx-auto">{children}</div>
         </main>

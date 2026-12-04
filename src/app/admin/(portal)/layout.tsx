@@ -156,26 +156,26 @@ export default function AdminPortalGuardLayout({
 
   const sidebarContent = (
     <>
-      <div className="space-y-6">
+      <div className="space-y-4">
         {/* Top Brand Header */}
         <Link href="/admin" className="flex items-center gap-3 group">
           <MimsyMark
-            color="#C86442"
+            color="#9E4427"
             size={34}
             className="transition-transform group-hover:scale-105"
           />
           <div>
-            <p className="font-serif font-bold text-lg tracking-wide text-[#C86442] leading-none">
+            <p className="font-serif font-bold text-lg tracking-wide text-[#9E4427] leading-none">
               MIMSY ADMIN
             </p>
-            <p className="text-[11px] font-medium text-[#5E504A] mt-1">
+            <p className="text-xs font-medium text-[#5E504A] mt-1">
               Crochet Control Portal
             </p>
           </div>
         </Link>
 
         {/* 6 Admin Sidebar Navigation Links */}
-        <nav aria-label="Admin Portal Navigation" className="space-y-1.5">
+        <nav aria-label="Admin Portal Navigation" className="space-y-1">
           {ADMIN_NAV_LINKS.map((item) => {
             const Icon = item.icon;
             const active = isRouteActive(item.href, item.exact);
@@ -184,16 +184,16 @@ export default function AdminPortalGuardLayout({
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileMenuOpen(false)}
-                className={`flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm transition-all ${
+                className={`min-h-[44px] flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl text-sm transition-all ${
                   active
-                    ? "bg-[#F7E3DC] text-[#C86442] border border-[#EBD7CC] font-semibold"
+                    ? "bg-[#F7E3DC] text-[#9E4427] border border-[#EBD7CC] font-semibold"
                     : "text-[#5E504A] hover:bg-white/75 hover:text-[#231915] font-medium border border-transparent"
                 }`}
               >
                 <span className="flex items-center gap-2.5 min-w-0">
                   <Icon
                     className={`w-4 h-4 shrink-0 ${
-                      active ? "text-[#C86442]" : "text-[#8A7B74]"
+                      active ? "text-[#9E4427]" : "text-[#5E504A]"
                     }`}
                     aria-hidden="true"
                   />
@@ -201,7 +201,7 @@ export default function AdminPortalGuardLayout({
                 </span>
 
                 {item.hasBadge && pendingCount > 0 && (
-                  <span className="rounded-full bg-[#C86442] text-white px-2 py-0.5 text-[11px] font-bold shrink-0">
+                  <span className="rounded-full bg-[#9E4427] text-white px-2 py-0.5 text-xs font-bold shrink-0">
                     {pendingCount}
                   </span>
                 )}
@@ -212,10 +212,10 @@ export default function AdminPortalGuardLayout({
       </div>
 
       {/* Bottom Storefront & Sign Out Links */}
-      <div className="pt-5 mt-6 border-t border-[#EBD7CC] space-y-1.5">
+      <div className="pt-4 mt-4 border-t border-[#EBD7CC] space-y-1">
         <Link
           href="/"
-          className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-[#C86442] hover:bg-white/75 transition-colors"
+          className="min-h-[44px] flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-[#9E4427] hover:bg-white/75 transition-colors"
         >
           <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>← View Public Storefront</span>
@@ -224,7 +224,7 @@ export default function AdminPortalGuardLayout({
         <button
           type="button"
           onClick={handleSignOut}
-          className="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-[#5E504A] hover:bg-white/75 hover:text-[#9E472A] transition-colors"
+          className="w-full min-h-[44px] flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-[#5E504A] hover:bg-white/75 hover:text-[#9E4427] transition-colors"
         >
           <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>Sign Out Admin</span>
@@ -234,9 +234,12 @@ export default function AdminPortalGuardLayout({
   );
 
   return (
-    <div className="h-screen overflow-hidden flex flex-col lg:flex-row bg-[#FAF6F2] text-[#231915]">
-      {/* Desktop Fixed Left Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:justify-between lg:w-64 lg:shrink-0 lg:h-screen lg:sticky lg:top-0 overflow-y-auto border-r border-[#EBD7CC] bg-[#F4E7E0] p-5">
+    <div className="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row bg-[#FAF6F2] text-[#231915]">
+      {/* Desktop Sticky/Pinned Left Sidebar */}
+      <aside
+        aria-label="Desktop Admin Sidebar"
+        className="hidden lg:flex lg:flex-col lg:justify-between lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto border-r border-[#EBD7CC] bg-[#F4E7E0] p-4"
+      >
         {sidebarContent}
       </aside>
 
@@ -252,7 +255,7 @@ export default function AdminPortalGuardLayout({
               type="button"
               onClick={() => setMobileMenuOpen(false)}
               aria-label="Close admin sidebar"
-              className="absolute top-4 right-4 p-1.5 rounded-full text-[#5E504A] hover:bg-white/70"
+              className="absolute top-3 right-3 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full text-[#5E504A] hover:bg-white/70"
             >
               <X className="w-5 h-5" />
             </button>
@@ -262,16 +265,16 @@ export default function AdminPortalGuardLayout({
       )}
 
       {/* Right-Side Independently Scrollable Workspace */}
-      <div className="flex-1 min-w-0 h-screen flex flex-col overflow-hidden">
-        {/* Top Workspace Bar */}
-        <header className="shrink-0 z-30 border-b border-[#EFE4DD] bg-[#FAF6F2]/95 backdrop-blur-xs px-4 sm:px-8 py-3.5">
+      <div className="flex-1 min-w-0 lg:h-screen lg:overflow-y-auto flex flex-col">
+        {/* Top Sticky Workspace Bar */}
+        <header className="sticky top-0 z-30 shrink-0 border-b border-[#EFE4DD] bg-[#FAF6F2]/95 backdrop-blur-xs px-4 sm:px-8 py-3.5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3 flex-1 min-w-[200px] max-w-md">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
                 aria-label="Open admin navigation"
-                className="lg:hidden shrink-0 p-2 rounded-xl border border-[#EBD7CC] bg-white text-[#231915]"
+                className="lg:hidden shrink-0 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl border border-[#EBD7CC] bg-white text-[#231915]"
               >
                 <Menu className="w-5 h-5" />
               </button>
@@ -353,7 +356,7 @@ export default function AdminPortalGuardLayout({
         <main
           id="main-content"
           tabIndex={-1}
-          className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 lg:p-8"
+          className="flex-1 p-4 sm:p-6 lg:p-8 focus:outline-none"
         >
           <div className="max-w-7xl w-full mx-auto">{children}</div>
         </main>
