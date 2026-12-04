@@ -30,9 +30,10 @@ export function buildPageMetadata({
   path,
   noIndex = false,
   imageUrl = "/images/hero-crochet.jpg",
-}: PageMetadataOptions): Metadata {
+  absoluteTitle = false,
+}: PageMetadataOptions & { absoluteTitle?: boolean }): Metadata {
   return {
-    title,
+    title: absoluteTitle ? { absolute: title } : title,
     description,
     alternates: {
       canonical: path,

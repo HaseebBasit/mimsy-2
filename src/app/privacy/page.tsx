@@ -89,14 +89,14 @@ export default function PrivacyPage() {
                 To request updates or deletion of your account information, contact{" "}
                 <a
                   href="mailto:admin@mimsy.crafts.com"
-                  className="font-bold text-[#9E4427] hover:text-[#85381F] underline underline-offset-2"
+                  className="inline-flex items-center min-h-[44px] py-1 font-bold text-[#9E4427] hover:text-[#85381F] underline underline-offset-2"
                 >
                   admin@mimsy.crafts.com
                 </a>{" "}
                 or visit{" "}
                 <Link
                   href="/contact"
-                  className="font-bold text-[#9E4427] hover:text-[#85381F] underline underline-offset-2"
+                  className="inline-flex items-center min-h-[44px] py-1 font-bold text-[#9E4427] hover:text-[#85381F] underline underline-offset-2"
                 >
                   Contact Studio Support
                 </Link>

@@ -93,14 +93,14 @@ export default function TermsPage() {
                 Questions about these terms? Email{" "}
                 <a
                   href="mailto:admin@mimsy.crafts.com"
-                  className="font-bold text-[#9E4427] hover:text-[#85381F] underline underline-offset-2"
+                  className="inline-flex items-center min-h-[44px] py-1 font-bold text-[#9E4427] hover:text-[#85381F] underline underline-offset-2"
                 >
                   admin@mimsy.crafts.com
                 </a>{" "}
                 or visit our{" "}
                 <Link
                   href="/contact"
-                  className="font-bold text-[#9E4427] hover:text-[#85381F] underline underline-offset-2"
+                  className="inline-flex items-center min-h-[44px] py-1 font-bold text-[#9E4427] hover:text-[#85381F] underline underline-offset-2"
                 >
                   Contact page
                 </Link>

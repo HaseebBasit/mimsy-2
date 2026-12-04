@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Calendar, Clock, Mail, MessageSquareHeart, ShieldCheck } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { ContactForm } from "@/components/ContactForm";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -89,6 +90,8 @@ export default function ContactPage() {
             </div>
           </div>
         </div>
+
+        <ContactForm />
 
         <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="bg-[#F9EFEA] border border-[#EBD7CC] rounded-2xl p-6">

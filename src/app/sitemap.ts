@@ -1,13 +1,16 @@
 import type { MetadataRoute } from "next";
+import { fetchPublicPatternsApi } from "@/lib/api";
 
 const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL || "https://mimsy-sable.vercel.app"
 ).replace(/\/$/, "");
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const revalidate = 3600;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const lastModified = new Date();
 
-  const routes: Array<{
+  const staticRoutes: Array<{
     path: string;
     changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"];
     priority: number;
@@ -23,10 +26,28 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/privacy", changeFrequency: "yearly", priority: 0.3 },
   ];
 
-  return routes.map((route) => ({
-    url: `${SITE_URL}${route.path}`,
-    lastModified,
-    changeFrequency: route.changeFrequency,
-    priority: route.priority,
-  }));
+  let patternEntries: MetadataRoute.Sitemap = [];
+  try {
+    const patterns = await fetchPublicPatternsApi();
+    patternEntries = patterns
+      .filter((p) => Boolean(p?.slug))
+      .map((p) => ({
+        url: `${SITE_URL}/patterns/${encodeURIComponent(p.slug)}`,
+        lastModified: p.createdAt ? new Date(p.createdAt) : lastModified,
+        changeFrequency: "weekly" as const,
+        priority: 0.8,
+      }));
+  } catch {
+    patternEntries = [];
+  }
+
+  return [
+    ...staticRoutes.map((route) => ({
+      url: `${SITE_URL}${route.path}`,
+      lastModified,
+      changeFrequency: route.changeFrequency,
+      priority: route.priority,
+    })),
+    ...patternEntries,
+  ];
 }

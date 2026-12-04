@@ -88,6 +88,7 @@ export function mapPublicPatternToPatternItem(
     });
   } else {
     const begRowCount = p.beginnerRows?.length || bTier?.totalRows || 16;
+    const begHasVideo = Boolean(begVideoUrl || bTier?.hasVideo || bTier?.youtubeId);
     tiers.push({
       id: "beginner",
       name: "Beginner-Friendly Tier",
@@ -95,12 +96,12 @@ export function mapPublicPatternToPatternItem(
       priceUsd: bPriceUsd,
       pricePkr: bPricePkr,
       pdfUrl: begPdf,
-      summary: begVideoUrl
+      summary: begHasVideo
         ? "Printable PDF + Video Walkthrough"
         : "Printable Row-by-Row PDF",
       features: [
         `${begRowCount}-row plain-English PDF guide`,
-        begVideoUrl
+        begHasVideo
           ? "Companion beginner video walkthrough"
           : "Beginner stitch chart & abbreviations",
         "Interactive student row progress tracker",
@@ -108,6 +109,7 @@ export function mapPublicPatternToPatternItem(
     });
     if (aTier) {
       const advRowCount = p.advancedRows?.length || aTier.totalRows || 22;
+      const advHasVideo = Boolean(advVideoUrl || aTier.hasVideo || aTier.youtubeId);
       tiers.push({
         id: "advanced",
         name: "Advanced Tier",
@@ -115,12 +117,12 @@ export function mapPublicPatternToPatternItem(
         priceUsd: aPriceUsd,
         pricePkr: aPricePkr,
         pdfUrl: advPdf,
-        summary: advVideoUrl
+        summary: advHasVideo
           ? "Complex Stitch PDF + Full Video"
           : "Full Stitch Chart PDF",
         features: [
           `${advRowCount}-row advanced shaping PDF`,
-          advVideoUrl
+          advHasVideo
             ? "Complete video technique tutorial"
             : "Detailed shaping & assembly instructions",
           "Interactive student row progress tracker",
@@ -130,7 +132,13 @@ export function mapPublicPatternToPatternItem(
   }
 
   const hasVideo = Boolean(
-    begVideoUrl || advVideoUrl || bTier?.youtubeId || aTier?.youtubeId
+    p.hasVideo ||
+      begVideoUrl ||
+      advVideoUrl ||
+      bTier?.hasVideo ||
+      aTier?.hasVideo ||
+      bTier?.youtubeId ||
+      aTier?.youtubeId
   );
   const resolvedCover = resolvePatternCoverUrl(p.coverImage || p.thumbnailUrl);
   const resolvedGallery = (p.galleryImages || [])

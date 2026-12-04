@@ -26,10 +26,11 @@ export async function generateMetadata({
 
   const pattern = mapPublicPatternToPatternItem(record);
   return buildPageMetadata({
-    title: pattern.title,
+    title: `${pattern.title} | MIMSY Crochet`,
     description: pattern.fullDescription || pattern.shortDescription,
     path: `/patterns/${pattern.slug}`,
     imageUrl: pattern.src || "/images/hero-crochet.jpg",
+    absoluteTitle: true,
   });
 }
 

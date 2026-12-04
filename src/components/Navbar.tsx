@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { HelpCircle, LayoutDashboard, Menu, Search, X } from "lucide-react";
@@ -19,6 +19,19 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [selectedAnchor, setSelectedAnchor] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const mobileToggleRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileOpen(false);
+        mobileToggleRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [mobileOpen]);
 
   const isLoggedIn = isHydrated && Boolean(user);
 
@@ -156,10 +169,12 @@ export function Navbar() {
 
           {/* Mobile & Tablet Hamburger Button (< xl 1280px) */}
           <button
+            ref={mobileToggleRef}
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             className="xl:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] p-2.5 rounded-lg border border-[#E5D8D0] bg-white text-[#231915] hover:border-[#9E4427] hover:text-[#9E4427] transition-colors"
             aria-expanded={mobileOpen}
+            aria-controls="mobile-nav-drawer"
             aria-label={
               mobileOpen ? "Close navigation menu" : "Open navigation menu"
             }
@@ -175,7 +190,10 @@ export function Navbar() {
 
       {/* Mobile & Tablet Collapsible Drawer */}
       {mobileOpen && (
-        <div className="xl:hidden border-t border-[#EFE4DD] bg-[#FAF6F2] px-4 py-4 space-y-4 shadow-md animate-fade-up">
+        <div
+          id="mobile-nav-drawer"
+          className="xl:hidden border-t border-[#EFE4DD] bg-[#FAF6F2] px-4 py-4 space-y-4 shadow-md animate-fade-up"
+        >
           {/* Mobile Search */}
           <form onSubmit={handleSearchSubmit} className="relative">
             <Search

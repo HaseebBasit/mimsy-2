@@ -281,7 +281,7 @@ export function PatternDetailClient({ pattern }: PatternDetailClientProps) {
             </h1>
 
             <p className="mt-2.5 flex flex-wrap items-center gap-2 text-sm text-[#5E504A]">
-              <span className="text-[#C86442] tracking-wider" aria-hidden="true">
+              <span className="text-[#9E4427] tracking-wider" aria-hidden="true">
                 ★★★★★
               </span>
               <span className="font-bold text-[#231915]">{pattern.rating.toFixed(1)}</span>
@@ -317,7 +317,7 @@ export function PatternDetailClient({ pattern }: PatternDetailClientProps) {
                       }}
                       className={`block cursor-pointer rounded-2xl p-4 sm:p-5 transition-all ${
                         isSelected
-                          ? "border-2 border-[#C86442] bg-[#FDF7F4] shadow-sm"
+                          ? "border-2 border-[#9E4427] bg-[#FDF7F4] shadow-sm"
                           : "border border-[#EFE4DD] bg-white hover:border-[#D9C5B9]"
                       }`}
                     >
@@ -332,7 +332,7 @@ export function PatternDetailClient({ pattern }: PatternDetailClientProps) {
                               setSelectedTierId(tier.id);
                               setFreeDownloaded(false);
                             }}
-                            className="w-4 h-4 text-[#C86442] border-[#D5C2B7] focus:ring-[#C86442]"
+                            className="w-4 h-4 text-[#9E4427] border-[#D5C2B7] focus:ring-[#9E4427]"
                           />
                           <div>
                             <span className="font-serif font-bold text-lg text-[#231915]">

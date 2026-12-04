@@ -491,10 +491,10 @@ function PatternsCatalogContent() {
                           </div>
 
                           {/* Title */}
-                          <h2 className="mt-2.5 font-serif font-bold text-lg text-[#231915] leading-snug">
+                          <h2 className="mt-1 font-serif font-bold text-lg text-[#231915] leading-snug">
                             <Link
                               href={`/patterns/${pattern.slug}`}
-                              className="hover:text-[#C86442] transition-colors"
+                              className="inline-flex items-center min-h-[44px] py-1 hover:text-[#9E4427] transition-colors"
                             >
                               {pattern.title}
                             </Link>
@@ -532,7 +532,7 @@ function PatternsCatalogContent() {
                             <span>{pattern.hookSize}</span>
                             <span className="inline-flex items-center gap-1 font-medium text-[#231915]">
                               <Star
-                                className="w-3.5 h-3.5 text-[#C86442] fill-[#C86442]"
+                                className="w-3.5 h-3.5 text-[#9E4427] fill-[#9E4427]"
                                 aria-hidden="true"
                               />
                               {pattern.rating.toFixed(1)} ({pattern.makerCount})

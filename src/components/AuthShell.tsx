@@ -561,14 +561,14 @@ function AuthShellInner({
                       I agree to the{" "}
                       <Link
                         href="/terms"
-                        className="font-bold text-[#9E4427] hover:text-[#85381F] underline underline-offset-2"
+                        className="inline-flex items-center min-h-[44px] py-1 font-bold text-[#9E4427] hover:text-[#85381F] underline underline-offset-2"
                       >
                         Terms of Service
                       </Link>{" "}
                       &amp;{" "}
                       <Link
                         href="/privacy"
-                        className="font-bold text-[#9E4427] hover:text-[#85381F] underline underline-offset-2"
+                        className="inline-flex items-center min-h-[44px] py-1 font-bold text-[#9E4427] hover:text-[#85381F] underline underline-offset-2"
                       >
                         Privacy Policy
                       </Link>

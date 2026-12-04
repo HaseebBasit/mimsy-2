@@ -23,12 +23,24 @@ const connectSrcList = Array.from(
   ])
 ).join(" ");
 
+const mediaSrcList = Array.from(
+  new Set([
+    "'self'",
+    "data:",
+    "blob:",
+    "https://res.cloudinary.com",
+    "https://mimsy-crochets.onrender.com",
+    "https://*.onrender.com",
+    apiOrigin,
+  ])
+).join(" ");
+
 const cspDirectives = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isProd ? "" : " 'unsafe-eval'"}`,
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: https://res.cloudinary.com https://i.ytimg.com https://img.youtube.com ${apiOrigin}`,
-  `media-src 'self' data: blob: https://res.cloudinary.com https://mimsy-crochets.onrender.com https://*.onrender.com ${apiOrigin}`,
+  `media-src ${mediaSrcList}`,
   "font-src 'self' data:",
   "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com",
   `connect-src ${connectSrcList}`,

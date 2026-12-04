@@ -129,7 +129,7 @@ export default function FreeResourcesPage() {
             <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm">
               <Link
                 href="/"
-                className="inline-flex items-center min-h-[44px] font-medium text-[#9E4427] hover:text-[#85381F] transition-colors"
+                className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] px-1 font-medium text-[#9E4427] hover:text-[#85381F] transition-colors"
               >
                 Home
               </Link>
@@ -162,12 +162,29 @@ export default function FreeResourcesPage() {
           </div>
 
           {isLoading ? (
-            <div className="mt-8 bg-white border border-[#EFE4DD] rounded-2xl p-8 text-center text-sm text-[#5E504A]">
-              Loading free starter PDF patterns...
+            <div
+              className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch"
+              aria-busy="true"
+              aria-label="Loading free starter PDF patterns"
+            >
+              {[1, 2, 3].map((idx) => (
+                <div
+                  key={idx}
+                  className="flex flex-col h-full min-h-[460px] bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-[0_4px_20px_rgba(35,25,21,0.04)] animate-pulse"
+                >
+                  <div className="aspect-[4/3] w-full rounded-xl bg-[#F4E7E0]" />
+                  <div className="mt-4 h-6 w-36 rounded-full bg-[#DCE3D6]/70" />
+                  <div className="mt-3 h-6 w-3/4 rounded-lg bg-[#EFE4DD]" />
+                  <div className="mt-2 h-4 w-5/6 rounded-lg bg-[#F4E7E0]" />
+                  <div className="mt-auto pt-4">
+                    <div className="h-11 w-full rounded-xl bg-[#EFE4DD]" />
+                  </div>
+                </div>
+              ))}
             </div>
           ) : starterPdfs.length === 0 ? (
             <div className="mt-8 bg-white border border-dashed border-[#D5C2B7] rounded-2xl p-10 text-center shadow-card">
-              <FileText className="w-8 h-8 text-[#C86442] mx-auto mb-2" aria-hidden="true" />
+              <FileText className="w-8 h-8 text-[#9E4427] mx-auto mb-2" aria-hidden="true" />
               <h3 className="font-serif font-bold text-xl text-[#231915]">
                 No free PDF patterns published yet
               </h3>
@@ -290,7 +307,7 @@ export default function FreeResourcesPage() {
                         {lesson.durationLabel}
                       </span>
 
-                      <h3 className="mt-2 font-serif font-bold text-base text-[#231915] group-hover:text-[#C86442] leading-snug transition-colors">
+                      <h3 className="mt-2 font-serif font-bold text-base text-[#231915] group-hover:text-[#9E4427] leading-snug transition-colors">
                         {lesson.title}
                       </h3>
 
@@ -442,7 +459,7 @@ export default function FreeResourcesPage() {
                 <span>Want to save free patterns for later?</span>
                 <Link
                   href="/signup"
-                  className="font-bold text-[#C86442] hover:underline underline-offset-2"
+                  className="inline-flex items-center min-h-[44px] font-bold text-[#9E4427] hover:text-[#85381F] hover:underline underline-offset-2"
                 >
                   Create a free account
                 </Link>

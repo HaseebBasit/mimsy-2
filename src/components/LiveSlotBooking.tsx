@@ -222,7 +222,7 @@ export function LiveSlotBooking() {
   };
 
   return (
-    <div className="bg-[#FAF6F2] border border-[#E5CFC2] rounded-2xl p-3 sm:p-6 md:p-8 shadow-sm">
+    <div className="bg-[#FAF6F2] border border-[#E5CFC2] rounded-2xl px-2 py-4 sm:p-6 md:p-8 shadow-sm">
       {isPaused && (
         <div className="mb-6 rounded-xl border border-[#EBD7CC] bg-[#F4E7E0] p-4 text-sm text-[#231915]">
           Live 1-on-1 mentorship bookings are temporarily paused while Mimsy updates studio hours. Please check back soon!
@@ -270,8 +270,8 @@ export function LiveSlotBooking() {
           </div>
 
           {/* 7-Column Calendar Grid */}
-          <div className="bg-white border border-[#EFE4DD] rounded-xl p-2.5 sm:p-4">
-            <div className="grid grid-cols-7 gap-1 sm:gap-2 text-center mb-2">
+          <div className="bg-white border border-[#EFE4DD] rounded-xl px-1.5 py-2.5 sm:p-4">
+            <div className="grid grid-cols-7 gap-px sm:gap-1.5 text-center mb-2">
               {WEEKDAYS.map((day) => (
                 <span
                   key={day}
@@ -283,7 +283,7 @@ export function LiveSlotBooking() {
             </div>
 
             <div
-              className="grid grid-cols-7 gap-1 sm:gap-2"
+              className="grid grid-cols-7 gap-px sm:gap-1.5"
               role="grid"
               aria-label={activeMonth.label}
             >
@@ -303,7 +303,7 @@ export function LiveSlotBooking() {
                       onClick={() => setSelectedDay(day)}
                       aria-pressed={isSelected}
                       aria-label={`${activeMonth.label} ${day}${disabled ? " (Unavailable)" : ""}`}
-                      className={`min-h-[44px] rounded-md text-xs sm:text-sm transition-colors ${
+                      className={`min-w-[44px] min-h-[44px] w-full rounded-md text-xs sm:text-sm transition-colors ${
                         isSelected
                           ? "bg-[#9E4427] text-white font-semibold shadow-sm"
                           : disabled

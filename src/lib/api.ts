@@ -431,6 +431,8 @@ export interface PublicPatternRecord {
   beginnerVideoUrl?: string;
   advancedVideoUrl?: string;
   videoUrl?: string;
+  hasVideo?: boolean;
+  totalRows?: number;
   beginnerPdfUrl?: string;
   advancedPdfUrl?: string;
   beginnerRows?: {
@@ -456,6 +458,8 @@ export interface PublicPatternRecord {
     pdfFileName?: string;
     youtubeId: string;
     youtubeUrl?: string;
+    hasVideo?: boolean;
+    hasPdf?: boolean;
     totalRows: number;
     steps?: {
       rowNumber: number;
@@ -471,6 +475,8 @@ export interface PublicPatternRecord {
     pdfFileName?: string;
     youtubeId: string;
     youtubeUrl?: string;
+    hasVideo?: boolean;
+    hasPdf?: boolean;
     totalRows: number;
     steps?: {
       rowNumber: number;
@@ -1015,6 +1021,35 @@ export function trackResourceDownloadApi(id: string): void {
     ).catch(() => undefined);
   } catch {
     // Non-blocking analytics call
+  }
+}
+
+export async function submitContactInquiryApi(payload: {
+  name: string;
+  email: string;
+  topic: string;
+  receiptRef?: string;
+  message: string;
+}): Promise<{ ok: boolean; message?: string; error?: string }> {
+  try {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/contact`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return {
+        ok: false,
+        error: data?.message || "Could not send message. Please try again.",
+      };
+    }
+    return { ok: true, message: data?.message };
+  } catch {
+    return {
+      ok: false,
+      error: "Network error reaching studio support. Please email admin@mimsy.crafts.com.",
+    };
   }
 }
 

@@ -203,8 +203,26 @@ export default function CoursesPage() {
 
             {/* 3-Column Course Cards Grid */}
             {isLoading ? (
-              <div className="mt-8 bg-white border border-[#EFE4DD] rounded-2xl p-10 text-center shadow-card text-sm text-[#5E504A]">
-                Loading crochet courses...
+              <div
+                className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch"
+                aria-busy="true"
+                aria-label="Loading crochet courses"
+              >
+                {[1, 2, 3].map((placeholderIdx) => (
+                  <div
+                    key={placeholderIdx}
+                    className="flex flex-col h-full min-h-[460px] bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-[0_4px_20px_rgba(35,25,21,0.04)] animate-pulse"
+                  >
+                    <div className="aspect-[16/10] w-full rounded-xl bg-[#F4E7E0]" />
+                    <div className="mt-4 h-6 w-3/4 rounded-lg bg-[#EFE4DD]" />
+                    <div className="mt-3 h-4 w-full rounded-lg bg-[#F4E7E0]" />
+                    <div className="mt-2 h-4 w-5/6 rounded-lg bg-[#F4E7E0]" />
+                    <div className="mt-auto pt-4 border-t border-[#EFE4DD] flex items-center justify-between">
+                      <div className="h-6 w-16 rounded-lg bg-[#EFE4DD]" />
+                      <div className="h-11 w-32 rounded-xl bg-[#F4E7E0]" />
+                    </div>
+                  </div>
+                ))}
               </div>
             ) : filteredCourses.length === 0 ? (
               <div className="mt-8 bg-white border border-dashed border-[#D5C2B7] rounded-2xl p-10 text-center shadow-card">
@@ -334,7 +352,7 @@ export default function CoursesPage() {
           id="live-coaching"
           className="w-full bg-[#F4E7E0] border-t border-[#EBD7CC] scroll-mt-28 md:scroll-mt-32"
         >
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20">
+          <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 py-14 md:py-20">
             <div className="max-w-2xl mb-8">
               <h2 className="font-serif font-bold text-3xl md:text-4xl text-[#231915] leading-tight">
                 Live 1-on-1 Mentorship &amp; Troubleshooting
