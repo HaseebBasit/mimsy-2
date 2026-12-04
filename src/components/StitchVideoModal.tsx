@@ -45,7 +45,7 @@ export function StitchVideoModal({
           type="button"
           onClick={onClose}
           aria-label="Close stitch video player"
-          className="absolute top-4 right-4 p-2 rounded-lg text-[#5E504A] hover:text-[#231915] hover:bg-[#EFE4DD] transition-colors"
+          className="absolute top-4 right-4 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg text-[#5E504A] hover:text-[#231915] hover:bg-[#EFE4DD] transition-colors"
         >
           <X className="w-5 h-5" />
         </button>
@@ -92,7 +92,7 @@ export function StitchVideoModal({
             <ul className="space-y-2 text-sm">
               {lesson.abbreviations.map((abbr) => (
                 <li key={abbr.code} className="flex items-start gap-2.5">
-                  <span className="shrink-0 px-2 py-0.5 rounded bg-[#F4E7E0] text-[#C86442] font-bold text-xs">
+                  <span className="shrink-0 px-2 py-0.5 rounded bg-[#F4E7E0] text-[#9E4427] font-bold text-xs">
                     {abbr.code}
                   </span>
                   <span className="text-[#5E504A]">{abbr.meaning}</span>
@@ -122,7 +122,7 @@ export function StitchVideoModal({
             type="button"
             disabled={!hasPrev}
             onClick={() => hasPrev && onSelectIndex(activeIndex - 1)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5D8D0] bg-white px-4 py-2 text-sm font-bold text-[#231915] hover:border-[#C86442] hover:text-[#C86442] disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
+            className="min-h-[44px] inline-flex items-center gap-1.5 rounded-lg border border-[#E5D8D0] bg-white px-4 py-2 text-sm font-bold text-[#231915] hover:border-[#9E4427] hover:text-[#9E4427] disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
           >
             <ChevronLeft className="w-4 h-4" aria-hidden="true" />
             Previous Lesson
@@ -132,7 +132,7 @@ export function StitchVideoModal({
             type="button"
             disabled={!hasNext}
             onClick={() => hasNext && onSelectIndex(activeIndex + 1)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#C86442] hover:bg-[#B25333] text-white px-4 py-2 text-sm font-bold disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
+            className="min-h-[44px] inline-flex items-center gap-1.5 rounded-lg bg-[#9E4427] hover:bg-[#85381F] text-white px-4 py-2 text-sm font-bold disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
           >
             Next Lesson
             <ChevronRight className="w-4 h-4" aria-hidden="true" />

@@ -134,7 +134,7 @@ export function CheckoutModal() {
           type="button"
           onClick={closeCheckout}
           aria-label="Close checkout modal"
-          className="absolute top-4 right-4 p-2 rounded-lg text-[#5E504A] hover:text-[#231915] hover:bg-[#EFE4DD] transition-colors"
+          className="absolute top-4 right-4 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg text-[#5E504A] hover:text-[#231915] hover:bg-[#EFE4DD] transition-colors"
         >
           <X className="w-5 h-5" />
         </button>
@@ -178,7 +178,7 @@ export function CheckoutModal() {
               )}
             </div>
             <div className="text-right shrink-0">
-              <p className="text-lg font-bold text-[#C86442]">
+              <p className="text-lg font-bold text-[#9E4427]">
                 ${activeCheckout.priceUsd.toFixed(2)} USD
               </p>
               <p className="text-xs font-medium text-[#5E504A]">
@@ -192,7 +192,7 @@ export function CheckoutModal() {
         <div className="mt-5 space-y-4">
           <div>
             <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#5E504A] mb-2">
-              <Landmark className="w-3.5 h-3.5 text-[#C86442]" />
+              <Landmark className="w-3.5 h-3.5 text-[#9E4427]" aria-hidden="true" />
               Select Payment Method
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -203,10 +203,10 @@ export function CheckoutModal() {
                     key={item.id}
                     type="button"
                     onClick={() => setChannel(item.id)}
-                    className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition-colors ${
+                    className={`min-h-[44px] py-2.5 px-3 rounded-xl text-xs font-bold border transition-colors ${
                       active
-                        ? "border-2 border-[#C86442] bg-white text-[#C86442] shadow-sm"
-                        : "border-[#E5D8D0] bg-white/70 text-[#5E504A] hover:border-[#C86442]"
+                        ? "border-2 border-[#9E4427] bg-white text-[#9E4427] shadow-sm"
+                        : "border-[#E5D8D0] bg-white/70 text-[#5E504A] hover:border-[#9E4427]"
                     }`}
                   >
                     {item.label}
@@ -245,7 +245,7 @@ export function CheckoutModal() {
                   <button
                     type="button"
                     onClick={() => void handleCopy("iban", bank.iban)}
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#C86442] hover:text-[#B25333] shrink-0"
+                    className="inline-flex items-center gap-1 min-h-[44px] px-2 text-xs font-bold text-[#9E4427] hover:text-[#85381F] shrink-0"
                   >
                     {copiedKey === "iban" ? (
                       <>
@@ -281,7 +281,7 @@ export function CheckoutModal() {
                         jazz.mobileNumber.replace(/-/g, "")
                       )
                     }
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#C86442] hover:text-[#B25333] shrink-0"
+                    className="inline-flex items-center gap-1 min-h-[44px] px-2 text-xs font-bold text-[#9E4427] hover:text-[#85381F] shrink-0"
                   >
                     {copiedKey === "jazzcash" ? (
                       <>
@@ -317,7 +317,7 @@ export function CheckoutModal() {
                         easy.mobileNumber.replace(/-/g, "")
                       )
                     }
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#C86442] hover:text-[#B25333] shrink-0"
+                    className="inline-flex items-center gap-1 min-h-[44px] px-2 text-xs font-bold text-[#9E4427] hover:text-[#85381F] shrink-0"
                   >
                     {copiedKey === "easypaisa" ? (
                       <>
@@ -333,7 +333,7 @@ export function CheckoutModal() {
               )}
 
               {receivingData.paymentInstructionsNote && (
-                <p className="text-[11px] text-[#5E504A] pt-1 border-t border-[#EBD7CC]">
+                <p className="text-xs text-[#5E504A] pt-1 border-t border-[#EBD7CC]">
                   {receivingData.paymentInstructionsNote}
                 </p>
               )}
@@ -356,7 +356,7 @@ export function CheckoutModal() {
                   setLocalError("");
                 }}
                 placeholder="e.g., TID-94827104"
-                className="w-full bg-[#FAF6F2]/60 border border-[#E5D8D0] focus:border-[#C86442] focus:bg-white focus:outline-none rounded-lg px-3.5 py-2.5 text-sm text-[#231915] placeholder:text-[#8A7B74]"
+                className="w-full min-h-[44px] bg-[#FAF6F2]/60 border border-[#E5D8D0] focus:border-[#9E4427] focus:bg-white rounded-lg px-3.5 py-2.5 text-sm text-[#231915] placeholder:text-[#6E5E57]"
               />
             </div>
 
@@ -369,7 +369,7 @@ export function CheckoutModal() {
               </label>
               <label
                 htmlFor="receipt-upload"
-                className="flex flex-col items-center justify-center gap-1.5 bg-[#EFE4DD]/70 border-2 border-dashed border-[#D5C2B7] hover:border-[#C86442] rounded-xl px-4 py-4 cursor-pointer transition-colors text-center"
+                className="flex flex-col items-center justify-center gap-1.5 bg-[#EFE4DD]/70 border-2 border-dashed border-[#D5C2B7] hover:border-[#9E4427] rounded-xl px-4 py-4 cursor-pointer transition-colors text-center"
               >
                 {receiptPreviewUrl ? (
                   <div className="space-y-2 w-full flex flex-col items-center">
@@ -386,7 +386,7 @@ export function CheckoutModal() {
                 ) : (
                   <>
                     <Upload
-                      className="w-5 h-5 text-[#C86442]"
+                      className="w-5 h-5 text-[#9E4427]"
                       aria-hidden="true"
                     />
                     <span className="text-xs font-medium text-[#231915]">
@@ -412,7 +412,7 @@ export function CheckoutModal() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full bg-[#C86442] hover:bg-[#B25333] disabled:opacity-60 text-white font-bold text-sm sm:text-base py-3.5 rounded-xl shadow-sm transition-colors"
+              className="w-full min-h-[48px] bg-[#9E4427] hover:bg-[#85381F] disabled:opacity-60 text-white font-bold text-sm sm:text-base py-3.5 rounded-xl shadow-sm transition-colors"
             >
               {isSubmitting
                 ? "Submitting Receipt..."

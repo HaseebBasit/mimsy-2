@@ -505,7 +505,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               lastWatchedTitle: "Lecture 1 - Getting Started & Yarn Setup",
               lastWatchedLectureId: "lec-1",
               percentComplete: 0,
-              estimatedCompletion: "Jan 15, 2027",
+              estimatedCompletion: new Date(
+                Date.now() + 21 * 86400000
+              ).toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+                year: "numeric",
+              }),
               status: isPending ? "Pending Verification" : "Unlocked",
               receiptRef,
             },
@@ -513,10 +519,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           ];
         });
       } else if (item.type === "live") {
+        const fallbackDateLabel = new Date(
+          Date.now() + 86400000
+        ).toLocaleDateString("en-US", {
+          weekday: "long",
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        });
         const slotParts = (
-          item.slot || "Thursday, Dec 17, 2026 • 2:30 PM"
+          item.slot || `${fallbackDateLabel} • 2:30 PM`
         ).split("•");
-        const dateLabel = slotParts[0]?.trim() || "Thursday, Dec 17, 2026";
+        const dateLabel = slotParts[0]?.trim() || fallbackDateLabel;
         const timeLabel = slotParts[1]?.trim() || "02:30 PM GMT+8";
 
         const newBooking: LiveBooking = {
