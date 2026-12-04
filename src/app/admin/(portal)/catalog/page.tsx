@@ -2,12 +2,17 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
+  ArrowDown,
+  ArrowUp,
   Check,
   CheckCircle2,
   Edit3,
   FileText,
+  ImageIcon,
+  ListChecks,
   Plus,
   Search,
+  Sparkles,
   Trash2,
   UploadCloud,
   Video,
@@ -16,17 +21,25 @@ import {
 import { MediaPlaceholder } from "@/components/MediaPlaceholder";
 import {
   type AdminCatalogItem,
+  type AdminCatalogRow,
   type AdminCatalogTierConfig,
   extractYoutubeIdClient,
 } from "@/data/adminCatalog";
 import {
   deleteAdminCatalogItemApi,
   fetchAdminCatalogApi,
+  resolveApiAssetUrl,
   saveAdminCatalogItemApi,
   toggleAdminCatalogPublishApi,
+  uploadAdminImageApi,
   uploadAdminPdfApi,
   uploadAdminVideoApi,
 } from "@/lib/api";
+import {
+  generateStarterPatternRows,
+  isDirectVideoFileUrl,
+  resolvePatternCoverUrl,
+} from "@/lib/patternMedia";
 
 type CatalogTab = "all" | "patterns" | "courses" | "free";
 
@@ -69,6 +82,9 @@ export default function AdminCatalogManagerPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("Wallets & Bags");
+  const [coverImage, setCoverImage] = useState("");
+  const [galleryImages, setGalleryImages] = useState<string[]>([]);
+  const [galleryUrlDraft, setGalleryUrlDraft] = useState("");
   const [activeTierTab, setActiveTierTab] = useState<"beginner" | "advanced">(
     "beginner"
   );
@@ -80,8 +96,13 @@ export default function AdminCatalogManagerPage() {
   );
   const [beginnerVideoInput, setBeginnerVideoInput] = useState("");
   const [advancedVideoInput, setAdvancedVideoInput] = useState("");
+  const [beginnerRows, setBeginnerRows] = useState<AdminCatalogRow[]>([]);
+  const [advancedRows, setAdvancedRows] = useState<AdminCatalogRow[]>([]);
   const [enableFreeDownload, setEnableFreeDownload] = useState(false);
 
+  const [isDraggingCover, setIsDraggingCover] = useState(false);
+  const [isUploadingCover, setIsUploadingCover] = useState(false);
+  const [isUploadingGallery, setIsUploadingGallery] = useState(false);
   const [isDraggingPdf, setIsDraggingPdf] = useState(false);
   const [isUploadingPdf, setIsUploadingPdf] = useState(false);
   const [isUploadingVideo, setIsUploadingVideo] = useState(false);
@@ -146,10 +167,28 @@ export default function AdminCatalogManagerPage() {
     activeTierTab === "advanced" ? advancedTier : beginnerTier;
   const activeVideoUrlValue =
     activeTierTab === "advanced" ? advancedVideoInput : beginnerVideoInput;
+  const activeTierRows =
+    activeTierTab === "advanced" ? advancedRows : beginnerRows;
   const extractedActiveYoutubeId = useMemo(
     () => extractYoutubeIdClient(activeVideoUrlValue),
     [activeVideoUrlValue]
   );
+  const isActiveDirectMp4 = useMemo(
+    () => isDirectVideoFileUrl(activeVideoUrlValue),
+    [activeVideoUrlValue]
+  );
+
+  const setActiveTierRows = (
+    updater: (prev: AdminCatalogRow[]) => AdminCatalogRow[]
+  ) => {
+    const renumber = (rows: AdminCatalogRow[]) =>
+      rows.map((r, idx) => ({ ...r, rowNumber: idx + 1 }));
+    if (activeTierTab === "advanced") {
+      setAdvancedRows((prev) => renumber(updater(prev)));
+    } else {
+      setBeginnerRows((prev) => renumber(updater(prev)));
+    }
+  };
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -162,11 +201,16 @@ export default function AdminCatalogManagerPage() {
     setEditingId(null);
     setTitle("");
     setCategory("Wallets & Bags");
+    setCoverImage("");
+    setGalleryImages([]);
+    setGalleryUrlDraft("");
     setActiveTierTab("beginner");
     setBeginnerTier(DEFAULT_BEGINNER_TIER);
     setAdvancedTier(DEFAULT_ADVANCED_TIER);
     setBeginnerVideoInput("");
     setAdvancedVideoInput("");
+    setBeginnerRows([]);
+    setAdvancedRows([]);
     setEnableFreeDownload(false);
     editorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     setTimeout(() => titleInputRef.current?.focus(), 250);
@@ -182,17 +226,34 @@ export default function AdminCatalogManagerPage() {
           ? "Masterclass Course"
           : "Wallets & Bags"
     );
+    setCoverImage(item.coverImage || item.thumbnailUrl || "");
+    setGalleryImages(Array.isArray(item.galleryImages) ? item.galleryImages : []);
+    setGalleryUrlDraft("");
     setBeginnerTier(item.beginnerTier);
     setAdvancedTier(item.advancedTier);
     setBeginnerVideoInput(
-      item.beginnerTier.youtubeId
-        ? `https://youtube.com/watch?v=${item.beginnerTier.youtubeId}`
-        : ""
+      item.beginnerVideoUrl ||
+        item.beginnerTier.youtubeUrl ||
+        (item.beginnerTier.youtubeId
+          ? `https://youtube.com/watch?v=${item.beginnerTier.youtubeId}`
+          : "")
     );
     setAdvancedVideoInput(
-      item.advancedTier.youtubeId
-        ? `https://youtube.com/watch?v=${item.advancedTier.youtubeId}`
-        : ""
+      item.advancedVideoUrl ||
+        item.advancedTier.youtubeUrl ||
+        (item.advancedTier.youtubeId
+          ? `https://youtube.com/watch?v=${item.advancedTier.youtubeId}`
+          : "")
+    );
+    setBeginnerRows(
+      item.beginnerRows && item.beginnerRows.length > 0
+        ? item.beginnerRows
+        : item.beginnerTier.steps || []
+    );
+    setAdvancedRows(
+      item.advancedRows && item.advancedRows.length > 0
+        ? item.advancedRows
+        : item.advancedTier.steps || []
     );
     setEnableFreeDownload(item.isFree);
     setActiveTierTab("beginner");
@@ -281,6 +342,109 @@ export default function AdminCatalogManagerPage() {
     );
   };
 
+  const processCoverImageFile = async (
+    file: File,
+    target: "cover" | "gallery" = "cover"
+  ) => {
+    const isImage =
+      file.type.startsWith("image/") ||
+      /\.(png|jpe?g|webp)$/i.test(file.name);
+    if (!isImage) {
+      showToast("Please select a PNG, JPG, or WebP image file.");
+      return;
+    }
+
+    if (target === "cover") {
+      setIsUploadingCover(true);
+    } else {
+      setIsUploadingGallery(true);
+    }
+
+    const res = await uploadAdminImageApi(file);
+
+    if (target === "cover") {
+      setIsUploadingCover(false);
+    } else {
+      setIsUploadingGallery(false);
+    }
+
+    if (!res.ok || !res.url) {
+      showToast(res.error || "Could not upload image.");
+      return;
+    }
+
+    if (target === "cover") {
+      setCoverImage(res.url);
+      showToast(`Uploaded cover photo "${file.name}".`);
+    } else {
+      setGalleryImages((prev) => Array.from(new Set([...prev, res.url])));
+      showToast(`Added "${file.name}" to gallery.`);
+    }
+  };
+
+  const handleAddGalleryUrl = () => {
+    const trimmed = galleryUrlDraft.trim();
+    if (!trimmed) return;
+    setGalleryImages((prev) => Array.from(new Set([...prev, trimmed])));
+    setGalleryUrlDraft("");
+  };
+
+  const handleAutoGenerateRows = () => {
+    const targetCount = Math.max(
+      4,
+      Math.min(Number(activeTierData.totalRows) || 16, 60)
+    );
+    const generated = generateStarterPatternRows(
+      targetCount,
+      title.trim() || "Crochet Pattern",
+      activeTierTab
+    );
+    setActiveTierRows(() => generated);
+    handleTierFieldChange({ totalRows: generated.length });
+    showToast(
+      `Generated ${generated.length} starter rows for ${activeTierTab === "advanced" ? "Advanced" : "Beginner-Friendly"} tier.`
+    );
+  };
+
+  const handleAddBlankRow = () => {
+    setActiveTierRows((prev) => {
+      const nextNum = prev.length + 1;
+      return [
+        ...prev,
+        {
+          rowNumber: nextNum,
+          title: `Row ${nextNum}: Next Stitch Step`,
+          instruction: "",
+          stitchCount: "",
+        },
+      ];
+    });
+  };
+
+  const handleMoveRow = (index: number, direction: -1 | 1) => {
+    setActiveTierRows((prev) => {
+      const targetIndex = index + direction;
+      if (targetIndex < 0 || targetIndex >= prev.length) return prev;
+      const copy = [...prev];
+      const [moved] = copy.splice(index, 1);
+      copy.splice(targetIndex, 0, moved);
+      return copy;
+    });
+  };
+
+  const handleUpdateRow = (
+    index: number,
+    patch: Partial<AdminCatalogRow>
+  ) => {
+    setActiveTierRows((prev) =>
+      prev.map((row, idx) => (idx === index ? { ...row, ...patch } : row))
+    );
+  };
+
+  const handleDeleteRow = (index: number) => {
+    setActiveTierRows((prev) => prev.filter((_, idx) => idx !== index));
+  };
+
   const handleSaveCatalogItem = async (publish: boolean) => {
     if (!title.trim()) {
       showToast("Please enter a Project or Course Title before saving.");
@@ -290,18 +454,57 @@ export default function AdminCatalogManagerPage() {
     setIsSaving(true);
     const kind: "pattern" | "course" =
       category === "Masterclass Course" ? "course" : "pattern";
+    const cleanedBegVideo = beginnerVideoInput.trim();
+    const cleanedAdvVideo = advancedVideoInput.trim();
+
+    const normalizedBegRows =
+      beginnerRows.length > 0
+        ? beginnerRows.map((r, idx) => ({
+            rowNumber: idx + 1,
+            title: String(r.title || "").trim() || `Row ${idx + 1}`,
+            instruction:
+              String(r.instruction || "").trim() ||
+              String(r.title || "").trim() ||
+              `Work Row ${idx + 1}`,
+            stitchCount: String(r.stitchCount || "").trim(),
+          }))
+        : undefined;
+
+    const normalizedAdvRows =
+      advancedRows.length > 0
+        ? advancedRows.map((r, idx) => ({
+            rowNumber: idx + 1,
+            title: String(r.title || "").trim() || `Row ${idx + 1}`,
+            instruction:
+              String(r.instruction || "").trim() ||
+              String(r.title || "").trim() ||
+              `Work Row ${idx + 1}`,
+            stitchCount: String(r.stitchCount || "").trim(),
+          }))
+        : undefined;
+
     const resolvedBeginner: AdminCatalogTierConfig = {
       ...beginnerTier,
       priceUSD: enableFreeDownload ? 0 : beginnerTier.priceUSD,
       pricePKR: enableFreeDownload ? 0 : beginnerTier.pricePKR,
-      youtubeId: extractYoutubeIdClient(beginnerVideoInput) || beginnerTier.youtubeId,
+      youtubeUrl: cleanedBegVideo,
+      youtubeId:
+        extractYoutubeIdClient(cleanedBegVideo) || beginnerTier.youtubeId,
+      totalRows: normalizedBegRows?.length || beginnerTier.totalRows,
+      steps: normalizedBegRows,
     };
     const resolvedAdvanced: AdminCatalogTierConfig = {
       ...advancedTier,
       priceUSD: enableFreeDownload ? 0 : advancedTier.priceUSD,
       pricePKR: enableFreeDownload ? 0 : advancedTier.pricePKR,
-      youtubeId: extractYoutubeIdClient(advancedVideoInput) || advancedTier.youtubeId,
+      youtubeUrl: cleanedAdvVideo,
+      youtubeId:
+        extractYoutubeIdClient(cleanedAdvVideo) || advancedTier.youtubeId,
+      totalRows: normalizedAdvRows?.length || advancedTier.totalRows,
+      steps: normalizedAdvRows,
     };
+
+    const trimmedCover = coverImage.trim();
 
     const res = await saveAdminCatalogItemApi(editingId, {
       kind,
@@ -313,6 +516,16 @@ export default function AdminCatalogManagerPage() {
         : kind === "course"
           ? "Beginner to Intermediate"
           : "Dual-Tier Pattern",
+      thumbnailUrl: trimmedCover,
+      coverImage: trimmedCover,
+      galleryImages,
+      beginnerVideoUrl: cleanedBegVideo,
+      advancedVideoUrl: cleanedAdvVideo,
+      videoUrl: cleanedBegVideo || cleanedAdvVideo,
+      beginnerPdfUrl: resolvedBeginner.pdfUrl,
+      advancedPdfUrl: resolvedAdvanced.pdfUrl,
+      beginnerRows: normalizedBegRows,
+      advancedRows: normalizedAdvRows,
       isFree: enableFreeDownload,
       isPublished: publish,
       beginnerTier: resolvedBeginner,
@@ -536,6 +749,181 @@ export default function AdminCatalogManagerPage() {
           </div>
         </div>
 
+        {/* Row 1B: Cover Image & Gallery Photos */}
+        <div className="rounded-xl border border-[#EFE4DD] bg-[#FAF6F2]/70 p-4 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-[#5E504A]">
+                Cover Image &amp; Gallery Media
+              </p>
+              <p className="text-xs text-[#5E504A] mt-0.5">
+                Shown on public storefront pattern cards and pattern detail galleries.
+              </p>
+            </div>
+            {coverImage && (
+              <button
+                type="button"
+                onClick={() => setCoverImage("")}
+                className="text-xs font-semibold text-[#9E4427] hover:underline"
+              >
+                Clear Cover Image
+              </button>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+            <div className="md:col-span-4">
+              <div
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setIsDraggingCover(true);
+                }}
+                onDragLeave={() => setIsDraggingCover(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setIsDraggingCover(false);
+                  const file = e.dataTransfer.files?.[0];
+                  if (file) void processCoverImageFile(file, "cover");
+                }}
+                className={`border-2 border-dashed rounded-xl p-3 text-center transition-colors ${
+                  isDraggingCover
+                    ? "border-[#9E4427] bg-[#F4E7E0]/70"
+                    : "border-[#D5C2B7] bg-white"
+                }`}
+              >
+                <label className="cursor-pointer flex flex-col items-center gap-2">
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    disabled={isUploadingCover}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) void processCoverImageFile(file, "cover");
+                      e.target.value = "";
+                    }}
+                    className="sr-only"
+                  />
+                  {coverImage ? (
+                    <div className="w-full aspect-[4/3] rounded-lg overflow-hidden border border-[#EFE4DD]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={resolvePatternCoverUrl(coverImage)}
+                        alt="Pattern cover preview"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  ) : (
+                    <div className="h-10 w-10 rounded-full bg-[#F4E7E0] text-[#9E4427] flex items-center justify-center">
+                      <ImageIcon className="w-5 h-5" />
+                    </div>
+                  )}
+                  <span className="text-xs font-semibold text-[#9E4427]">
+                    {isUploadingCover
+                      ? "Uploading cover photo..."
+                      : coverImage
+                        ? "Replace Cover Photo"
+                        : "Upload Cover Photo (PNG/JPG/WebP)"}
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div className="md:col-span-8 space-y-3">
+              <div>
+                <label
+                  htmlFor="catalog-cover-url"
+                  className="block text-xs font-semibold uppercase tracking-wide text-[#5E504A] mb-1.5"
+                >
+                  Or Paste Direct Cover Image URL
+                </label>
+                <input
+                  id="catalog-cover-url"
+                  type="text"
+                  value={coverImage}
+                  onChange={(e) => setCoverImage(e.target.value)}
+                  placeholder="https://res.cloudinary.com/... or /images/hero-crochet.jpg"
+                  className="w-full rounded-xl border border-[#E5D8D0] bg-white px-4 py-2.5 text-sm text-[#231915] focus:border-[#9E4427] focus:outline-none"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-[#5E504A]">
+                    Additional Gallery Photos ({galleryImages.length})
+                  </span>
+                  <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#9E4427] hover:underline cursor-pointer">
+                    <UploadCloud className="w-3.5 h-3.5" />
+                    <span>
+                      {isUploadingGallery
+                        ? "Uploading gallery photo..."
+                        : "+ Upload Gallery Photo"}
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      disabled={isUploadingGallery}
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) void processCoverImageFile(file, "gallery");
+                        e.target.value = "";
+                      }}
+                      className="sr-only"
+                    />
+                  </label>
+                </div>
+
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={galleryUrlDraft}
+                    onChange={(e) => setGalleryUrlDraft(e.target.value)}
+                    placeholder="Paste extra gallery image URL..."
+                    aria-label="Additional gallery image URL"
+                    className="flex-1 rounded-xl border border-[#E5D8D0] bg-white px-3.5 py-2 text-xs sm:text-sm text-[#231915] focus:border-[#9E4427] focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleAddGalleryUrl}
+                    className="rounded-xl border border-[#DFC7BA] bg-white hover:border-[#9E4427] px-3.5 py-2 text-xs font-semibold text-[#231915]"
+                  >
+                    Add Photo URL
+                  </button>
+                </div>
+
+                {galleryImages.length > 0 && (
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {galleryImages.map((imgUrl, idx) => (
+                      <div
+                        key={`${imgUrl}-${idx}`}
+                        className="relative group w-16 h-16 rounded-lg overflow-hidden border border-[#E5D8D0] bg-white"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={resolveApiAssetUrl(imgUrl)}
+                          alt={`Gallery item ${idx + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setGalleryImages((prev) =>
+                              prev.filter((_, i) => i !== idx)
+                            )
+                          }
+                          aria-label={`Remove gallery image ${idx + 1}`}
+                          className="absolute top-1 right-1 h-5 w-5 rounded-full bg-[#231915]/80 text-white flex items-center justify-center text-xs hover:bg-[#9B1C1C]"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
         {/* Row 2: Skill Tier Configuration Switcher Pills */}
         <div className="space-y-2">
           <p className="text-xs font-semibold uppercase tracking-wide text-[#5E504A]">
@@ -633,22 +1021,26 @@ export default function AdminCatalogManagerPage() {
                 htmlFor="catalog-video-url"
                 className="text-xs font-semibold uppercase tracking-wide text-[#5E504A]"
               >
-                Unlisted YouTube Video URL (
+                Unlisted YouTube or Video URL (
                 {activeTierTab === "advanced" ? "Advanced" : "Beginner"})
               </label>
-              {extractedActiveYoutubeId && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#DCE3D6] px-2.5 py-0.5 text-[11px] font-semibold text-[#4D5E46]">
+              {extractedActiveYoutubeId ? (
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#DCE3D6] px-2.5 py-0.5 text-xs font-semibold text-[#4D5E46]">
                   <Video className="w-3 h-3" />✓ Unlisted YouTube Video
                 </span>
-              )}
+              ) : isActiveDirectMp4 ? (
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#DCE3D6] px-2.5 py-0.5 text-xs font-semibold text-[#4D5E46]">
+                  <Video className="w-3 h-3" />✓ Direct MP4 Video
+                </span>
+              ) : null}
             </div>
             <input
               id="catalog-video-url"
               type="text"
               value={activeVideoUrlValue}
               onChange={(e) => handleTierFieldChange({}, e.target.value)}
-              placeholder="https://youtube.com/watch?v=..."
-              className="w-full rounded-xl border border-[#E5D8D0] bg-white px-4 py-2.5 text-sm text-[#231915] focus:border-[#C86442] focus:outline-none"
+              placeholder="https://youtube.com/watch?v=... or https://.../walkthrough.mp4"
+              className="w-full rounded-xl border border-[#E5D8D0] bg-white px-4 py-2.5 text-sm text-[#231915] focus:border-[#9E4427] focus:outline-none"
             />
             <label className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#C86442] hover:underline cursor-pointer">
               <UploadCloud className="w-3.5 h-3.5" />
@@ -717,12 +1109,159 @@ export default function AdminCatalogManagerPage() {
                 type="checkbox"
                 checked={enableFreeDownload}
                 onChange={(e) => setEnableFreeDownload(e.target.checked)}
-                className="h-4 w-4 rounded accent-[#C86442]"
+                className="h-4 w-4 rounded accent-[#9E4427]"
               />
               Enable Free Download
             </label>
           </div>
         </div>
+
+        {/* Row 5: Interactive Pattern Row Checklist Builder (only for patterns) */}
+        {category !== "Masterclass Course" && (
+          <div className="rounded-xl border border-[#EFE4DD] bg-[#FAF6F2]/70 p-4 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="text-sm font-bold text-[#231915] flex items-center gap-2">
+                  <ListChecks className="w-4 h-4 text-[#9E4427]" />
+                  Pattern Row Checklist (Interactive Student Tracker —{" "}
+                  {activeTierTab === "advanced"
+                    ? "Advanced Tier"
+                    : "Beginner-Friendly Tier"}
+                  )
+                </h3>
+                <p className="text-xs text-[#5E504A] mt-0.5">
+                  Students check off these stitch instructions row-by-row inside the Portal Reader. Leave blank to auto-generate {activeTierData.totalRows || 16} starter rows on save.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5E504A]">
+                  Rows:
+                  <input
+                    type="number"
+                    min={4}
+                    max={60}
+                    value={activeTierData.totalRows || 16}
+                    onChange={(e) =>
+                      handleTierFieldChange({
+                        totalRows: Math.max(4, Math.min(Number(e.target.value) || 16, 60)),
+                      })
+                    }
+                    className="w-16 rounded-lg border border-[#E5D8D0] bg-white px-2 py-1 text-xs font-semibold text-[#231915]"
+                  />
+                </label>
+
+                <button
+                  type="button"
+                  onClick={handleAutoGenerateRows}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#DFC7BA] bg-white hover:border-[#9E4427] px-3 py-1.5 text-xs font-semibold text-[#231915] transition-colors"
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-[#9E4427]" />
+                  Auto-Generate Starter Rows
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleAddBlankRow}
+                  className="inline-flex items-center gap-1 rounded-lg bg-[#9E4427] hover:bg-[#85381F] px-3 py-1.5 text-xs font-semibold text-white transition-colors"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  Add Row
+                </button>
+              </div>
+            </div>
+
+            {activeTierRows.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-[#D5C2B7] bg-white px-4 py-5 text-center text-xs text-[#5E504A]">
+                No custom rows configured yet for this tier. Click{" "}
+                <strong className="text-[#231915]">Auto-Generate Starter Rows</strong>{" "}
+                or <strong className="text-[#231915]">Add Row</strong> above, or save directly and default starter rows will be created automatically.
+              </div>
+            ) : (
+              <div className="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
+                {activeTierRows.map((row, idx) => (
+                  <div
+                    key={`tier-${activeTierTab}-row-${idx}`}
+                    className="rounded-xl border border-[#EFE4DD] bg-white p-3 grid grid-cols-1 md:grid-cols-12 gap-2.5 items-start"
+                  >
+                    <div className="md:col-span-3 space-y-1.5">
+                      <span className="inline-block text-xs font-bold text-[#9E4427]">
+                        Row {row.rowNumber || idx + 1}
+                      </span>
+                      <input
+                        type="text"
+                        value={row.title || ""}
+                        onChange={(e) =>
+                          handleUpdateRow(idx, { title: e.target.value })
+                        }
+                        placeholder="Step title (e.g., Foundation Chain)"
+                        aria-label={`Row ${idx + 1} title`}
+                        className="w-full rounded-lg border border-[#E5D8D0] px-2.5 py-1.5 text-xs text-[#231915] focus:border-[#9E4427] focus:outline-none"
+                      />
+                    </div>
+
+                    <div className="md:col-span-6">
+                      <label className="sr-only">
+                        Row {idx + 1} instruction
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={row.instruction}
+                        onChange={(e) =>
+                          handleUpdateRow(idx, { instruction: e.target.value })
+                        }
+                        placeholder="Plain-English stitch instructions..."
+                        className="w-full rounded-lg border border-[#E5D8D0] px-2.5 py-1.5 text-xs text-[#231915] focus:border-[#9E4427] focus:outline-none"
+                      />
+                    </div>
+
+                    <div className="md:col-span-2">
+                      <input
+                        type="text"
+                        value={row.stitchCount || ""}
+                        onChange={(e) =>
+                          handleUpdateRow(idx, { stitchCount: e.target.value })
+                        }
+                        placeholder="e.g. 18 sts"
+                        aria-label={`Row ${idx + 1} stitch count`}
+                        className="w-full rounded-lg border border-[#E5D8D0] px-2.5 py-1.5 text-xs text-[#231915] focus:border-[#9E4427] focus:outline-none"
+                      />
+                    </div>
+
+                    <div className="md:col-span-1 flex md:flex-col items-center justify-end gap-1">
+                      <button
+                        type="button"
+                        disabled={idx === 0}
+                        onClick={() => handleMoveRow(idx, -1)}
+                        aria-label={`Move row ${idx + 1} up`}
+                        className="p-1 rounded border border-[#E5D8D0] text-[#5E504A] hover:text-[#231915] disabled:opacity-40"
+                      >
+                        <ArrowUp className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={idx === activeTierRows.length - 1}
+                        onClick={() => handleMoveRow(idx, 1)}
+                        aria-label={`Move row ${idx + 1} down`}
+                        className="p-1 rounded border border-[#E5D8D0] text-[#5E504A] hover:text-[#231915] disabled:opacity-40"
+                      >
+                        <ArrowDown className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteRow(idx)}
+                        aria-label={`Delete row ${idx + 1}`}
+                        className="p-1 rounded border border-[#E5D8D0] text-[#9B1C1C] hover:bg-[#FEECEC]"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Action Buttons */}
         <div className="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-[#F4E7E0]">
@@ -730,7 +1269,7 @@ export default function AdminCatalogManagerPage() {
             type="button"
             disabled={isSaving}
             onClick={() => void handleSaveCatalogItem(false)}
-            className="rounded-xl border border-[#DFC7BA] bg-[#FAF6F2] hover:border-[#C86442] px-5 py-2.5 text-sm font-semibold text-[#231915] transition-colors"
+            className="rounded-xl border border-[#DFC7BA] bg-[#FAF6F2] hover:border-[#9E4427] px-5 py-2.5 text-sm font-semibold text-[#231915] transition-colors"
           >
             Save Draft
           </button>
@@ -739,7 +1278,7 @@ export default function AdminCatalogManagerPage() {
             type="button"
             disabled={isSaving}
             onClick={() => void handleSaveCatalogItem(true)}
-            className="rounded-xl bg-[#C86442] hover:bg-[#B25333] disabled:opacity-60 px-6 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors"
+            className="rounded-xl bg-[#9E4427] hover:bg-[#85381F] disabled:opacity-60 px-6 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors"
           >
             {isSaving ? "Saving..." : "Save Changes & Publish"}
           </button>
@@ -795,7 +1334,12 @@ export default function AdminCatalogManagerPage() {
                         <div className="w-16 h-12 rounded-lg overflow-hidden">
                           <MediaPlaceholder
                             type={item.kind === "course" ? "video" : "image"}
-                            src={item.thumbnailUrl || undefined}
+                            src={
+                              resolvePatternCoverUrl(
+                                item.coverImage || item.thumbnailUrl,
+                                ""
+                              ) || undefined
+                            }
                             aspectClassName="h-full w-full"
                             compact
                             label={item.kind === "course" ? "Video" : "Photo"}

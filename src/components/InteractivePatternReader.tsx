@@ -12,8 +12,14 @@ import {
   Sparkles,
 } from "lucide-react";
 import { MediaPlaceholder } from "@/components/MediaPlaceholder";
-import type { StudentPatternItem } from "@/data/studentPatterns";
+import type { PatternStep, StudentPatternItem } from "@/data/studentPatterns";
 import { resolveApiAssetUrl } from "@/lib/api";
+import {
+  extractYoutubeIdFromUrl,
+  generateStarterPatternRows,
+  isDirectVideoFileUrl,
+  resolvePatternCoverUrl,
+} from "@/lib/patternMedia";
 
 interface InteractivePatternReaderProps {
   pattern: StudentPatternItem;
@@ -44,26 +50,71 @@ export default function InteractivePatternReader({
       ? pattern.advancedTier
       : pattern.beginnerTier;
 
+  const isAdvancedTier = pattern.unlockedTier === "advanced";
   const tierLabel =
     pattern.unlockedTier === "free"
       ? "Free Starter Pattern"
-      : pattern.unlockedTier === "advanced"
+      : isAdvancedTier
         ? "Advanced Tier"
         : "Beginner-Friendly Tier";
 
+  const candidateRows: PatternStep[] = isAdvancedTier
+    ? pattern.advancedRows && pattern.advancedRows.length > 0
+      ? pattern.advancedRows
+      : activeTier.steps || []
+    : pattern.beginnerRows && pattern.beginnerRows.length > 0
+      ? pattern.beginnerRows
+      : activeTier.steps || [];
+
+  const displaySteps: PatternStep[] =
+    candidateRows.length > 0
+      ? candidateRows
+      : generateStarterPatternRows(
+          activeTier.totalRows || pattern.progress.totalRows || 16,
+          pattern.title,
+          isAdvancedTier ? "advanced" : "beginner"
+        );
+
+  const effectiveTotalRows = Math.max(
+    displaySteps.length,
+    activeTier.totalRows || pattern.progress.totalRows || 16
+  );
+
+  const activeVideoUrl = String(
+    (isAdvancedTier
+      ? pattern.advancedVideoUrl || activeTier.youtubeUrl
+      : pattern.beginnerVideoUrl || pattern.videoUrl || activeTier.youtubeUrl) ||
+      (activeTier.youtubeId
+        ? `https://www.youtube.com/watch?v=${activeTier.youtubeId}`
+        : "")
+  ).trim();
+  const activeYoutubeId =
+    activeTier.youtubeId || extractYoutubeIdFromUrl(activeVideoUrl);
+  const isMp4Video = !activeYoutubeId && isDirectVideoFileUrl(activeVideoUrl);
+  const coverFallbackUrl = resolvePatternCoverUrl(
+    pattern.coverImage || pattern.thumbnailUrl
+  );
+  const activePdfUrl = String(
+    (isAdvancedTier ? pattern.advancedPdfUrl : pattern.beginnerPdfUrl) ||
+      activeTier.pdfUrl ||
+      ""
+  ).trim();
+
   const completedSet = new Set(pattern.progress.completedRows || []);
   const nextRowToStitch =
-    activeTier.steps.find((step) => !completedSet.has(step.rowNumber))
-      ?.rowNumber ?? activeTier.totalRows;
-  const allRowsDone = completedSet.size >= activeTier.totalRows;
+    displaySteps.find((step) => !completedSet.has(step.rowNumber))
+      ?.rowNumber ?? effectiveTotalRows;
+  const allRowsDone = completedSet.size >= effectiveTotalRows;
 
   const handleDownloadPrintableGuide = () => {
-    const rawPdfUrl = String(activeTier.pdfUrl || "").trim();
+    const rawPdfUrl = activePdfUrl;
     if (
       rawPdfUrl &&
       (rawPdfUrl.startsWith("https://") ||
         rawPdfUrl.startsWith("http://") ||
-        rawPdfUrl.startsWith("/uploads/"))
+        rawPdfUrl.startsWith("/uploads/") ||
+        rawPdfUrl.startsWith("/api/uploads/") ||
+        rawPdfUrl.startsWith("/pdfs/"))
     ) {
       const resolvedUrl = resolveApiAssetUrl(rawPdfUrl);
 
@@ -82,10 +133,12 @@ export default function InteractivePatternReader({
       `STITCH ABBREVIATIONS`,
       ...STITCH_ABBREVIATIONS.map((item) => `• ${item.code}: ${item.meaning}`),
       ``,
-      `ROW-BY-ROW INSTRUCTIONS (${activeTier.totalRows} ROWS)`,
-      ...activeTier.steps.map((step) => {
+      `ROW-BY-ROW INSTRUCTIONS (${effectiveTotalRows} ROWS)`,
+      ...displaySteps.map((step) => {
         const mark = completedSet.has(step.rowNumber) ? "[x]" : "[ ]";
-        return `${mark} Row ${step.rowNumber}: ${step.instruction}`;
+        const header = step.title || `Row ${step.rowNumber}`;
+        const count = step.stitchCount ? ` (${step.stitchCount})` : "";
+        return `${mark} ${header}${count}: ${step.instruction}`;
       }),
     ].join("\n");
 
@@ -143,7 +196,8 @@ export default function InteractivePatternReader({
           <div className="flex flex-col sm:items-end gap-2 min-w-[230px]">
             <div className="flex items-center justify-between w-full sm:justify-end gap-3 text-sm font-medium text-[#231915]">
               <span>
-                Row {pattern.progress.currentRow} of {pattern.progress.totalRows}
+                Row {pattern.progress.currentRow} of{" "}
+                {pattern.progress.totalRows || effectiveTotalRows}
               </span>
               <span className="text-[#9E4427] font-bold">
                 {pattern.progress.percentComplete}% Done
@@ -171,10 +225,10 @@ export default function InteractivePatternReader({
               </p>
               <h3 className="font-serif text-lg font-bold text-[#231915] mt-0.5">
                 {allRowsDone
-                  ? `All ${activeTier.totalRows} rows completed!`
+                  ? `All ${effectiveTotalRows} rows completed!`
                   : pattern.progress.currentRow > 0
                     ? `Last finished Row ${pattern.progress.currentRow} — Next up: Row ${nextRowToStitch}`
-                    : `Ready to start Row 1 of ${activeTier.totalRows}`}
+                    : `Ready to start Row 1 of ${effectiveTotalRows}`}
               </h3>
               <p className="text-xs text-[#5E504A] mt-1">
                 Click any row below to mark your stitches complete and save your spot.
@@ -202,12 +256,12 @@ export default function InteractivePatternReader({
             <div className="flex items-center justify-between pb-2 border-b border-[#F4E7E0]">
               <h3 className="font-serif text-lg font-bold text-[#231915] flex items-center gap-2">
                 <BookOpen className="w-4 h-4 text-[#9E4427]" />
-                Interactive Stitch Counter ({completedSet.size}/{activeTier.totalRows} rows)
+                Interactive Stitch Counter ({completedSet.size}/{effectiveTotalRows} rows)
               </h3>
             </div>
 
             <div className="space-y-2 max-h-[540px] overflow-y-auto pr-1">
-              {activeTier.steps.map((step) => {
+              {displaySteps.map((step) => {
                 const isCompleted = completedSet.has(step.rowNumber);
                 const isCurrentFocus =
                   !allRowsDone && step.rowNumber === nextRowToStitch;
@@ -250,8 +304,13 @@ export default function InteractivePatternReader({
                                 : "text-[#5E504A]"
                           }`}
                         >
-                          Row {step.rowNumber}
+                          {step.title || `Row ${step.rowNumber}`}
                         </span>
+                        {step.stitchCount && (
+                          <span className="rounded-full bg-[#EFE4DD] px-2 py-0.5 text-xs font-semibold text-[#5E504A]">
+                            {step.stitchCount}
+                          </span>
+                        )}
                         {isCurrentFocus && (
                           <span className="rounded-full bg-[#9E4427] px-2.5 py-0.5 text-xs font-semibold text-white">
                             Current Stitch Step
@@ -295,10 +354,16 @@ export default function InteractivePatternReader({
 
             <MediaPlaceholder
               type="video"
-              youtubeId={activeTier.youtubeId}
+              src={coverFallbackUrl}
+              youtubeId={activeYoutubeId}
+              videoUrl={activeVideoUrl}
               playButtonVariant="terracotta"
               aspectClassName="aspect-video w-full"
-              label={`${pattern.title} — Close-Up Stitch Guide`}
+              label={
+                activeYoutubeId || isMp4Video
+                  ? `${pattern.title} — Close-Up Stitch Guide`
+                  : `${pattern.title} — Written PDF Pattern Preview`
+              }
             />
 
             <p className="text-xs text-[#5E504A] leading-relaxed">

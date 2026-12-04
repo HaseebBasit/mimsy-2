@@ -1,3 +1,10 @@
+export interface AdminCatalogRow {
+  rowNumber: number;
+  title?: string;
+  instruction: string;
+  stitchCount?: string;
+}
+
 export interface AdminCatalogTierConfig {
   priceUSD: number;
   pricePKR: number;
@@ -7,6 +14,7 @@ export interface AdminCatalogTierConfig {
   youtubeId: string;
   youtubeUrl?: string;
   totalRows: number;
+  steps?: AdminCatalogRow[];
 }
 
 export interface AdminCatalogItem {
@@ -16,8 +24,19 @@ export interface AdminCatalogItem {
   slug: string;
   category: string;
   hookSize: string;
+  yarnWeight?: string;
+  estimatedTime?: string;
   level: string;
   thumbnailUrl: string;
+  coverImage?: string;
+  galleryImages?: string[];
+  beginnerVideoUrl?: string;
+  advancedVideoUrl?: string;
+  videoUrl?: string;
+  beginnerPdfUrl?: string;
+  advancedPdfUrl?: string;
+  beginnerRows?: AdminCatalogRow[];
+  advancedRows?: AdminCatalogRow[];
   isFree: boolean;
   isPublished: boolean;
   metricsCount: number;

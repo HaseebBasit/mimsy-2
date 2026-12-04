@@ -1,6 +1,8 @@
 export interface PatternStep {
   rowNumber: number;
+  title?: string;
   instruction: string;
+  stitchCount?: string;
 }
 
 export interface PatternTierInfo {
@@ -8,6 +10,7 @@ export interface PatternTierInfo {
   pricePKR: number;
   pdfUrl: string;
   youtubeId: string;
+  youtubeUrl?: string;
   totalRows: number;
   steps: PatternStep[];
 }
@@ -38,6 +41,16 @@ export interface StudentPatternItem {
   hookSize: string;
   yarnWeight: string;
   estimatedTime: string;
+  thumbnailUrl?: string;
+  coverImage?: string;
+  galleryImages?: string[];
+  beginnerVideoUrl?: string;
+  advancedVideoUrl?: string;
+  videoUrl?: string;
+  beginnerPdfUrl?: string;
+  advancedPdfUrl?: string;
+  beginnerRows?: PatternStep[];
+  advancedRows?: PatternStep[];
   isFree: boolean;
   beginnerTier: PatternTierInfo;
   advancedTier: PatternTierInfo;

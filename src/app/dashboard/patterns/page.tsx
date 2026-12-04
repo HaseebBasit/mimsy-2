@@ -21,6 +21,7 @@ import {
   submitPatternReceipt,
   togglePatternRowApi,
 } from "@/lib/api";
+import { resolvePatternCoverUrl } from "@/lib/patternMedia";
 
 type FilterTab = "all" | "unlocked" | "pending" | "locked";
 
@@ -323,6 +324,9 @@ export default function StudentPatternsLibraryPage() {
                 <div className="aspect-[4/3] w-full shrink-0 overflow-hidden bg-[#F4E7E0]">
                   <MediaPlaceholder
                     type="image"
+                    src={resolvePatternCoverUrl(
+                      pattern.coverImage || pattern.thumbnailUrl
+                    )}
                     aspectClassName="h-full w-full"
                     compact
                     label={pattern.title}

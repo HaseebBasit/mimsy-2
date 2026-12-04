@@ -52,6 +52,12 @@ export interface PatternItem {
   mainImageLabel: string;
   galleryLabels: string[];
   src?: string;
+  coverImage?: string;
+  galleryImages?: string[];
+  beginnerVideoUrl?: string;
+  advancedVideoUrl?: string;
+  videoUrl?: string;
+  hasVideoWalkthrough?: boolean;
   freePdfUrl?: string;
   popularRank: number;
   newestRank: number;

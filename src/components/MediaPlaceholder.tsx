@@ -1,10 +1,17 @@
 import { FileText, ImageIcon, Play, User, Video } from "lucide-react";
+import { resolveApiAssetUrl } from "@/lib/api";
+import {
+  extractYoutubeIdFromUrl,
+  isDirectVideoFileUrl,
+} from "@/lib/patternMedia";
 
 export interface MediaPlaceholderProps {
   /** Optional real image/thumbnail URL to swap in later without layout changes. */
   src?: string;
   /** Optional unlisted YouTube video ID to embed in place of the placeholder frame later. */
   youtubeId?: string;
+  /** Optional full video URL (YouTube watch/share/embed or direct .mp4/.webm). */
+  videoUrl?: string;
   /** Accessible alt text when `src` is provided. */
   alt?: string;
   /** Descriptive placeholder label shown inside the frame. */
@@ -34,6 +41,7 @@ export interface MediaPlaceholderProps {
 export function MediaPlaceholder({
   src,
   youtubeId,
+  videoUrl,
   alt,
   label,
   type = "image",
@@ -45,6 +53,14 @@ export function MediaPlaceholder({
   durationBadge,
   compact = false,
 }: MediaPlaceholderProps) {
+  const resolvedYoutubeId =
+    youtubeId || (videoUrl ? extractYoutubeIdFromUrl(videoUrl) : "");
+  const directMp4Url =
+    !resolvedYoutubeId && videoUrl && isDirectVideoFileUrl(videoUrl)
+      ? resolveApiAssetUrl(videoUrl)
+      : "";
+  const hasPlayableMedia = Boolean(resolvedYoutubeId || directMp4Url);
+
   const Icon =
     type === "video"
       ? Video
@@ -62,17 +78,27 @@ export function MediaPlaceholder({
   return (
     <div
       className={`relative w-full overflow-hidden bg-[#F4E7E0] border border-[#EBD7CC] flex items-center justify-center ${aspectClassName} ${className}`}
-      role={youtubeId ? undefined : "img"}
-      aria-label={youtubeId ? undefined : alt || label}
+      role={hasPlayableMedia ? undefined : "img"}
+      aria-label={hasPlayableMedia ? undefined : alt || label}
     >
-      {youtubeId ? (
+      {resolvedYoutubeId ? (
         <iframe
-          src={`https://www.youtube-nocookie.com/embed/${youtubeId}?rel=0&modestbranding=1`}
+          src={`https://www.youtube-nocookie.com/embed/${resolvedYoutubeId}?rel=0&modestbranding=1`}
           title={alt || label}
           loading="lazy"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           allowFullScreen
           className="h-full w-full border-0"
+        />
+      ) : directMp4Url ? (
+        <video
+          src={directMp4Url}
+          poster={src || undefined}
+          controls
+          playsInline
+          preload="metadata"
+          aria-label={alt || label}
+          className="h-full w-full object-cover bg-black"
         />
       ) : src ? (
         /* Swappable image/poster render without modifying surrounding layout or requiring remotePatterns */
@@ -123,7 +149,7 @@ export function MediaPlaceholder({
         </div>
       )}
 
-      {topOverlayTitle && !youtubeId && (
+      {topOverlayTitle && !hasPlayableMedia && (
         <div className="absolute top-0 inset-x-0 bg-[#FAF6F2]/95 backdrop-blur-sm border-b border-[#E5D8D0] px-4 py-2.5 flex items-center justify-between gap-2">
           <span className="text-xs sm:text-sm font-semibold text-[#231915] truncate">
             {topOverlayTitle}
@@ -134,7 +160,7 @@ export function MediaPlaceholder({
         </div>
       )}
 
-      {src && showPlayButton && !youtubeId && (
+      {src && showPlayButton && !hasPlayableMedia && (
         <div className="absolute inset-0 flex items-center justify-center bg-[#231915]/20">
           <div
             className={`rounded-full flex items-center justify-center transition-transform duration-200 ${playButtonClasses} ${

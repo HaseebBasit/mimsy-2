@@ -29,6 +29,7 @@ import type { AdminOverviewData } from "@/data/adminDashboard";
 import type {
   AdminCatalogCounts,
   AdminCatalogItem,
+  AdminCatalogRow,
   AdminCatalogTierConfig,
 } from "@/data/adminCatalog";
 import type {
@@ -83,12 +84,23 @@ function getUploadApiBaseUrl(file?: File | null): string {
 export function resolveApiAssetUrl(rawUrl: string): string {
   const clean = String(rawUrl || "").trim();
   if (!clean) return "";
-  if (clean.startsWith("https://") || clean.startsWith("http://")) {
+  if (
+    clean.startsWith("https://") ||
+    clean.startsWith("http://") ||
+    clean.startsWith("data:") ||
+    clean.startsWith("blob:")
+  ) {
+    return clean;
+  }
+  if (clean.startsWith("/images/") || clean.startsWith("/pdfs/")) {
     return clean;
   }
   const apiOrigin = API_BASE_URL.replace(/\/api\/?$/, "");
   if (clean.startsWith("/uploads/")) {
     return `${API_BASE_URL}${clean}`;
+  }
+  if (clean.startsWith("/api/")) {
+    return apiOrigin ? `${apiOrigin}${clean}` : clean;
   }
   return clean.startsWith("/") ? `${apiOrigin}${clean}` : clean;
 }
@@ -414,6 +426,25 @@ export interface PublicPatternRecord {
   yarnWeight: string;
   estimatedTime: string;
   thumbnailUrl?: string;
+  coverImage?: string;
+  galleryImages?: string[];
+  beginnerVideoUrl?: string;
+  advancedVideoUrl?: string;
+  videoUrl?: string;
+  beginnerPdfUrl?: string;
+  advancedPdfUrl?: string;
+  beginnerRows?: {
+    rowNumber: number;
+    title?: string;
+    instruction: string;
+    stitchCount?: string;
+  }[];
+  advancedRows?: {
+    rowNumber: number;
+    title?: string;
+    instruction: string;
+    stitchCount?: string;
+  }[];
   isFree: boolean;
   downloadsCount: number;
   priceUsd: number;
@@ -426,7 +457,12 @@ export interface PublicPatternRecord {
     youtubeId: string;
     youtubeUrl?: string;
     totalRows: number;
-    steps?: { rowNumber: number; instruction: string }[];
+    steps?: {
+      rowNumber: number;
+      title?: string;
+      instruction: string;
+      stitchCount?: string;
+    }[];
   } | null;
   advancedTier?: {
     priceUSD: number;
@@ -436,7 +472,12 @@ export interface PublicPatternRecord {
     youtubeId: string;
     youtubeUrl?: string;
     totalRows: number;
-    steps?: { rowNumber: number; instruction: string }[];
+    steps?: {
+      rowNumber: number;
+      title?: string;
+      instruction: string;
+      stitchCount?: string;
+    }[];
   } | null;
   createdAt?: string;
 }
@@ -1817,12 +1858,80 @@ export async function uploadAdminVideoApi(payload: {
   }
 }
 
+export async function uploadAdminImageApi(file: File): Promise<{
+  ok: boolean;
+  url: string;
+  publicId?: string;
+  fileName: string;
+  error?: string;
+}> {
+  const token = getStoredAdminToken();
+  if (!token) {
+    return {
+      ok: false,
+      url: "",
+      fileName: file.name,
+      error: "Sign in as a live Admin to upload pattern images.",
+    };
+  }
+
+  try {
+    const formData = new FormData();
+    formData.append("image", file);
+    const res = await fetchWithTimeout(
+      `${getUploadApiBaseUrl(file)}/admin/catalog/upload-image`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        body: formData,
+      },
+      45000
+    );
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !(data?.url || data?.imageUrl)) {
+      return {
+        ok: false,
+        url: "",
+        fileName: file.name,
+        error: data?.message || "Could not upload cover image.",
+      };
+    }
+    return {
+      ok: true,
+      url: String(data.url || data.imageUrl || ""),
+      publicId: String(data.publicId || ""),
+      fileName: String(data.fileName || file.name),
+    };
+  } catch {
+    return {
+      ok: false,
+      url: "",
+      fileName: file.name,
+      error: "Network error while uploading cover image.",
+    };
+  }
+}
+
 export interface UpsertAdminCatalogPayload {
   kind: "pattern" | "course";
   title: string;
   category: string;
   hookSize?: string;
+  yarnWeight?: string;
+  estimatedTime?: string;
   level?: string;
+  thumbnailUrl?: string;
+  coverImage?: string;
+  galleryImages?: string[];
+  beginnerVideoUrl?: string;
+  advancedVideoUrl?: string;
+  videoUrl?: string;
+  beginnerPdfUrl?: string;
+  advancedPdfUrl?: string;
+  beginnerRows?: AdminCatalogRow[];
+  advancedRows?: AdminCatalogRow[];
   isFree: boolean;
   isPublished: boolean;
   beginnerTier: AdminCatalogTierConfig;

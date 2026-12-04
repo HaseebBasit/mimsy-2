@@ -10,11 +10,16 @@ import {
   Heart,
   ShieldCheck,
   ShoppingBag,
+  Video,
 } from "lucide-react";
 import { MediaPlaceholder } from "@/components/MediaPlaceholder";
 import { PatternItem } from "@/data/patterns";
 import { useAuth } from "@/context/AuthContext";
 import { resolveApiAssetUrl } from "@/lib/api";
+import {
+  extractYoutubeIdFromUrl,
+  resolvePatternCoverUrl,
+} from "@/lib/patternMedia";
 
 interface PatternDetailClientProps {
   pattern: PatternItem;
@@ -34,8 +39,62 @@ export function PatternDetailClient({ pattern }: PatternDetailClientProps) {
 
   const activePriceUsd = selectedTier ? selectedTier.priceUsd : pattern.priceUsd;
   const activePricePkr = selectedTier ? selectedTier.pricePkr : pattern.pricePkr;
-  const activeLabel = pattern.galleryLabels[selectedImageIndex] ?? pattern.mainImageLabel;
-  const isVideoPreview = activeLabel.toLowerCase().includes("video");
+
+  const coverUrl = resolvePatternCoverUrl(pattern.coverImage || pattern.src);
+  const galleryPhotos = Array.from(
+    new Set(
+      [
+        coverUrl,
+        ...(pattern.galleryImages || []).map((img) =>
+          resolvePatternCoverUrl(img, "")
+        ),
+      ].filter(Boolean)
+    )
+  );
+  const companionVideoUrl = String(
+    (selectedTier?.id === "advanced"
+      ? pattern.advancedVideoUrl || pattern.beginnerVideoUrl
+      : pattern.beginnerVideoUrl || pattern.advancedVideoUrl) ||
+      pattern.videoUrl ||
+      ""
+  ).trim();
+  const hasCompanionVideo = Boolean(
+    companionVideoUrl ||
+      pattern.hasVideoWalkthrough ||
+      pattern.format === "Video + PDF"
+  );
+  const videoYoutubeId = extractYoutubeIdFromUrl(companionVideoUrl);
+  const videoThumbSrc = videoYoutubeId
+    ? `https://img.youtube.com/vi/${videoYoutubeId}/hqdefault.jpg`
+    : coverUrl;
+
+  const mediaSlides = [
+    ...galleryPhotos.map((photoSrc, idx) => ({
+      kind: "image" as const,
+      src: photoSrc,
+      label:
+        pattern.galleryLabels[idx] ||
+        (idx === 0 ? `${pattern.title} Cover Photo` : `${pattern.title} Photo ${idx + 1}`),
+    })),
+    ...(hasCompanionVideo
+      ? [
+          {
+            kind: "video" as const,
+            src: videoThumbSrc,
+            label: `${pattern.title} — Companion Video Walkthrough Preview`,
+          },
+        ]
+      : []),
+  ];
+
+  const activeSlide =
+    mediaSlides[selectedImageIndex] ?? mediaSlides[0] ?? {
+      kind: "image" as const,
+      src: coverUrl,
+      label: pattern.mainImageLabel,
+    };
+  const activeLabel = activeSlide.label;
+  const isVideoPreview = activeSlide.kind === "video";
 
   const handlePrimaryAction = () => {
     if (activePriceUsd === 0 || pattern.isFree) {
@@ -102,9 +161,14 @@ export function PatternDetailClient({ pattern }: PatternDetailClientProps) {
           <div className="lg:col-span-6 space-y-4">
             <MediaPlaceholder
               type={isVideoPreview ? "video" : "image"}
-              src={pattern.src}
+              src={activeSlide.src}
               showPlayButton={isVideoPreview}
               playButtonVariant="terracotta"
+              topOverlayTitle={
+                isVideoPreview
+                  ? "Companion Video Walkthrough (Unlocks on Purchase)"
+                  : undefined
+              }
               aspectClassName="aspect-[4/4.2]"
               label={activeLabel}
               className="rounded-2xl shadow-card"
@@ -112,29 +176,30 @@ export function PatternDetailClient({ pattern }: PatternDetailClientProps) {
 
             {/* 4-Column Interactive Thumbnail Selector */}
             <div className="grid grid-cols-4 gap-3" role="group" aria-label="Pattern media gallery">
-              {pattern.galleryLabels.map((thumbLabel, index) => {
+              {mediaSlides.slice(0, 4).map((slide, index) => {
                 const isSelected = index === selectedImageIndex;
-                const isThumbVideo = thumbLabel.toLowerCase().includes("video");
+                const isThumbVideo = slide.kind === "video";
                 return (
                   <button
-                    key={thumbLabel}
+                    key={`${slide.label}-${index}`}
                     type="button"
                     onClick={() => setSelectedImageIndex(index)}
-                    aria-label={`View ${thumbLabel}`}
+                    aria-label={`View ${slide.label}`}
                     aria-pressed={isSelected}
                     className={`rounded-xl overflow-hidden text-left transition-all ${
                       isSelected
-                        ? "ring-2 ring-[#C86442] ring-offset-2 ring-offset-[#FAF6F2]"
+                        ? "ring-2 ring-[#9E4427] ring-offset-2 ring-offset-[#FAF6F2]"
                         : "opacity-80 hover:opacity-100"
                     }`}
                   >
                     <MediaPlaceholder
                       type={isThumbVideo ? "video" : "image"}
+                      src={slide.src}
                       showPlayButton={isThumbVideo}
                       playButtonVariant="dark"
                       aspectClassName="aspect-square"
                       compact
-                      label={thumbLabel}
+                      label={slide.label}
                       className="rounded-xl"
                     />
                   </button>
@@ -165,9 +230,17 @@ export function PatternDetailClient({ pattern }: PatternDetailClientProps) {
 
           {/* Right Column: Interactive Dual-Tier Selector & Checkout */}
           <div className="lg:col-span-6">
-            <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-[#DCE3D6] text-[#4D5E46]">
-              {pattern.badgeLabel}
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-[#DCE3D6] text-[#4D5E46]">
+                {pattern.badgeLabel}
+              </span>
+              {hasCompanionVideo && (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#F7E3DC] text-[#9E4427]">
+                  <Video className="w-3.5 h-3.5" aria-hidden="true" />
+                  Includes Companion Video Walkthrough
+                </span>
+              )}
+            </div>
 
             <h1 className="mt-3 font-serif font-bold text-3xl sm:text-4xl text-[#231915] leading-tight">
               {pattern.title}

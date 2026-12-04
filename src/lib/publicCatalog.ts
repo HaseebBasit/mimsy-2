@@ -4,6 +4,7 @@ import type {
   PatternTier,
 } from "@/data/patterns";
 import type { PublicPatternRecord } from "@/lib/api";
+import { resolvePatternCoverUrl } from "@/lib/patternMedia";
 
 const ALLOWED_CATEGORIES: PatternCategory[] = [
   "Amigurumi & Toys",
@@ -50,6 +51,18 @@ export function mapPublicPatternToPatternItem(
     ? 0
     : Number(aTier?.pricePKR ?? aPriceUsd * 278);
 
+  const begVideoUrl = String(
+    p.beginnerVideoUrl ||
+      p.videoUrl ||
+      bTier?.youtubeUrl ||
+      (bTier?.youtubeId ? `https://www.youtube.com/watch?v=${bTier.youtubeId}` : "")
+  ).trim();
+  const advVideoUrl = String(
+    p.advancedVideoUrl ||
+      aTier?.youtubeUrl ||
+      (aTier?.youtubeId ? `https://www.youtube.com/watch?v=${aTier.youtubeId}` : "")
+  ).trim();
+
   const tiers: PatternTier[] = [];
   if (p.isFree) {
     tiers.push({
@@ -58,7 +71,7 @@ export function mapPublicPatternToPatternItem(
       shortLabel: "Free Starter",
       priceUsd: 0,
       pricePkr: 0,
-      summary: `${bTier?.totalRows || 8} rows • Printable PDF`,
+      summary: `${p.beginnerRows?.length || bTier?.totalRows || 8} rows • Printable PDF`,
       features: [
         "Instant free PDF pattern download",
         "Plain-English stitch instructions",
@@ -66,37 +79,39 @@ export function mapPublicPatternToPatternItem(
       ],
     });
   } else {
+    const begRowCount = p.beginnerRows?.length || bTier?.totalRows || 16;
     tiers.push({
       id: "beginner",
       name: "Beginner-Friendly Tier",
       shortLabel: "Beginner",
       priceUsd: bPriceUsd,
       pricePkr: bPricePkr,
-      summary: bTier?.youtubeId
+      summary: begVideoUrl
         ? "Printable PDF + Video Walkthrough"
         : "Printable Row-by-Row PDF",
       features: [
-        `${bTier?.totalRows || 12}-row plain-English PDF guide`,
-        bTier?.youtubeId
-          ? "Unlisted beginner video walkthrough"
+        `${begRowCount}-row plain-English PDF guide`,
+        begVideoUrl
+          ? "Companion beginner video walkthrough"
           : "Beginner stitch chart & abbreviations",
         "Interactive student row progress tracker",
       ],
     });
     if (aTier) {
+      const advRowCount = p.advancedRows?.length || aTier.totalRows || 22;
       tiers.push({
         id: "advanced",
         name: "Advanced Tier",
         shortLabel: "Advanced",
         priceUsd: aPriceUsd,
         pricePkr: aPricePkr,
-        summary: aTier.youtubeId
+        summary: advVideoUrl
           ? "Complex Stitch PDF + Full Video"
           : "Full Stitch Chart PDF",
         features: [
-          `${aTier.totalRows || 18}-row advanced shaping PDF`,
-          aTier.youtubeId
-            ? "Complete unlisted YouTube technique tutorial"
+          `${advRowCount}-row advanced shaping PDF`,
+          advVideoUrl
+            ? "Complete video technique tutorial"
             : "Detailed shaping & assembly instructions",
           "Interactive student row progress tracker",
         ],
@@ -104,7 +119,16 @@ export function mapPublicPatternToPatternItem(
     }
   }
 
-  const hasVideo = Boolean(bTier?.youtubeId || aTier?.youtubeId);
+  const hasVideo = Boolean(
+    begVideoUrl || advVideoUrl || bTier?.youtubeId || aTier?.youtubeId
+  );
+  const resolvedCover = resolvePatternCoverUrl(p.coverImage || p.thumbnailUrl);
+  const resolvedGallery = (p.galleryImages || [])
+    .map((img) => resolvePatternCoverUrl(img, ""))
+    .filter(Boolean);
+  const galleryImages = Array.from(
+    new Set([resolvedCover, ...resolvedGallery].filter(Boolean))
+  );
 
   return {
     slug: p.slug,
@@ -141,11 +165,19 @@ export function mapPublicPatternToPatternItem(
     ],
     mainImageLabel: p.title,
     galleryLabels: [
-      p.title,
+      ...galleryImages.map((_, idx) =>
+        idx === 0 ? `${p.title} Cover Photo` : `${p.title} Gallery View ${idx}`
+      ),
       ...(hasVideo ? [`${p.title} Video Preview`] : []),
     ],
-    src: p.thumbnailUrl || undefined,
-    freePdfUrl: p.isFree ? bTier?.pdfUrl || "" : "",
+    src: resolvedCover,
+    coverImage: resolvedCover,
+    galleryImages,
+    beginnerVideoUrl: begVideoUrl,
+    advancedVideoUrl: advVideoUrl,
+    videoUrl: begVideoUrl || advVideoUrl,
+    hasVideoWalkthrough: hasVideo,
+    freePdfUrl: p.isFree ? p.beginnerPdfUrl || bTier?.pdfUrl || "" : "",
     popularRank: index + 1,
     newestRank: index + 1,
     tiers,

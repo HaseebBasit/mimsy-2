@@ -10,6 +10,7 @@ import {
   Search,
   SlidersHorizontal,
   Star,
+  Video,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -28,6 +29,7 @@ import {
   SkillLevelFilter,
 } from "@/data/patterns";
 import { fetchPublicPatternsApi } from "@/lib/api";
+import { resolvePatternCoverUrl } from "@/lib/patternMedia";
 import { mapPublicPatternToPatternItem } from "@/lib/publicCatalog";
 
 type SortOption = "Popular" | "Newest" | "Price: Low to High" | "Free First";
@@ -444,35 +446,46 @@ function PatternsCatalogContent() {
                         className="flex flex-col h-full bg-white border border-[#EFE4DD] rounded-2xl p-4 shadow-[0_4px_20px_rgba(35,25,21,0.04)] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_10px_28px_rgba(200,100,66,0.10)]"
                       >
                         <div className="flex-1">
-                          {/* Photo Placeholder */}
+                          {/* Pattern Cover Image */}
                           <Link href={`/patterns/${pattern.slug}`} className="block group">
                             <MediaPlaceholder
                               type="image"
-                              src={pattern.src}
+                              src={resolvePatternCoverUrl(
+                                pattern.coverImage || pattern.src
+                              )}
                               aspectClassName="aspect-[4/3]"
-                              label={`${pattern.title} Photo Placeholder (4:3)`}
+                              label={`${pattern.title} Finished Pattern`}
                               className="rounded-xl transition-transform duration-200 group-hover:scale-[1.01]"
                             />
                           </Link>
 
-                          {/* Tier / Skill Badges */}
+                          {/* Tier / Skill / Video Badges */}
                           <div className="mt-4 flex flex-wrap items-center gap-1.5">
                             {pattern.isDualTier ? (
                               <>
-                                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#DCE3D6] text-[#4D5E46]">
+                                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#DCE3D6] text-[#4D5E46]">
                                   Beginner-Friendly
                                 </span>
-                                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#F7E3DC] text-[#9E472A]">
+                                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#F7E3DC] text-[#9E4427]">
                                   Advanced
                                 </span>
                               </>
                             ) : pattern.skillBadge === "Advanced" ? (
-                              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#F7E3DC] text-[#9E472A]">
+                              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#F7E3DC] text-[#9E4427]">
                                 Advanced
                               </span>
                             ) : (
-                              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#DCE3D6] text-[#4D5E46]">
+                              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#DCE3D6] text-[#4D5E46]">
                                 {pattern.skillBadge}
+                              </span>
+                            )}
+                            {(pattern.hasVideoWalkthrough ||
+                              pattern.beginnerVideoUrl ||
+                              pattern.advancedVideoUrl ||
+                              pattern.format === "Video + PDF") && (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#FAF6F2] border border-[#E5D8D0] text-[#5E504A]">
+                                <Video className="w-3 h-3 text-[#9E4427]" aria-hidden="true" />
+                                Includes Companion Video Walkthrough
                               </span>
                             )}
                           </div>
