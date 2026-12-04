@@ -142,6 +142,7 @@ export function StudentDashboardShell({
               src={user.avatarUrl || undefined}
               aspectClassName="aspect-square"
               compact
+              iconOnly
               label="Avatar"
               className="rounded-full h-full"
             />
@@ -324,7 +325,7 @@ export function StudentDashboardShell({
         <main
           id="main-content"
           tabIndex={-1}
-          className="flex-1 p-4 sm:p-6 lg:p-8 focus:outline-none"
+          className="w-full px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-8 focus:outline-none"
         >
           <div className="max-w-6xl w-full mx-auto">{children}</div>
         </main>

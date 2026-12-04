@@ -341,6 +341,7 @@ export default function AdminPortalGuardLayout({
                     src={admin?.avatarUrl || undefined}
                     aspectClassName="aspect-square"
                     compact
+                    iconOnly
                     label="Mimsy"
                     className="rounded-full h-full w-full"
                   />
@@ -356,7 +357,7 @@ export default function AdminPortalGuardLayout({
         <main
           id="main-content"
           tabIndex={-1}
-          className="flex-1 p-4 sm:p-6 lg:p-8 focus:outline-none"
+          className="w-full px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-8 focus:outline-none"
         >
           <div className="max-w-7xl w-full mx-auto">{children}</div>
         </main>

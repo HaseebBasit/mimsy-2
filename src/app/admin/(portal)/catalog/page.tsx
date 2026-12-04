@@ -690,7 +690,7 @@ export default function AdminCatalogManagerPage() {
       {/* 2. Dual-Tier Item Editor Card */}
       <div
         ref={editorRef}
-        className="bg-white border border-[#EFE4DD] rounded-2xl p-6 mb-6 shadow-xs space-y-5"
+        className="bg-white border border-[#EFE4DD] rounded-2xl p-6 shadow-xs space-y-5"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-serif text-xl font-bold text-[#231915]">
@@ -1331,7 +1331,7 @@ export default function AdminCatalogManagerPage() {
                     <tr key={item.id} className="hover:bg-[#FAF6F2]/75">
                       <td className="px-3 py-3">
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-14 h-11 rounded-lg overflow-hidden shrink-0">
+                          <div className="w-12 h-12 rounded-lg overflow-hidden shrink-0">
                             <MediaPlaceholder
                               type={item.kind === "course" ? "video" : "image"}
                               src={
@@ -1342,7 +1342,8 @@ export default function AdminCatalogManagerPage() {
                               }
                               aspectClassName="h-full w-full"
                               compact
-                              label={item.kind === "course" ? "Video" : "Photo"}
+                              iconOnly
+                              label={item.kind === "course" ? "Video preview" : "Photo preview"}
                             />
                           </div>
                           <div className="min-w-0">

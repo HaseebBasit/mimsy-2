@@ -32,6 +32,8 @@ export interface MediaPlaceholderProps {
   durationBadge?: string;
   /** Compact mode for small square card thumbnails. */
   compact?: boolean;
+  /** Hides text label in very small thumbnails (e.g. 48x48 table previews) to prevent clipping. */
+  iconOnly?: boolean;
 }
 
 /**
@@ -52,6 +54,7 @@ export function MediaPlaceholder({
   topOverlayTitle,
   durationBadge,
   compact = false,
+  iconOnly = false,
 }: MediaPlaceholderProps) {
   const resolvedYoutubeId =
     youtubeId || (videoUrl ? extractYoutubeIdFromUrl(videoUrl) : "");
@@ -113,39 +116,49 @@ export function MediaPlaceholder({
       ) : (
         <div
           className={`flex flex-col items-center justify-center text-center ${
-            compact ? "px-2 py-2 gap-1.5" : "px-6 py-8 gap-3"
+            iconOnly
+              ? "p-1"
+              : compact
+                ? "px-1.5 py-1.5 gap-1"
+                : "px-6 py-8 gap-3"
           } ${topOverlayTitle ? "pt-10" : ""}`}
         >
           {!showPlayButton && (
             <div
               className={`rounded-full bg-[#FAF6F2]/90 border border-[#D5C2B7] flex items-center justify-center text-[#8B7569] ${
-                compact ? "w-8 h-8" : "w-12 h-12"
+                iconOnly
+                  ? "w-7 h-7"
+                  : compact
+                    ? "w-8 h-8"
+                    : "w-12 h-12"
               }`}
             >
-              <Icon className={compact ? "w-4 h-4" : "w-6 h-6"} aria-hidden="true" />
+              <Icon className={compact || iconOnly ? "w-4 h-4" : "w-6 h-6"} aria-hidden="true" />
             </div>
           )}
 
           {showPlayButton && (
             <div
               className={`rounded-full flex items-center justify-center transition-transform duration-200 ${playButtonClasses} ${
-                compact ? "w-9 h-9" : "w-14 h-14"
+                iconOnly ? "w-7 h-7" : compact ? "w-9 h-9" : "w-14 h-14"
               }`}
               aria-hidden="true"
             >
               <Play
-                className={`${compact ? "w-4 h-4 ml-0.5" : "w-6 h-6 ml-0.5"} fill-current`}
+                className={`${compact || iconOnly ? "w-3.5 h-3.5 ml-0.5" : "w-6 h-6 ml-0.5"} fill-current`}
               />
             </div>
           )}
 
-          <span
-            className={`font-medium text-[#5E504A] leading-snug ${
-              compact ? "text-xs line-clamp-2" : "text-xs sm:text-sm max-w-xs"
-            }`}
-          >
-            {label}
-          </span>
+          {!iconOnly && (
+            <span
+              className={`font-medium text-[#5E504A] leading-snug ${
+                compact ? "text-xs line-clamp-2" : "text-xs sm:text-sm max-w-xs"
+              }`}
+            >
+              {label}
+            </span>
+          )}
         </div>
       )}
 
