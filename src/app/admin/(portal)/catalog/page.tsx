@@ -1296,25 +1296,24 @@ export default function AdminCatalogManagerPage() {
           </span>
         </div>
 
-        <div className="overflow-x-auto rounded-xl border border-[#EFE4DD]">
-          <table className="w-full text-left border-collapse min-w-[780px]">
+        <div className="overflow-x-auto lg:overflow-x-visible rounded-xl border border-[#EFE4DD]">
+          <table className="w-full text-left border-collapse min-w-[680px] lg:min-w-0">
             <thead>
               <tr className="bg-[#F4E7E0] text-[#231915] text-[11px] font-bold uppercase tracking-wider">
-                <th className="px-4 py-3">Preview</th>
-                <th className="px-4 py-3">Title &amp; Category</th>
-                <th className="px-4 py-3">Tier / Skill Level</th>
-                <th className="px-4 py-3">Pricing</th>
-                <th className="px-4 py-3">Downloads / Enrolled</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3 text-right">Actions</th>
+                <th className="px-3 py-3">Item</th>
+                <th className="px-3 py-3">Tiers</th>
+                <th className="px-3 py-3">Pricing</th>
+                <th className="px-3 py-3">Downloads / Enrolled</th>
+                <th className="px-3 py-3">Status</th>
+                <th className="px-3 py-3 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#EFE4DD] text-xs sm:text-sm">
               {filteredItems.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={7}
-                    className="px-4 py-8 text-center text-sm text-[#5E504A]"
+                    colSpan={6}
+                    className="px-3 py-8 text-center text-sm text-[#5E504A]"
                   >
                     {isLoading
                       ? "Loading live studio catalog from MongoDB..."
@@ -1330,56 +1329,57 @@ export default function AdminCatalogManagerPage() {
 
                   return (
                     <tr key={item.id} className="hover:bg-[#FAF6F2]/75">
-                      <td className="px-4 py-3 w-20">
-                        <div className="w-16 h-12 rounded-lg overflow-hidden">
-                          <MediaPlaceholder
-                            type={item.kind === "course" ? "video" : "image"}
-                            src={
-                              resolvePatternCoverUrl(
-                                item.coverImage || item.thumbnailUrl,
-                                ""
-                              ) || undefined
-                            }
-                            aspectClassName="h-full w-full"
-                            compact
-                            label={item.kind === "course" ? "Video" : "Photo"}
-                          />
+                      <td className="px-3 py-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-14 h-11 rounded-lg overflow-hidden shrink-0">
+                            <MediaPlaceholder
+                              type={item.kind === "course" ? "video" : "image"}
+                              src={
+                                resolvePatternCoverUrl(
+                                  item.coverImage || item.thumbnailUrl,
+                                  ""
+                                ) || undefined
+                              }
+                              aspectClassName="h-full w-full"
+                              compact
+                              label={item.kind === "course" ? "Video" : "Photo"}
+                            />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="font-serif font-bold text-sm sm:text-base text-[#231915] truncate max-w-[180px] xl:max-w-[240px]">
+                              {item.title}
+                            </p>
+                            <p className="text-xs text-[#5E504A] truncate max-w-[180px] xl:max-w-[240px]">
+                              {item.category} • {item.hookSize}
+                            </p>
+                          </div>
                         </div>
                       </td>
 
-                      <td className="px-4 py-3">
-                        <p className="font-serif font-bold text-base text-[#231915]">
-                          {item.title}
-                        </p>
-                        <p className="text-xs text-[#7D6C63]">
-                          {item.category} • {item.hookSize}
-                        </p>
-                      </td>
-
-                      <td className="px-4 py-3">
-                        <div className="flex flex-wrap gap-1.5">
+                      <td className="px-3 py-3">
+                        <div className="flex flex-wrap gap-1">
                           {item.isFree ? (
-                            <span className="rounded-full bg-[#DCE3D6] px-2.5 py-0.5 text-[11px] font-semibold text-[#4D5E46]">
+                            <span className="rounded-full bg-[#DCE3D6] px-2 py-0.5 text-[11px] font-semibold text-[#4D5E46]">
                               Free Resource
                             </span>
                           ) : item.kind === "course" ? (
-                            <span className="rounded-full bg-[#F4E7E0] px-2.5 py-0.5 text-[11px] font-semibold text-[#9A4B30]">
+                            <span className="rounded-full bg-[#F4E7E0] px-2 py-0.5 text-[11px] font-semibold text-[#9E4427]">
                               Full Course
                             </span>
                           ) : (
                             <>
-                              <span className="rounded-full bg-[#DCE3D6] px-2.5 py-0.5 text-[11px] font-semibold text-[#4D5E46]">
-                                Beginner-Friendly
+                              <span className="rounded-full bg-[#DCE3D6] px-2 py-0.5 text-[11px] font-semibold text-[#4D5E46]">
+                                Beginner
                               </span>
-                              <span className="rounded-full bg-[#F4E7E0] px-2.5 py-0.5 text-[11px] font-semibold text-[#9A4B30]">
-                                Advanced Tier
+                              <span className="rounded-full bg-[#F4E7E0] px-2 py-0.5 text-[11px] font-semibold text-[#9E4427]">
+                                Advanced
                               </span>
                             </>
                           )}
                         </div>
                       </td>
 
-                      <td className="px-4 py-3 whitespace-nowrap">
+                      <td className="px-3 py-3 whitespace-nowrap">
                         {item.isFree ? (
                           <span className="font-semibold text-[#4D5E46]">
                             Free ($0)
@@ -1387,10 +1387,10 @@ export default function AdminCatalogManagerPage() {
                         ) : isDualPattern ? (
                           <div className="space-y-0.5">
                             <p className="font-semibold text-[#231915]">
-                              ${item.beginnerTier.priceUSD}.00 / $
-                              {item.advancedTier.priceUSD}.00 USD
+                              ${item.beginnerTier.priceUSD} / $
+                              {item.advancedTier.priceUSD} USD
                             </p>
-                            <p className="text-[11px] text-[#7D6C63]">
+                            <p className="text-[11px] text-[#5E504A]">
                               {item.beginnerTier.pricePKR.toLocaleString()} /{" "}
                               {item.advancedTier.pricePKR.toLocaleString()} PKR
                             </p>
@@ -1400,14 +1400,14 @@ export default function AdminCatalogManagerPage() {
                             <p className="font-semibold text-[#231915]">
                               ${item.priceUSD.toFixed(2)} USD
                             </p>
-                            <p className="text-[11px] text-[#7D6C63]">
+                            <p className="text-[11px] text-[#5E504A]">
                               {item.pricePKR.toLocaleString()} PKR
                             </p>
                           </div>
                         )}
                       </td>
 
-                      <td className="px-4 py-3 font-medium text-[#231915] whitespace-nowrap">
+                      <td className="px-3 py-3 font-medium text-[#231915]">
                         {(() => {
                           const downloads = Number(
                             item.downloadCount ?? item.metricsCount ?? 0
@@ -1417,44 +1417,46 @@ export default function AdminCatalogManagerPage() {
                           );
                           if (item.isFree) {
                             return (
-                              <>
+                              <span className="text-xs sm:text-sm whitespace-nowrap">
                                 {downloads}{" "}
-                                <span className="text-xs text-[#7D6C63]">
+                                <span className="text-xs text-[#5E504A]">
                                   {downloads === 1 ? "download" : "downloads"}
                                 </span>
-                              </>
+                              </span>
                             );
                           }
                           if (item.kind === "course") {
                             return (
-                              <>
+                              <span className="text-xs sm:text-sm whitespace-nowrap">
                                 {enrolled}{" "}
-                                <span className="text-xs text-[#7D6C63]">
+                                <span className="text-xs text-[#5E504A]">
                                   enrolled
                                 </span>
-                              </>
+                              </span>
                             );
                           }
                           return (
-                            <span className="text-xs sm:text-sm">
-                              {downloads}{" "}
-                              <span className="text-xs text-[#7D6C63]">
-                                {downloads === 1 ? "download" : "downloads"}
-                              </span>{" "}
-                              <span className="text-[#8A7B74]">•</span> {enrolled}{" "}
-                              <span className="text-xs text-[#7D6C63]">
-                                enrolled
-                              </span>
-                            </span>
+                            <div className="leading-tight space-y-0.5 text-xs">
+                              <p className="whitespace-nowrap">
+                                {downloads}{" "}
+                                <span className="text-[#5E504A]">
+                                  {downloads === 1 ? "download" : "downloads"}
+                                </span>
+                              </p>
+                              <p className="whitespace-nowrap">
+                                {enrolled}{" "}
+                                <span className="text-[#5E504A]">enrolled</span>
+                              </p>
+                            </div>
                           );
                         })()}
                       </td>
 
-                      <td className="px-4 py-3 whitespace-nowrap">
+                      <td className="px-3 py-3 whitespace-nowrap">
                         <button
                           type="button"
                           onClick={() => void handleTogglePublish(item)}
-                          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold transition-colors ${
                             item.isPublished
                               ? "bg-[#DCE3D6] text-[#4D5E46] hover:bg-[#CFD8C8]"
                               : "bg-[#EFE4DD] text-[#5E504A] hover:bg-[#E4D4CA]"
@@ -1465,16 +1467,16 @@ export default function AdminCatalogManagerPage() {
                               item.isPublished ? "bg-[#4D5E46]" : "bg-[#8A7B74]"
                             }`}
                           />
-                          {item.isPublished ? "Live" : "Draft / Hidden"}
+                          {item.isPublished ? "Live" : "Draft"}
                         </button>
                       </td>
 
-                      <td className="px-4 py-3 text-right whitespace-nowrap">
-                        <div className="inline-flex items-center gap-2">
+                      <td className="px-3 py-3 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-1.5">
                           <button
                             type="button"
                             onClick={() => loadItemIntoEditor(item)}
-                            className="inline-flex items-center gap-1 rounded-lg bg-[#C86442] hover:bg-[#B25333] text-white px-3 py-1.5 text-xs font-semibold transition-colors"
+                            className="inline-flex items-center gap-1 rounded-lg bg-[#9E4427] hover:bg-[#85381F] text-white px-2.5 py-1.5 text-xs font-semibold transition-colors"
                           >
                             <Edit3 className="w-3.5 h-3.5" />
                             Edit
@@ -1501,7 +1503,7 @@ export default function AdminCatalogManagerPage() {
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteId(item.id)}
-                              className="inline-flex items-center gap-1 rounded-lg border border-[#DFC7BA] bg-white hover:border-[#9B1C1C] hover:text-[#9B1C1C] text-[#5E504A] px-3 py-1.5 text-xs font-semibold transition-colors"
+                              className="inline-flex items-center gap-1 rounded-lg border border-[#DFC7BA] bg-white hover:border-[#9B1C1C] hover:text-[#9B1C1C] text-[#5E504A] px-2.5 py-1.5 text-xs font-semibold transition-colors"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                               Delete

@@ -235,10 +235,10 @@ export default function AdminPortalGuardLayout({
 
   return (
     <div className="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row bg-[#FAF6F2] text-[#231915]">
-      {/* Desktop Sticky/Pinned Left Sidebar */}
+      {/* Desktop Viewport-Fixed Full-Height Left Sidebar */}
       <aside
         aria-label="Desktop Admin Sidebar"
-        className="hidden lg:flex lg:flex-col lg:justify-between lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto border-r border-[#EBD7CC] bg-[#F4E7E0] p-4"
+        className="hidden lg:flex lg:flex-col lg:justify-between lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:w-64 lg:shrink-0 lg:h-screen lg:overflow-y-auto border-r border-[#EBD7CC] bg-[#F4E7E0] p-4"
       >
         {sidebarContent}
       </aside>
@@ -265,9 +265,9 @@ export default function AdminPortalGuardLayout({
       )}
 
       {/* Right-Side Independently Scrollable Workspace */}
-      <div className="flex-1 min-w-0 lg:h-screen lg:overflow-y-auto flex flex-col">
+      <div className="flex-1 min-w-0 lg:pl-64 lg:h-screen lg:overflow-y-auto flex flex-col">
         {/* Top Sticky Workspace Bar */}
-        <header className="sticky top-0 z-30 shrink-0 border-b border-[#EFE4DD] bg-[#FAF6F2]/95 backdrop-blur-xs px-4 sm:px-8 py-3.5">
+        <header className="sticky top-0 z-20 shrink-0 border-b border-[#EFE4DD] bg-[#FAF6F2]/95 backdrop-blur-xs px-4 sm:px-8 py-3.5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3 flex-1 min-w-[200px] max-w-md">
               <button
