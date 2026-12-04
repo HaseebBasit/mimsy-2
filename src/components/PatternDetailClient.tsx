@@ -15,7 +15,11 @@ import {
 import { MediaPlaceholder } from "@/components/MediaPlaceholder";
 import { PatternItem } from "@/data/patterns";
 import { useAuth } from "@/context/AuthContext";
-import { claimFreeItemApi, resolveApiAssetUrl } from "@/lib/api";
+import {
+  claimFreeItemApi,
+  resolveApiAssetUrl,
+  trackPatternDownloadApi,
+} from "@/lib/api";
 import {
   extractYoutubeIdFromUrl,
   resolvePatternCoverUrl,
@@ -118,6 +122,7 @@ export function PatternDetailClient({ pattern }: PatternDetailClientProps) {
   const isVideoPreview = activeSlide.kind === "video";
 
   const handleFreeClaimSync = () => {
+    trackPatternDownloadApi(pattern.slug);
     setFreeDownloaded(true);
     if (user) {
       void claimFreeItemApi({

@@ -9,10 +9,10 @@ import {
   Edit3,
   FileText,
   ImageIcon,
+  Layers,
   ListChecks,
   Plus,
   Search,
-  Sparkles,
   Trash2,
   UploadCloud,
   Video,
@@ -1156,7 +1156,7 @@ export default function AdminCatalogManagerPage() {
                   onClick={handleAutoGenerateRows}
                   className="inline-flex items-center gap-1.5 rounded-lg border border-[#DFC7BA] bg-white hover:border-[#9E4427] px-3 py-1.5 text-xs font-semibold text-[#231915] transition-colors"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-[#9E4427]" />
+                  <Layers className="w-3.5 h-3.5 text-[#9E4427]" />
                   Auto-Generate Starter Rows
                 </button>
 
@@ -1408,10 +1408,46 @@ export default function AdminCatalogManagerPage() {
                       </td>
 
                       <td className="px-4 py-3 font-medium text-[#231915] whitespace-nowrap">
-                        {item.metricsCount}{" "}
-                        <span className="text-xs text-[#7D6C63]">
-                          {item.kind === "course" ? "enrolled" : "downloads"}
-                        </span>
+                        {(() => {
+                          const downloads = Number(
+                            item.downloadCount ?? item.metricsCount ?? 0
+                          );
+                          const enrolled = Number(
+                            item.enrolledCount ?? item.metricsCount ?? 0
+                          );
+                          if (item.isFree) {
+                            return (
+                              <>
+                                {downloads}{" "}
+                                <span className="text-xs text-[#7D6C63]">
+                                  {downloads === 1 ? "download" : "downloads"}
+                                </span>
+                              </>
+                            );
+                          }
+                          if (item.kind === "course") {
+                            return (
+                              <>
+                                {enrolled}{" "}
+                                <span className="text-xs text-[#7D6C63]">
+                                  enrolled
+                                </span>
+                              </>
+                            );
+                          }
+                          return (
+                            <span className="text-xs sm:text-sm">
+                              {downloads}{" "}
+                              <span className="text-xs text-[#7D6C63]">
+                                {downloads === 1 ? "download" : "downloads"}
+                              </span>{" "}
+                              <span className="text-[#8A7B74]">•</span> {enrolled}{" "}
+                              <span className="text-xs text-[#7D6C63]">
+                                enrolled
+                              </span>
+                            </span>
+                          );
+                        })()}
                       </td>
 
                       <td className="px-4 py-3 whitespace-nowrap">

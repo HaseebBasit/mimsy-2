@@ -8,7 +8,7 @@ import {
   ChevronRight,
   HeartHandshake,
   Layers,
-  Sparkles,
+  Scissors,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -20,7 +20,7 @@ const STORY_PILLARS = [
   {
     title: "From Handcrafted Orders to Online Teaching",
     body: "After years of making physical crochet pieces and helping students over messages, I built MIMSY so anyone can learn step by step from home.",
-    icon: Sparkles,
+    icon: Scissors,
   },
   {
     title: "Why Beginner & Advanced Tiers Matter",
@@ -253,7 +253,7 @@ export default function AboutPage() {
                 className="bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-card flex flex-col justify-between gap-2"
               >
                 <div className="w-9 h-9 rounded-xl bg-[#F4E7E0] text-[#9E4427] flex items-center justify-center">
-                  <Sparkles className="w-4 h-4" aria-hidden="true" />
+                  <Scissors className="w-4 h-4" aria-hidden="true" />
                 </div>
                 <h3 className="font-serif font-bold text-base text-[#231915] mt-1">
                   {item.title}

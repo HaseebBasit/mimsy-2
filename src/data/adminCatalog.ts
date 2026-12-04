@@ -39,6 +39,9 @@ export interface AdminCatalogItem {
   advancedRows?: AdminCatalogRow[];
   isFree: boolean;
   isPublished: boolean;
+  downloadCount?: number;
+  enrolledCount?: number;
+  totalActivityCount?: number;
   metricsCount: number;
   beginnerTier: AdminCatalogTierConfig;
   advancedTier: AdminCatalogTierConfig;

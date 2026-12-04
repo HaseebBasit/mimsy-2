@@ -14,7 +14,6 @@ import {
   FileText,
   Mic,
   Plus,
-  Sparkles,
   Video,
   Wifi,
   ZoomIn,
@@ -310,7 +309,7 @@ export default function DashboardLiveClassesPage() {
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div className="space-y-1.5">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4E7E0] px-3 py-1 text-xs font-semibold text-[#9A4B30]">
-                  <Sparkles className="w-3.5 h-3.5 text-[#C86442]" />
+                  <Video className="w-3.5 h-3.5 text-[#9E4427]" />
                   Live 1-on-1 Mentorship Session
                 </span>
                 <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#231915]">

@@ -11,8 +11,8 @@ import {
   NotebookPen,
   Play,
   Plus,
+  Scissors,
   Search,
-  Sparkles,
   Star,
   X,
 } from "lucide-react";
@@ -521,8 +521,8 @@ export default function DashboardResourcesPage() {
         <section className="bg-white border border-[#EFE4DD] rounded-2xl p-6 shadow-sm space-y-5">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="flex items-start gap-3.5">
-              <div className="h-10 w-10 rounded-xl bg-[#F4E7E0] border border-[#E6D6CC] flex items-center justify-center text-[#C86442] shrink-0">
-                <Sparkles className="w-5 h-5" />
+              <div className="h-10 w-10 rounded-xl bg-[#F4E7E0] border border-[#E6D6CC] flex items-center justify-center text-[#9E4427] shrink-0">
+                <Scissors className="w-5 h-5" />
               </div>
               <div>
                 <h2 className="font-serif font-bold text-xl text-[#231915]">

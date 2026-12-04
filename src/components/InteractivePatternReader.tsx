@@ -3,17 +3,17 @@
 import React, { useState } from "react";
 import {
   ArrowLeft,
+  Award,
   BookOpen,
   CheckCircle2,
   Circle,
   Clock,
   Download,
   PlayCircle,
-  Sparkles,
 } from "lucide-react";
 import { MediaPlaceholder } from "@/components/MediaPlaceholder";
 import type { PatternStep, StudentPatternItem } from "@/data/studentPatterns";
-import { resolveApiAssetUrl } from "@/lib/api";
+import { resolveApiAssetUrl, trackPatternDownloadApi } from "@/lib/api";
 import {
   extractYoutubeIdFromUrl,
   generateStarterPatternRows,
@@ -107,6 +107,7 @@ export default function InteractivePatternReader({
   const allRowsDone = completedSet.size >= effectiveTotalRows;
 
   const handleDownloadPrintableGuide = () => {
+    trackPatternDownloadApi(pattern.slug);
     const rawPdfUrl = activePdfUrl;
     if (
       rawPdfUrl &&
@@ -176,7 +177,7 @@ export default function InteractivePatternReader({
                 {pattern.title}
               </h2>
               <span className="inline-flex items-center gap-1 rounded-full bg-[#DCE3D6] px-3 py-1 text-xs font-semibold text-[#4D5E46]">
-                <Sparkles className="w-3.5 h-3.5" />
+                <Award className="w-3.5 h-3.5" />
                 {tierLabel}
               </span>
             </div>

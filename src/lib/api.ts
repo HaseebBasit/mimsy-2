@@ -988,6 +988,36 @@ export async function fetchStudentPatternsLibrary(): Promise<
   }
 }
 
+export function trackPatternDownloadApi(slug: string): void {
+  if (!slug || typeof window === "undefined") return;
+  try {
+    void fetch(
+      `${API_BASE_URL}/patterns/public/${encodeURIComponent(slug)}/track-download`,
+      {
+        method: "POST",
+        keepalive: true,
+      }
+    ).catch(() => undefined);
+  } catch {
+    // Non-blocking analytics call
+  }
+}
+
+export function trackResourceDownloadApi(id: string): void {
+  if (!id || typeof window === "undefined") return;
+  try {
+    void fetch(
+      `${API_BASE_URL}/resources/public/${encodeURIComponent(id)}/track-download`,
+      {
+        method: "POST",
+        keepalive: true,
+      }
+    ).catch(() => undefined);
+  } catch {
+    // Non-blocking analytics call
+  }
+}
+
 export async function claimFreeItemApi(payload: {
   type: "pattern" | "course";
   slug: string;

@@ -2,13 +2,13 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import {
+  Award,
   Check,
   Copy,
   Image as ImageIcon,
   Landmark,
   Layers,
   ShieldCheck,
-  Sparkles,
   Upload,
   X,
 } from "lucide-react";
@@ -243,7 +243,7 @@ export default function PatternReceiptModal({
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4E7E0] px-2.5 py-0.5 text-xs font-medium text-[#9E4427]">
-                    <Sparkles className="w-3.5 h-3.5" />
+                    <Award className="w-3.5 h-3.5" />
                     Advanced Finish
                   </span>
                   <span

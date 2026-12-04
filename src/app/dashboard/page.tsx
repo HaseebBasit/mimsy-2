@@ -12,7 +12,6 @@ import {
   Download,
   FileText,
   Play,
-  Sparkles,
   UserCheck,
   Video,
   X,
@@ -505,8 +504,8 @@ export default function StudentDashboardPage() {
 
           <div className="mt-auto pt-4">
             <div className="bg-[#F4E7E0] border border-[#EBD7CC] rounded-xl p-3 flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-full bg-[#C86442] text-white flex items-center justify-center shrink-0">
-                <Sparkles className="w-4 h-4" aria-hidden="true" />
+              <div className="w-8 h-8 rounded-full bg-[#9E4427] text-white flex items-center justify-center shrink-0">
+                <Award className="w-4 h-4" aria-hidden="true" />
               </div>
               <p className="text-xs sm:text-sm font-bold text-[#231915]">
                 {unlockedPatterns.length > 0 || unlockedCourses.length > 0

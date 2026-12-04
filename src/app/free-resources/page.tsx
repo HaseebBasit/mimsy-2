@@ -3,12 +3,13 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
+  Bookmark,
   CheckCircle2,
   ChevronRight,
   Download,
   FileText,
+  Scissors,
   Search,
-  Sparkles,
   Video,
   X,
 } from "lucide-react";
@@ -23,6 +24,7 @@ import {
 import {
   fetchPublicResourcesApi,
   resolveApiAssetUrl,
+  trackResourceDownloadApi,
   type PublicStarterPdfRecord,
   type PublicStitchVideoRecord,
 } from "@/lib/api";
@@ -215,9 +217,10 @@ export default function FreeResourcesPage() {
                           target="_blank"
                           rel="noopener noreferrer"
                           download={pattern.pdfFileName || `${pattern.slug}.pdf`}
-                          onClick={() =>
-                            setDownloadToastFile(pattern.pdfFileName || pattern.title)
-                          }
+                          onClick={() => {
+                            trackResourceDownloadApi(pattern.id);
+                            setDownloadToastFile(pattern.pdfFileName || pattern.title);
+                          }}
                           className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#4D5E46] hover:bg-[#3E4C38] text-white font-bold text-sm px-4 py-3 shadow-sm transition-all duration-200 active:scale-[0.98]"
                         >
                           <Download className="w-4 h-4" aria-hidden="true" />
@@ -317,10 +320,10 @@ export default function FreeResourcesPage() {
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 pb-6 border-b border-[#EFE4DD]">
               <div className="flex items-start gap-4">
                 <div
-                  className="w-12 h-12 rounded-xl bg-[#F4E7E0] border border-[#EBD7CC] flex items-center justify-center text-[#C86442] shrink-0"
+                  className="w-12 h-12 rounded-xl bg-[#F4E7E0] border border-[#EBD7CC] flex items-center justify-center text-[#9E4427] shrink-0"
                   aria-hidden="true"
                 >
-                  <Sparkles className="w-5 h-5" />
+                  <Scissors className="w-5 h-5" />
                 </div>
 
                 <div>
@@ -435,7 +438,7 @@ export default function FreeResourcesPage() {
                 Opening {downloadToastFile} — No account required!
               </p>
               <p className="mt-1 text-xs text-[#5E504A] flex items-center gap-1.5 flex-wrap">
-                <Sparkles className="w-3.5 h-3.5 text-[#C86442] shrink-0" aria-hidden="true" />
+                <Bookmark className="w-3.5 h-3.5 text-[#9E4427] shrink-0" aria-hidden="true" />
                 <span>Want to save free patterns for later?</span>
                 <Link
                   href="/signup"

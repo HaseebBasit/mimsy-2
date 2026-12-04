@@ -2,11 +2,11 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import {
+  Award,
   CheckCircle2,
   Clock,
   Lock,
   Search,
-  Sparkles,
   Tag,
 } from "lucide-react";
 import InteractivePatternReader from "@/components/InteractivePatternReader";
@@ -338,7 +338,7 @@ export default function StudentPatternsLibraryPage() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     {pattern.accessStatus === "free" && (
                       <span className="inline-flex items-center gap-1 rounded-full bg-[#DCE3D6] px-2.5 py-0.5 text-xs font-semibold text-[#4D5E46]">
-                        <Sparkles className="w-3 h-3" />
+                        <Tag className="w-3 h-3" />
                         Free Pattern
                       </span>
                     )}
@@ -434,7 +434,7 @@ export default function StudentPatternsLibraryPage() {
                       </div>
                       <div className="flex items-center justify-between">
                         <span className="inline-flex items-center gap-1 font-medium text-[#231915]">
-                          <Sparkles className="w-3 h-3 text-[#C86442]" />
+                          <Award className="w-3 h-3 text-[#9E4427]" />
                           Advanced ({pattern.advancedTier.totalRows} rows)
                         </span>
                         <span>
