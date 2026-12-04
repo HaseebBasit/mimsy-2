@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Check, Star } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Check, PlayCircle, Star } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { MediaPlaceholder } from "@/components/MediaPlaceholder";
@@ -11,7 +13,11 @@ import {
   CourseFilterCategory,
   CourseLevelTone,
 } from "@/data/courses";
-import { fetchPublicCoursesApi, type PublicCourseRecord } from "@/lib/api";
+import {
+  claimFreeItemApi,
+  fetchPublicCoursesApi,
+  type PublicCourseRecord,
+} from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { safeJsonLd, SITE_URL } from "@/lib/seo";
 
@@ -34,9 +40,11 @@ function getToneForLevel(level: string): CourseLevelTone {
 }
 
 export default function CoursesPage() {
-  const { startPaidAction, unlockedCourses } = useAuth();
+  const router = useRouter();
+  const { startPaidAction, unlockedCourses, user, refreshDashboard } = useAuth();
   const [courses, setCourses] = useState<PublicCourseRecord[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [claimingSlug, setClaimingSlug] = useState<string | null>(null);
   const [activeCategory, setActiveCategory] =
     useState<CourseFilterCategory>("All Courses");
 
@@ -67,7 +75,23 @@ export default function CoursesPage() {
     );
   }, [courses, activeCategory]);
 
-  const handleEnroll = (course: PublicCourseRecord) => {
+  const handleEnroll = async (course: PublicCourseRecord) => {
+    const isCourseFree = Boolean(course.isFree || Number(course.priceUSD) === 0);
+    if (isCourseFree) {
+      if (user) {
+        setClaimingSlug(course.slug);
+        await claimFreeItemApi({ type: "course", slug: course.slug });
+        await refreshDashboard();
+        setClaimingSlug(null);
+        router.push(`/dashboard/courses/${encodeURIComponent(course.slug)}`);
+        return;
+      }
+      router.push(
+        `/checkout?type=course&slug=${encodeURIComponent(course.slug)}`
+      );
+      return;
+    }
+
     startPaidAction({
       type: "course",
       slug: course.slug,
@@ -255,33 +279,47 @@ export default function CoursesPage() {
                       <div className="mt-auto pt-4 border-t border-[#EFE4DD] flex items-center justify-between gap-3">
                         <div>
                           <span className="text-[#9E4427] font-bold text-lg">
-                            {course.priceUSD === 0 ? "Free" : `$${course.priceUSD}`}
+                            {course.isFree || Number(course.priceUSD) === 0
+                              ? "Free"
+                              : `$${course.priceUSD}`}
                           </span>
-                          {course.pricePKR > 0 && (
-                            <span className="block text-xs text-[#5E504A]">
-                              PKR {course.pricePKR.toLocaleString()}
-                            </span>
-                          )}
+                          {Number(course.pricePKR) > 0 &&
+                            !(course.isFree || Number(course.priceUSD) === 0) && (
+                              <span className="block text-xs text-[#5E504A]">
+                                PKR {course.pricePKR.toLocaleString()}
+                              </span>
+                            )}
                         </div>
 
-                        <button
-                          type="button"
-                          onClick={() => handleEnroll(course)}
-                          className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl text-sm font-semibold px-4 py-2.5 transition-all duration-200 active:scale-[0.98] ${
-                            isEnrolled
-                              ? "bg-[#DCE3D6] text-[#4D5E46]"
-                              : "bg-[#9E4427] hover:bg-[#85381F] text-white shadow-sm"
-                          }`}
-                        >
-                          {isEnrolled ? (
-                            <>
-                              <Check className="w-4 h-4" aria-hidden="true" />
-                              In Your Library
-                            </>
-                          ) : (
-                            "Enroll Now"
-                          )}
-                        </button>
+                        {isEnrolled ? (
+                          <Link
+                            href={`/dashboard/courses/${encodeURIComponent(course.slug)}`}
+                            className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl text-sm font-semibold px-4 py-2.5 bg-[#DCE3D6] text-[#4D5E46] hover:bg-[#CFD8C8] transition-colors"
+                          >
+                            <Check className="w-4 h-4" aria-hidden="true" />
+                            {course.isFree || Number(course.priceUSD) === 0
+                              ? "Start Free Lesson"
+                              : "In Your Library"}
+                          </Link>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={claimingSlug === course.slug}
+                            onClick={() => void handleEnroll(course)}
+                            className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl text-sm font-semibold px-4 py-2.5 transition-all duration-200 active:scale-[0.98] bg-[#9E4427] hover:bg-[#85381F] disabled:opacity-60 text-white shadow-sm"
+                          >
+                            {course.isFree || Number(course.priceUSD) === 0 ? (
+                              <>
+                                <PlayCircle className="w-4 h-4" aria-hidden="true" />
+                                {claimingSlug === course.slug
+                                  ? "Opening Lesson..."
+                                  : "Start Free Lesson"}
+                              </>
+                            ) : (
+                              "Enroll Now"
+                            )}
+                          </button>
+                        )}
                       </div>
                     </article>
                   );

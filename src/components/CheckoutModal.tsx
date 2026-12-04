@@ -52,7 +52,9 @@ export function CheckoutModal() {
     };
   }, [activeCheckout]);
 
-  if (!activeCheckout) return null;
+  if (!activeCheckout || activeCheckout.isFree || activeCheckout.priceUsd <= 0) {
+    return null;
+  }
 
   const bank = receivingData.receivingAccounts.bankTransfer;
   const jazz = receivingData.receivingAccounts.jazzCash;

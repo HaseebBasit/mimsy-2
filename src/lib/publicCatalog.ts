@@ -63,14 +63,22 @@ export function mapPublicPatternToPatternItem(
       (aTier?.youtubeId ? `https://www.youtube.com/watch?v=${aTier.youtubeId}` : "")
   ).trim();
 
+  const isEffectivelyFree = Boolean(
+    p.isFree || (bPriceUsd === 0 && (!aTier || aPriceUsd === 0))
+  );
+
+  const begPdf = String(p.beginnerPdfUrl || bTier?.pdfUrl || "").trim();
+  const advPdf = String(p.advancedPdfUrl || aTier?.pdfUrl || "").trim();
+
   const tiers: PatternTier[] = [];
-  if (p.isFree) {
+  if (isEffectivelyFree) {
     tiers.push({
       id: "beginner",
       name: "Free Starter PDF",
       shortLabel: "Free Starter",
       priceUsd: 0,
       pricePkr: 0,
+      pdfUrl: begPdf || advPdf,
       summary: `${p.beginnerRows?.length || bTier?.totalRows || 8} rows • Printable PDF`,
       features: [
         "Instant free PDF pattern download",
@@ -86,6 +94,7 @@ export function mapPublicPatternToPatternItem(
       shortLabel: "Beginner",
       priceUsd: bPriceUsd,
       pricePkr: bPricePkr,
+      pdfUrl: begPdf,
       summary: begVideoUrl
         ? "Printable PDF + Video Walkthrough"
         : "Printable Row-by-Row PDF",
@@ -105,6 +114,7 @@ export function mapPublicPatternToPatternItem(
         shortLabel: "Advanced",
         priceUsd: aPriceUsd,
         pricePkr: aPricePkr,
+        pdfUrl: advPdf,
         summary: advVideoUrl
           ? "Complex Stitch PDF + Full Video"
           : "Full Stitch Chart PDF",
@@ -134,13 +144,13 @@ export function mapPublicPatternToPatternItem(
     slug: p.slug,
     title: p.title,
     category: normalizePatternCategory(p.category),
-    skillBadge: p.isFree
+    skillBadge: isEffectivelyFree
       ? "Free Starter"
       : tiers.some((t) => t.id === "beginner")
         ? "Beginner-Friendly"
         : "Advanced",
-    isDualTier: !p.isFree && tiers.length > 1,
-    isFree: p.isFree,
+    isDualTier: !isEffectivelyFree && tiers.length > 1,
+    isFree: isEffectivelyFree,
     priceUsd: bPriceUsd,
     pricePkr: bPricePkr,
     format: hasVideo ? "Video + PDF" : "PDF Pattern Only",
@@ -154,10 +164,10 @@ export function mapPublicPatternToPatternItem(
     fullDescription: `Written clearly by Mimsy for makers using ${p.yarnWeight} and a ${p.hookSize}. Estimated craft time: ${p.estimatedTime}.`,
     dimensions: "Customizable sizing notes included",
     craftTime: p.estimatedTime || "2–3 hours",
-    skillRangeLabel: p.isFree
+    skillRangeLabel: isEffectivelyFree
       ? "Beginner-Friendly Free Resource"
       : "Dual-Tier: Beginner-Friendly & Advanced",
-    badgeLabel: p.isFree ? "Free Pattern" : "Dual-Tier Pattern",
+    badgeLabel: isEffectivelyFree ? "Free Pattern" : "Dual-Tier Pattern",
     materials: [
       `${p.yarnWeight}`,
       `${p.hookSize} crochet hook`,
@@ -177,7 +187,8 @@ export function mapPublicPatternToPatternItem(
     advancedVideoUrl: advVideoUrl,
     videoUrl: begVideoUrl || advVideoUrl,
     hasVideoWalkthrough: hasVideo,
-    freePdfUrl: p.isFree ? p.beginnerPdfUrl || bTier?.pdfUrl || "" : "",
+    freePdfUrl:
+      isEffectivelyFree || bPriceUsd === 0 ? begPdf || advPdf : "",
     popularRank: index + 1,
     newestRank: index + 1,
     tiers,

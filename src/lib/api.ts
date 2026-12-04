@@ -524,6 +524,7 @@ export interface PublicCourseRecord {
   level: "Beginner" | "Beginner to Intermediate" | "Advanced";
   description: string;
   thumbnailUrl?: string;
+  isFree?: boolean;
   priceUSD: number;
   pricePKR: number;
   totalLectures: number;
@@ -531,7 +532,9 @@ export interface PublicCourseRecord {
   pdfCount: number;
   previewYoutubeId?: string;
   previewYoutubeUrl?: string;
+  videoUrl?: string;
   pdfGuideUrl?: string;
+  pdfUrl?: string;
   pdfFileName?: string;
   createdAt?: string;
 }
@@ -556,11 +559,16 @@ export async function fetchPublicCoursesApi(): Promise<PublicCourseRecord[]> {
 export interface PublicStarterPdfRecord {
   id: string;
   slug: string;
+  kind?: "pattern" | "course" | "resource";
+  isFree?: boolean;
+  priceUsd?: number;
   title: string;
   subtitle: string;
   category: string;
   pdfUrl: string;
+  videoUrl?: string;
   pdfFileName: string;
+  coverImage?: string;
   thumbnailUrl?: string;
   totalRows: number;
 }
@@ -568,12 +576,14 @@ export interface PublicStarterPdfRecord {
 export interface PublicStitchVideoRecord {
   id: string;
   slug: string;
+  isFree?: boolean;
   title: string;
   topic: string;
   skillLevel: string;
   durationLabel: string;
   description: string;
   youtubeId: string;
+  videoUrl?: string;
   timestamps: { time: string; label: string }[];
 }
 
@@ -975,6 +985,51 @@ export async function fetchStudentPatternsLibrary(): Promise<
     return { source: "api", patterns: data.patterns };
   } catch {
     return { source: "fallback" };
+  }
+}
+
+export async function claimFreeItemApi(payload: {
+  type: "pattern" | "course";
+  slug: string;
+  tier?: "beginner" | "advanced";
+}): Promise<{
+  ok: boolean;
+  accessStatus?: string;
+  pdfUrl?: string;
+  videoUrl?: string;
+  error?: string;
+}> {
+  const token = getStoredToken();
+  if (!token) {
+    return { ok: false, error: "Sign in to save this free item to your portal library." };
+  }
+
+  const endpoint =
+    payload.type === "course"
+      ? `${API_BASE_URL}/courses/${encodeURIComponent(payload.slug)}/claim-free`
+      : `${API_BASE_URL}/patterns/${encodeURIComponent(payload.slug)}/claim-free`;
+
+  try {
+    const res = await fetchWithTimeout(endpoint, {
+      method: "POST",
+      headers: buildAuthHeaders(),
+      body: JSON.stringify({ tier: payload.tier || "beginner" }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return {
+        ok: false,
+        error: data?.message || "Could not unlock free item.",
+      };
+    }
+    return {
+      ok: true,
+      accessStatus: data.accessStatus || data.enrollmentStatus || "unlocked",
+      pdfUrl: String(data.pdfUrl || ""),
+      videoUrl: String(data.videoUrl || ""),
+    };
+  } catch {
+    return { ok: false, error: "Network error while unlocking free item." };
   }
 }
 

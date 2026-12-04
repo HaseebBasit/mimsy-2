@@ -15,7 +15,7 @@ import {
 import { MediaPlaceholder } from "@/components/MediaPlaceholder";
 import { PatternItem } from "@/data/patterns";
 import { useAuth } from "@/context/AuthContext";
-import { resolveApiAssetUrl } from "@/lib/api";
+import { claimFreeItemApi, resolveApiAssetUrl } from "@/lib/api";
 import {
   extractYoutubeIdFromUrl,
   resolvePatternCoverUrl,
@@ -26,7 +26,7 @@ interface PatternDetailClientProps {
 }
 
 export function PatternDetailClient({ pattern }: PatternDetailClientProps) {
-  const { startPaidAction } = useAuth();
+  const { startPaidAction, user, refreshDashboard } = useAuth();
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [selectedTierId, setSelectedTierId] = useState<"beginner" | "advanced">(
     pattern.tiers[0]?.id ?? "beginner"
@@ -37,8 +37,29 @@ export function PatternDetailClient({ pattern }: PatternDetailClientProps) {
   const selectedTier =
     pattern.tiers.find((tier) => tier.id === selectedTierId) ?? pattern.tiers[0];
 
-  const activePriceUsd = selectedTier ? selectedTier.priceUsd : pattern.priceUsd;
-  const activePricePkr = selectedTier ? selectedTier.pricePkr : pattern.pricePkr;
+  const activePriceUsd = pattern.isFree
+    ? 0
+    : selectedTier
+      ? selectedTier.priceUsd
+      : pattern.priceUsd;
+  const activePricePkr = pattern.isFree
+    ? 0
+    : selectedTier
+      ? selectedTier.pricePkr
+      : pattern.pricePkr;
+  const isFreeSelection = Boolean(pattern.isFree || activePriceUsd === 0);
+  const rawActivePdfUrl = String(
+    selectedTier?.pdfUrl || pattern.freePdfUrl || ""
+  ).trim();
+  const resolvedActivePdfUrl =
+    rawActivePdfUrl &&
+    (rawActivePdfUrl.startsWith("https://") ||
+      rawActivePdfUrl.startsWith("http://") ||
+      rawActivePdfUrl.startsWith("/uploads/") ||
+      rawActivePdfUrl.startsWith("/api/uploads/") ||
+      rawActivePdfUrl.startsWith("/pdfs/"))
+      ? resolveApiAssetUrl(rawActivePdfUrl)
+      : "";
 
   const coverUrl = resolvePatternCoverUrl(pattern.coverImage || pattern.src);
   const galleryPhotos = Array.from(
@@ -96,19 +117,27 @@ export function PatternDetailClient({ pattern }: PatternDetailClientProps) {
   const activeLabel = activeSlide.label;
   const isVideoPreview = activeSlide.kind === "video";
 
+  const handleFreeClaimSync = () => {
+    setFreeDownloaded(true);
+    if (user) {
+      void claimFreeItemApi({
+        type: "pattern",
+        slug: pattern.slug,
+        tier: selectedTier?.id || "beginner",
+      }).then((res) => {
+        if (res.ok) {
+          void refreshDashboard();
+        }
+      });
+    }
+  };
+
   const handlePrimaryAction = () => {
-    if (activePriceUsd === 0 || pattern.isFree) {
-      const rawPdfUrl = String(pattern.freePdfUrl || "").trim();
-      if (
-        rawPdfUrl &&
-        (rawPdfUrl.startsWith("https://") ||
-          rawPdfUrl.startsWith("http://") ||
-          rawPdfUrl.startsWith("/uploads/"))
-      ) {
-        const resolvedUrl = resolveApiAssetUrl(rawPdfUrl);
-        window.open(resolvedUrl, "_blank", "noopener,noreferrer");
+    if (isFreeSelection) {
+      if (resolvedActivePdfUrl) {
+        window.open(resolvedActivePdfUrl, "_blank", "noopener,noreferrer");
       }
-      setFreeDownloaded(true);
+      handleFreeClaimSync();
       return;
     }
 
@@ -354,25 +383,41 @@ export function PatternDetailClient({ pattern }: PatternDetailClientProps) {
 
             {/* Action Buttons Row */}
             <div className="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-              <button
-                type="button"
-                onClick={handlePrimaryAction}
-                className="flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 rounded-lg bg-[#9E4427] hover:bg-[#85381F] text-white font-bold text-sm sm:text-base px-6 py-3.5 shadow-sm transition-colors"
-              >
-                {activePriceUsd === 0 ? (
-                  <>
-                    <Download className="w-4 h-4" aria-hidden="true" />
-                    {freeDownloaded
-                      ? "PDF Ready — Starter Pattern Downloaded!"
-                      : "Download Free PDF Pattern"}
-                  </>
-                ) : (
-                  <>
-                    <ShoppingBag className="w-4 h-4" aria-hidden="true" />
-                    {`Add to Cart / Buy Now — $${activePriceUsd.toFixed(2)} (PKR ${activePricePkr.toLocaleString()})`}
-                  </>
-                )}
-              </button>
+              {isFreeSelection && resolvedActivePdfUrl ? (
+                <a
+                  href={resolvedActivePdfUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  download={`${pattern.slug}.pdf`}
+                  onClick={handleFreeClaimSync}
+                  className="flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 rounded-lg bg-[#4D5E46] hover:bg-[#3E4C38] text-white font-bold text-sm sm:text-base px-6 py-3.5 shadow-sm transition-colors"
+                >
+                  <Download className="w-4 h-4" aria-hidden="true" />
+                  {freeDownloaded
+                    ? "PDF Ready — Free Guide Downloaded!"
+                    : "Download Free Guide"}
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handlePrimaryAction}
+                  className="flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 rounded-lg bg-[#9E4427] hover:bg-[#85381F] text-white font-bold text-sm sm:text-base px-6 py-3.5 shadow-sm transition-colors"
+                >
+                  {isFreeSelection ? (
+                    <>
+                      <Download className="w-4 h-4" aria-hidden="true" />
+                      {freeDownloaded
+                        ? "Unlocked Free Guide in Library!"
+                        : "Download Free Guide"}
+                    </>
+                  ) : (
+                    <>
+                      <ShoppingBag className="w-4 h-4" aria-hidden="true" />
+                      {`Add to Cart / Buy Now — $${activePriceUsd.toFixed(2)} (PKR ${activePricePkr.toLocaleString()})`}
+                    </>
+                  )}
+                </button>
+              )}
 
               <button
                 type="button"
@@ -392,26 +437,37 @@ export function PatternDetailClient({ pattern }: PatternDetailClientProps) {
               </button>
             </div>
 
-            {/* Secure Payment Badges Strip */}
+            {/* Secure Payment / Free Delivery Strip */}
             <div className="mt-5 pt-4 border-t border-[#EFE4DD]">
-              <div className="flex items-center gap-1.5 text-xs font-medium text-[#5E504A] mb-2.5">
-                <ShieldCheck className="w-4 h-4 text-[#4D5E46]" aria-hidden="true" />
-                <span>Instant digital delivery • Secure checkout</span>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                {[
-                  "Local Bank Transfer",
-                  "JazzCash",
-                  "EasyPaisa",
-                ].map((badge) => (
-                  <span
-                    key={badge}
-                    className="px-2.5 py-1 rounded-md bg-white border border-[#E5D8D0] text-xs font-bold text-[#5E504A]"
-                  >
-                    {badge}
+              {isFreeSelection ? (
+                <div className="flex items-center gap-1.5 text-xs font-medium text-[#4D5E46]">
+                  <ShieldCheck className="w-4 h-4 text-[#4D5E46]" aria-hidden="true" />
+                  <span>
+                    Free digital access • Instant download with no checkout or payment required
                   </span>
-                ))}
-              </div>
+                </div>
+              ) : (
+                <>
+                  <div className="flex items-center gap-1.5 text-xs font-medium text-[#5E504A] mb-2.5">
+                    <ShieldCheck className="w-4 h-4 text-[#4D5E46]" aria-hidden="true" />
+                    <span>Instant digital delivery • Secure checkout</span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {[
+                      "Local Bank Transfer",
+                      "JazzCash",
+                      "EasyPaisa",
+                    ].map((badge) => (
+                      <span
+                        key={badge}
+                        className="px-2.5 py-1 rounded-md bg-white border border-[#E5D8D0] text-xs font-bold text-[#5E504A]"
+                      >
+                        {badge}
+                      </span>
+                    ))}
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </div>

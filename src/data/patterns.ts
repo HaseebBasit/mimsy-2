@@ -22,6 +22,7 @@ export interface PatternTier {
   shortLabel: string;
   priceUsd: number;
   pricePkr: number;
+  pdfUrl?: string;
   summary: string;
   features: string[];
 }

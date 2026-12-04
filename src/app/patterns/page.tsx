@@ -542,7 +542,8 @@ function PatternsCatalogContent() {
 
                         {/* Card CTA */}
                         <div className="mt-auto pt-4">
-                          {pattern.isFree ? (
+                          {pattern.isFree ||
+                          (pattern.tiers[0]?.priceUsd ?? pattern.priceUsd) === 0 ? (
                             <Link
                               href={`/patterns/${pattern.slug}`}
                               className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl font-bold text-sm px-4 py-2.5 transition-all duration-200 active:scale-[0.98] bg-[#FAF6F2] border border-[#D9C5B9] hover:border-[#9E4427] text-[#231915] hover:text-[#9E4427]"

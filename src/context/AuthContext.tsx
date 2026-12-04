@@ -40,6 +40,9 @@ export interface CheckoutItemPayload {
   title: string;
   priceUsd: number;
   pricePkr: number;
+  isFree?: boolean;
+  pdfUrl?: string;
+  videoUrl?: string;
   tier?: "beginner" | "advanced";
   tierLabel?: string;
   slot?: string;
@@ -368,6 +371,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [router]);
 
   const openCheckout = useCallback((item: CheckoutItemPayload) => {
+    if ((item.isFree || item.priceUsd <= 0) && item.type !== "live") {
+      return;
+    }
     setActiveCheckout(item);
   }, []);
 
@@ -377,6 +383,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const startPaidAction = useCallback(
     (item: CheckoutItemPayload) => {
+      if ((item.isFree || item.priceUsd <= 0) && item.type !== "live") {
+        const params = new URLSearchParams();
+        params.set("type", item.type);
+        params.set("slug", item.slug);
+        if (item.tier) params.set("tier", item.tier);
+        router.push(`/checkout?${params.toString()}`);
+        return;
+      }
+
       if (user) {
         setActiveCheckout(item);
         return;

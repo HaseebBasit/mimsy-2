@@ -22,9 +22,11 @@ import {
 } from "@/data/freeResources";
 import {
   fetchPublicResourcesApi,
+  resolveApiAssetUrl,
   type PublicStarterPdfRecord,
   type PublicStitchVideoRecord,
 } from "@/lib/api";
+import { resolvePatternCoverUrl } from "@/lib/patternMedia";
 
 function mapStitchRecordToLesson(
   vid: PublicStitchVideoRecord,
@@ -99,23 +101,19 @@ export default function FreeResourcesPage() {
     );
   }, [chartFilter, chartRows]);
 
-  const handleDownloadPdf = (title: string, rawPdfUrl: string) => {
+  const getSafeDownloadHref = (rawPdfUrl?: string): string => {
     const cleanUrl = String(rawPdfUrl || "").trim();
+    if (!cleanUrl) return "";
     if (
-      cleanUrl &&
-      (cleanUrl.startsWith("https://") ||
-        cleanUrl.startsWith("http://") ||
-        cleanUrl.startsWith("/uploads/"))
+      cleanUrl.startsWith("https://") ||
+      cleanUrl.startsWith("http://") ||
+      cleanUrl.startsWith("/uploads/") ||
+      cleanUrl.startsWith("/api/uploads/") ||
+      cleanUrl.startsWith("/pdfs/")
     ) {
-      const apiOrigin = (
-        process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"
-      ).replace(/\/api\/?$/, "");
-      const resolvedUrl = cleanUrl.startsWith("/")
-        ? `${apiOrigin}${cleanUrl}`
-        : cleanUrl;
-      window.open(resolvedUrl, "_blank", "noopener,noreferrer");
+      return resolveApiAssetUrl(cleanUrl);
     }
-    setDownloadToastFile(title);
+    return "";
   };
 
   return (
@@ -177,44 +175,67 @@ export default function FreeResourcesPage() {
             </div>
           ) : (
             <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
-              {starterPdfs.map((pattern) => (
-                <article
-                  key={pattern.id}
-                  className="flex flex-col h-full bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-[0_4px_20px_rgba(35,25,21,0.04)] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_10px_28px_rgba(200,100,66,0.10)]"
-                >
-                  <div className="flex-1">
-                    <MediaPlaceholder
-                      type="pdf"
-                      src={pattern.thumbnailUrl || undefined}
-                      aspectClassName="aspect-[4/3]"
-                      label={pattern.title}
-                      className="rounded-xl"
-                    />
+              {starterPdfs.map((pattern) => {
+                const downloadHref = getSafeDownloadHref(pattern.pdfUrl);
+                const coverSrc = resolvePatternCoverUrl(
+                  pattern.coverImage || pattern.thumbnailUrl,
+                  ""
+                );
 
-                    <span className="inline-block mt-4 px-2.5 py-1 rounded-full text-xs font-bold bg-[#DCE3D6] text-[#4D5E46]">
-                      Free Starter • {pattern.totalRows} Rows
-                    </span>
+                return (
+                  <article
+                    key={pattern.id}
+                    className="flex flex-col h-full bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-[0_4px_20px_rgba(35,25,21,0.04)] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_10px_28px_rgba(200,100,66,0.10)]"
+                  >
+                    <div className="flex-1">
+                      <MediaPlaceholder
+                        type="pdf"
+                        src={coverSrc || undefined}
+                        aspectClassName="aspect-[4/3]"
+                        label={pattern.title}
+                        className="rounded-xl"
+                      />
 
-                    <h3 className="mt-2.5 font-serif font-bold text-xl text-[#231915] leading-snug">
-                      {pattern.title}
-                    </h3>
-                    <p className="mt-1.5 text-sm text-[#5E504A] leading-relaxed">
-                      {pattern.subtitle}
-                    </p>
-                  </div>
+                      <span className="inline-block mt-4 px-2.5 py-1 rounded-full text-xs font-bold bg-[#DCE3D6] text-[#4D5E46]">
+                        Free Starter • {pattern.totalRows} Rows
+                      </span>
 
-                  <div className="mt-auto pt-4">
-                    <button
-                      type="button"
-                      onClick={() => handleDownloadPdf(pattern.pdfFileName || pattern.title, pattern.pdfUrl)}
-                      className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#4D5E46] hover:bg-[#3E4C38] text-white font-bold text-sm px-4 py-3 shadow-sm transition-all duration-200 active:scale-[0.98]"
-                    >
-                      <Download className="w-4 h-4" aria-hidden="true" />
-                      Free PDF Download
-                    </button>
-                  </div>
-                </article>
-              ))}
+                      <h3 className="mt-2.5 font-serif font-bold text-xl text-[#231915] leading-snug">
+                        {pattern.title}
+                      </h3>
+                      <p className="mt-1.5 text-sm text-[#5E504A] leading-relaxed">
+                        {pattern.subtitle}
+                      </p>
+                    </div>
+
+                    <div className="mt-auto pt-4">
+                      {downloadHref ? (
+                        <a
+                          href={downloadHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          download={pattern.pdfFileName || `${pattern.slug}.pdf`}
+                          onClick={() =>
+                            setDownloadToastFile(pattern.pdfFileName || pattern.title)
+                          }
+                          className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#4D5E46] hover:bg-[#3E4C38] text-white font-bold text-sm px-4 py-3 shadow-sm transition-all duration-200 active:scale-[0.98]"
+                        >
+                          <Download className="w-4 h-4" aria-hidden="true" />
+                          Download Free PDF
+                        </a>
+                      ) : (
+                        <Link
+                          href={`/patterns/${pattern.slug}`}
+                          className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#4D5E46] hover:bg-[#3E4C38] text-white font-bold text-sm px-4 py-3 shadow-sm transition-all duration-200 active:scale-[0.98]"
+                        >
+                          <Download className="w-4 h-4" aria-hidden="true" />
+                          Open Free Guide
+                        </Link>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           )}
         </section>
@@ -253,6 +274,7 @@ export default function FreeResourcesPage() {
                       <MediaPlaceholder
                         type="video"
                         youtubeId={lesson.youtubeId || undefined}
+                        videoUrl={lesson.videoUrl || undefined}
                         aspectClassName="aspect-[16/10]"
                         showPlayButton
                         playButtonVariant="dark"
