@@ -43,6 +43,13 @@ import {
 
 type CatalogTab = "all" | "patterns" | "courses" | "free";
 
+const CATALOG_TAB_LABELS: Record<CatalogTab, string> = {
+  all: "All Products",
+  patterns: "Dual-Tier Patterns",
+  courses: "Recorded Courses",
+  free: "Free Resources",
+};
+
 const CATEGORY_OPTIONS = [
   "Wallets & Bags",
   "Amigurumi & Toys",
@@ -133,11 +140,15 @@ export default function AdminCatalogManagerPage() {
     ).length;
     const recordedCourses = items.filter((i) => i.kind === "course").length;
     const freeResources = items.filter((i) => i.isFree).length;
+    const published = items.filter((i) => i.isPublished).length;
+    const drafts = items.length - published;
     return {
       all: items.length,
       dualTierPatterns,
       recordedCourses,
       freeResources,
+      published,
+      drafts,
     };
   }, [items]);
 
@@ -1286,17 +1297,18 @@ export default function AdminCatalogManagerPage() {
       </div>
 
       {/* 3. Published Catalog Management Table */}
-      <div className="bg-white border border-[#EFE4DD] rounded-2xl p-6 shadow-xs space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-serif text-xl font-bold text-[#231915]">
-            Published Catalog Management (Dual-Tier Catalog)
-          </h2>
-          <span className="text-xs font-medium text-[#7D6C63]">
-            Showing {filteredItems.length} of {items.length} catalog items
-          </span>
-        </div>
+      <div className="bg-white border border-[#EFE4DD] rounded-2xl p-6 shadow-xs min-h-[calc(100vh-22rem)] flex flex-col justify-between gap-4">
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-serif text-xl font-bold text-[#231915]">
+              Published Catalog Management (Dual-Tier Catalog)
+            </h2>
+            <span className="text-xs font-medium text-[#7D6C63]">
+              Showing {filteredItems.length} of {items.length} catalog items
+            </span>
+          </div>
 
-        <div className="overflow-x-auto lg:overflow-x-visible rounded-xl border border-[#EFE4DD]">
+          <div className="overflow-x-auto lg:overflow-x-visible rounded-xl border border-[#EFE4DD]">
           <table className="w-full text-left border-collapse min-w-[680px] lg:min-w-0">
             <thead>
               <tr className="bg-[#F4E7E0] text-[#231915] text-[11px] font-bold uppercase tracking-wider">
@@ -1518,6 +1530,55 @@ export default function AdminCatalogManagerPage() {
               )}
             </tbody>
           </table>
+          </div>
+        </div>
+
+        {/* Table Summary Footer */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#EFE4DD] text-xs text-[#5E504A]">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-semibold text-[#231915]">
+              {counts.published} published
+            </span>
+            <span aria-hidden="true">•</span>
+            <span>{counts.drafts} drafts</span>
+            <span aria-hidden="true">•</span>
+            <span>
+              Filter:{" "}
+              <span className="font-medium text-[#231915]">
+                {CATALOG_TAB_LABELS[activeTab]}
+              </span>
+              {searchQuery.trim() ? (
+                <>
+                  {" "}
+                  matching &ldquo;
+                  <span className="font-medium text-[#231915]">
+                    {searchQuery.trim()}
+                  </span>
+                  &rdquo;
+                </>
+              ) : null}
+            </span>
+            {(activeTab !== "all" || searchQuery.trim() !== "") && (
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab("all");
+                  setSearchQuery("");
+                }}
+                className="ml-1 font-semibold text-[#9E4427] hover:underline"
+              >
+                Clear filters
+              </button>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={resetEditorForNew}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#DFC7BA] bg-[#FAF6F2] hover:border-[#9E4427] px-3.5 py-2 text-xs font-semibold text-[#231915] transition-colors"
+          >
+            + Add Another Item
+          </button>
         </div>
       </div>
 
