@@ -13,6 +13,7 @@ import {
 } from "@/data/courses";
 import { fetchPublicCoursesApi, type PublicCourseRecord } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
+import { safeJsonLd, SITE_URL } from "@/lib/seo";
 
 function getLevelPillClasses(tone: CourseLevelTone): string {
   switch (tone) {
@@ -82,6 +83,58 @@ export default function CoursesPage() {
       <Navbar />
 
       <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: safeJsonLd({
+              "@context": "https://schema.org",
+              "@type": "ItemList",
+              name: "MIMSY Crochet Video Courses",
+              url: `${SITE_URL}/courses`,
+              itemListElement:
+                courses.length > 0
+                  ? courses.map((course, index) => ({
+                      "@type": "ListItem",
+                      position: index + 1,
+                      item: {
+                        "@type": "Course",
+                        name: course.title,
+                        description:
+                          course.description ||
+                          "Guided step-by-step crochet video course with downloadable PDF patterns.",
+                        provider: {
+                          "@type": "Organization",
+                          name: "MIMSY Crochet",
+                          sameAs: SITE_URL,
+                        },
+                        offers: {
+                          "@type": "Offer",
+                          price: course.priceUSD,
+                          priceCurrency: "USD",
+                          availability: "https://schema.org/InStock",
+                        },
+                      },
+                    }))
+                  : [
+                      {
+                        "@type": "ListItem",
+                        position: 1,
+                        item: {
+                          "@type": "Course",
+                          name: "Live 1-on-1 Crochet Mentorship & Stitch Coaching",
+                          description:
+                            "Private 45-minute 1-on-1 crochet video coaching and stitch troubleshooting with Mimsy via Google Meet or Zoom.",
+                          provider: {
+                            "@type": "Organization",
+                            name: "MIMSY Crochet",
+                            sameAs: SITE_URL,
+                          },
+                        },
+                      },
+                    ],
+            }),
+          }}
+        />
         {/* Top Section: Structured Crochet Courses (#FAF6F2 Background) */}
         <section className="w-full bg-[#FAF6F2]">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">

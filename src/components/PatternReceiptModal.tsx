@@ -154,7 +154,7 @@ export default function PatternReceiptModal({
       <div className="relative w-full max-w-2xl rounded-3xl bg-[#FAF6F2] border border-[#E6D6CC] shadow-2xl overflow-hidden my-auto">
         <div className="flex items-start justify-between gap-4 px-6 py-5 bg-[#F4E7E0] border-b border-[#E6D6CC]">
           <div>
-            <p className="text-xs font-medium uppercase tracking-wider text-[#9A4B30]">
+            <p className="text-xs font-medium uppercase tracking-wider text-[#9E4427]">
               Unlock Digital Pattern & Stitch Guide
             </p>
             <h2
@@ -171,7 +171,7 @@ export default function PatternReceiptModal({
             type="button"
             onClick={onClose}
             aria-label="Close purchase modal"
-            className="p-2 rounded-full text-[#5E504A] hover:bg-[#E6D6CC]/60 hover:text-[#231915] transition-colors"
+            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full text-[#5E504A] hover:bg-[#E6D6CC]/60 hover:text-[#231915] transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -181,7 +181,7 @@ export default function PatternReceiptModal({
           {/* Step 1: Skill Tier Selection */}
           <div>
             <div className="flex items-center gap-2 mb-3">
-              <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#C86442] text-xs font-bold text-white">
+              <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#9E4427] text-xs font-bold text-white">
                 1
               </span>
               <h3 className="font-serif text-lg font-semibold text-[#231915]">
@@ -196,8 +196,8 @@ export default function PatternReceiptModal({
                 onClick={() => setSelectedTier("beginner")}
                 className={`text-left rounded-2xl p-4 border-2 transition-all ${
                   selectedTier === "beginner"
-                    ? "border-[#C86442] bg-white shadow-sm"
-                    : "border-[#E6D6CC] bg-[#FAF6F2] hover:border-[#C86442]/50"
+                    ? "border-[#9E4427] bg-white shadow-sm"
+                    : "border-[#E6D6CC] bg-[#FAF6F2] hover:border-[#9E4427]/60"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -208,12 +208,12 @@ export default function PatternReceiptModal({
                   <span
                     className={`h-4 w-4 rounded-full border-2 flex items-center justify-center ${
                       selectedTier === "beginner"
-                        ? "border-[#C86442]"
+                        ? "border-[#9E4427]"
                         : "border-[#B8A59B]"
                     }`}
                   >
                     {selectedTier === "beginner" && (
-                      <span className="h-2 w-2 rounded-full bg-[#C86442]" />
+                      <span className="h-2 w-2 rounded-full bg-[#9E4427]" />
                     )}
                   </span>
                 </div>
@@ -237,24 +237,24 @@ export default function PatternReceiptModal({
                 onClick={() => setSelectedTier("advanced")}
                 className={`text-left rounded-2xl p-4 border-2 transition-all ${
                   selectedTier === "advanced"
-                    ? "border-[#C86442] bg-white shadow-sm"
-                    : "border-[#E6D6CC] bg-[#FAF6F2] hover:border-[#C86442]/50"
+                    ? "border-[#9E4427] bg-white shadow-sm"
+                    : "border-[#E6D6CC] bg-[#FAF6F2] hover:border-[#9E4427]/60"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4E7E0] px-2.5 py-0.5 text-xs font-medium text-[#9A4B30]">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4E7E0] px-2.5 py-0.5 text-xs font-medium text-[#9E4427]">
                     <Sparkles className="w-3.5 h-3.5" />
                     Advanced Finish
                   </span>
                   <span
                     className={`h-4 w-4 rounded-full border-2 flex items-center justify-center ${
                       selectedTier === "advanced"
-                        ? "border-[#C86442]"
+                        ? "border-[#9E4427]"
                         : "border-[#B8A59B]"
                     }`}
                   >
                     {selectedTier === "advanced" && (
-                      <span className="h-2 w-2 rounded-full bg-[#C86442]" />
+                      <span className="h-2 w-2 rounded-full bg-[#9E4427]" />
                     )}
                   </span>
                 </div>
@@ -279,7 +279,7 @@ export default function PatternReceiptModal({
             <span className="text-sm font-medium text-[#231915]">
               Total Due ({selectedTier === "advanced" ? "Advanced Tier" : "Beginner Tier"}):
             </span>
-            <span className="font-serif text-lg font-bold text-[#C86442]">
+            <span className="font-serif text-lg font-bold text-[#9E4427]">
               ${activeTier.priceUSD} USD • PKR {activeTier.pricePKR.toLocaleString()}
             </span>
           </div>
@@ -287,7 +287,7 @@ export default function PatternReceiptModal({
           {/* Step 2: Payment & Receipt Upload */}
           <div className="space-y-4">
             <div className="flex items-center gap-2">
-              <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#C86442] text-xs font-bold text-white">
+              <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#9E4427] text-xs font-bold text-white">
                 2
               </span>
               <h3 className="font-serif text-lg font-semibold text-[#231915]">
@@ -301,14 +301,14 @@ export default function PatternReceiptModal({
                   key={channel.id}
                   type="button"
                   onClick={() => setPaymentMethod(channel.id)}
-                  className={`rounded-xl px-3 py-2.5 text-left border transition-all ${
+                  className={`min-h-[44px] rounded-xl px-3 py-2.5 text-left border transition-all ${
                     paymentMethod === channel.id
-                      ? "border-[#C86442] bg-white text-[#231915] shadow-xs"
-                      : "border-[#E6D6CC] bg-[#FAF6F2] text-[#5E504A] hover:border-[#C86442]/40"
+                      ? "border-[#9E4427] bg-white text-[#231915] shadow-xs"
+                      : "border-[#E6D6CC] bg-[#FAF6F2] text-[#5E504A] hover:border-[#9E4427]/60"
                   }`}
                 >
                   <div className="flex items-center gap-1.5 text-xs font-semibold">
-                    <Landmark className="w-3.5 h-3.5 text-[#C86442]" />
+                    <Landmark className="w-3.5 h-3.5 text-[#9E4427]" />
                     {channel.shortLabel}
                   </div>
                 </button>
@@ -329,12 +329,12 @@ export default function PatternReceiptModal({
                     <p className="font-mono text-sm font-semibold text-[#231915] mt-1">
                       {active.accountDetail}
                     </p>
-                    <p className="text-xs text-[#7D6C63] mt-0.5">{active.helper}</p>
+                    <p className="text-xs text-[#5E504A] mt-0.5">{active.helper}</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleCopy(active.id, active.accountDetail)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6D6CC] bg-[#FAF6F2] px-3 py-1.5 text-xs font-medium text-[#231915] hover:border-[#C86442] transition-colors shrink-0"
+                    className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-[#E6D6CC] bg-[#FAF6F2] px-3 py-1.5 text-xs font-medium text-[#231915] hover:border-[#9E4427] transition-colors shrink-0"
                   >
                     {copiedField === active.id ? (
                       <>
@@ -343,7 +343,7 @@ export default function PatternReceiptModal({
                       </>
                     ) : (
                       <>
-                        <Copy className="w-3.5 h-3.5 text-[#C86442]" />
+                        <Copy className="w-3.5 h-3.5 text-[#9E4427]" />
                         Copy
                       </>
                     )}
@@ -366,7 +366,7 @@ export default function PatternReceiptModal({
                 value={transactionId}
                 onChange={(e) => setTransactionId(e.target.value)}
                 placeholder="e.g., TID-9084125 or IBFT Ref #4421"
-                className="w-full rounded-xl border border-[#E6D6CC] bg-white px-4 py-2.5 text-sm text-[#231915] placeholder:text-[#9C8B82] focus:border-[#C86442] focus:outline-none"
+                className="w-full min-h-[44px] rounded-xl border border-[#E6D6CC] bg-white px-4 py-2.5 text-sm text-[#231915] placeholder:text-[#6E5E57] focus:border-[#9E4427] focus-visible:ring-2 focus-visible:ring-[#9E4427] focus-visible:ring-offset-1"
               />
             </div>
 
@@ -375,7 +375,7 @@ export default function PatternReceiptModal({
               <label className="block text-sm font-medium text-[#231915] mb-1.5">
                 Upload Payment Receipt Screenshot
               </label>
-              <label className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#DFC7BA] bg-white px-4 py-5 cursor-pointer hover:border-[#C86442] transition-colors">
+              <label className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#DFC7BA] bg-white px-4 py-5 cursor-pointer hover:border-[#9E4427] transition-colors">
                 <input
                   type="file"
                   accept="image/*"
@@ -397,13 +397,13 @@ export default function PatternReceiptModal({
                   </div>
                 ) : (
                   <div className="text-center space-y-1.5">
-                    <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-[#F4E7E0] text-[#C86442]">
+                    <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-[#F4E7E0] text-[#9E4427]">
                       <Upload className="w-5 h-5" />
                     </div>
                     <p className="text-sm font-medium text-[#231915]">
                       Click to upload transfer screenshot
                     </p>
-                    <p className="text-xs text-[#7D6C63]">
+                    <p className="text-xs text-[#5E504A]">
                       PNG, JPG, or WEBP up to 6 MB
                     </p>
                   </div>
@@ -427,14 +427,14 @@ export default function PatternReceiptModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-full border border-[#DFC7BA] px-5 py-2.5 text-sm font-medium text-[#5E504A] hover:bg-[#F4E7E0] transition-colors"
+                className="min-h-[44px] rounded-full border border-[#DFC7BA] px-5 py-2.5 text-sm font-medium text-[#5E504A] hover:bg-[#F4E7E0] transition-colors"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="rounded-full bg-[#C86442] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#B25434] disabled:opacity-60 transition-colors"
+                className="min-h-[44px] rounded-full bg-[#9E4427] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#85381F] disabled:opacity-60 transition-colors"
               >
                 {isSubmitting ? "Submitting Receipt..." : "Submit Receipt"}
               </button>

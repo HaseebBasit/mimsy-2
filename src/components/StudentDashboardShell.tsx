@@ -104,19 +104,19 @@ export function StudentDashboardShell({
           <div className="mt-6 flex flex-col gap-3">
             <Link
               href="/login?redirect=/dashboard"
-              className="w-full inline-flex items-center justify-center rounded-xl bg-[#C86442] hover:bg-[#B25333] text-white font-bold text-sm px-6 py-3 shadow-sm transition-colors"
+              className="w-full min-h-[44px] inline-flex items-center justify-center rounded-xl bg-[#9E4427] hover:bg-[#85381F] text-white font-bold text-sm px-6 py-3 shadow-sm transition-colors"
             >
               Sign In to Account
             </Link>
             <Link
               href="/signup?redirect=/dashboard"
-              className="w-full inline-flex items-center justify-center rounded-xl border border-[#D9C5B9] bg-[#FAF6F2] hover:border-[#C86442] text-[#231915] font-bold text-sm px-6 py-3 transition-colors"
+              className="w-full min-h-[44px] inline-flex items-center justify-center rounded-xl border border-[#D9C5B9] bg-[#FAF6F2] hover:border-[#9E4427] text-[#231915] hover:text-[#9E4427] font-bold text-sm px-6 py-3 transition-colors"
             >
               Create Free Account
             </Link>
             <Link
               href="/"
-              className="mt-1 text-xs font-bold text-[#C86442] hover:underline"
+              className="mt-1 min-h-[44px] inline-flex items-center justify-center text-xs font-bold text-[#9E4427] hover:text-[#85381F] hover:underline"
             >
               ← Back to Storefront
             </Link>
@@ -150,10 +150,10 @@ export function StudentDashboardShell({
             <p className="font-serif font-bold text-sm text-[#231915] truncate">
               {user.name}
             </p>
-            <p className="text-[11px] font-medium text-[#5E504A] truncate">
+            <p className="text-xs font-medium text-[#5E504A] truncate">
               Student • Level: {user.skillLevel}
             </p>
-            <p className="text-[11px] font-bold text-[#C86442]">
+            <p className="text-xs font-bold text-[#9E4427]">
               Active Days: {user.activeDays ?? 1}
             </p>
           </div>
@@ -169,15 +169,15 @@ export function StudentDashboardShell({
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileMenuOpen(false)}
-                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-all ${
+                className={`min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-all ${
                   active
-                    ? "bg-[#C86442] text-white font-medium shadow-sm"
+                    ? "bg-[#9E4427] text-white font-medium shadow-sm"
                     : "text-[#5E504A] hover:bg-white/75 hover:text-[#231915] font-medium"
                 }`}
               >
                 <Icon
                   className={`w-4 h-4 shrink-0 ${
-                    active ? "text-white" : "text-[#8A7B74]"
+                    active ? "text-white" : "text-[#5E504A]"
                   }`}
                   aria-hidden="true"
                 />
@@ -192,7 +192,7 @@ export function StudentDashboardShell({
       <div className="pt-5 mt-6 border-t border-[#EBD7CC] space-y-1.5">
         <Link
           href="/"
-          className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-bold text-[#C86442] hover:bg-white/75 transition-colors"
+          className="min-h-[44px] flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-bold text-[#9E4427] hover:bg-white/75 transition-colors"
         >
           <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>← Back to Storefront</span>
@@ -200,16 +200,16 @@ export function StudentDashboardShell({
 
         <Link
           href="/courses#live-coaching"
-          className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-bold text-[#5E504A] hover:bg-white/75 hover:text-[#231915] transition-colors"
+          className="min-h-[44px] flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-bold text-[#5E504A] hover:bg-white/75 hover:text-[#231915] transition-colors"
         >
-          <HelpCircle className="w-4 h-4 text-[#C86442] shrink-0" aria-hidden="true" />
+          <HelpCircle className="w-4 h-4 text-[#9E4427] shrink-0" aria-hidden="true" />
           <span>Need Help? Contact Support</span>
         </Link>
 
         <button
           type="button"
           onClick={logout}
-          className="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-bold text-[#5E504A] hover:bg-white/75 hover:text-[#9E472A] transition-colors"
+          className="w-full min-h-[44px] flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-bold text-[#5E504A] hover:bg-white/75 hover:text-[#9E4427] transition-colors"
         >
           <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>Sign Out</span>
@@ -240,7 +240,7 @@ export function StudentDashboardShell({
               type="button"
               onClick={() => setMobileMenuOpen(false)}
               aria-label="Close portal menu"
-              className="absolute top-4 right-4 p-1.5 rounded-full text-[#5E504A] hover:bg-white/70"
+              className="absolute top-3 right-3 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full text-[#5E504A] hover:bg-white/70"
             >
               <X className="w-5 h-5" />
             </button>
@@ -261,11 +261,11 @@ export function StudentDashboardShell({
                 onClick={() => setMobileMenuOpen(true)}
                 aria-label="Open portal menu"
                 aria-expanded={mobileMenuOpen}
-                className="p-2 rounded-xl border border-[#E5D8D0] bg-white text-[#231915] hover:border-[#C86442]"
+                className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl border border-[#E5D8D0] bg-white text-[#231915] hover:border-[#9E4427]"
               >
                 <Menu className="w-5 h-5" />
               </button>
-              <span className="font-serif font-bold text-lg text-[#C86442]">
+              <span className="font-serif font-bold text-lg text-[#9E4427]">
                 MIMSY
               </span>
             </div>
@@ -285,7 +285,7 @@ export function StudentDashboardShell({
                 onChange={(e) => setPortalSearch(e.target.value)}
                 placeholder="Search your courses, patterns, or lessons..."
                 aria-label="Search your portal library"
-                className="w-full bg-white border border-[#E5D8D0] focus:border-[#C86442] focus:outline-none rounded-xl pl-10 pr-4 py-2 text-sm text-[#231915] placeholder:text-[#8A7B74]"
+                className="w-full min-h-[44px] bg-white border border-[#E5D8D0] focus:border-[#9E4427] focus-visible:ring-2 focus-visible:ring-[#9E4427] focus-visible:ring-offset-1 rounded-xl pl-10 pr-4 py-2 text-sm text-[#231915] placeholder:text-[#6E5E57]"
               />
             </form>
 
@@ -293,9 +293,9 @@ export function StudentDashboardShell({
             <div className="flex items-center gap-2.5 ml-auto relative">
               <Link
                 href="/courses#live-coaching"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5D8D0] bg-white hover:border-[#C86442] px-3 py-2 text-xs font-bold text-[#5E504A] hover:text-[#C86442] transition-colors"
+                className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-[#E5D8D0] bg-white hover:border-[#9E4427] px-3 py-2 text-xs font-bold text-[#5E504A] hover:text-[#9E4427] transition-colors"
               >
-                <HelpCircle className="w-3.5 h-3.5 text-[#C86442]" aria-hidden="true" />
+                <HelpCircle className="w-3.5 h-3.5 text-[#9E4427]" aria-hidden="true" />
                 Help
               </Link>
 
@@ -303,7 +303,7 @@ export function StudentDashboardShell({
                 type="button"
                 onClick={() => setBellOpen((prev) => !prev)}
                 aria-label="Notifications"
-                className="relative p-2 rounded-xl border border-[#E5D8D0] bg-white text-[#231915] hover:border-[#C86442] transition-colors"
+                className="relative min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl border border-[#E5D8D0] bg-white text-[#231915] hover:border-[#9E4427] transition-colors"
               >
                 <Bell className="w-4 h-4" aria-hidden="true" />
               </button>

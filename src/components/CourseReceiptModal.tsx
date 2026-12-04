@@ -125,13 +125,13 @@ export function CourseReceiptModal({
           type="button"
           onClick={onClose}
           aria-label="Close payment upload modal"
-          className="absolute top-4 right-4 p-2 rounded-lg text-[#5E504A] hover:text-[#231915] hover:bg-[#EFE4DD] transition-colors"
+          className="absolute top-4 right-4 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg text-[#5E504A] hover:text-[#231915] hover:bg-[#EFE4DD] transition-colors"
         >
           <X className="w-5 h-5" />
         </button>
 
         <div className="pr-8">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-[#F4E7E0] text-[#9E472A]">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-[#F4E7E0] text-[#9E4427]">
             <Landmark className="w-3.5 h-3.5" aria-hidden="true" />
             Manual Bank / Mobile Wallet Transfer
           </span>
@@ -165,10 +165,10 @@ export function CourseReceiptModal({
                   key={item.id}
                   type="button"
                   onClick={() => setChannel(item.id)}
-                  className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition-colors ${
+                  className={`min-h-[44px] py-2.5 px-3 rounded-xl text-xs font-bold border transition-colors ${
                     active
-                      ? "border-2 border-[#C86442] bg-white text-[#C86442] shadow-sm"
-                      : "border-[#E5D8D0] bg-white/70 text-[#5E504A] hover:border-[#C86442]"
+                      ? "border-2 border-[#9E4427] bg-white text-[#9E4427] shadow-sm"
+                      : "border-[#E5D8D0] bg-white/70 text-[#5E504A] hover:border-[#9E4427]"
                   }`}
                 >
                   {item.label}
@@ -197,7 +197,7 @@ export function CourseReceiptModal({
                 <button
                   type="button"
                   onClick={() => void handleCopy("iban", bank.iban)}
-                  className="inline-flex items-center gap-1 text-[11px] font-bold text-[#C86442] hover:text-[#B25333] shrink-0"
+                  className="min-h-[44px] px-2 inline-flex items-center gap-1 text-xs font-bold text-[#9E4427] hover:text-[#85381F] shrink-0"
                 >
                   {copiedKey === "iban" ? (
                     <>
@@ -231,7 +231,7 @@ export function CourseReceiptModal({
                       jazz.mobileNumber.replace(/-/g, "")
                     )
                   }
-                  className="inline-flex items-center gap-1 text-[11px] font-bold text-[#C86442] hover:text-[#B25333] shrink-0"
+                  className="min-h-[44px] px-2 inline-flex items-center gap-1 text-xs font-bold text-[#9E4427] hover:text-[#85381F] shrink-0"
                 >
                   {copiedKey === "jazzcash" ? (
                     <>
@@ -265,7 +265,7 @@ export function CourseReceiptModal({
                       easy.mobileNumber.replace(/-/g, "")
                     )
                   }
-                  className="inline-flex items-center gap-1 text-[11px] font-bold text-[#C86442] hover:text-[#B25333] shrink-0"
+                  className="min-h-[44px] px-2 inline-flex items-center gap-1 text-xs font-bold text-[#9E4427] hover:text-[#85381F] shrink-0"
                 >
                   {copiedKey === "easypaisa" ? (
                     <>
@@ -306,7 +306,7 @@ export function CourseReceiptModal({
                 setError("");
               }}
               placeholder="e.g., TID-94827104"
-              className="w-full bg-white border border-[#E5D8D0] focus:border-[#C86442] focus:outline-none rounded-xl px-4 py-2.5 text-sm text-[#231915] placeholder:text-[#8A7B74]"
+              className="w-full min-h-[44px] bg-white border border-[#E5D8D0] focus:border-[#9E4427] focus-visible:ring-2 focus-visible:ring-[#9E4427] focus-visible:ring-offset-1 rounded-xl px-4 py-2.5 text-sm text-[#231915] placeholder:text-[#6E5E57]"
             />
           </div>
 
@@ -319,7 +319,7 @@ export function CourseReceiptModal({
             </label>
             <label
               htmlFor="course-receipt-file"
-              className="flex flex-col items-center justify-center gap-2 bg-[#EFE4DD]/70 border-2 border-dashed border-[#D5C2B7] hover:border-[#C86442] rounded-xl p-4 cursor-pointer transition-colors text-center"
+              className="flex flex-col items-center justify-center gap-2 bg-[#EFE4DD]/70 border-2 border-dashed border-[#D5C2B7] hover:border-[#9E4427] rounded-xl p-4 cursor-pointer transition-colors text-center"
             >
               {receiptPreviewUrl ? (
                 <div className="space-y-2 w-full flex flex-col items-center">
@@ -335,7 +335,7 @@ export function CourseReceiptModal({
                 </div>
               ) : (
                 <>
-                  <Upload className="w-5 h-5 text-[#C86442]" aria-hidden="true" />
+                  <Upload className="w-5 h-5 text-[#9E4427]" aria-hidden="true" />
                   <span className="text-xs font-medium text-[#231915]">
                     Click to attach Bank, JazzCash, or EasyPaisa screenshot
                   </span>
@@ -352,13 +352,13 @@ export function CourseReceiptModal({
           </div>
 
           {error && (
-            <p className="text-xs font-bold text-[#9E472A]">{error}</p>
+            <p className="text-xs font-bold text-[#9E4427]">{error}</p>
           )}
 
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full bg-[#C86442] hover:bg-[#B25333] disabled:opacity-60 text-white font-bold text-sm sm:text-base py-3.5 rounded-xl shadow-sm transition-all duration-200 active:scale-[0.98]"
+            className="w-full min-h-[48px] bg-[#9E4427] hover:bg-[#85381F] disabled:opacity-60 text-white font-bold text-sm sm:text-base py-3.5 rounded-xl shadow-sm transition-all duration-200 active:scale-[0.98]"
           >
             {isSubmitting
               ? "Submitting Receipt..."

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { DM_Sans, Fraunces } from "next/font/google";
 import { AuthProvider } from "@/context/AuthContext";
 import { CheckoutModal } from "@/components/CheckoutModal";
+import { safeJsonLd, SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
 const dmSans = DM_Sans({
@@ -17,9 +18,6 @@ const fraunces = Fraunces({
   variable: "--font-fraunces",
   display: "swap",
 });
-
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://mimsy-sable.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -75,6 +73,33 @@ export default function RootLayout({
       className={`${dmSans.variable} ${fraunces.variable} scroll-smooth overflow-x-clip`}
     >
       <body className="min-h-screen bg-[#FAF6F2] text-[#231915] font-sans antialiased overflow-x-clip">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: safeJsonLd({
+              "@context": "https://schema.org",
+              "@graph": [
+                {
+                  "@type": "Organization",
+                  name: "MIMSY Crochet",
+                  url: SITE_URL,
+                  logo: `${SITE_URL}/icon.svg`,
+                  email: "admin@mimsy.crafts.com",
+                },
+                {
+                  "@type": "WebSite",
+                  name: "MIMSY — Crochet Patterns & Classes",
+                  url: SITE_URL,
+                  potentialAction: {
+                    "@type": "SearchAction",
+                    target: `${SITE_URL}/patterns?q={search_term_string}`,
+                    "query-input": "required name=search_term_string",
+                  },
+                },
+              ],
+            }),
+          }}
+        />
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-xl focus:bg-[#9E4427] focus:text-white focus:px-4 focus:py-3 focus:text-sm focus:font-bold focus:shadow-lg"

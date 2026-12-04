@@ -61,11 +61,24 @@ function normalizeApiBaseUrl(raw?: string): string {
     : `${normalizedApiSuffix}/api`;
 }
 
+export const DIRECT_API_BASE_URL = normalizeApiBaseUrl(
+  process.env.NEXT_PUBLIC_API_URL
+);
+
+const VERCEL_SAFE_UPLOAD_BYTES = 4 * 1024 * 1024;
+
 export const API_BASE_URL =
   typeof window !== "undefined" &&
   process.env.NEXT_PUBLIC_USE_DIRECT_API !== "true"
     ? "/api"
-    : normalizeApiBaseUrl(process.env.NEXT_PUBLIC_API_URL);
+    : DIRECT_API_BASE_URL;
+
+function getUploadApiBaseUrl(file?: File | null): string {
+  if (file && file.size > VERCEL_SAFE_UPLOAD_BYTES) {
+    return DIRECT_API_BASE_URL;
+  }
+  return API_BASE_URL;
+}
 
 export function resolveApiAssetUrl(rawUrl: string): string {
   const clean = String(rawUrl || "").trim();
@@ -1692,7 +1705,7 @@ export async function uploadAdminPdfApi(payload: {
       const formData = new FormData();
       formData.append("pdf", payload.file);
       res = await fetchWithTimeout(
-        `${API_BASE_URL}/admin/catalog/upload-pdf`,
+        `${getUploadApiBaseUrl(payload.file)}/admin/catalog/upload-pdf`,
         {
           method: "POST",
           headers: {
@@ -1700,7 +1713,7 @@ export async function uploadAdminPdfApi(payload: {
           },
           body: formData,
         },
-        30000
+        60000
       );
     } else {
       res = await fetchWithTimeout(
@@ -1767,7 +1780,7 @@ export async function uploadAdminVideoApi(payload: {
     }
 
     const res = await fetchWithTimeout(
-      `${API_BASE_URL}/admin/catalog/upload-video`,
+      `${getUploadApiBaseUrl(payload.file)}/admin/catalog/upload-video`,
       {
         method: "POST",
         headers: {

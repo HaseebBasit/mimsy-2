@@ -80,7 +80,7 @@ export function PatternDetailClient({ pattern }: PatternDetailClientProps) {
           <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-sm">
             <Link
               href="/"
-              className="inline-flex items-center min-h-[44px] px-1 font-medium text-[#9E4427] hover:text-[#85381F] transition-colors"
+              className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] px-1 font-medium text-[#9E4427] hover:text-[#85381F] transition-colors"
             >
               Home
             </Link>

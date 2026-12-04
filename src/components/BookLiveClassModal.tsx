@@ -221,7 +221,7 @@ export default function BookLiveClassModal({
             type="button"
             onClick={onClose}
             aria-label="Close booking modal"
-            className="p-2 rounded-full text-[#5E504A] hover:bg-[#E6D6CC]/60 hover:text-[#231915] transition-colors"
+            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full text-[#5E504A] hover:bg-[#E6D6CC]/60 hover:text-[#231915] transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -234,7 +234,7 @@ export default function BookLiveClassModal({
           {/* Step 1: Date, Dual-Timezone Slot, Platform & Topic */}
           <div className="space-y-4">
             <div className="flex items-center gap-2">
-              <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#C86442] text-xs font-bold text-white">
+              <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#9E4427] text-xs font-bold text-white">
                 1
               </span>
               <h3 className="font-serif text-lg font-semibold text-[#231915]">
@@ -256,13 +256,13 @@ export default function BookLiveClassModal({
                       setSelectedDateIdx(idx);
                       setSelectedSlotIndex(0);
                     }}
-                    className={`rounded-xl px-3 py-2.5 text-left border transition-all ${
+                    className={`min-h-[44px] rounded-xl px-3 py-2.5 text-left border transition-all ${
                       selectedDateIdx === idx
-                        ? "border-[#C86442] bg-white text-[#231915] shadow-xs"
-                        : "border-[#E6D6CC] bg-[#FAF6F2] text-[#5E504A] hover:border-[#C86442]/45"
+                        ? "border-[#9E4427] bg-white text-[#231915] shadow-xs"
+                        : "border-[#E6D6CC] bg-[#FAF6F2] text-[#5E504A] hover:border-[#9E4427]/60"
                     }`}
                   >
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#C86442]">
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#9E4427]">
                       <Calendar className="w-3.5 h-3.5" />
                       {choice.day}
                     </div>
@@ -285,14 +285,14 @@ export default function BookLiveClassModal({
                     key={slot.gmt8Start}
                     type="button"
                     onClick={() => setSelectedSlotIndex(idx)}
-                    className={`rounded-xl p-3 text-left border transition-all ${
+                    className={`min-h-[44px] rounded-xl p-3 text-left border transition-all ${
                       selectedSlotIndex === idx
-                        ? "border-[#C86442] bg-white shadow-xs"
-                        : "border-[#E6D6CC] bg-[#FAF6F2] hover:border-[#C86442]/45"
+                        ? "border-[#9E4427] bg-white shadow-xs"
+                        : "border-[#E6D6CC] bg-[#FAF6F2] hover:border-[#9E4427]/60"
                     }`}
                   >
                     <div className="flex items-center gap-1.5 text-xs font-semibold text-[#231915]">
-                      <Clock className="w-3.5 h-3.5 text-[#C86442]" />
+                      <Clock className="w-3.5 h-3.5 text-[#9E4427]" />
                       {slot.gmt8Range}
                     </div>
                     <p className="text-xs text-[#5E504A] mt-0.5 pl-5">
@@ -315,13 +315,13 @@ export default function BookLiveClassModal({
                       key={plat}
                       type="button"
                       onClick={() => setPlatform(plat)}
-                      className={`rounded-xl px-3 py-2.5 border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${
+                      className={`min-h-[44px] rounded-xl px-3 py-2.5 border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${
                         platform === plat
-                          ? "border-[#C86442] bg-white text-[#231915]"
+                          ? "border-[#9E4427] bg-white text-[#231915]"
                           : "border-[#E6D6CC] bg-[#FAF6F2] text-[#5E504A]"
                       }`}
                     >
-                      <Video className="w-3.5 h-3.5 text-[#C86442]" />
+                      <Video className="w-3.5 h-3.5 text-[#9E4427]" />
                       {plat}
                     </button>
                   ))}
@@ -339,7 +339,7 @@ export default function BookLiveClassModal({
                   id="live-pattern-select"
                   value={patternSlug}
                   onChange={(e) => setPatternSlug(e.target.value)}
-                  className="w-full rounded-xl border border-[#E6D6CC] bg-white px-3 py-2.5 text-xs text-[#231915] focus:border-[#C86442] focus:outline-none"
+                  className="w-full min-h-[44px] rounded-xl border border-[#E6D6CC] bg-white px-3 py-2.5 text-xs text-[#231915] focus:border-[#9E4427] focus-visible:ring-2 focus-visible:ring-[#9E4427] focus-visible:ring-offset-1"
                 >
                   {PATTERN_OPTIONS.map((opt) => (
                     <option key={opt.label} value={opt.slug}>
@@ -363,7 +363,7 @@ export default function BookLiveClassModal({
                 value={topic}
                 onChange={(e) => setTopic(e.target.value)}
                 placeholder="e.g., Amigurumi bunny shaping & even decrease tension"
-                className="w-full rounded-xl border border-[#E6D6CC] bg-white px-4 py-2.5 text-sm text-[#231915] placeholder:text-[#9C8B82] focus:border-[#C86442] focus:outline-none"
+                className="w-full min-h-[44px] rounded-xl border border-[#E6D6CC] bg-white px-4 py-2.5 text-sm text-[#231915] placeholder:text-[#6E5E57] focus:border-[#9E4427] focus-visible:ring-2 focus-visible:ring-[#9E4427] focus-visible:ring-offset-1"
               />
             </div>
           </div>
@@ -372,32 +372,32 @@ export default function BookLiveClassModal({
           <div className="space-y-4 pt-2 border-t border-[#E6D6CC]">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#C86442] text-xs font-bold text-white">
+                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#9E4427] text-xs font-bold text-white">
                   2
                 </span>
                 <h3 className="font-serif text-lg font-semibold text-[#231915]">
                   Session Fee &amp; Payment Screenshot
                 </h3>
               </div>
-              <span className="rounded-full bg-[#F4E7E0] border border-[#E6D6CC] px-3 py-1 text-xs font-bold text-[#C86442]">
+              <span className="rounded-full bg-[#F4E7E0] border border-[#E6D6CC] px-3 py-1 text-xs font-bold text-[#9E4427]">
                 ${availability.sessionPriceUSD} / PKR{" "}
                 {availability.sessionPricePKR.toLocaleString()}
               </span>
             </div>
 
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               {paymentChannels.map((channel) => (
                 <button
                   key={channel.id}
                   type="button"
                   onClick={() => setPaymentMethod(channel.id)}
-                  className={`rounded-xl px-3 py-2 text-xs font-semibold border flex items-center justify-center gap-1.5 transition-all ${
+                  className={`min-h-[44px] rounded-xl px-3 py-2 text-xs font-semibold border flex items-center justify-center gap-1.5 transition-all ${
                     paymentMethod === channel.id
-                      ? "border-[#C86442] bg-white text-[#231915]"
+                      ? "border-[#9E4427] bg-white text-[#231915]"
                       : "border-[#E6D6CC] bg-[#FAF6F2] text-[#5E504A]"
                   }`}
                 >
-                  <Landmark className="w-3.5 h-3.5 text-[#C86442]" />
+                  <Landmark className="w-3.5 h-3.5 text-[#9E4427]" />
                   {channel.shortLabel}
                 </button>
               ))}
@@ -416,12 +416,12 @@ export default function BookLiveClassModal({
                   <p className="font-mono text-sm font-bold text-[#231915] mt-1">
                     {active.accountDetail}
                   </p>
-                  <p className="text-xs text-[#7D6C63] mt-0.5">{active.helper}</p>
+                  <p className="text-xs text-[#5E504A] mt-0.5">{active.helper}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => handleCopy(active.id, active.accountDetail)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6D6CC] bg-[#FAF6F2] px-3 py-1.5 text-xs font-medium text-[#231915] hover:border-[#C86442] shrink-0"
+                  className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-[#E6D6CC] bg-[#FAF6F2] px-3 py-1.5 text-xs font-medium text-[#231915] hover:border-[#9E4427] shrink-0"
                 >
                   {copiedKey === active.id ? (
                     <>
@@ -430,7 +430,7 @@ export default function BookLiveClassModal({
                     </>
                   ) : (
                     <>
-                      <Copy className="w-3.5 h-3.5 text-[#C86442]" />
+                      <Copy className="w-3.5 h-3.5 text-[#9E4427]" />
                       Copy
                     </>
                   )}
@@ -451,7 +451,7 @@ export default function BookLiveClassModal({
                 value={transactionId}
                 onChange={(e) => setTransactionId(e.target.value)}
                 placeholder="e.g., RAAST-782314 or JazzCash TID #9931"
-                className="w-full rounded-xl border border-[#E6D6CC] bg-white px-4 py-2.5 text-sm text-[#231915] placeholder:text-[#9C8B82] focus:border-[#C86442] focus:outline-none"
+                className="w-full min-h-[44px] rounded-xl border border-[#E6D6CC] bg-white px-4 py-2.5 text-sm text-[#231915] placeholder:text-[#6E5E57] focus:border-[#9E4427] focus-visible:ring-2 focus-visible:ring-[#9E4427] focus-visible:ring-offset-1"
               />
             </div>
 
@@ -459,7 +459,7 @@ export default function BookLiveClassModal({
               <label className="block text-sm font-medium text-[#231915] mb-1.5">
                 Upload Payment Receipt Screenshot
               </label>
-              <label className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#DFC7BA] bg-white px-4 py-5 cursor-pointer hover:border-[#C86442] transition-colors">
+              <label className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#DFC7BA] bg-white px-4 py-5 cursor-pointer hover:border-[#9E4427] transition-colors">
                 <input
                   type="file"
                   accept="image/*"
@@ -481,13 +481,13 @@ export default function BookLiveClassModal({
                   </div>
                 ) : (
                   <div className="text-center space-y-1">
-                    <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-[#F4E7E0] text-[#C86442]">
+                    <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-[#F4E7E0] text-[#9E4427]">
                       <Upload className="w-5 h-5" />
                     </div>
                     <p className="text-sm font-medium text-[#231915]">
                       Click to upload transfer screenshot
                     </p>
-                    <p className="text-xs text-[#7D6C63]">
+                    <p className="text-xs text-[#5E504A]">
                       PNG, JPG, or WEBP up to 6 MB
                     </p>
                   </div>
@@ -511,14 +511,14 @@ export default function BookLiveClassModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-full border border-[#DFC7BA] px-5 py-2.5 text-sm font-medium text-[#5E504A] hover:bg-[#F4E7E0] transition-colors"
+                className="min-h-[44px] rounded-full border border-[#DFC7BA] px-5 py-2.5 text-sm font-medium text-[#5E504A] hover:bg-[#F4E7E0] transition-colors"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="rounded-full bg-[#C86442] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#B25434] disabled:opacity-60 transition-colors"
+                className="min-h-[44px] rounded-full bg-[#9E4427] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#85381F] disabled:opacity-60 transition-colors"
               >
                 {isSubmitting
                   ? "Submitting Proof..."

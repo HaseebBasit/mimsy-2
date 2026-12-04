@@ -1,5 +1,17 @@
 import type { Metadata } from "next";
 
+export const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL || "https://mimsy-sable.vercel.app"
+).replace(/\/$/, "");
+
+/**
+ * Safely serializes JSON-LD payloads for inline script tags without
+ * allowing raw `<` script breakouts.
+ */
+export function safeJsonLd(data: unknown): string {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
 interface PageMetadataOptions {
   title: string;
   description: string;

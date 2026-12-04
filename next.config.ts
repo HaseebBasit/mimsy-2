@@ -13,6 +13,16 @@ function getApiOrigin(): string {
 const apiOrigin = getApiOrigin();
 const isProd = process.env.NODE_ENV === "production";
 
+const connectSrcList = Array.from(
+  new Set([
+    "'self'",
+    "https://mimsy-crochets.onrender.com",
+    "https://*.onrender.com",
+    "https://res.cloudinary.com",
+    ...(isProd ? [] : ["http://localhost:5000", apiOrigin]),
+  ])
+).join(" ");
+
 const cspDirectives = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isProd ? "" : " 'unsafe-eval'"}`,
@@ -20,7 +30,7 @@ const cspDirectives = [
   `img-src 'self' data: blob: https://res.cloudinary.com https://i.ytimg.com https://img.youtube.com ${apiOrigin}`,
   "font-src 'self' data:",
   "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com",
-  `connect-src 'self' https://*.onrender.com http://localhost:5000 ${apiOrigin}`,
+  `connect-src ${connectSrcList}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

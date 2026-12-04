@@ -437,13 +437,13 @@ export function StudentCoursesWorkspace({
                           {course.completedLectureIds.length}/{course.totalLectures}{" "}
                           Lectures
                         </span>
-                        <span className="text-[#C86442]">
+                        <span className="text-[#9E4427]">
                           {course.percentComplete}%
                         </span>
                       </div>
                       <div className="w-full h-2 rounded-full bg-[#EFE4DD] overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-[#C86442] transition-all duration-300"
+                          className="h-full rounded-full bg-[#9E4427] transition-all duration-300"
                           style={{ width: `${course.percentComplete}%` }}
                         />
                       </div>
@@ -464,7 +464,7 @@ export function StudentCoursesWorkspace({
                   ) : (
                     <div className="mt-4 pt-3 border-t border-[#EFE4DD] flex items-center justify-between text-xs sm:text-sm">
                       <div>
-                        <span className="font-bold text-base text-[#C86442]">
+                        <span className="font-bold text-base text-[#9E4427]">
                           ${course.priceUSD}
                         </span>{" "}
                         <span className="text-[#5E504A]">
@@ -484,7 +484,7 @@ export function StudentCoursesWorkspace({
                     <button
                       type="button"
                       onClick={() => handleSelectUnlockedCourse(course.slug)}
-                      className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#C86442] hover:bg-[#B25333] text-white font-bold text-sm px-4 py-3 shadow-sm transition-all duration-200 active:scale-[0.98]"
+                      className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#9E4427] hover:bg-[#85381F] text-white font-bold text-sm px-4 py-3 shadow-sm transition-all duration-200 active:scale-[0.98]"
                     >
                       <Play className="w-4 h-4 fill-current" aria-hidden="true" />
                       Continue Watching
@@ -493,7 +493,7 @@ export function StudentCoursesWorkspace({
                     <button
                       type="button"
                       disabled
-                      className="w-full rounded-xl bg-[#EFE4DD] text-[#5E504A] font-bold text-sm px-4 py-3 cursor-not-allowed"
+                      className="w-full min-h-[44px] rounded-xl bg-[#EFE4DD] text-[#5E504A] font-bold text-sm px-4 py-3 cursor-not-allowed"
                     >
                       Verification Pending
                     </button>
@@ -501,7 +501,7 @@ export function StudentCoursesWorkspace({
                     <button
                       type="button"
                       onClick={() => setReceiptTargetCourse(course)}
-                      className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#C86442] hover:bg-[#B25333] text-white font-bold text-sm px-4 py-3 shadow-sm transition-all duration-200 active:scale-[0.98]"
+                      className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#9E4427] hover:bg-[#85381F] text-white font-bold text-sm px-4 py-3 shadow-sm transition-all duration-200 active:scale-[0.98]"
                     >
                       Buy Course • Upload Receipt
                     </button>
@@ -525,7 +525,7 @@ export function StudentCoursesWorkspace({
           <div className="bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#F4E7E0] text-[#9E472A]">
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#F4E7E0] text-[#9E4427]">
                   {activeCourse.modules[activeModuleIndex]?.moduleTitle ||
                     "Module 3"}
                 </span>
@@ -544,10 +544,10 @@ export function StudentCoursesWorkspace({
               type="button"
               onClick={() => void handleToggleLectureComplete()}
               aria-pressed={isCurrentCompleted}
-              className={`shrink-0 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-colors ${
+              className={`shrink-0 min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-colors ${
                 isCurrentCompleted
                   ? "bg-[#DCE3D6] text-[#4D5E46]"
-                  : "bg-[#C86442] hover:bg-[#B25333] text-white shadow-sm"
+                  : "bg-[#9E4427] hover:bg-[#85381F] text-white shadow-sm"
               }`}
             >
               <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
@@ -576,7 +576,7 @@ export function StudentCoursesWorkspace({
                 {/* Clickable Stitch Chapter Markers */}
                 <div>
                   <p className="text-xs font-bold uppercase tracking-wider text-[#5E504A] mb-2 flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-[#C86442]" aria-hidden="true" />
+                    <Clock className="w-3.5 h-3.5 text-[#9E4427]" aria-hidden="true" />
                     Stitch Chapter Markers
                   </p>
                   <div className="flex flex-wrap gap-2">
@@ -587,10 +587,10 @@ export function StudentCoursesWorkspace({
                           key={marker.time}
                           type="button"
                           onClick={() => setActiveChapterTime(marker.time)}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
+                          className={`min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
                             active
-                              ? "bg-[#C86442] border-[#C86442] text-white"
-                              : "bg-[#FAF6F2] border-[#E5D8D0] text-[#231915] hover:border-[#C86442]"
+                              ? "bg-[#9E4427] border-[#9E4427] text-white"
+                              : "bg-[#FAF6F2] border-[#E5D8D0] text-[#231915] hover:border-[#9E4427]"
                           }`}
                         >
                           {marker.time} {marker.label}
@@ -623,9 +623,9 @@ export function StudentCoursesWorkspace({
                         role="tab"
                         aria-selected={active}
                         onClick={() => setLessonTab(tab.id)}
-                        className={`text-sm font-bold pb-1 border-b-2 transition-colors ${
+                        className={`min-h-[44px] text-sm font-bold pb-1 border-b-2 transition-colors ${
                           active
-                            ? "text-[#C86442] border-[#C86442]"
+                            ? "text-[#9E4427] border-[#9E4427]"
                             : "text-[#5E504A] border-transparent hover:text-[#231915]"
                         }`}
                       >
@@ -643,7 +643,7 @@ export function StudentCoursesWorkspace({
                     <div className="bg-[#FAF6F2] border border-[#EFE4DD] rounded-xl p-3.5 flex items-center justify-between gap-3">
                       <div className="flex items-center gap-2.5">
                         <FileText
-                          className="w-5 h-5 text-[#C86442] shrink-0"
+                          className="w-5 h-5 text-[#9E4427] shrink-0"
                           aria-hidden="true"
                         />
                         <div>
@@ -658,7 +658,7 @@ export function StudentCoursesWorkspace({
                       <button
                         type="button"
                         onClick={handleDownloadLecturePdf}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#C86442] hover:bg-[#B25333] text-white text-xs font-bold px-3.5 py-2 transition-colors shrink-0"
+                        className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl bg-[#9E4427] hover:bg-[#85381F] text-white text-xs font-bold px-3.5 py-2 transition-colors shrink-0"
                       >
                         <Download className="w-3.5 h-3.5" aria-hidden="true" />
                         Download
@@ -672,7 +672,7 @@ export function StudentCoursesWorkspace({
                     <div className="bg-[#FAF6F2] border border-[#EFE4DD] rounded-xl p-4 flex items-center justify-between gap-3">
                       <div className="flex items-center gap-3">
                         <FileText
-                          className="w-5 h-5 text-[#C86442]"
+                          className="w-5 h-5 text-[#9E4427]"
                           aria-hidden="true"
                         />
                         <div>
@@ -687,7 +687,7 @@ export function StudentCoursesWorkspace({
                       <button
                         type="button"
                         onClick={handleDownloadLecturePdf}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#C86442] hover:bg-[#B25333] text-white text-xs font-bold px-4 py-2 transition-colors"
+                        className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl bg-[#9E4427] hover:bg-[#85381F] text-white text-xs font-bold px-4 py-2 transition-colors"
                       >
                         <Download className="w-3.5 h-3.5" aria-hidden="true" />
                         Download PDF
@@ -703,12 +703,13 @@ export function StudentCoursesWorkspace({
                         type="text"
                         value={qaInput}
                         onChange={(e) => setQaInput(e.target.value)}
+                        aria-label="Ask Mimsy a stitch question"
                         placeholder="Ask Mimsy a question about this timestamp..."
-                        className="flex-1 bg-[#FAF6F2] border border-[#E5D8D0] focus:border-[#C86442] focus:bg-white focus:outline-none rounded-xl px-4 py-2.5 text-sm text-[#231915]"
+                        className="flex-1 min-h-[44px] bg-[#FAF6F2] border border-[#E5D8D0] focus:border-[#9E4427] focus:bg-white focus-visible:ring-2 focus-visible:ring-[#9E4427] focus-visible:ring-offset-1 rounded-xl px-4 py-2.5 text-sm text-[#231915]"
                       />
                       <button
                         type="submit"
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#C86442] hover:bg-[#B25333] text-white font-bold text-sm px-4 py-2.5 transition-colors"
+                        className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl bg-[#9E4427] hover:bg-[#85381F] text-white font-bold text-sm px-4 py-2.5 transition-colors"
                       >
                         <Send className="w-4 h-4" aria-hidden="true" />
                         Post
@@ -724,7 +725,7 @@ export function StudentCoursesWorkspace({
                           <div className="flex items-center justify-between text-xs text-[#5E504A] mb-1">
                             <span className="font-bold text-[#231915] inline-flex items-center gap-1.5">
                               <MessageSquare
-                                className="w-3.5 h-3.5 text-[#C86442]"
+                                className="w-3.5 h-3.5 text-[#9E4427]"
                                 aria-hidden="true"
                               />
                               {comment.author}
@@ -734,7 +735,7 @@ export function StudentCoursesWorkspace({
                           <p className="text-[#5E504A]">{comment.text}</p>
                           {comment.instructorReply && (
                             <div className="mt-2 rounded-lg bg-[#F4E7E0]/80 border border-[#EBD7CC] px-3 py-2 text-xs text-[#231915]">
-                              <strong className="text-[#C86442]">
+                              <strong className="text-[#9E4427]">
                                 Mimsy&apos;s Reply:
                               </strong>{" "}
                               {comment.instructorReply}
@@ -774,7 +775,7 @@ export function StudentCoursesWorkspace({
                       <button
                         type="button"
                         onClick={() => toggleModuleAccordion(modIdx)}
-                        className="w-full flex items-center justify-between gap-2 px-3.5 py-3 bg-[#FAF6F2] text-left text-xs sm:text-sm font-bold text-[#231915]"
+                        className="w-full min-h-[44px] flex items-center justify-between gap-2 px-3.5 py-3 bg-[#FAF6F2] text-left text-xs sm:text-sm font-bold text-[#231915]"
                       >
                         <span>
                           {mod.moduleTitle} {allDone ? "✓" : ""}
@@ -800,9 +801,9 @@ export function StudentCoursesWorkspace({
                                 <button
                                   type="button"
                                   onClick={() => setActiveLectureId(lecture.id)}
-                                  className={`w-full text-left px-3.5 py-2.5 flex items-start gap-2.5 text-xs transition-colors ${
+                                  className={`w-full min-h-[44px] text-left px-3.5 py-2.5 flex items-start gap-2.5 text-xs transition-colors ${
                                     isCurrent
-                                      ? "bg-[#F4E7E0] text-[#C86442] font-bold"
+                                      ? "bg-[#F4E7E0] text-[#9E4427] font-bold"
                                       : "bg-white hover:bg-[#FAF6F2] text-[#231915]"
                                   }`}
                                 >
@@ -813,13 +814,13 @@ export function StudentCoursesWorkspace({
                                     />
                                   ) : (
                                     <Play
-                                      className="w-3.5 h-3.5 text-[#C86442] shrink-0 mt-0.5"
+                                      className="w-3.5 h-3.5 text-[#9E4427] shrink-0 mt-0.5"
                                       aria-hidden="true"
                                     />
                                   )}
                                   <div className="flex-1 min-w-0">
                                     <p className="leading-snug">{lecture.title}</p>
-                                    <p className="text-[11px] text-[#5E504A] mt-0.5">
+                                    <p className="text-xs text-[#5E504A] mt-0.5">
                                       {lecture.durationMins} mins
                                     </p>
                                   </div>
@@ -841,7 +842,7 @@ export function StudentCoursesWorkspace({
                     `Downloading "${activeCourse.title} Syllabus.pdf"!`
                   )
                 }
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-[#C86442] text-[#C86442] hover:bg-[#C86442] hover:text-white font-bold text-xs sm:text-sm px-4 py-2.5 transition-colors"
+                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl border border-[#9E4427] text-[#9E4427] hover:bg-[#9E4427] hover:text-white font-bold text-xs sm:text-sm px-4 py-2.5 transition-colors"
               >
                 <Download className="w-4 h-4" aria-hidden="true" />
                 Download Full Course Syllabus (PDF)
@@ -876,7 +877,7 @@ export function StudentCoursesWorkspace({
             type="button"
             onClick={() => setToastMessage(null)}
             aria-label="Close notification"
-            className="p-1 text-[#5E504A] hover:text-[#231915]"
+            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg text-[#5E504A] hover:text-[#231915]"
           >
             <X className="w-4 h-4" />
           </button>
