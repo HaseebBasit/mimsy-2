@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { MediaPlaceholder } from "@/components/MediaPlaceholder";
+import { AdminTotpCard } from "@/components/AdminTotpCard";
 import { extractYoutubeIdClient } from "@/data/adminCatalog";
 import {
   type AdminStudioSettings,
@@ -879,6 +880,18 @@ export default function AdminStudioSettingsPage() {
                 : "Update Security Credentials"}
             </button>
           </form>
+
+          <AdminTotpCard
+            enabled={Boolean(settings.adminTotpEnabled)}
+            showToast={showToast}
+            onChange={(enabled, adminAccessKey) =>
+              setSettings((prev) => ({
+                ...prev,
+                adminTotpEnabled: enabled,
+                adminAccessKey: enabled ? "" : adminAccessKey ?? prev.adminAccessKey,
+              }))
+            }
+          />
         </div>
       </div>
 

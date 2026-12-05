@@ -2814,6 +2814,46 @@ export async function updateAdminGeneralSettingsApi(
   }
 }
 
+async function postAdminTotp<T>(
+  path: "setup" | "confirm" | "disable",
+  body: Record<string, string> = {}
+): Promise<({ ok: true } & T) | { ok: false; message: string }> {
+  const token = getStoredAdminToken();
+  if (!token) return { ok: false, message: "Please sign in as an admin again." };
+  try {
+    const res = await fetchWithTimeout(
+      `${API_BASE_URL}/admin/settings/security/totp/${path}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(body),
+      }
+    );
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return { ok: false, message: data?.message || "Request failed. Please try again." };
+    }
+    return { ok: true, ...(data as T) };
+  } catch {
+    return { ok: false, message: "Unable to connect to the MIMSY server." };
+  }
+}
+
+export const startAdminTotpSetupApi = () =>
+  postAdminTotp<{ secret: string; otpauthUrl: string }>("setup");
+
+export const confirmAdminTotpSetupApi = (code: string) =>
+  postAdminTotp<{ message?: string }>("confirm", { code });
+
+export const disableAdminTotpApi = (currentPassword: string, code: string) =>
+  postAdminTotp<{ message?: string; adminAccessKey?: string }>("disable", {
+    currentPassword,
+    code,
+  });
+
 export async function updateAdminSecuritySettingsApi(payload: {
   currentPassword?: string;
   newPassword?: string;

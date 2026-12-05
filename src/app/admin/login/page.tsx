@@ -127,7 +127,7 @@ export default function AdminLoginPage() {
       return;
     }
     if (!/^\d{6}$/.test(accessKey)) {
-      setErrorMsg("Please enter the complete 6-digit Secret Admin Access Key.");
+      setErrorMsg("Please enter your 6-digit access key or authenticator code.");
       return;
     }
 
@@ -347,7 +347,7 @@ export default function AdminLoginPage() {
               <div className="bg-[#F9EFEA] border border-[#EBD7CC] rounded-xl p-4 text-center space-y-3">
                 <div>
                   <p className="text-xs font-bold text-[#231915]">
-                    Two-Factor (2FA) &amp; Secret Admin Access Key
+                    6-Digit Access Key or Authenticator Code
                   </p>
                   <p className="text-xs text-[#5E504A] mt-0.5">
                     Enter your 6-digit authenticator code or Secret Security Key
@@ -423,7 +423,7 @@ export default function AdminLoginPage() {
               type="button"
               onClick={() =>
                 setHelperNotice(
-                  "2FA Key Recovery: Contact your system administrator to rotate your 6-digit access key."
+                  "Lost your key or authenticator? Changing ADMIN_ACCESS_KEY on the server resets it."
                 )
               }
               className="min-h-[44px] px-1 font-semibold text-[#9E4427] hover:underline"

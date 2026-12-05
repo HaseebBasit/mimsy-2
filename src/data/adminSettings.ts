@@ -34,6 +34,8 @@ export interface AdminStudioSettings {
   paymentInstructionsNote: string;
   lmsTutorialVideo?: LmsTutorialVideoConfig;
   adminAccessKey?: string;
+  /** Admin sign-in uses an authenticator app code instead of the access key. */
+  adminTotpEnabled?: boolean;
 }
 
 export interface PublicReceivingAccountsData {
