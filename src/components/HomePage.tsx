@@ -448,7 +448,10 @@ export default function HomePage() {
                         />
                       )}
                       <span className="inline-block px-2.5 py-1 rounded-full text-xs font-medium bg-[#DCE3D6] text-[#4D5E46]">
-                        {course.totalLectures} Lessons • {course.totalHours} hrs
+                        {course.totalLectures} {course.totalLectures === 1 ? "Lesson" : "Lessons"}
+                            {course.totalHours > 0
+                              ? ` • ${course.totalHours} ${course.totalHours === 1 ? "hr" : "hrs"}`
+                              : ""}
                       </span>
                       <h3 className="mt-2.5 font-serif font-bold text-xl text-[#231915]">
                         {course.title}

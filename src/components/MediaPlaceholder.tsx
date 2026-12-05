@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { FileText, ImageIcon, Play, User, Video } from "lucide-react";
 import { resolveApiAssetUrl } from "@/lib/api";
 import {
@@ -34,6 +35,23 @@ export interface MediaPlaceholderProps {
   compact?: boolean;
   /** Hides text label in very small thumbnails (e.g. 48x48 table previews) to prevent clipping. */
   iconOnly?: boolean;
+  /** Load eagerly with high priority (use for the main above-the-fold image). */
+  priority?: boolean;
+  /** Rendered width hint for responsive image sizes. */
+  sizes?: string;
+}
+
+const OPTIMIZABLE_HOSTS = new Set(["res.cloudinary.com", "i.ytimg.com", "img.youtube.com"]);
+
+/** Local files and allow-listed hosts go through next/image (resized, WebP/AVIF). */
+function canOptimize(src: string): boolean {
+  if (src.startsWith("/") && !src.startsWith("//")) return true;
+  try {
+    const url = new URL(src);
+    return url.protocol === "https:" && OPTIMIZABLE_HOSTS.has(url.hostname);
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -55,6 +73,8 @@ export function MediaPlaceholder({
   durationBadge,
   compact = false,
   iconOnly = false,
+  priority = false,
+  sizes = "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw",
 }: MediaPlaceholderProps) {
   const resolvedYoutubeId =
     youtubeId || (videoUrl ? extractYoutubeIdFromUrl(videoUrl) : "");
@@ -103,13 +123,23 @@ export function MediaPlaceholder({
           aria-label={alt || label}
           className="h-full w-full object-cover bg-black"
         />
+      ) : src && canOptimize(src) ? (
+        <Image
+          src={src}
+          alt={alt || label}
+          fill
+          sizes={sizes}
+          priority={priority}
+          className="object-cover"
+        />
       ) : src ? (
         /* Swappable image/poster render without modifying surrounding layout or requiring remotePatterns */
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={src}
           alt={alt || label}
-          loading="lazy"
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : undefined}
           decoding="async"
           className="h-full w-full object-cover"
         />

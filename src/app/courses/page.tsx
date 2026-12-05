@@ -277,7 +277,10 @@ export default function CoursesPage() {
                             {course.level}
                           </span>
                           <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-[#FAF6F2] border border-[#EFE4DD] text-[#5E504A]">
-                            {course.totalLectures} Lessons • {course.totalHours} hrs
+                            {course.totalLectures} {course.totalLectures === 1 ? "Lesson" : "Lessons"}
+                            {course.totalHours > 0
+                              ? ` • ${course.totalHours} ${course.totalHours === 1 ? "hr" : "hrs"}`
+                              : ""}
                           </span>
                           <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-[#FAF6F2] border border-[#EFE4DD] text-[#5E504A]">
                             {course.pdfCount} PDF Guides

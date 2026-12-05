@@ -442,7 +442,7 @@ export function PatternsCatalog({ initialPatterns, initialQuery }: PatternsCatal
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6 items-stretch">
-                  {paginatedPatterns.map((pattern) => {
+                  {paginatedPatterns.map((pattern, cardIndex) => {
                     const beginnerTier = pattern.tiers.find((t) => t.id === "beginner");
                     const advancedTier = pattern.tiers.find((t) => t.id === "advanced");
 
@@ -461,6 +461,8 @@ export function PatternsCatalog({ initialPatterns, initialQuery }: PatternsCatal
                               )}
                               aspectClassName="aspect-[4/3]"
                               label={`${pattern.title} Finished Pattern`}
+                              priority={cardIndex < 3}
+                              sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 25vw"
                               className="rounded-xl transition-transform duration-200 group-hover:scale-[1.01]"
                             />
                           </Link>

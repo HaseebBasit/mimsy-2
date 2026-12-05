@@ -278,7 +278,7 @@ function AuthShellInner({
                 alt="Handcrafted crochet stitchwork by Mimsy"
                 fill
                 sizes="(max-width: 1024px) 100vw, 40vw"
-                loading="lazy"
+                priority
                 className="object-cover"
               />
             </div>

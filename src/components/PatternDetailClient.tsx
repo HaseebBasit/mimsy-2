@@ -196,6 +196,8 @@ export function PatternDetailClient({ pattern }: PatternDetailClientProps) {
             <MediaPlaceholder
               type={isVideoPreview ? "video" : "image"}
               src={activeSlide.src}
+              priority
+              sizes="(max-width: 1024px) 100vw, 50vw"
               showPlayButton={isVideoPreview}
               playButtonVariant="terracotta"
               topOverlayTitle={
@@ -232,6 +234,7 @@ export function PatternDetailClient({ pattern }: PatternDetailClientProps) {
                       showPlayButton={isThumbVideo}
                       playButtonVariant="dark"
                       aspectClassName="aspect-square"
+                      sizes="96px"
                       compact
                       label={slide.label}
                       className="rounded-xl"
