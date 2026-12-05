@@ -28,29 +28,9 @@ import {
   saveStitchNoteApi,
   toggleResourceBookmarkApi,
 } from "@/lib/api";
+import { useDialogA11y } from "@/lib/useDialogA11y";
 
 type ResourceTab = "all" | "pdfs" | "videos" | "chart" | "notes";
-
-const LOCAL_RESOURCES_KEY = "mimsy_student_resources_v2";
-const LOCAL_NOTES_KEY = "mimsy_stitch_notes_v2";
-
-function saveStoredResources(items: StudentResourceItem[]) {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(LOCAL_RESOURCES_KEY, JSON.stringify(items));
-  } catch {
-    // Ignore storage limits
-  }
-}
-
-function saveStoredNotes(notes: SavedStitchNote[]) {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(LOCAL_NOTES_KEY, JSON.stringify(notes));
-  } catch {
-    // Ignore storage limits
-  }
-}
 
 export default function DashboardResourcesPage() {
   const [resources, setResources] = useState<StudentResourceItem[]>([]);
@@ -64,6 +44,9 @@ export default function DashboardResourcesPage() {
   const [chartFilter, setChartFilter] = useState("");
   const [activeVideoGuide, setActiveVideoGuide] =
     useState<StudentResourceItem | null>(null);
+  const activeVideoGuideDialogRef = useDialogA11y<HTMLDivElement>(Boolean(activeVideoGuide), () =>
+    setActiveVideoGuide(null)
+  );
   const [activeTimestampIdx, setActiveTimestampIdx] = useState(0);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -79,12 +62,10 @@ export default function DashboardResourcesPage() {
       if (!active) return;
       if (res.source === "api") {
         setResources(res.resources);
-        saveStoredResources(res.resources);
         if (res.conversionChart.length > 0) {
           setConversionChart(res.conversionChart);
         }
         setStitchNotes(res.savedStitchNotes || []);
-        saveStoredNotes(res.savedStitchNotes || []);
       }
     });
 
@@ -146,7 +127,6 @@ export default function DashboardResourcesPage() {
         : r
     );
     setResources(updated);
-    saveStoredResources(updated);
     showToast(
       nextState
         ? `Bookmarked "${item.title}" in your library.`
@@ -221,7 +201,6 @@ export default function DashboardResourcesPage() {
 
     if (apiRes.source === "api") {
       setStitchNotes(apiRes.savedStitchNotes);
-      saveStoredNotes(apiRes.savedStitchNotes);
     } else {
       const localNote: SavedStitchNote = {
         id: `local-note-${Date.now()}`,
@@ -233,7 +212,6 @@ export default function DashboardResourcesPage() {
       };
       const nextNotes = [localNote, ...stitchNotes];
       setStitchNotes(nextNotes);
-      saveStoredNotes(nextNotes);
     }
 
     setNoteTopic("");
@@ -716,7 +694,7 @@ export default function DashboardResourcesPage() {
           aria-modal="true"
           aria-labelledby="stitch-lightbox-title"
         >
-          <div className="w-full max-w-3xl rounded-3xl bg-[#FAF6F2] border border-[#E6D6CC] shadow-2xl overflow-hidden my-auto">
+          <div ref={activeVideoGuideDialogRef} tabIndex={-1} className="outline-none w-full max-w-3xl rounded-3xl bg-[#FAF6F2] border border-[#E6D6CC] shadow-2xl overflow-hidden my-auto">
             <div className="flex items-start justify-between gap-4 px-6 py-4 bg-[#F4E7E0] border-b border-[#E6D6CC]">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-[#9A4B30]">

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { buildPageMetadata } from "@/lib/seo";
+import { SUPPORT_HREF, SUPPORT_LABEL } from "@/lib/contact";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Terms of Service",
@@ -92,10 +93,10 @@ export default function TermsPage() {
               <p className="mt-2">
                 Questions about these terms? Email{" "}
                 <a
-                  href="mailto:admin@mimsy.crafts.com"
+                  href={SUPPORT_HREF}
                   className="inline-flex items-center min-h-[44px] py-1 font-bold text-[#9E4427] hover:text-[#85381F] underline underline-offset-2"
                 >
-                  admin@mimsy.crafts.com
+                  {SUPPORT_LABEL}
                 </a>{" "}
                 or visit our{" "}
                 <Link

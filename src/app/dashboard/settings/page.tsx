@@ -23,6 +23,7 @@ import {
   fetchDashboardSettings,
   updatePasswordApi,
 } from "@/lib/api";
+import { useDialogA11y } from "@/lib/useDialogA11y";
 
 const TIMEZONE_OPTIONS = [
   { value: "Asia/Karachi", label: "Asia/Karachi (PKT GMT+5)" },
@@ -41,6 +42,46 @@ function formatOrderMethod(method: string): string {
   return "Local Bank Transfer";
 }
 
+/**
+ * Shrinks a profile photo to a 256px square JPEG (~20–40 KB) before it is
+ * saved, instead of storing a multi-megabyte original on the account.
+ */
+function resizeAvatar(file: File, size = 256): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new window.Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const side = Math.min(img.naturalWidth, img.naturalHeight);
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+      if (!ctx || !side) {
+        reject(new Error("Unsupported image"));
+        return;
+      }
+      ctx.drawImage(
+        img,
+        (img.naturalWidth - side) / 2,
+        (img.naturalHeight - side) / 2,
+        side,
+        side,
+        0,
+        0,
+        size,
+        size
+      );
+      resolve(canvas.toDataURL("image/jpeg", 0.85));
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("Unreadable image"));
+    };
+    img.src = url;
+  });
+}
+
 export default function DashboardSettingsPage() {
   const { user, updateProfile } = useAuth();
 
@@ -50,14 +91,14 @@ export default function DashboardSettingsPage() {
   );
   const [timezone, setTimezone] = useState(user?.timezone || "Asia/Karachi");
   const [avatarUrl, setAvatarUrl] = useState(user?.avatarUrl || "");
-  const [twoFactorEnabled, setTwoFactorEnabled] = useState(
-    Boolean(user?.twoFactorEnabled)
-  );
   const [isSavingProfile, setIsSavingProfile] = useState(false);
 
   const [orders, setOrders] = useState<BillingOrderItem[]>([]);
   const [selectedReceipt, setSelectedReceipt] =
     useState<BillingOrderItem | null>(null);
+  const selectedReceiptDialogRef = useDialogA11y<HTMLDivElement>(Boolean(selectedReceipt), () =>
+    setSelectedReceipt(null)
+  );
 
   // Password form state
   const [currentPassword, setCurrentPassword] = useState("");
@@ -78,9 +119,6 @@ export default function DashboardSettingsPage() {
     setSkillLevel(user.skillLevel || "Beginner");
     setTimezone(user.timezone || "Asia/Karachi");
     if (user.avatarUrl) setAvatarUrl(user.avatarUrl);
-    if (typeof user.twoFactorEnabled === "boolean") {
-      setTwoFactorEnabled(user.twoFactorEnabled);
-    }
   }, [user]);
 
   useEffect(() => {
@@ -92,7 +130,6 @@ export default function DashboardSettingsPage() {
         setSkillLevel(res.profile.skillLevel);
         setTimezone(res.profile.timezone || "Asia/Karachi");
         setAvatarUrl(res.profile.avatarUrl || "");
-        setTwoFactorEnabled(Boolean(res.profile.twoFactorEnabled));
         setOrders(res.orders);
       }
     });
@@ -119,18 +156,20 @@ export default function DashboardSettingsPage() {
   const handleAvatarUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 4 * 1024 * 1024) {
-      showToast("Please pick a profile photo under 4 MB.");
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+      showToast("Please pick a PNG, JPEG, or WebP photo.");
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        setAvatarUrl(reader.result);
+    if (file.size > 10 * 1024 * 1024) {
+      showToast("Please pick a profile photo under 10 MB.");
+      return;
+    }
+    void resizeAvatar(file)
+      .then((dataUrl) => {
+        setAvatarUrl(dataUrl);
         showToast("Avatar preview updated — click Save Profile Changes to apply.");
-      }
-    };
-    reader.readAsDataURL(file);
+      })
+      .catch(() => showToast("Could not read that image. Please try another photo."));
   };
 
   const handleSaveProfile = async (e: React.FormEvent) => {
@@ -141,7 +180,6 @@ export default function DashboardSettingsPage() {
       skillLevel,
       timezone,
       avatarUrl,
-      twoFactorEnabled,
     });
     setIsSavingProfile(false);
     showToast(
@@ -151,34 +189,12 @@ export default function DashboardSettingsPage() {
     );
   };
 
-  const handleToggle2FA = async () => {
-    const next = !twoFactorEnabled;
-    setTwoFactorEnabled(next);
-    const res = await updateProfile({
-      name: name.trim() || user?.name || "Student",
-      skillLevel,
-      timezone,
-      avatarUrl,
-      twoFactorEnabled: next,
-    });
-    if (!res.ok) {
-      setTwoFactorEnabled(!next);
-      showToast(res.error || "Could not update Two-Factor Authentication.");
-      return;
-    }
-    showToast(
-      next
-        ? "Two-Factor Authentication (2FA) enabled for your account."
-        : "Two-Factor Authentication (2FA) turned off."
-    );
-  };
-
   const handleUpdatePassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!currentPassword || newPassword.length < 6) {
+    if (!currentPassword || newPassword.length < 8) {
       setPasswordFeedback({
         type: "error",
-        text: "Enter your current password and a new password of at least 6 characters.",
+        text: "Enter your current password and a new password of at least 8 characters.",
       });
       return;
     }
@@ -278,7 +294,7 @@ export default function DashboardSettingsPage() {
                 <Camera className="w-3.5 h-3.5" />
                 <input
                   type="file"
-                  accept="image/*"
+                  accept="image/png,image/jpeg,image/webp"
                   onChange={handleAvatarUpload}
                   className="sr-only"
                 />
@@ -331,7 +347,7 @@ export default function DashboardSettingsPage() {
                 id="settings-email"
                 type="email"
                 readOnly
-                value={user?.email || "student@mimsy.crafts"}
+                value={user?.email || ""}
                 className="w-full bg-[#FAF6F2] border border-[#E5D8D0] rounded-xl px-4 py-2.5 text-sm text-[#5E504A] cursor-not-allowed"
               />
             </div>
@@ -593,7 +609,7 @@ export default function DashboardSettingsPage() {
                     type={showNewPassword ? "text" : "password"}
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="Minimum 6 characters"
+                    placeholder="Minimum 8 characters"
                     className="w-full bg-white border border-[#E5D8D0] focus:border-[#C86442] focus:outline-none rounded-xl pl-3.5 pr-10 py-2.5 text-sm text-[#231915]"
                   />
                   <button
@@ -635,19 +651,6 @@ export default function DashboardSettingsPage() {
                 {isUpdatingPassword ? "Updating..." : "Update Password"}
               </button>
 
-              <button
-                type="button"
-                onClick={handleToggle2FA}
-                className={`text-xs font-semibold transition-colors text-left sm:text-right ${
-                  twoFactorEnabled
-                    ? "text-[#4D5E46]"
-                    : "text-[#C86442] hover:underline"
-                }`}
-              >
-                {twoFactorEnabled
-                  ? "✓ Two-Factor Authentication (2FA) Enabled"
-                  : "Enable Two-Factor Authentication (2FA)"}
-              </button>
             </div>
           </form>
         </div>
@@ -661,7 +664,7 @@ export default function DashboardSettingsPage() {
           aria-modal="true"
           aria-labelledby="receipt-summary-title"
         >
-          <div className="w-full max-w-md rounded-3xl bg-[#FAF6F2] border border-[#E6D6CC] shadow-2xl overflow-hidden">
+          <div ref={selectedReceiptDialogRef} tabIndex={-1} className="outline-none w-full max-w-md rounded-3xl bg-[#FAF6F2] border border-[#E6D6CC] shadow-2xl overflow-hidden">
             <div className="flex items-center justify-between px-6 py-4 bg-[#F4E7E0] border-b border-[#E6D6CC]">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-[#9A4B30]">

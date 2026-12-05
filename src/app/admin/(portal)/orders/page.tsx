@@ -17,6 +17,7 @@ import {
   fetchAdminOrdersCsvApi,
   verifyAdminOrderLedgerApi,
 } from "@/lib/api";
+import { useDialogA11y } from "@/lib/useDialogA11y";
 
 type OrderTab = "all" | "pending" | "approved" | "rejected";
 
@@ -43,8 +44,14 @@ export default function AdminOrdersLedgerPage() {
   const [adminNoteDraft, setAdminNoteDraft] = useState("");
   const [zoomedReceipt, setZoomedReceipt] =
     useState<AdminOrderLedgerItem | null>(null);
+  const zoomedReceiptDialogRef = useDialogA11y<HTMLDivElement>(Boolean(zoomedReceipt), () =>
+    setZoomedReceipt(null)
+  );
   const [detailModalItem, setDetailModalItem] =
     useState<AdminOrderLedgerItem | null>(null);
+  const detailModalItemDialogRef = useDialogA11y<HTMLDivElement>(Boolean(detailModalItem), () =>
+    setDetailModalItem(null)
+  );
 
   const [isVerifying, setIsVerifying] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -673,7 +680,7 @@ export default function AdminOrdersLedgerPage() {
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-2xl rounded-3xl bg-[#FAF6F2] border border-[#E6D6CC] shadow-2xl overflow-hidden">
+          <div ref={zoomedReceiptDialogRef} tabIndex={-1} className="outline-none w-full max-w-2xl rounded-3xl bg-[#FAF6F2] border border-[#E6D6CC] shadow-2xl overflow-hidden">
             <div className="flex items-center justify-between px-6 py-4 bg-[#F4E7E0] border-b border-[#E6D6CC]">
               <h3 className="font-serif text-lg font-bold text-[#231915]">
                 {zoomedReceipt.orderCode} — Uploaded Transfer Screenshot
@@ -714,7 +721,7 @@ export default function AdminOrdersLedgerPage() {
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-md rounded-3xl bg-[#FAF6F2] border border-[#E6D6CC] shadow-2xl overflow-hidden">
+          <div ref={detailModalItemDialogRef} tabIndex={-1} className="outline-none w-full max-w-md rounded-3xl bg-[#FAF6F2] border border-[#E6D6CC] shadow-2xl overflow-hidden">
             <div className="flex items-center justify-between px-6 py-4 bg-[#F4E7E0] border-b border-[#E6D6CC]">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-[#9A4B30]">

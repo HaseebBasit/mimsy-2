@@ -19,6 +19,14 @@ import {
   fetchPublicReceivingAccountsApi,
   getCachedReceivingAccounts,
 } from "@/lib/api";
+import {
+  getEnabledPaymentChannels,
+  PAYMENTS_UNAVAILABLE_MESSAGE,
+  RECEIPT_ACCEPT,
+  resolveActiveChannel,
+  validateReceiptFile,
+} from "@/lib/paymentChannels";
+import { useDialogA11y } from "@/lib/useDialogA11y";
 
 interface BookLiveClassModalProps {
   availability: LiveAvailabilityResponse;
@@ -60,11 +68,15 @@ export default function BookLiveClassModal({
 }: BookLiveClassModalProps) {
   const [receivingData, setReceivingData] =
     useState<PublicReceivingAccountsData>(getCachedReceivingAccounts);
+  const [channelsLoaded, setChannelsLoaded] = useState(false);
+  const dialogRef = useDialogA11y<HTMLDivElement>(true, onClose);
 
   useEffect(() => {
     let active = true;
     fetchPublicReceivingAccountsApi().then((res) => {
-      if (active) setReceivingData(res.data);
+      if (!active) return;
+      setReceivingData(res.data);
+      setChannelsLoaded(true);
     });
     return () => {
       active = false;
@@ -72,7 +84,8 @@ export default function BookLiveClassModal({
   }, []);
 
   const paymentChannels = useMemo(
-    () => [
+    () =>
+      [
       {
         id: "Local Bank" as const,
         shortLabel: "Local Bank Transfer",
@@ -101,6 +114,10 @@ export default function BookLiveClassModal({
     ],
     [receivingData]
   );
+  const enabledChannelIds = getEnabledPaymentChannels(receivingData);
+  const visiblePaymentChannels = paymentChannels.filter((c) =>
+    enabledChannelIds.includes(c.id)
+  );
   const [selectedDateIdx, setSelectedDateIdx] = useState(0);
   const selectedDateChoice = UPCOMING_DATE_CHOICES[selectedDateIdx];
 
@@ -126,6 +143,7 @@ export default function BookLiveClassModal({
   const [paymentMethod, setPaymentMethod] = useState<
     "Local Bank" | "JazzCash" | "EasyPaisa"
   >("Local Bank");
+  const activeMethod = resolveActiveChannel(paymentMethod, enabledChannelIds);
   const [transactionId, setTransactionId] = useState("");
   const [receiptPreview, setReceiptPreview] = useState("");
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
@@ -144,8 +162,9 @@ export default function BookLiveClassModal({
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 6 * 1024 * 1024) {
-      setErrorMsg("Please choose a receipt screenshot smaller than 6 MB.");
+    const fileError = validateReceiptFile(file);
+    if (fileError) {
+      setErrorMsg(fileError);
       return;
     }
     setErrorMsg("");
@@ -162,6 +181,10 @@ export default function BookLiveClassModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!activeMethod) {
+      setErrorMsg(PAYMENTS_UNAVAILABLE_MESSAGE);
+      return;
+    }
     if (!topic.trim()) {
       setErrorMsg("Please add a brief crochet topic for your live session.");
       return;
@@ -187,7 +210,7 @@ export default function BookLiveClassModal({
       timeSlotGMT8: activeSlot.gmt8Range,
       timeSlotStudentLocal: activeSlot.pktRange,
       platform,
-      paymentMethod,
+      paymentMethod: activeMethod,
       transactionId: transactionId.trim(),
       receiptImageUrl: receiptPreview,
       receiptFile,
@@ -201,7 +224,11 @@ export default function BookLiveClassModal({
       aria-modal="true"
       aria-labelledby="book-live-modal-title"
     >
-      <div className="relative w-full max-w-2xl rounded-3xl bg-[#FAF6F2] border border-[#E6D6CC] shadow-2xl overflow-hidden my-auto">
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="relative w-full max-w-2xl rounded-3xl bg-[#FAF6F2] border border-[#E6D6CC] shadow-2xl overflow-hidden my-auto outline-none"
+      >
         <div className="flex items-start justify-between gap-4 px-6 py-5 bg-[#F4E7E0] border-b border-[#E6D6CC]">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-[#9A4B30]">
@@ -385,14 +412,27 @@ export default function BookLiveClassModal({
               </span>
             </div>
 
+            {!channelsLoaded && (
+              <p className="rounded-xl border border-[#EBD7CC] bg-white p-3 text-sm text-[#5E504A]" role="status">
+                Loading payment details…
+              </p>
+            )}
+            {channelsLoaded && visiblePaymentChannels.length === 0 && (
+              <p className="rounded-xl border border-[#EBD7CC] bg-[#F4E7E0] p-3 text-sm text-[#231915]" role="alert">
+                {PAYMENTS_UNAVAILABLE_MESSAGE}{" "}
+                <a href="/contact" className="font-bold text-[#9E4427] underline">
+                  Contact the studio
+                </a>
+              </p>
+            )}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              {paymentChannels.map((channel) => (
+              {visiblePaymentChannels.map((channel) => (
                 <button
                   key={channel.id}
                   type="button"
                   onClick={() => setPaymentMethod(channel.id)}
                   className={`min-h-[44px] rounded-xl px-3 py-2 text-xs font-semibold border flex items-center justify-center gap-1.5 transition-all ${
-                    paymentMethod === channel.id
+                    activeMethod === channel.id
                       ? "border-[#9E4427] bg-white text-[#231915]"
                       : "border-[#E6D6CC] bg-[#FAF6F2] text-[#5E504A]"
                   }`}
@@ -403,7 +443,7 @@ export default function BookLiveClassModal({
               ))}
             </div>
 
-            {paymentChannels.filter((c) => c.id === paymentMethod).map((active) => (
+            {visiblePaymentChannels.filter((c) => c.id === activeMethod).map((active) => (
               <div
                 key={active.id}
                 className="rounded-2xl bg-white border border-[#E6D6CC] p-4 flex items-center justify-between gap-3"
@@ -462,7 +502,7 @@ export default function BookLiveClassModal({
               <label className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#DFC7BA] bg-white px-4 py-5 cursor-pointer hover:border-[#9E4427] transition-colors">
                 <input
                   type="file"
-                  accept="image/*"
+                  accept={RECEIPT_ACCEPT}
                   onChange={handleFileChange}
                   className="sr-only"
                 />
@@ -517,7 +557,7 @@ export default function BookLiveClassModal({
               </button>
               <button
                 type="submit"
-                disabled={isSubmitting}
+                disabled={isSubmitting || !activeMethod}
                 className="min-h-[44px] rounded-full bg-[#9E4427] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#85381F] disabled:opacity-60 transition-colors"
               >
                 {isSubmitting

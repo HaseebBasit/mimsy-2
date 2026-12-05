@@ -11,6 +11,28 @@ import { MimsyMark } from "@/components/MimsyLogo";
 import { SkillLevelChoice, useAuth } from "@/context/AuthContext";
 
 type AuthMode = "login" | "signup";
+
+const MIN_PASSWORD_LENGTH = 8;
+
+/**
+ * Only same-site paths are allowed as post-login destinations; anything else
+ * (absolute URLs, protocol-relative "//host", backslash tricks) would make the
+ * login page an open redirect usable for phishing.
+ */
+function toSafeInternalPath(raw: string | null): string | null {
+  if (!raw) return null;
+  const value = raw.trim();
+  if (!value.startsWith("/") || value.startsWith("//") || value.includes("\\")) {
+    return null;
+  }
+  try {
+    const url = new URL(value, "https://internal.invalid");
+    if (url.origin !== "https://internal.invalid") return null;
+    return `${url.pathname}${url.search}${url.hash}`;
+  } catch {
+    return null;
+  }
+}
 type SignupStep = "details" | "otp";
 
 interface AuthShellProps {
@@ -36,7 +58,6 @@ function AuthShellInner({
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(true);
-  const [forgotNotice, setForgotNotice] = useState(false);
 
   // Create Account + 2-Step Email OTP state
   const [signupStep, setSignupStep] = useState<SignupStep>("details");
@@ -44,14 +65,15 @@ function AuthShellInner({
   const [signupEmail, setSignupEmail] = useState("");
   const [signupPassword, setSignupPassword] = useState("");
   const [skillLevel, setSkillLevel] = useState<SkillLevelChoice>("Beginner");
-  const [agreedTerms, setAgreedTerms] = useState(true);
+  const [agreedTerms, setAgreedTerms] = useState(false);
   const [otpCode, setOtpCode] = useState("");
   const [resendSeconds, setResendSeconds] = useState(0);
 
   const [authError, setAuthError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const redirectTarget = searchParams.get("redirect");
+  const redirectTarget = toSafeInternalPath(searchParams.get("redirect"));
+  const sessionExpired = searchParams.get("expired") === "1";
   const isCheckoutRedirect = redirectTarget === "/checkout";
 
   useEffect(() => {
@@ -89,7 +111,6 @@ function AuthShellInner({
 
   const switchMode = (nextMode: AuthMode) => {
     setMode(nextMode);
-    setForgotNotice(false);
     setAuthError("");
     setShowPassword(false);
     if (nextMode === "login") {
@@ -123,8 +144,12 @@ function AuthShellInner({
   const handleSendOtpSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError("");
-    if (signupPassword.length < 6) {
-      setAuthError("Password must be at least 6 characters long.");
+    if (signupPassword.length < MIN_PASSWORD_LENGTH) {
+      setAuthError(`Password must be at least ${MIN_PASSWORD_LENGTH} characters long.`);
+      return;
+    }
+    if (!agreedTerms) {
+      setAuthError("Please agree to the Terms of Service and Privacy Policy to continue.");
       return;
     }
 
@@ -310,9 +335,21 @@ function AuthShellInner({
                 </button>
               </div>
 
+              {sessionExpired && mode === "login" && !authError && (
+                <div
+                  role="status"
+                  className="mb-4 rounded-xl bg-[#DCE3D6]/60 border border-[#DCE3D6] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#3F4E39]"
+                >
+                  Your session expired. Please sign in again.
+                </div>
+              )}
+
               {/* Validation / Server Error Banner */}
               {authError && (
-                <div className="mb-4 rounded-xl bg-[#F7E3DC] border border-[#E4C7B9] px-4 py-2.5 text-xs sm:text-sm font-bold text-[#9E472A]">
+                <div
+                  role="alert"
+                  className="mb-4 rounded-xl bg-[#F7E3DC] border border-[#E4C7B9] px-4 py-2.5 text-xs sm:text-sm font-bold text-[#9E472A]"
+                >
                   {authError}
                 </div>
               )}
@@ -380,20 +417,17 @@ function AuthShellInner({
                       <span>Remember Me</span>
                     </label>
 
-                    <button
-                      type="button"
-                      onClick={() => setForgotNotice(true)}
-                      className="min-h-[44px] px-1 font-semibold text-[#9E4427] hover:text-[#85381F] hover:underline underline-offset-2 transition-colors"
+                    <Link
+                      href={
+                        loginEmail.trim()
+                          ? `/forgot-password?email=${encodeURIComponent(loginEmail.trim())}`
+                          : "/forgot-password"
+                      }
+                      className="inline-flex items-center min-h-[44px] px-1 font-semibold text-[#9E4427] hover:text-[#85381F] hover:underline underline-offset-2 transition-colors"
                     >
                       Forgot Password?
-                    </button>
+                    </Link>
                   </div>
-
-                  {forgotNotice && (
-                    <p className="text-xs text-[#4D5E46] bg-[#DCE3D6]/60 border border-[#DCE3D6] rounded-lg px-3 py-2">
-                      Please reach out to studio support via Live Coaching or email admin@mimsy.crafts.com for password recovery help.
-                    </p>
-                  )}
 
                   <button
                     type="submit"
@@ -471,10 +505,10 @@ function AuthShellInner({
                         id="signup-password"
                         type={showPassword ? "text" : "password"}
                         required
-                        minLength={6}
+                        minLength={MIN_PASSWORD_LENGTH}
                         value={signupPassword}
                         onChange={(e) => setSignupPassword(e.target.value)}
-                        placeholder="Create a password (min. 6 characters)"
+                        placeholder="Create a password (min. 8 characters)"
                         className="w-full min-h-[44px] bg-[#FAF6F2]/50 border border-[#E5D8D0] focus:border-[#9E4427] focus:bg-white rounded-xl pl-4 pr-12 py-2.5 text-sm text-[#231915] placeholder:text-[#6E5E57] transition-colors"
                       />
                       <button

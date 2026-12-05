@@ -216,6 +216,8 @@ export function LiveSlotBooking() {
       priceUsd: availability.sessionPriceUSD,
       pricePkr: availability.sessionPricePKR,
       slot: `${formattedSelectedDate} • ${formattedSummaryTime}`,
+      slotGMT8: selectedSlot.gmt8Range,
+      slotLocal: selectedSlot.pktRange,
       platform,
       note: stitchNote,
     });

@@ -122,7 +122,10 @@ export default function AdminStudioSettingsPage() {
   };
 
   const handleGenerateNewKey = () => {
-    const randomSix = String(Math.floor(100000 + Math.random() * 900000));
+    // Cryptographically random key (Math.random is predictable).
+    const randomSix = String(
+      100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000)
+    );
     setSettings((prev) => ({ ...prev, adminAccessKey: randomSix }));
     setShowAccessKey(true);
     showToast(
@@ -135,6 +138,15 @@ export default function AdminStudioSettingsPage() {
     const keyVal = (settings.adminAccessKey || "").trim();
     if (keyVal && !/^\d{6}$/.test(keyVal)) {
       showToast("Admin 6-digit key must contain exactly 6 digits.");
+      return;
+    }
+
+    if (newPassword && newPassword.length < 10) {
+      showToast("New admin password must be at least 10 characters.");
+      return;
+    }
+    if (newPassword && !currentPassword) {
+      showToast("Enter your current password to set a new one.");
       return;
     }
 
@@ -838,7 +850,7 @@ export default function AdminStudioSettingsPage() {
                     type={showNewPwd ? "text" : "password"}
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="Minimum 6 characters (optional)"
+                    placeholder="Minimum 10 characters (optional)"
                     className="w-full rounded-xl border border-[#E5D8D0] bg-white pl-3.5 pr-10 py-2 text-sm text-[#231915]"
                   />
                   <button

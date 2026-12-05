@@ -8,8 +8,15 @@ import {
   fetchPublicReceivingAccountsApi,
   getCachedReceivingAccounts,
 } from "@/lib/api";
-
-type PaymentChannel = "Local Bank" | "JazzCash" | "EasyPaisa";
+import {
+  getEnabledPaymentChannels,
+  PAYMENTS_UNAVAILABLE_MESSAGE,
+  RECEIPT_ACCEPT,
+  resolveActiveChannel,
+  validateReceiptFile,
+  type ManualPaymentChannel as PaymentChannel,
+} from "@/lib/paymentChannels";
+import { useDialogA11y } from "@/lib/useDialogA11y";
 
 interface CourseReceiptModalProps {
   course: StudentCatalogCourse | null;
@@ -43,11 +50,15 @@ export function CourseReceiptModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [receivingData, setReceivingData] =
     useState<PublicReceivingAccountsData>(getCachedReceivingAccounts);
+  const [channelsLoaded, setChannelsLoaded] = useState(false);
+  const dialogRef = useDialogA11y<HTMLDivElement>(Boolean(course), onClose);
 
   useEffect(() => {
     let active = true;
     fetchPublicReceivingAccountsApi().then((res) => {
-      if (active) setReceivingData(res.data);
+      if (!active) return;
+      setReceivingData(res.data);
+      setChannelsLoaded(true);
     });
     return () => {
       active = false;
@@ -59,6 +70,8 @@ export function CourseReceiptModal({
   const bank = receivingData.receivingAccounts.bankTransfer;
   const jazz = receivingData.receivingAccounts.jazzCash;
   const easy = receivingData.receivingAccounts.easyPaisa;
+  const enabledChannels = getEnabledPaymentChannels(receivingData);
+  const activeChannel = resolveActiveChannel(channel, enabledChannels);
 
   const handleCopy = async (key: string, value: string) => {
     try {
@@ -73,6 +86,12 @@ export function CourseReceiptModal({
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    const fileError = validateReceiptFile(file);
+    if (fileError) {
+      setError(fileError);
+      return;
+    }
+    setError("");
     setReceiptFile(file);
     setReceiptFileName(file.name);
     const reader = new FileReader();
@@ -86,6 +105,10 @@ export function CourseReceiptModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!activeChannel) {
+      setError(PAYMENTS_UNAVAILABLE_MESSAGE);
+      return;
+    }
     if (!transactionId.trim()) {
       setError("Please enter your Transaction ID or reference number.");
       return;
@@ -99,7 +122,7 @@ export function CourseReceiptModal({
     setIsSubmitting(true);
     try {
       await onSubmitReceipt({
-        paymentMethod: channel,
+        paymentMethod: activeChannel,
         transactionId: transactionId.trim(),
         receiptImageUrl: receiptPreviewUrl,
         receiptFile,
@@ -118,7 +141,9 @@ export function CourseReceiptModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl bg-[#FAF6F2] border border-[#E5CFC2] rounded-2xl p-5 sm:p-7 shadow-xl relative max-h-[92vh] overflow-y-auto animate-modal-pop"
+        ref={dialogRef}
+        tabIndex={-1}
+        className="w-full max-w-xl bg-[#FAF6F2] border border-[#E5CFC2] rounded-2xl p-5 sm:p-7 shadow-xl relative max-h-[92vh] overflow-y-auto animate-modal-pop outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -150,6 +175,19 @@ export function CourseReceiptModal({
           </p>
         </div>
 
+        {!channelsLoaded ? (
+          <p className="mt-5 rounded-xl border border-[#EBD7CC] bg-white p-4 text-sm text-[#5E504A]" role="status">
+            Loading payment details…
+          </p>
+        ) : enabledChannels.length === 0 ? (
+          <p className="mt-5 rounded-xl border border-[#EBD7CC] bg-[#F4E7E0] p-4 text-sm text-[#231915]" role="alert">
+            {PAYMENTS_UNAVAILABLE_MESSAGE}{" "}
+            <a href="/contact" className="font-bold text-[#9E4427] underline">
+              Contact the studio
+            </a>
+          </p>
+        ) : (
+        <>
         {/* Step 1 — Payment Method Pills & Active Account Details */}
         <div className="mt-5 bg-[#F9EFEA] border border-[#EBD7CC] rounded-xl p-4 space-y-3 text-xs sm:text-sm">
           <p className="font-bold text-[#231915]">
@@ -158,13 +196,14 @@ export function CourseReceiptModal({
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            {CHANNELS.map((item) => {
-              const active = channel === item.id;
+            {CHANNELS.filter((item) => enabledChannels.includes(item.id)).map((item) => {
+              const active = activeChannel === item.id;
               return (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => setChannel(item.id)}
+                  aria-pressed={active}
                   className={`min-h-[44px] py-2.5 px-3 rounded-xl text-xs font-bold border transition-colors ${
                     active
                       ? "border-2 border-[#9E4427] bg-white text-[#9E4427] shadow-sm"
@@ -178,7 +217,7 @@ export function CourseReceiptModal({
           </div>
 
           <div className="bg-white/95 border border-[#EFE4DD] rounded-lg p-3.5 space-y-1.5">
-            {channel === "Local Bank" && (
+            {activeChannel === "Local Bank" && (
               <div className="flex items-start justify-between gap-3">
                 <div className="space-y-0.5 text-[#5E504A]">
                   <p>
@@ -212,7 +251,7 @@ export function CourseReceiptModal({
               </div>
             )}
 
-            {channel === "JazzCash" && (
+            {activeChannel === "JazzCash" && (
               <div className="flex items-center justify-between gap-3">
                 <div className="space-y-0.5 text-[#5E504A]">
                   <p>
@@ -246,7 +285,7 @@ export function CourseReceiptModal({
               </div>
             )}
 
-            {channel === "EasyPaisa" && (
+            {activeChannel === "EasyPaisa" && (
               <div className="flex items-center justify-between gap-3">
                 <div className="space-y-0.5 text-[#5E504A]">
                   <p>
@@ -344,7 +383,7 @@ export function CourseReceiptModal({
               <input
                 id="course-receipt-file"
                 type="file"
-                accept="image/*"
+                accept={RECEIPT_ACCEPT}
                 onChange={handleFileChange}
                 className="sr-only"
               />
@@ -365,6 +404,8 @@ export function CourseReceiptModal({
               : "Submit Payment Screenshot for Verification"}
           </button>
         </form>
+        </>
+        )}
       </div>
     </div>
   );

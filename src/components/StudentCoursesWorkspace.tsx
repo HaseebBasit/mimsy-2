@@ -37,7 +37,6 @@ type CatalogFilter =
 
 type LessonTab = "notes" | "pdfs" | "qa";
 
-const LOCAL_CATALOG_KEY = "mimsy_student_courses_catalog_v2";
 
 interface StudentCoursesWorkspaceProps {
   initialCourseSlug?: string;
@@ -89,15 +88,6 @@ export function StudentCoursesWorkspace({
       active = false;
     };
   }, []);
-
-  // Persist local catalog fallback state
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(LOCAL_CATALOG_KEY, JSON.stringify(courses));
-    } catch {
-      // Ignore storage quota errors
-    }
-  }, [courses]);
 
   const filteredCourses = useMemo(() => {
     switch (filterTab) {

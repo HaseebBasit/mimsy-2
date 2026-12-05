@@ -5,6 +5,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { ContactForm } from "@/components/ContactForm";
 import { buildPageMetadata } from "@/lib/seo";
+import { SUPPORT_EMAIL, SUPPORT_HREF } from "@/lib/contact";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Contact Mimsy Crafts Studio",
@@ -55,11 +56,15 @@ export default function ContactPage() {
 
             <div className="mt-6">
               <a
-                href="mailto:admin@mimsy.crafts.com?subject=MIMSY%20Crochet%20Support%20Inquiry"
-                className="inline-flex items-center justify-center gap-2 min-h-[44px] rounded-xl bg-[#9E4427] hover:bg-[#85381F] text-white font-bold text-sm px-5 py-2.5 transition-colors"
+                href={
+                  SUPPORT_EMAIL
+                    ? `${SUPPORT_HREF}?subject=MIMSY%20Crochet%20Support%20Inquiry`
+                    : "#contact-form-heading"
+                }
+                className="inline-flex items-center justify-center gap-2 min-h-[44px] rounded-xl bg-[#9E4427] hover:bg-[#85381F] text-white font-bold text-sm px-5 py-2.5 transition-colors break-all"
               >
-                <Mail className="w-4 h-4" aria-hidden="true" />
-                admin@mimsy.crafts.com
+                <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
+                {SUPPORT_EMAIL || "Use the message form below"}
               </a>
             </div>
           </div>

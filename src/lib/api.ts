@@ -152,12 +152,46 @@ async function fetchWithTimeout(
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
-    return await fetch(url, {
+    const response = await fetch(url, {
       ...init,
       signal: controller.signal,
     });
+    if (response.status === 401) {
+      handleUnauthorizedResponse(init.headers);
+    }
+    return response;
   } finally {
     clearTimeout(timeoutId);
+  }
+}
+
+export const SESSION_EXPIRED_EVENT = "mimsy:session-expired";
+export const ADMIN_SESSION_EXPIRED_EVENT = "mimsy:admin-session-expired";
+
+/**
+ * A 401 on a request that carried a bearer token means that token is expired
+ * or revoked. Clear it and notify the app so the UI stops showing a signed-in
+ * state that every request will reject.
+ */
+function handleUnauthorizedResponse(headers: HeadersInit | undefined) {
+  if (typeof window === "undefined" || !headers) return;
+  const authHeader = new Headers(headers).get("Authorization") || "";
+  const sentToken = authHeader.startsWith("Bearer ")
+    ? authHeader.slice("Bearer ".length)
+    : "";
+  if (!sentToken) return;
+
+  try {
+    if (sentToken === window.localStorage.getItem(ADMIN_TOKEN_STORAGE_KEY)) {
+      window.dispatchEvent(new Event(ADMIN_SESSION_EXPIRED_EVENT));
+      return;
+    }
+  } catch {
+    // Storage unavailable
+  }
+  if (sentToken === getStoredToken()) {
+    setStoredToken(null);
+    window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
   }
 }
 
@@ -182,7 +216,7 @@ export interface AuthApiResult {
 function mapUser(raw: Record<string, unknown>): UserProfile {
   return {
     name: String(raw.name || "Maker"),
-    email: String(raw.email || "maker@mimsy.crafts"),
+    email: String(raw.email || ""),
     skillLevel:
       String(raw.skillLevel).toLowerCase() === "advanced"
         ? "Advanced"
@@ -238,47 +272,70 @@ export async function loginUser(input: {
   }
 }
 
-export async function registerUser(input: {
-  name: string;
+/**
+ * Emails a 6-digit password reset code (POST /api/auth/password/forgot).
+ * The API answers identically whether or not the email has an account.
+ */
+export async function requestPasswordResetApi(
+  email: string
+): Promise<{ ok: boolean; message?: string; error?: string }> {
+  try {
+    const response = await fetchWithTimeout(
+      `${API_BASE_URL}/auth/password/forgot`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim() }),
+      },
+      20000
+    );
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      return { ok: false, error: data?.message || "Could not send a reset code." };
+    }
+    return { ok: true, message: data?.message };
+  } catch {
+    return {
+      ok: false,
+      error: "Unable to reach the MIMSY server. Please check your connection and try again.",
+    };
+  }
+}
+
+/**
+ * Verifies the emailed code and sets a new password (POST /api/auth/password/reset).
+ * On success the new session token is stored and the user is returned.
+ */
+export async function resetPasswordApi(input: {
   email: string;
-  password: string;
-  skillLevel: SkillLevelChoice;
+  otp: string;
+  newPassword: string;
 }): Promise<AuthApiResult> {
   try {
     const response = await fetchWithTimeout(
-      `${API_BASE_URL}/auth/register`,
+      `${API_BASE_URL}/auth/password/reset`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: input.name,
-          email: input.email,
-          password: input.password,
-          skillLevel: input.skillLevel,
+          email: input.email.trim(),
+          otp: input.otp.trim(),
+          newPassword: input.newPassword,
         }),
       },
-      15000
+      20000
     );
-
-    const data = await response.json();
+    const data = await response.json().catch(() => ({}));
     if (!response.ok) {
-      return {
-        source: "api",
-        error: data?.message || "Could not create account.",
-      };
+      return { source: "api", error: data?.message || "Could not reset password." };
     }
-
-    if (data.token) {
-      setStoredToken(data.token);
-    }
-
+    if (data.token) setStoredToken(data.token, true);
+    return { source: "api", token: data.token, user: mapUser(data.user || {}) };
+  } catch {
     return {
       source: "api",
-      token: data.token,
-      user: mapUser(data.user || {}),
+      error: "Unable to reach the MIMSY server. Please check your connection and try again.",
     };
-  } catch {
-    return { source: "fallback" };
   }
 }
 
@@ -488,11 +545,22 @@ export interface PublicPatternRecord {
   createdAt?: string;
 }
 
+/**
+ * Public catalog reads: cached for 5 minutes when rendered on the server (so
+ * pattern pages and the sitemap don't wait on a cold API every request), and
+ * always fresh in the browser.
+ */
+function publicCatalogFetchInit(): RequestInit {
+  return typeof window === "undefined"
+    ? { method: "GET", next: { revalidate: 300 } }
+    : { method: "GET", cache: "no-store" };
+}
+
 export async function fetchPublicPatternsApi(): Promise<PublicPatternRecord[]> {
   try {
     const res = await fetchWithTimeout(
       `${API_BASE_URL}/patterns/public`,
-      { method: "GET", cache: "no-store" },
+      publicCatalogFetchInit(),
       10000
     );
     if (!res.ok) return [];
@@ -511,7 +579,7 @@ export async function fetchPublicPatternBySlugApi(
   try {
     const res = await fetchWithTimeout(
       `${API_BASE_URL}/patterns/public/${encodeURIComponent(slug)}`,
-      { method: "GET", cache: "no-store" },
+      publicCatalogFetchInit(),
       10000
     );
     if (!res.ok) return null;
@@ -689,12 +757,16 @@ export async function submitCheckout(
       formData.append("paymentMethod", payload.method);
       formData.append("transactionId", payload.receiptRef || "");
       if (payload.item.slot) formData.append("dateStr", payload.item.slot);
+      if (payload.item.slotGMT8)
+        formData.append("timeSlotGMT8", payload.item.slotGMT8);
+      if (payload.item.slotLocal)
+        formData.append("timeSlotStudentLocal", payload.item.slotLocal);
       if (payload.item.platform)
         formData.append("platform", payload.item.platform);
       if (payload.item.note) formData.append("topic", payload.item.note);
 
       response = await fetchWithTimeout(
-        `${API_BASE_URL}/orders/upload-receipt`,
+        `${getUploadApiBaseUrl(payload.receiptFile)}/orders/upload-receipt`,
         {
           method: "POST",
           headers: {
@@ -895,7 +967,7 @@ export async function submitCourseReceipt(
       formData.append("transactionId", payload.transactionId);
 
       response = await fetchWithTimeout(
-        `${API_BASE_URL}/orders/upload-receipt`,
+        `${getUploadApiBaseUrl(payload.receiptFile)}/orders/upload-receipt`,
         {
           method: "POST",
           headers: {
@@ -1048,7 +1120,7 @@ export async function submitContactInquiryApi(payload: {
   } catch {
     return {
       ok: false,
-      error: "Network error reaching studio support. Please email admin@mimsy.crafts.com.",
+      error: "Network error reaching studio support. Please check your connection and try again.",
     };
   }
 }
@@ -1132,7 +1204,7 @@ export async function submitPatternReceipt(
       formData.append("transactionId", payload.transactionId);
 
       res = await fetchWithTimeout(
-        `${API_BASE_URL}/orders/upload-receipt`,
+        `${getUploadApiBaseUrl(payload.receiptFile)}/orders/upload-receipt`,
         {
           method: "POST",
           headers: {
@@ -1300,7 +1372,7 @@ export async function submitLiveBookingReceipt(payload: {
       formData.append("platform", payload.platform);
 
       res = await fetchWithTimeout(
-        `${API_BASE_URL}/orders/upload-receipt`,
+        `${getUploadApiBaseUrl(payload.receiptFile)}/orders/upload-receipt`,
         {
           method: "POST",
           headers: {
@@ -1542,6 +1614,16 @@ export async function updatePasswordApi(payload: {
         source: "api",
         message: data?.message || "Could not update password.",
       };
+    }
+    // The API revokes older sessions on password change and returns a new token.
+    if (typeof data?.token === "string" && data.token) {
+      let persist = true;
+      try {
+        persist = Boolean(window.localStorage.getItem(TOKEN_STORAGE_KEY));
+      } catch {
+        // Storage unavailable
+      }
+      setStoredToken(data.token, persist);
     }
     return {
       ok: true,
@@ -2596,33 +2678,20 @@ export async function replyAdminStitchQuestionApi(
   }
 }
 
-const RECEIVING_ACCOUNTS_CACHE_KEY = "mimsy_receiving_accounts_v1";
-
+/**
+ * Initial value before the live payment details load. Deliberately empty:
+ * buyers must only ever see account details the studio has configured.
+ * (Earlier builds cached details in localStorage; that cache is removed.)
+ */
 export function getCachedReceivingAccounts(): PublicReceivingAccountsData {
-  if (typeof window === "undefined") return FALLBACK_RECEIVING_ACCOUNTS;
-  try {
-    const raw = window.localStorage.getItem(RECEIVING_ACCOUNTS_CACHE_KEY);
-    if (!raw) return FALLBACK_RECEIVING_ACCOUNTS;
-    const parsed = JSON.parse(raw) as PublicReceivingAccountsData;
-    if (parsed?.receivingAccounts?.bankTransfer) {
-      return parsed;
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.removeItem("mimsy_receiving_accounts_v1");
+    } catch {
+      // Storage unavailable
     }
-  } catch {
-    // Ignore malformed cache
   }
   return FALLBACK_RECEIVING_ACCOUNTS;
-}
-
-function cacheReceivingAccounts(data: PublicReceivingAccountsData) {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(
-      RECEIVING_ACCOUNTS_CACHE_KEY,
-      JSON.stringify(data)
-    );
-  } catch {
-    // Ignore storage limits
-  }
 }
 
 export async function fetchPublicReceivingAccountsApi(): Promise<{
@@ -2639,16 +2708,15 @@ export async function fetchPublicReceivingAccountsApi(): Promise<{
       }
     );
     if (!res.ok) {
-      return { source: "fallback", data: getCachedReceivingAccounts() };
+      return { source: "fallback", data: FALLBACK_RECEIVING_ACCOUNTS };
     }
     const data = (await res.json()) as PublicReceivingAccountsData;
     if (!data?.receivingAccounts?.bankTransfer) {
-      return { source: "fallback", data: getCachedReceivingAccounts() };
+      return { source: "fallback", data: FALLBACK_RECEIVING_ACCOUNTS };
     }
-    cacheReceivingAccounts(data);
     return { source: "api", data };
   } catch {
-    return { source: "fallback", data: getCachedReceivingAccounts() };
+    return { source: "fallback", data: FALLBACK_RECEIVING_ACCOUNTS };
   }
 }
 
@@ -2702,16 +2770,6 @@ export async function updateAdminGeneralSettingsApi(
   settings?: AdminStudioSettings;
   message?: string;
 }> {
-  if (payload.receivingAccounts) {
-    cacheReceivingAccounts({
-      receivingAccounts: payload.receivingAccounts,
-      usdToPkrRate: payload.usdToPkrRate || 278,
-      paymentInstructionsNote:
-        payload.paymentInstructionsNote ||
-        FALLBACK_RECEIVING_ACCOUNTS.paymentInstructionsNote,
-    });
-  }
-
   const token = getStoredAdminToken();
   if (!token) {
     return {
@@ -2794,6 +2852,10 @@ export async function updateAdminSecuritySettingsApi(payload: {
         source: "api",
         message: data?.message || "Could not update security credentials.",
       };
+    }
+    // Changing the password revokes older admin sessions; keep this one.
+    if (typeof data?.token === "string" && data.token) {
+      setStoredAdminToken(data.token);
     }
     return {
       ok: true,

@@ -16,8 +16,15 @@ import {
   fetchPublicReceivingAccountsApi,
   getCachedReceivingAccounts,
 } from "@/lib/api";
-
-type ManualChannel = "Local Bank" | "JazzCash" | "EasyPaisa";
+import {
+  getEnabledPaymentChannels,
+  PAYMENTS_UNAVAILABLE_MESSAGE,
+  RECEIPT_ACCEPT,
+  resolveActiveChannel,
+  validateReceiptFile,
+  type ManualPaymentChannel as ManualChannel,
+} from "@/lib/paymentChannels";
+import { useDialogA11y } from "@/lib/useDialogA11y";
 
 const PAYMENT_CHANNELS: { id: ManualChannel; label: string }[] = [
   { id: "Local Bank", label: "Local Bank Transfer" },
@@ -40,12 +47,17 @@ export function CheckoutModal() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [receivingData, setReceivingData] =
     useState<PublicReceivingAccountsData>(getCachedReceivingAccounts);
+  const [channelsLoaded, setChannelsLoaded] = useState(false);
+  const dialogRef = useDialogA11y<HTMLDivElement>(Boolean(activeCheckout), closeCheckout);
 
   useEffect(() => {
     if (!activeCheckout) return;
     let active = true;
+    setChannelsLoaded(false);
     fetchPublicReceivingAccountsApi().then((res) => {
-      if (active) setReceivingData(res.data);
+      if (!active) return;
+      setReceivingData(res.data);
+      setChannelsLoaded(true);
     });
     return () => {
       active = false;
@@ -59,6 +71,8 @@ export function CheckoutModal() {
   const bank = receivingData.receivingAccounts.bankTransfer;
   const jazz = receivingData.receivingAccounts.jazzCash;
   const easy = receivingData.receivingAccounts.easyPaisa;
+  const enabledChannels = getEnabledPaymentChannels(receivingData);
+  const activeChannel = resolveActiveChannel(channel, enabledChannels);
 
   const handleCopy = async (key: string, value: string) => {
     try {
@@ -73,8 +87,9 @@ export function CheckoutModal() {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 6 * 1024 * 1024) {
-      setLocalError("Please choose a receipt screenshot smaller than 6 MB.");
+    const fileError = validateReceiptFile(file);
+    if (fileError) {
+      setLocalError(fileError);
       return;
     }
     setLocalError("");
@@ -91,6 +106,10 @@ export function CheckoutModal() {
 
   const handleLocalSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!activeChannel) {
+      setLocalError(PAYMENTS_UNAVAILABLE_MESSAGE);
+      return;
+    }
     if (!transactionId.trim()) {
       setLocalError("Please enter your Transaction ID or reference number.");
       return;
@@ -104,7 +123,7 @@ export function CheckoutModal() {
     try {
       await completePurchase(
         activeCheckout,
-        channel,
+        activeChannel,
         transactionId.trim(),
         receiptFile,
         receiptPreviewUrl
@@ -129,7 +148,9 @@ export function CheckoutModal() {
       onClick={closeCheckout}
     >
       <div
-        className="w-full max-w-xl bg-[#FAF6F2] border border-[#E5CFC2] rounded-2xl p-5 sm:p-7 shadow-xl relative max-h-[92vh] overflow-y-auto animate-modal-pop"
+        ref={dialogRef}
+        tabIndex={-1}
+        className="w-full max-w-xl bg-[#FAF6F2] border border-[#E5CFC2] rounded-2xl p-5 sm:p-7 shadow-xl relative max-h-[92vh] overflow-y-auto animate-modal-pop outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -190,7 +211,18 @@ export function CheckoutModal() {
           </div>
         </div>
 
-        {/* Payment Channel Selector Pills */}
+        {!channelsLoaded ? (
+          <p className="mt-5 rounded-xl border border-[#EBD7CC] bg-white p-4 text-sm text-[#5E504A]" role="status">
+            Loading payment details…
+          </p>
+        ) : enabledChannels.length === 0 ? (
+          <p className="mt-5 rounded-xl border border-[#EBD7CC] bg-[#F4E7E0] p-4 text-sm text-[#231915]" role="alert">
+            {PAYMENTS_UNAVAILABLE_MESSAGE}{" "}
+            <a href="/contact" className="font-bold text-[#9E4427] underline">
+              Contact the studio
+            </a>
+          </p>
+        ) : (
         <div className="mt-5 space-y-4">
           <div>
             <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#5E504A] mb-2">
@@ -198,13 +230,16 @@ export function CheckoutModal() {
               Select Payment Method
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              {PAYMENT_CHANNELS.map((item) => {
-                const active = channel === item.id;
+              {PAYMENT_CHANNELS.filter((item) =>
+                enabledChannels.includes(item.id)
+              ).map((item) => {
+                const active = activeChannel === item.id;
                 return (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => setChannel(item.id)}
+                    aria-pressed={active}
                     className={`min-h-[44px] py-2.5 px-3 rounded-xl text-xs font-bold border transition-colors ${
                       active
                         ? "border-2 border-[#9E4427] bg-white text-[#9E4427] shadow-sm"
@@ -228,7 +263,7 @@ export function CheckoutModal() {
                 Transfer PKR {activeCheckout.pricePkr.toLocaleString()} to:
               </p>
 
-              {channel === "Local Bank" && (
+              {activeChannel === "Local Bank" && (
                 <div className="flex items-start justify-between gap-3">
                   <div className="space-y-0.5 text-[#5E504A]">
                     <p>
@@ -262,7 +297,7 @@ export function CheckoutModal() {
                 </div>
               )}
 
-              {channel === "JazzCash" && (
+              {activeChannel === "JazzCash" && (
                 <div className="flex items-center justify-between gap-3">
                   <div className="space-y-0.5 text-[#5E504A]">
                     <p>
@@ -298,7 +333,7 @@ export function CheckoutModal() {
                 </div>
               )}
 
-              {channel === "EasyPaisa" && (
+              {activeChannel === "EasyPaisa" && (
                 <div className="flex items-center justify-between gap-3">
                   <div className="space-y-0.5 text-[#5E504A]">
                     <p>
@@ -400,7 +435,7 @@ export function CheckoutModal() {
                 <input
                   id="receipt-upload"
                   type="file"
-                  accept="image/*"
+                  accept={RECEIPT_ACCEPT}
                   className="sr-only"
                   onChange={handleFileChange}
                 />
@@ -422,6 +457,7 @@ export function CheckoutModal() {
             </button>
           </form>
         </div>
+        )}
 
         <p className="mt-4 flex items-center justify-center gap-1.5 text-xs text-[#5E504A]">
           <ShieldCheck className="w-4 h-4 text-[#4D5E46]" aria-hidden="true" />

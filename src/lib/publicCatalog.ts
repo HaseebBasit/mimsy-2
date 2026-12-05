@@ -165,8 +165,6 @@ export function mapPublicPatternToPatternItem(
     formatSummary: hasVideo ? "PDF + Video Tutorial" : "Printable PDF Pattern",
     hookSize: p.hookSize || "3.5mm hook",
     yarnInfo: p.yarnWeight || "Cotton DK (Weight 3)",
-    rating: 4.9,
-    reviewCount: Math.max(0, p.downloadsCount || 0),
     makerCount: Math.max(0, p.downloadsCount || 0),
     shortDescription: `${p.category} crochet pattern crafted for a ${p.hookSize} (${p.yarnWeight}).`,
     fullDescription: `Written clearly by Mimsy for makers using ${p.yarnWeight} and a ${p.hookSize}. Estimated craft time: ${p.estimatedTime}.`,

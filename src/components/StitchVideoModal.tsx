@@ -3,6 +3,7 @@
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { MediaPlaceholder } from "@/components/MediaPlaceholder";
 import { StitchVideoLesson } from "@/data/freeResources";
+import { useDialogA11y } from "@/lib/useDialogA11y";
 
 interface StitchVideoModalProps {
   lessons: StitchVideoLesson[];
@@ -21,6 +22,10 @@ export function StitchVideoModal({
   onClose,
   onSelectIndex,
 }: StitchVideoModalProps) {
+  const dialogRef = useDialogA11y<HTMLDivElement>(
+    activeIndex !== null && Boolean(lessons[activeIndex]),
+    onClose
+  );
   if (activeIndex === null) return null;
 
   const lesson = lessons[activeIndex];
@@ -38,7 +43,9 @@ export function StitchVideoModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-3xl bg-[#FAF6F2] border border-[#E5CFC2] rounded-2xl p-5 sm:p-7 shadow-xl relative max-h-[92vh] overflow-y-auto animate-modal-pop"
+        ref={dialogRef}
+        tabIndex={-1}
+        className="w-full max-w-3xl bg-[#FAF6F2] border border-[#E5CFC2] rounded-2xl p-5 sm:p-7 shadow-xl relative max-h-[92vh] overflow-y-auto animate-modal-pop outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         <button

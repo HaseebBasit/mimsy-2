@@ -3,6 +3,7 @@ import { DM_Sans, Fraunces } from "next/font/google";
 import { AuthProvider } from "@/context/AuthContext";
 import { CheckoutModal } from "@/components/CheckoutModal";
 import { safeJsonLd, SITE_URL } from "@/lib/seo";
+import { SUPPORT_EMAIL } from "@/lib/contact";
 import "./globals.css";
 
 const dmSans = DM_Sans({
@@ -27,13 +28,9 @@ export const metadata: Metadata = {
   },
   description:
     "Download easy-to-follow PDF patterns, watch step-by-step video lessons, and book live 1-on-1 help whenever you get stuck on a row.",
-  alternates: {
-    canonical: "/",
-  },
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "/",
     siteName: "MIMSY Crochet",
     title: "MIMSY — Crochet Patterns & Classes",
     description:
@@ -84,7 +81,7 @@ export default function RootLayout({
                   name: "MIMSY Crochet",
                   url: SITE_URL,
                   logo: `${SITE_URL}/icon.svg`,
-                  email: "admin@mimsy.crafts.com",
+                  ...(SUPPORT_EMAIL ? { email: SUPPORT_EMAIL } : {}),
                 },
                 {
                   "@type": "WebSite",

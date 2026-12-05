@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, Bookmark, Clock, X } from "lucide-react";
 import { MediaPlaceholder } from "@/components/MediaPlaceholder";
 import { TutorialItem } from "@/data/tutorials";
+import { useDialogA11y } from "@/lib/useDialogA11y";
 
 interface TutorialPlayerModalProps {
   tutorial: TutorialItem | null;
@@ -24,6 +25,7 @@ export function TutorialPlayerModal({
   onClose,
 }: TutorialPlayerModalProps) {
   const [activeChapterIndex, setActiveChapterIndex] = useState(0);
+  const dialogRef = useDialogA11y<HTMLDivElement>(Boolean(tutorial), onClose);
 
   if (!tutorial) return null;
 
@@ -39,7 +41,9 @@ export function TutorialPlayerModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-3xl bg-[#FAF6F2] border border-[#E5CFC2] rounded-2xl p-5 sm:p-7 shadow-xl relative max-h-[92vh] overflow-y-auto animate-modal-pop"
+        ref={dialogRef}
+        tabIndex={-1}
+        className="w-full max-w-3xl bg-[#FAF6F2] border border-[#E5CFC2] rounded-2xl p-5 sm:p-7 shadow-xl relative max-h-[92vh] overflow-y-auto animate-modal-pop outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         <button

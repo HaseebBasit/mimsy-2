@@ -21,6 +21,7 @@ import {
 import { MediaPlaceholder } from "@/components/MediaPlaceholder";
 import { MimsyMark } from "@/components/MimsyLogo";
 import {
+  ADMIN_SESSION_EXPIRED_EVENT,
   type AdminProfile,
   fetchAdminMeApi,
   fetchAdminOverviewApi,
@@ -120,9 +121,16 @@ export default function AdminPortalGuardLayout({
     };
     window.addEventListener("mimsy-admin-pending-updated", handlePendingUpdated);
 
+    const handleSessionExpired = () => {
+      setStoredAdminToken(null);
+      router.replace("/admin/login?expired=1");
+    };
+    window.addEventListener(ADMIN_SESSION_EXPIRED_EVENT, handleSessionExpired);
+
     return () => {
       active = false;
       clearInterval(timer);
+      window.removeEventListener(ADMIN_SESSION_EXPIRED_EVENT, handleSessionExpired);
       window.removeEventListener(
         "mimsy-admin-pending-updated",
         handlePendingUpdated

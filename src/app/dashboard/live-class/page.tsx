@@ -35,20 +35,6 @@ import {
   updateLiveChecklistApi,
 } from "@/lib/api";
 
-const LOCAL_LIVE_SESSIONS_KEY = "mimsy_live_sessions_v2";
-
-function saveStoredLiveSessions(sessions: LiveSessionRecord[]) {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(
-      LOCAL_LIVE_SESSIONS_KEY,
-      JSON.stringify(sessions)
-    );
-  } catch {
-    // Ignore storage quota limits
-  }
-}
-
 export default function DashboardLiveClassesPage() {
   const { user } = useAuth();
   const [availability, setAvailability] = useState<LiveAvailabilityResponse>(
@@ -89,7 +75,6 @@ export default function DashboardLiveClassesPage() {
       if (!active) return;
       if (res.source === "api") {
         setSessions(res.allSessions);
-        saveStoredLiveSessions(res.allSessions);
       }
     });
 
@@ -163,7 +148,6 @@ export default function DashboardLiveClassesPage() {
 
     const updated = [apiRes.booking, ...sessions];
     setSessions(updated);
-    saveStoredLiveSessions(updated);
     setIsSubmittingBooking(false);
     setShowBookModal(false);
     setBannerNotice(
@@ -183,7 +167,6 @@ export default function DashboardLiveClassesPage() {
         : item
     );
     setSessions(updated);
-    saveStoredLiveSessions(updated);
 
     await updateLiveChecklistApi(upcomingConfirmedSession.id, {
       checklistItemId: itemId,
@@ -211,7 +194,6 @@ export default function DashboardLiveClassesPage() {
     });
 
     setSessions(updated);
-    saveStoredLiveSessions(updated);
     setSavingChecklist(false);
     setBannerNotice(
       `Saved your session notes and moved "${upcomingConfirmedSession.topic}" to Completed Sessions History.`
@@ -362,11 +344,9 @@ export default function DashboardLiveClassesPage() {
 
                 {/* Launch Buttons */}
                 <div className="flex flex-col sm:flex-row gap-3">
+                  {upcomingConfirmedSession.meetingLink ? (
                   <a
-                    href={
-                      upcomingConfirmedSession.meetingLink ||
-                      "https://meet.google.com/mimsy-crochet-live"
-                    }
+                    href={upcomingConfirmedSession.meetingLink}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-[#C86442] hover:bg-[#B25434] text-white font-semibold text-sm px-5 py-3 shadow-xs transition-colors"
@@ -375,19 +355,11 @@ export default function DashboardLiveClassesPage() {
                     Launch Live Classroom ({upcomingConfirmedSession.platform})
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
-
-                  <a
-                    href={
-                      upcomingConfirmedSession.platform === "Zoom"
-                        ? upcomingConfirmedSession.meetingLink
-                        : "https://zoom.us/j/8945123490"
-                    }
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 rounded-full border border-[#DFC7BA] bg-[#FAF6F2] hover:border-[#C86442] text-[#231915] font-semibold text-sm px-4 py-3 transition-colors"
-                  >
-                    Join via Zoom
-                  </a>
+                  ) : (
+                    <p className="flex-1 rounded-2xl border border-[#EFE4DD] bg-[#FAF6F2] px-4 py-3 text-sm text-[#5E504A]">
+                      Mimsy will add your {upcomingConfirmedSession.platform} link here before the session starts.
+                    </p>
+                  )}
                 </div>
 
                 {/* Copyable Meeting ID & Passcode */}
@@ -398,8 +370,7 @@ export default function DashboardLiveClassesPage() {
                         Meeting ID
                       </p>
                       <p className="font-mono text-xs sm:text-sm font-bold text-[#231915] truncate">
-                        {upcomingConfirmedSession.meetingId ||
-                          "mimsy-crochet-live"}
+                        {upcomingConfirmedSession.meetingId || "—"}
                       </p>
                     </div>
                     <button
@@ -407,8 +378,7 @@ export default function DashboardLiveClassesPage() {
                       onClick={() =>
                         handleCopy(
                           "id",
-                          upcomingConfirmedSession.meetingId ||
-                            "mimsy-crochet-live"
+                          upcomingConfirmedSession.meetingId || ""
                         )
                       }
                       aria-label="Copy Meeting ID"
@@ -428,7 +398,7 @@ export default function DashboardLiveClassesPage() {
                         Passcode
                       </p>
                       <p className="font-mono text-xs sm:text-sm font-bold text-[#231915] truncate">
-                        {upcomingConfirmedSession.meetingPasscode || "813740"}
+                        {upcomingConfirmedSession.meetingPasscode || "—"}
                       </p>
                     </div>
                     <button
@@ -436,7 +406,7 @@ export default function DashboardLiveClassesPage() {
                       onClick={() =>
                         handleCopy(
                           "passcode",
-                          upcomingConfirmedSession.meetingPasscode || "813740"
+                          upcomingConfirmedSession.meetingPasscode || ""
                         )
                       }
                       aria-label="Copy Passcode"

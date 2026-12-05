@@ -43,29 +43,32 @@ export interface PublicReceivingAccountsData {
   lmsTutorialVideo?: LmsTutorialVideoConfig | null;
 }
 
+/**
+ * Used only when live payment details cannot be loaded: every channel is
+ * disabled so buyers are never shown sample account numbers.
+ */
 export const FALLBACK_RECEIVING_ACCOUNTS: PublicReceivingAccountsData = {
   receivingAccounts: {
     bankTransfer: {
-      enabled: true,
-      bankName: "Meezan Bank",
-      accountTitle: "Mimsy Crafts",
-      accountNumber: "0104-0105928374",
-      iban: "PK36MEZN0001040105928374",
+      enabled: false,
+      bankName: "",
+      accountTitle: "",
+      accountNumber: "",
+      iban: "",
     },
     jazzCash: {
-      enabled: true,
-      accountTitle: "Mimsy Crafts",
-      mobileNumber: "0300-8492014",
+      enabled: false,
+      accountTitle: "",
+      mobileNumber: "",
     },
     easyPaisa: {
-      enabled: true,
-      accountTitle: "Mimsy Crafts",
-      mobileNumber: "0345-8492014",
+      enabled: false,
+      accountTitle: "",
+      mobileNumber: "",
     },
   },
   usdToPkrRate: 278,
-  paymentInstructionsNote:
-    "Please transfer the exact PKR amount and upload a clear screenshot showing the Transaction ID (TID) and timestamp.",
+  paymentInstructionsNote: "",
 };
 
 export const EMPTY_ADMIN_STUDIO_SETTINGS: AdminStudioSettings = {
@@ -96,12 +99,3 @@ export const EMPTY_ADMIN_STUDIO_SETTINGS: AdminStudioSettings = {
   adminAccessKey: "",
 };
 
-export const FALLBACK_ADMIN_STUDIO_SETTINGS: AdminStudioSettings = {
-  instructorName: "Mimsy",
-  contactEmail: "admin@mimsy.crafts.com",
-  studioLocation: "China (Asia/Shanghai GMT+8)",
-  usdToPkrRate: FALLBACK_RECEIVING_ACCOUNTS.usdToPkrRate,
-  receivingAccounts: FALLBACK_RECEIVING_ACCOUNTS.receivingAccounts,
-  paymentInstructionsNote: FALLBACK_RECEIVING_ACCOUNTS.paymentInstructionsNote,
-  adminAccessKey: "",
-};

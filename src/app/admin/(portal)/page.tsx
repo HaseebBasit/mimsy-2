@@ -24,6 +24,7 @@ import {
   EMPTY_ADMIN_OVERVIEW,
 } from "@/data/adminDashboard";
 import { fetchAdminOverviewApi, quickVerifyAdminOrderApi } from "@/lib/api";
+import { useDialogA11y } from "@/lib/useDialogA11y";
 
 function formatCompactPKR(amount: number): string {
   if (amount >= 1_000_000) {
@@ -46,6 +47,9 @@ export default function AdminOverviewPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [inspectItem, setInspectItem] =
     useState<AdminPendingReceiptItem | null>(null);
+  const inspectItemDialogRef = useDialogA11y<HTMLDivElement>(Boolean(inspectItem), () =>
+    setInspectItem(null)
+  );
   const [processingId, setProcessingId] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -472,7 +476,7 @@ export default function AdminOverviewPage() {
           aria-modal="true"
           aria-labelledby="inspect-receipt-title"
         >
-          <div className="w-full max-w-lg rounded-3xl bg-[#FAF6F2] border border-[#E6D6CC] shadow-2xl overflow-hidden">
+          <div ref={inspectItemDialogRef} tabIndex={-1} className="outline-none w-full max-w-lg rounded-3xl bg-[#FAF6F2] border border-[#E6D6CC] shadow-2xl overflow-hidden">
             <div className="flex items-center justify-between px-6 py-4 bg-[#F4E7E0] border-b border-[#E6D6CC]">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-[#9A4B30]">

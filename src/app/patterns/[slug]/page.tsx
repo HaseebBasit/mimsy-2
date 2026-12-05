@@ -7,7 +7,7 @@ import { fetchPublicPatternBySlugApi } from "@/lib/api";
 import { mapPublicPatternToPatternItem } from "@/lib/publicCatalog";
 import { buildPageMetadata, safeJsonLd, SITE_URL } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export async function generateMetadata({
   params,

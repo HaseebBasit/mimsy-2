@@ -280,15 +280,15 @@ export function PatternDetailClient({ pattern }: PatternDetailClientProps) {
               {pattern.title}
             </h1>
 
-            <p className="mt-2.5 flex flex-wrap items-center gap-2 text-sm text-[#5E504A]">
-              <span className="text-[#9E4427] tracking-wider" aria-hidden="true">
-                ★★★★★
-              </span>
-              <span className="font-bold text-[#231915]">{pattern.rating.toFixed(1)}</span>
-              <span>({pattern.reviewCount} reviews)</span>
-              <span>•</span>
-              <span>{pattern.makerCount} happy makers</span>
-            </p>
+            {pattern.makerCount > 0 && (
+              <p className="mt-2.5 text-sm text-[#5E504A]">
+                <span className="font-bold text-[#231915]">
+                  {pattern.makerCount.toLocaleString()}
+                </span>{" "}
+                {pattern.makerCount === 1 ? "maker has" : "makers have"} downloaded this
+                pattern
+              </p>
+            )}
 
             <p className="mt-4 text-sm sm:text-base text-[#5E504A] leading-relaxed">
               {pattern.fullDescription}

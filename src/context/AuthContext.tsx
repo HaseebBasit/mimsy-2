@@ -12,7 +12,8 @@ import {
   fetchDashboardOverview,
   getStoredToken,
   loginUser,
-  registerUser,
+  resetPasswordApi,
+  SESSION_EXPIRED_EVENT,
   sendSignupOtpApi,
   setStoredToken,
   submitCheckout,
@@ -46,6 +47,10 @@ export interface CheckoutItemPayload {
   tier?: "beginner" | "advanced";
   tierLabel?: string;
   slot?: string;
+  /** Live sessions: the slot time in the instructor's GMT+8 timezone. */
+  slotGMT8?: string;
+  /** Live sessions: the same slot time in the student's PKT timezone. */
+  slotLocal?: string;
   platform?: "Google Meet" | "Zoom";
   note?: string;
 }
@@ -119,12 +124,11 @@ interface AuthContextValue {
     password?: string,
     rememberMe?: boolean
   ) => Promise<{ ok: boolean; error?: string }>;
-  signup: (
-    name: string,
-    email: string,
-    password?: string,
-    skillLevel?: SkillLevelChoice
-  ) => Promise<{ ok: boolean; error?: string }>;
+  completePasswordReset: (input: {
+    email: string;
+    otp: string;
+    newPassword: string;
+  }) => Promise<{ ok: boolean; error?: string }>;
   sendSignupOtp: (input: {
     name: string;
     email: string;
@@ -162,6 +166,26 @@ interface AuthContextValue {
 }
 
 const STORAGE_KEY = "mimsy_auth_state_v3";
+
+// Per-user caches written by earlier builds. They were never read back but
+// kept a signed-out user's library and notes on the device, so purge them.
+const LEGACY_USER_CACHE_KEYS = [
+  "mimsy_live_sessions_v2",
+  "mimsy_student_patterns_library_v2",
+  "mimsy_student_resources_v2",
+  "mimsy_stitch_notes_v2",
+  "mimsy_student_courses_catalog_v2",
+];
+
+function purgeLegacyUserCaches() {
+  try {
+    for (const key of LEGACY_USER_CACHE_KEYS) {
+      window.localStorage.removeItem(key);
+    }
+  } catch {
+    // Storage unavailable
+  }
+}
 
 const EMPTY_STATS: DashboardStats = {
   coursesInProgress: 0,
@@ -273,45 +297,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     []
   );
 
-  const signup = useCallback(
-    async (
-      name: string,
-      email: string,
-      password = "",
-      skillLevel: SkillLevelChoice = "Beginner"
-    ): Promise<{ ok: boolean; error?: string }> => {
-      const cleanEmail = email.trim();
-      const cleanName = name.trim();
-      if (!cleanName || !cleanEmail || !password) {
-        return { ok: false, error: "Name, email, and password are required." };
+  const completePasswordReset = useCallback(
+    async (input: {
+      email: string;
+      otp: string;
+      newPassword: string;
+    }): Promise<{ ok: boolean; error?: string }> => {
+      const res = await resetPasswordApi(input);
+      if (res.error || !res.user) {
+        return { ok: false, error: res.error || "Could not reset password." };
       }
-
-      const apiRes = await registerUser({
-        name: cleanName,
-        email: cleanEmail,
-        password,
-        skillLevel,
-      });
-
-      if (apiRes.source === "api") {
-        if (apiRes.error) {
-          return { ok: false, error: apiRes.error };
-        }
-        if (apiRes.user) {
-          setApiSource("api");
-          setUnlockedPatterns([]);
-          setUnlockedCourses([]);
-          setLiveBookings([]);
-          setDashboardStats(EMPTY_STATS);
-          setUser(apiRes.user);
-          return { ok: true };
-        }
-      }
-
-      return {
-        ok: false,
-        error: "Unable to connect to the MIMSY server. Please try again.",
-      };
+      purgeLegacyUserCaches();
+      setPersistSession(true);
+      setApiSource("api");
+      setUnlockedPatterns([]);
+      setUnlockedCourses([]);
+      setLiveBookings([]);
+      setDashboardStats(EMPTY_STATS);
+      setUser(res.user);
+      return { ok: true };
     },
     []
   );
@@ -359,16 +363,34 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     []
   );
 
-  const logout = useCallback(() => {
+  const clearSessionState = useCallback(() => {
     setStoredToken(null);
+    purgeLegacyUserCaches();
     setUser(null);
     setUnlockedPatterns([]);
     setUnlockedCourses([]);
     setLiveBookings([]);
     setDashboardStats(EMPTY_STATS);
     setActiveCheckout(null);
+  }, []);
+
+  const logout = useCallback(() => {
+    clearSessionState();
     router.push("/");
-  }, [router]);
+  }, [router, clearSessionState]);
+
+  // An API call answered 401 with our token: the session expired or was
+  // revoked (e.g. password changed elsewhere). Sign out locally.
+  useEffect(() => {
+    const handleExpired = () => {
+      clearSessionState();
+      if (window.location.pathname.startsWith("/dashboard")) {
+        router.replace("/login?expired=1");
+      }
+    };
+    window.addEventListener(SESSION_EXPIRED_EVENT, handleExpired);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, handleExpired);
+  }, [clearSessionState, router]);
 
   const openCheckout = useCallback((item: CheckoutItemPayload) => {
     if ((item.isFree || item.priceUsd <= 0) && item.type !== "live") {
@@ -452,7 +474,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const result = await submitCheckout({
         item,
         method,
-        userEmail: user?.email || "maker@mimsy.crafts",
+        userEmail: user?.email || "",
         userName: user?.name || "Maker",
         receiptRef,
         receiptFile,
@@ -561,13 +583,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           mentor: "Mimsy",
           topic:
             item.note?.trim() || "Reviewing Amigurumi Decreases & Tension Control",
-          meetingLink:
-            item.platform === "Zoom"
-              ? "https://zoom.us/j/894-2109-4412"
-              : "https://meet.google.com/mimsy-stitch-1on1",
-          meetingId:
-            item.platform === "Zoom" ? "894-2109-4412" : "mimsy-stitch-1on1",
-          passcode: "CROCHET26",
+          // Meeting details are issued by Mimsy after the receipt is verified.
+          meetingLink: "",
+          meetingId: "",
+          passcode: "",
           status: isPending ? "Pending Verification" : "Confirmed",
           receiptRef,
         };
@@ -671,7 +690,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         dashboardStats,
         activeCheckout,
         login,
-        signup,
+        completePasswordReset,
         sendSignupOtp,
         verifySignupOtp,
         logout,

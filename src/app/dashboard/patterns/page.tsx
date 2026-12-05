@@ -25,20 +25,6 @@ import { resolvePatternCoverUrl } from "@/lib/patternMedia";
 
 type FilterTab = "all" | "unlocked" | "pending" | "locked";
 
-const LOCAL_PATTERNS_STORAGE_KEY = "mimsy_student_patterns_library_v2";
-
-function saveStoredPatterns(patterns: StudentPatternItem[]) {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(
-      LOCAL_PATTERNS_STORAGE_KEY,
-      JSON.stringify(patterns)
-    );
-  } catch {
-    // Ignore storage quota errors
-  }
-}
-
 export default function StudentPatternsLibraryPage() {
   const [patterns, setPatterns] = useState<StudentPatternItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -58,7 +44,6 @@ export default function StudentPatternsLibraryPage() {
       if (!active) return;
       if (res.source === "api") {
         setPatterns(res.patterns);
-        saveStoredPatterns(res.patterns);
       }
       setIsLoading(false);
     });
@@ -146,7 +131,6 @@ export default function StudentPatternsLibraryPage() {
     );
 
     setPatterns(updated);
-    saveStoredPatterns(updated);
     setIsSubmittingReceipt(false);
     setPurchaseTarget(null);
     setBannerNotice(
@@ -201,7 +185,6 @@ export default function StudentPatternsLibraryPage() {
     });
 
     setPatterns(updated);
-    saveStoredPatterns(updated);
     setTogglingRow(null);
   };
 

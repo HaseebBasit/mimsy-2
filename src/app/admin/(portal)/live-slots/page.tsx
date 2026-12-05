@@ -23,6 +23,7 @@ import {
   updateAdminBookingLinkApi,
   updateAdminLiveSettingsApi,
 } from "@/lib/api";
+import { useDialogA11y } from "@/lib/useDialogA11y";
 
 export default function AdminLiveSlotsPage() {
   const [settings, setSettings] = useState<AdminLiveSettings>(
@@ -41,6 +42,9 @@ export default function AdminLiveSlotsPage() {
   // Edit per-session link modal
   const [editingBooking, setEditingBooking] =
     useState<AdminLiveBookedSession | null>(null);
+  const editingBookingDialogRef = useDialogA11y<HTMLFormElement>(Boolean(editingBooking), () =>
+    setEditingBooking(null)
+  );
   const [customLinkDraft, setCustomLinkDraft] = useState("");
   const [customPasscodeDraft, setCustomPasscodeDraft] = useState("");
 
@@ -172,7 +176,7 @@ export default function AdminLiveSlotsPage() {
   const openEditLinkModal = (booking: AdminLiveBookedSession) => {
     setEditingBooking(booking);
     setCustomLinkDraft(booking.meetingLink);
-    setCustomPasscodeDraft(booking.meetingPasscode || "813740");
+    setCustomPasscodeDraft(booking.meetingPasscode || "");
   };
 
   const handleSaveBookingLink = async (e: React.FormEvent) => {
@@ -743,9 +747,9 @@ export default function AdminLiveSlotsPage() {
           aria-modal="true"
           aria-labelledby="edit-live-link-title"
         >
-          <form
+          <form ref={editingBookingDialogRef} tabIndex={-1}
             onSubmit={handleSaveBookingLink}
-            className="w-full max-w-md rounded-3xl bg-[#FAF6F2] border border-[#E6D6CC] shadow-2xl overflow-hidden"
+            className="outline-none w-full max-w-md rounded-3xl bg-[#FAF6F2] border border-[#E6D6CC] shadow-2xl overflow-hidden"
           >
             <div className="flex items-center justify-between px-6 py-4 bg-[#F4E7E0] border-b border-[#E6D6CC]">
               <div>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Instagram, Mail, Youtube } from "lucide-react";
 import { MimsyLogo } from "./MimsyLogo";
+import { SUPPORT_EMAIL, SUPPORT_HREF } from "@/lib/contact";
 
 const FOOTER_LINKS = [
   { label: "About", href: "/about" },
@@ -65,8 +66,8 @@ export function Footer() {
                 </a>
               )}
               <a
-                href="mailto:admin@mimsy.crafts.com"
-                aria-label="Email Mimsy Crafts"
+                href={SUPPORT_HREF}
+                aria-label={SUPPORT_EMAIL ? "Email Mimsy Crafts" : "Contact Mimsy Crafts"}
                 className="w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition-colors"
               >
                 <Mail className="w-4 h-4" aria-hidden="true" />

@@ -25,6 +25,7 @@ import {
   fetchAdminStudentProgressApi,
   replyAdminStitchQuestionApi,
 } from "@/lib/api";
+import { useDialogA11y } from "@/lib/useDialogA11y";
 
 export default function AdminStudentProgressPage() {
   const [data, setData] = useState<AdminStudentProgressData>(
@@ -34,6 +35,9 @@ export default function AdminStudentProgressPage() {
   const [studentSearch, setStudentSearch] = useState("");
   const [selectedStudent, setSelectedStudent] =
     useState<AdminStudentDirectoryEntry | null>(null);
+  const selectedStudentDialogRef = useDialogA11y<HTMLDivElement>(Boolean(selectedStudent), () =>
+    setSelectedStudent(null)
+  );
 
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
   const [busyQuestionId, setBusyQuestionId] = useState<string | null>(null);
@@ -481,7 +485,7 @@ export default function AdminStudentProgressPage() {
           aria-modal="true"
           aria-labelledby="student-drawer-title"
         >
-          <div className="w-full max-w-md bg-[#FAF6F2] h-full border-l border-[#E6D6CC] shadow-2xl flex flex-col justify-between overflow-y-auto">
+          <div ref={selectedStudentDialogRef} tabIndex={-1} className="outline-none w-full max-w-md bg-[#FAF6F2] h-full border-l border-[#E6D6CC] shadow-2xl flex flex-col justify-between overflow-y-auto">
             <div className="p-6 space-y-6">
               <div className="flex items-start justify-between gap-3 pb-4 border-b border-[#EBD7CC]">
                 <div className="flex items-center gap-3">
