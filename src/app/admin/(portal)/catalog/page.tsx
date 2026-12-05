@@ -656,7 +656,7 @@ export default function AdminCatalogManagerPage() {
             <button
               type="button"
               onClick={resetEditorForNew}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#C86442] hover:bg-[#B25333] text-white font-semibold text-xs sm:text-sm px-5 py-2.5 shadow-xs transition-colors shrink-0"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#9E4427] hover:bg-[#85381F] text-white font-semibold text-xs sm:text-sm px-5 py-2.5 shadow-xs transition-colors shrink-0"
             >
               <Plus className="w-4 h-4" />+ Add New Pattern/Course
             </button>
@@ -688,7 +688,7 @@ export default function AdminCatalogManagerPage() {
               onClick={() => setActiveTab(tab.id)}
               className={`pb-3 text-xs sm:text-sm font-semibold border-b-2 transition-colors ${
                 activeTab === tab.id
-                  ? "border-[#C86442] text-[#C86442]"
+                  ? "border-[#C86442] text-[#9E4427]"
                   : "border-transparent text-[#5E504A] hover:text-[#231915]"
               }`}
             >
@@ -711,7 +711,7 @@ export default function AdminCatalogManagerPage() {
             <button
               type="button"
               onClick={resetEditorForNew}
-              className="text-xs font-semibold text-[#C86442] hover:underline"
+              className="text-xs font-semibold text-[#9E4427] hover:underline"
             >
               Editing existing item — Clear to Add New
             </button>
@@ -946,7 +946,7 @@ export default function AdminCatalogManagerPage() {
               onClick={() => setActiveTierTab("beginner")}
               className={`rounded-xl px-4 py-2.5 text-xs sm:text-sm font-semibold border transition-all flex items-center gap-2 ${
                 activeTierTab === "beginner"
-                  ? "bg-[#C86442] border-[#C86442] text-white shadow-xs"
+                  ? "bg-[#9E4427] border-[#C86442] text-white shadow-xs"
                   : "bg-[#FAF6F2] border-[#E5D8D0] text-[#5E504A] hover:border-[#C86442]"
               }`}
             >
@@ -961,7 +961,7 @@ export default function AdminCatalogManagerPage() {
               onClick={() => setActiveTierTab("advanced")}
               className={`rounded-xl px-4 py-2.5 text-xs sm:text-sm font-semibold border transition-all flex items-center gap-2 ${
                 activeTierTab === "advanced"
-                  ? "bg-[#C86442] border-[#C86442] text-white shadow-xs"
+                  ? "bg-[#9E4427] border-[#C86442] text-white shadow-xs"
                   : "bg-[#FAF6F2] border-[#E5D8D0] text-[#5E504A] hover:border-[#C86442]"
               }`}
             >
@@ -999,7 +999,7 @@ export default function AdminCatalogManagerPage() {
               }}
               className="sr-only"
             />
-            <div className="h-10 w-10 rounded-full bg-[#F4E7E0] text-[#C86442] flex items-center justify-center">
+            <div className="h-10 w-10 rounded-full bg-[#F4E7E0] text-[#9E4427] flex items-center justify-center">
               <UploadCloud className="w-5 h-5" />
             </div>
             <p className="text-sm font-semibold text-[#231915]">
@@ -1053,7 +1053,7 @@ export default function AdminCatalogManagerPage() {
               placeholder="https://youtube.com/watch?v=... or https://.../walkthrough.mp4"
               className="w-full rounded-xl border border-[#E5D8D0] bg-white px-4 py-2.5 text-sm text-[#231915] focus:border-[#9E4427] focus:outline-none"
             />
-            <label className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#C86442] hover:underline cursor-pointer">
+            <label className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#9E4427] hover:underline cursor-pointer">
               <UploadCloud className="w-3.5 h-3.5" />
               <span>
                 {isUploadingVideo

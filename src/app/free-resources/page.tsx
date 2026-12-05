@@ -275,7 +275,7 @@ export default function FreeResourcesPage() {
 
             {stitchVideos.length === 0 ? (
               <div className="mt-8 bg-white border border-dashed border-[#D5C2B7] rounded-2xl p-10 text-center shadow-card">
-                <Video className="w-8 h-8 text-[#C86442] mx-auto mb-2" aria-hidden="true" />
+                <Video className="w-8 h-8 text-[#9E4427] mx-auto mb-2" aria-hidden="true" />
                 <h3 className="font-serif font-bold text-xl text-[#231915]">
                   New stitch video guides are coming soon!
                 </h3>

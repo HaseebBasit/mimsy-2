@@ -245,7 +245,7 @@ export default function DashboardLiveClassesPage() {
         <button
           type="button"
           onClick={() => setShowBookModal(true)}
-          className="inline-flex items-center justify-center gap-2 rounded-full bg-[#C86442] hover:bg-[#B25434] text-white font-semibold text-sm px-5 py-3 shadow-sm transition-colors shrink-0 self-start sm:self-auto"
+          className="inline-flex items-center justify-center gap-2 rounded-full bg-[#9E4427] hover:bg-[#B25434] text-white font-semibold text-sm px-5 py-3 shadow-sm transition-colors shrink-0 self-start sm:self-auto"
         >
           <Plus className="w-4 h-4" />
           Book New 1-on-1 Slot
@@ -312,7 +312,7 @@ export default function DashboardLiveClassesPage() {
 
               <div className="flex flex-col sm:flex-row lg:flex-col items-start lg:items-end gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FAF6F2] border border-[#EFE4DD] px-3.5 py-1.5 text-xs font-medium text-[#231915]">
-                  <Clock className="w-3.5 h-3.5 text-[#C86442]" />
+                  <Clock className="w-3.5 h-3.5 text-[#9E4427]" />
                   Synced: China (GMT+8) • PKT (GMT+5) •{" "}
                   {upcomingConfirmedSession.timeSlotStudentLocal.replace(
                     /\s*\(PKT\)$/i,
@@ -349,7 +349,7 @@ export default function DashboardLiveClassesPage() {
                     href={upcomingConfirmedSession.meetingLink}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-[#C86442] hover:bg-[#B25434] text-white font-semibold text-sm px-5 py-3 shadow-xs transition-colors"
+                    className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-[#9E4427] hover:bg-[#B25434] text-white font-semibold text-sm px-5 py-3 shadow-xs transition-colors"
                   >
                     <Video className="w-4 h-4" />
                     Launch Live Classroom ({upcomingConfirmedSession.platform})
@@ -382,7 +382,7 @@ export default function DashboardLiveClassesPage() {
                         )
                       }
                       aria-label="Copy Meeting ID"
-                      className="p-1.5 rounded-lg text-[#C86442] hover:bg-[#F4E7E0] transition-colors shrink-0"
+                      className="p-1.5 rounded-lg text-[#9E4427] hover:bg-[#F4E7E0] transition-colors shrink-0"
                     >
                       {copiedField === "id" ? (
                         <Check className="w-4 h-4 text-[#4D5E46]" />
@@ -410,7 +410,7 @@ export default function DashboardLiveClassesPage() {
                         )
                       }
                       aria-label="Copy Passcode"
-                      className="p-1.5 rounded-lg text-[#C86442] hover:bg-[#F4E7E0] transition-colors shrink-0"
+                      className="p-1.5 rounded-lg text-[#9E4427] hover:bg-[#F4E7E0] transition-colors shrink-0"
                     >
                       {copiedField === "passcode" ? (
                         <Check className="w-4 h-4 text-[#4D5E46]" />
@@ -488,7 +488,7 @@ export default function DashboardLiveClassesPage() {
                   <h3 className="font-serif text-xl font-bold text-[#231915]">
                     Shared Session Materials
                   </h3>
-                  <p className="text-xs sm:text-sm font-medium text-[#C86442] mt-0.5">
+                  <p className="text-xs sm:text-sm font-medium text-[#9E4427] mt-0.5">
                     Pattern: {sharedMaterial.title}
                   </p>
                   <p className="text-xs text-[#5E504A]">
@@ -519,7 +519,7 @@ export default function DashboardLiveClassesPage() {
                     aria-label="Zoom in stitch diagram"
                     className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-[#231915] hover:bg-white transition-colors"
                   >
-                    <ZoomIn className="w-3.5 h-3.5 text-[#C86442]" />
+                    <ZoomIn className="w-3.5 h-3.5 text-[#9E4427]" />
                     Zoom In
                   </button>
                 </div>
@@ -552,7 +552,7 @@ export default function DashboardLiveClassesPage() {
                       onClick={() => setActiveRowIndex(idx)}
                       className={`rounded-xl px-3 py-1.5 text-xs font-semibold border transition-all ${
                         activeRowIndex === idx
-                          ? "bg-[#C86442] border-[#C86442] text-white shadow-xs"
+                          ? "bg-[#9E4427] border-[#C86442] text-white shadow-xs"
                           : "bg-[#FAF6F2] border-[#E6D6CC] text-[#231915] hover:border-[#C86442]/50"
                       }`}
                     >
@@ -576,7 +576,7 @@ export default function DashboardLiveClassesPage() {
               {/* Left: Live Instructor Notes */}
               <div className="lg:col-span-6 space-y-2.5">
                 <h3 className="font-serif text-lg font-bold text-[#231915] flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-[#C86442]" />
+                  <FileText className="w-4 h-4 text-[#9E4427]" />
                   Live Instructor Notes
                 </h3>
                 <p className="text-xs text-[#5E504A]">
@@ -634,7 +634,7 @@ export default function DashboardLiveClassesPage() {
                     type="button"
                     disabled={savingChecklist}
                     onClick={handleMarkSessionComplete}
-                    className="rounded-full bg-[#C86442] hover:bg-[#B25434] disabled:opacity-60 text-white font-semibold text-sm px-5 py-2.5 transition-colors"
+                    className="rounded-full bg-[#9E4427] hover:bg-[#B25434] disabled:opacity-60 text-white font-semibold text-sm px-5 py-2.5 transition-colors"
                   >
                     {savingChecklist
                       ? "Saving Notes..."
@@ -658,7 +658,7 @@ export default function DashboardLiveClassesPage() {
           <button
             type="button"
             onClick={() => setShowBookModal(true)}
-            className="inline-flex items-center gap-2 rounded-full bg-[#C86442] hover:bg-[#B25434] text-white font-semibold text-sm px-5 py-2.5 transition-colors"
+            className="inline-flex items-center gap-2 rounded-full bg-[#9E4427] hover:bg-[#B25434] text-white font-semibold text-sm px-5 py-2.5 transition-colors"
           >
             <Plus className="w-4 h-4" />
             Book New 1-on-1 Slot
@@ -700,7 +700,7 @@ export default function DashboardLiveClassesPage() {
                       Completed
                     </span>
                     <span className="inline-flex items-center gap-1 font-medium text-[#231915]">
-                      <Calendar className="w-3.5 h-3.5 text-[#C86442]" />
+                      <Calendar className="w-3.5 h-3.5 text-[#9E4427]" />
                       {past.dateStr}
                     </span>
                     <span>•</span>
@@ -721,7 +721,7 @@ export default function DashboardLiveClassesPage() {
                   onClick={() => handleDownloadNotes(past)}
                   className="inline-flex items-center justify-center gap-2 rounded-full border border-[#DFC7BA] bg-white hover:border-[#C86442] px-4 py-2 text-xs font-semibold text-[#231915] transition-colors shrink-0 self-start md:self-center"
                 >
-                  <Download className="w-3.5 h-3.5 text-[#C86442]" />
+                  <Download className="w-3.5 h-3.5 text-[#9E4427]" />
                   Download Notes PDF
                 </button>
               </div>

@@ -291,7 +291,7 @@ function AuthShellInner({
               {isCheckoutRedirect && (
                 <div className="mb-5 bg-[#F9EFEA] border border-[#E4C7B9] rounded-xl p-3.5 flex items-start gap-2.5 text-xs sm:text-sm text-[#231915]">
                   <Lock
-                    className="w-4 h-4 text-[#C86442] shrink-0 mt-0.5"
+                    className="w-4 h-4 text-[#9E4427] shrink-0 mt-0.5"
                     aria-hidden="true"
                   />
                   <p className="font-medium leading-snug">
@@ -566,7 +566,7 @@ function AuthShellInner({
                               value={option.id}
                               checked={isSelected}
                               onChange={() => setSkillLevel(option.id)}
-                              className="mt-0.5 w-4 h-4 text-[#C86442] border-[#D5C2B7] focus:ring-[#C86442]"
+                              className="mt-0.5 w-4 h-4 text-[#9E4427] border-[#D5C2B7] focus:ring-[#C86442]"
                             />
                             <div className="leading-tight">
                               <span className="block text-sm font-bold text-[#231915]">
@@ -733,7 +733,7 @@ function AuthShellInner({
                   <span>Book Live 1-on-1 Mentorship with Mimsy</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check className="w-4 h-4 text-[#C86442] shrink-0" aria-hidden="true" />
+                  <Check className="w-4 h-4 text-[#9E4427] shrink-0" aria-hidden="true" />
                   <span>Access Instant-Download PDF Pattern Library</span>
                 </li>
               </ul>

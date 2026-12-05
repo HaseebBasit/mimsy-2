@@ -20,7 +20,7 @@ export default function LiveClassRoomPage({
     <div className="space-y-5">
       <Link
         href="/dashboard"
-        className="inline-flex items-center gap-2 text-sm font-bold text-[#C86442] hover:text-[#B25333]"
+        className="inline-flex items-center gap-2 text-sm font-bold text-[#9E4427] hover:text-[#B25333]"
       >
         <ArrowLeft className="w-4 h-4" aria-hidden="true" />
         Back to My Dashboard
@@ -37,15 +37,15 @@ export default function LiveClassRoomPage({
 
         <div className="mt-5 bg-[#F4E7E0] border border-[#EBD7CC] rounded-xl p-4 space-y-2 text-sm">
           <p className="flex items-center gap-2 font-bold text-[#231915]">
-            <Calendar className="w-4 h-4 text-[#C86442]" aria-hidden="true" />
+            <Calendar className="w-4 h-4 text-[#9E4427]" aria-hidden="true" />
             {booking?.dateLabel}
           </p>
           <p className="flex items-center gap-2 text-[#5E504A]">
-            <Clock className="w-4 h-4 text-[#C86442]" aria-hidden="true" />
+            <Clock className="w-4 h-4 text-[#9E4427]" aria-hidden="true" />
             {booking?.gmt8Time} ({booking?.pktTime})
           </p>
           <p className="flex items-center gap-2 text-[#5E504A]">
-            <Video className="w-4 h-4 text-[#C86442]" aria-hidden="true" />
+            <Video className="w-4 h-4 text-[#9E4427]" aria-hidden="true" />
             Platform:{" "}
             <strong className="text-[#231915]">{booking?.platform}</strong> •
             Topic: {booking?.topic}
@@ -62,7 +62,7 @@ export default function LiveClassRoomPage({
             }
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#C86442] hover:bg-[#B25333] text-white font-bold text-sm px-6 py-3.5 shadow-sm transition-colors"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#9E4427] hover:bg-[#85381F] text-white font-bold text-sm px-6 py-3.5 shadow-sm transition-colors"
           >
             <Video className="w-4 h-4" aria-hidden="true" />
             Launch {booking?.platform || "Google Meet"} Call

@@ -19,7 +19,7 @@ const inputClass =
 const codeInputClass =
   "w-36 rounded-lg border border-[#DFC7BA] bg-white px-3 py-2 font-mono text-base font-bold tracking-widest text-[#231915] text-center";
 const primaryButton =
-  "min-h-[44px] rounded-xl bg-[#C86442] hover:bg-[#B25333] disabled:opacity-60 text-white px-4 py-2 text-sm font-semibold transition-colors";
+  "min-h-[44px] rounded-xl bg-[#9E4427] hover:bg-[#85381F] disabled:opacity-60 text-white px-4 py-2 text-sm font-semibold transition-colors";
 const secondaryButton =
   "min-h-[44px] rounded-xl border border-[#DFC7BA] bg-white hover:border-[#C86442] px-4 py-2 text-sm font-semibold text-[#231915] transition-colors";
 
@@ -136,7 +136,7 @@ export function AdminTotpCard({ enabled, onChange, showToast }: AdminTotpCardPro
             <li>
               Open your authenticator app and add an account using this setup key
               {" "}(on your phone you can also{" "}
-              <a href={setup.otpauthUrl} className="font-semibold text-[#C86442] underline">
+              <a href={setup.otpauthUrl} className="font-semibold text-[#9E4427] underline">
                 open it directly
               </a>
               ):

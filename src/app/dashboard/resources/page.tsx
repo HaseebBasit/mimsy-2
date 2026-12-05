@@ -231,7 +231,7 @@ export default function DashboardResourcesPage() {
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#7D6C63]">
           <div className="flex items-center gap-1.5 font-medium">
-            <Link href="/dashboard" className="hover:text-[#C86442]">
+            <Link href="/dashboard" className="hover:text-[#9E4427]">
               Dashboard
             </Link>
             <span>/</span>
@@ -241,7 +241,7 @@ export default function DashboardResourcesPage() {
           </div>
           <Link
             href="/free-resources"
-            className="text-xs font-semibold text-[#C86442] hover:underline"
+            className="text-xs font-semibold text-[#9E4427] hover:underline"
           >
             Public Resource Library →
           </Link>
@@ -296,7 +296,7 @@ export default function DashboardResourcesPage() {
               onClick={() => setActiveTab(tab.id)}
               className={`rounded-full px-4 py-2 text-xs sm:text-sm font-medium transition-colors ${
                 activeTab === tab.id
-                  ? "bg-[#C86442] text-white"
+                  ? "bg-[#9E4427] text-white"
                   : "bg-[#F4E7E0] text-[#5E504A] hover:bg-[#EBD7CC] hover:text-[#231915]"
               }`}
             >
@@ -311,7 +311,7 @@ export default function DashboardResourcesPage() {
         <section className="space-y-4">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-serif text-xl font-bold text-[#231915] flex items-center gap-2">
-              <Bookmark className="w-4 h-4 text-[#C86442]" />
+              <Bookmark className="w-4 h-4 text-[#9E4427]" />
               Bookmarked Stitch Videos &amp; Guides
             </h2>
             <span className="text-xs font-medium text-[#7D6C63]">
@@ -349,8 +349,8 @@ export default function DashboardResourcesPage() {
                       }
                       className={`absolute top-3 right-3 h-9 w-9 rounded-full flex items-center justify-center border shadow-xs transition-colors ${
                         video.isBookmarked
-                          ? "bg-[#C86442] border-[#C86442] text-white"
-                          : "bg-white/95 border-[#E6D6CC] text-[#7D6C63] hover:text-[#C86442]"
+                          ? "bg-[#9E4427] border-[#C86442] text-white"
+                          : "bg-white/95 border-[#E6D6CC] text-[#7D6C63] hover:text-[#9E4427]"
                       }`}
                     >
                       <Star
@@ -392,7 +392,7 @@ export default function DashboardResourcesPage() {
                           setActiveVideoGuide(video);
                           setActiveTimestampIdx(0);
                         }}
-                        className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#C86442] hover:bg-[#B25434] text-white font-semibold text-sm py-2.5 transition-colors"
+                        className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#9E4427] hover:bg-[#B25434] text-white font-semibold text-sm py-2.5 transition-colors"
                       >
                         <Play className="w-4 h-4 fill-current" />
                         Watch Guide
@@ -446,8 +446,8 @@ export default function DashboardResourcesPage() {
                       }
                       className={`absolute top-3 right-3 h-9 w-9 rounded-full flex items-center justify-center border shadow-xs transition-colors ${
                         pdf.isBookmarked
-                          ? "bg-[#C86442] border-[#C86442] text-white"
-                          : "bg-white/95 border-[#E6D6CC] text-[#7D6C63] hover:text-[#C86442]"
+                          ? "bg-[#9E4427] border-[#C86442] text-white"
+                          : "bg-white/95 border-[#E6D6CC] text-[#7D6C63] hover:text-[#9E4427]"
                       }`}
                     >
                       <Star
@@ -554,7 +554,7 @@ export default function DashboardResourcesPage() {
                       <td className="px-4 py-3 font-semibold text-[#231915]">
                         {row.cycCategory}
                       </td>
-                      <td className="px-4 py-3 font-semibold text-[#C86442]">
+                      <td className="px-4 py-3 font-semibold text-[#9E4427]">
                         {row.metricHook}
                       </td>
                       <td className="px-4 py-3 text-[#231915]">{row.usHook}</td>
@@ -575,7 +575,7 @@ export default function DashboardResourcesPage() {
             <button
               type="button"
               onClick={handleDownloadChartPdf}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#C86442] hover:bg-[#B25434] text-white font-semibold text-xs sm:text-sm px-5 py-2.5 transition-colors self-start sm:self-auto"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#9E4427] hover:bg-[#B25434] text-white font-semibold text-xs sm:text-sm px-5 py-2.5 transition-colors self-start sm:self-auto"
             >
               <Download className="w-4 h-4" />
               ↓ Download Printable Chart (PDF)
@@ -593,7 +593,7 @@ export default function DashboardResourcesPage() {
             className="lg:col-span-5 bg-white border border-[#EFE4DD] rounded-2xl p-6 shadow-xs space-y-4"
           >
             <div className="flex items-center gap-2.5">
-              <div className="h-9 w-9 rounded-xl bg-[#F4E7E0] flex items-center justify-center text-[#C86442]">
+              <div className="h-9 w-9 rounded-xl bg-[#F4E7E0] flex items-center justify-center text-[#9E4427]">
                 <NotebookPen className="w-4 h-4" />
               </div>
               <div>
@@ -643,7 +643,7 @@ export default function DashboardResourcesPage() {
             <button
               type="submit"
               disabled={isSavingNote}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#C86442] hover:bg-[#B25434] disabled:opacity-60 text-white font-semibold text-sm py-2.5 transition-colors"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#9E4427] hover:bg-[#B25434] disabled:opacity-60 text-white font-semibold text-sm py-2.5 transition-colors"
             >
               <Plus className="w-4 h-4" />
               {isSavingNote ? "Saving Note..." : "Save Stitch Note"}
@@ -734,7 +734,7 @@ export default function DashboardResourcesPage() {
               {activeVideoGuide.timestamps.length > 0 && (
                 <div className="space-y-2.5">
                   <h3 className="font-serif text-base font-bold text-[#231915] flex items-center gap-1.5">
-                    <Clock className="w-4 h-4 text-[#C86442]" />
+                    <Clock className="w-4 h-4 text-[#9E4427]" />
                     Clickable Chapter Timestamps
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -749,7 +749,7 @@ export default function DashboardResourcesPage() {
                             : "border-[#E6D6CC] bg-white/60 hover:border-[#C86442]/45"
                         }`}
                       >
-                        <span className="font-mono text-xs font-bold text-[#C86442] bg-[#F4E7E0] px-2 py-0.5 rounded-md">
+                        <span className="font-mono text-xs font-bold text-[#9E4427] bg-[#F4E7E0] px-2 py-0.5 rounded-md">
                           {ts.time}
                         </span>
                         <span className="text-xs sm:text-sm font-medium text-[#231915]">

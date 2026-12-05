@@ -171,7 +171,7 @@ export default function HomePage() {
         >
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20">
             <div id="tutorials" className="text-center max-w-2xl mx-auto scroll-mt-28 md:scroll-mt-32">
-              <h2 className="font-serif font-bold text-3xl md:text-4xl text-[#C86442]">
+              <h2 className="font-serif font-bold text-3xl md:text-4xl text-[#9E4427]">
                 Free Beginner Tutorials &amp; Starter Patterns
               </h2>
               <p className="mt-3 text-[#5E504A] text-base md:text-lg">
@@ -284,7 +284,7 @@ export default function HomePage() {
         >
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20">
             <div className="text-center max-w-2xl mx-auto">
-              <h2 className="font-serif font-bold text-3xl md:text-4xl text-[#C86442]">
+              <h2 className="font-serif font-bold text-3xl md:text-4xl text-[#9E4427]">
                 Crochet Patterns for Every Skill Level
               </h2>
               <p className="mt-3 text-[#5E504A] text-base md:text-lg">
@@ -412,7 +412,7 @@ export default function HomePage() {
         >
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20">
             <div className="text-center max-w-2xl mx-auto">
-              <h2 className="font-serif font-bold text-3xl md:text-4xl text-[#C86442]">
+              <h2 className="font-serif font-bold text-3xl md:text-4xl text-[#9E4427]">
                 Step-by-Step Video Courses
               </h2>
               <p className="mt-3 text-[#5E504A] text-base md:text-lg">
@@ -473,7 +473,7 @@ export default function HomePage() {
                 ))
               ) : (
                 <article className="md:col-span-2 flex flex-col justify-center min-h-[260px] bg-white border border-dashed border-[#D5C2B7] rounded-2xl p-8 text-center shadow-card">
-                  <BookOpen className="w-8 h-8 text-[#C86442] mx-auto mb-2" aria-hidden="true" />
+                  <BookOpen className="w-8 h-8 text-[#9E4427] mx-auto mb-2" aria-hidden="true" />
                   <h3 className="font-serif font-bold text-xl text-[#231915]">
                     Video Courses Coming Soon
                   </h3>
@@ -541,7 +541,7 @@ export default function HomePage() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
               {/* Left Column */}
               <div className="lg:col-span-6">
-                <h2 className="font-serif font-bold text-3xl md:text-4xl text-[#C86442]">
+                <h2 className="font-serif font-bold text-3xl md:text-4xl text-[#9E4427]">
                   About Mimsy
                 </h2>
 

@@ -206,7 +206,7 @@ export default function StudentPatternsLibraryPage() {
       {/* Page Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#C86442]">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#9E4427]">
             Student Stitch Library
           </p>
           <h1 className="font-serif text-3xl font-bold text-[#231915] mt-1">
@@ -263,7 +263,7 @@ export default function StudentPatternsLibraryPage() {
             onClick={() => setActiveTab(tab.id)}
             className={`rounded-full px-4 py-2 text-xs sm:text-sm font-medium transition-colors ${
               activeTab === tab.id
-                ? "bg-[#C86442] text-white"
+                ? "bg-[#9E4427] text-white"
                 : "bg-[#F4E7E0] text-[#5E504A] hover:bg-[#EBD7CC] hover:text-[#231915]"
             }`}
           >
@@ -384,7 +384,7 @@ export default function StudentPatternsLibraryPage() {
                       </div>
                       <div className="h-2 w-full rounded-full bg-[#F4E7E0] overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-[#C86442] transition-all duration-300"
+                          className="h-full rounded-full bg-[#9E4427] transition-all duration-300"
                           style={{
                             width: `${pattern.progress.percentComplete}%`,
                           }}
@@ -407,7 +407,7 @@ export default function StudentPatternsLibraryPage() {
                     <div className="mt-4 rounded-2xl bg-[#FAF6F2] border border-[#EFE4DD] p-3 text-xs text-[#5E504A] space-y-1">
                       <div className="flex items-center justify-between">
                         <span className="inline-flex items-center gap-1 font-medium text-[#231915]">
-                          <Tag className="w-3 h-3 text-[#C86442]" />
+                          <Tag className="w-3 h-3 text-[#9E4427]" />
                           Beginner ({pattern.beginnerTier.totalRows} rows)
                         </span>
                         <span>
@@ -434,7 +434,7 @@ export default function StudentPatternsLibraryPage() {
                       <button
                         type="button"
                         onClick={() => setActiveReaderSlug(pattern.slug)}
-                        className="w-full rounded-full bg-[#C86442] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#B25434] transition-colors"
+                        className="w-full rounded-full bg-[#9E4427] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#B25434] transition-colors"
                       >
                         {pattern.progress.currentRow > 0
                           ? `Continue Row ${pattern.progress.currentRow}`
@@ -456,7 +456,7 @@ export default function StudentPatternsLibraryPage() {
                       <button
                         type="button"
                         onClick={() => setPurchaseTarget(pattern)}
-                        className="w-full rounded-full bg-[#C86442] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#B25434] transition-colors"
+                        className="w-full rounded-full bg-[#9E4427] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#B25434] transition-colors"
                       >
                         Unlock Pattern
                       </button>

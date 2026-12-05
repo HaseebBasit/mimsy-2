@@ -330,9 +330,9 @@ export function PatternsCatalog({ initialPatterns, initialQuery }: PatternsCatal
                             onChange={() =>
                               toggleItem(selectedCategories, category, setSelectedCategories)
                             }
-                            className="w-4 h-4 rounded border-[#D5C2B7] text-[#C86442] focus:ring-[#C86442]"
+                            className="w-4 h-4 rounded border-[#D5C2B7] text-[#9E4427] focus:ring-[#C86442]"
                           />
-                          <span className="truncate group-hover:text-[#C86442] transition-colors">
+                          <span className="truncate group-hover:text-[#9E4427] transition-colors">
                             {category}
                           </span>
                         </span>
@@ -364,9 +364,9 @@ export function PatternsCatalog({ initialPatterns, initialQuery }: PatternsCatal
                           onChange={() =>
                             toggleItem(selectedPrices, priceBucket, setSelectedPrices)
                           }
-                          className="w-4 h-4 rounded border-[#D5C2B7] text-[#C86442] focus:ring-[#C86442]"
+                          className="w-4 h-4 rounded border-[#D5C2B7] text-[#9E4427] focus:ring-[#C86442]"
                         />
-                        <span className="group-hover:text-[#C86442] transition-colors">
+                        <span className="group-hover:text-[#9E4427] transition-colors">
                           {priceBucket}
                         </span>
                       </label>
@@ -394,9 +394,9 @@ export function PatternsCatalog({ initialPatterns, initialQuery }: PatternsCatal
                           onChange={() =>
                             toggleItem(selectedFormats, format, setSelectedFormats)
                           }
-                          className="w-4 h-4 rounded border-[#D5C2B7] text-[#C86442] focus:ring-[#C86442]"
+                          className="w-4 h-4 rounded border-[#D5C2B7] text-[#9E4427] focus:ring-[#C86442]"
                         />
-                        <span className="group-hover:text-[#C86442] transition-colors">
+                        <span className="group-hover:text-[#9E4427] transition-colors">
                           {format}
                         </span>
                       </label>

@@ -302,7 +302,7 @@ export default function AdminPortalGuardLayout({
             <div className="flex items-center gap-3">
               {/* China GMT+8 Live Clock Pill */}
               <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-white border border-[#EFE4DD] px-3.5 py-1.5 text-xs font-semibold text-[#231915]">
-                <Clock className="w-3.5 h-3.5 text-[#C86442]" />
+                <Clock className="w-3.5 h-3.5 text-[#9E4427]" />
                 {chinaTimeLabel}
               </span>
 
@@ -316,7 +316,7 @@ export default function AdminPortalGuardLayout({
                 >
                   <Bell className="w-4 h-4" />
                   {pendingCount > 0 && (
-                    <span className="absolute -top-1 -right-1 h-4 min-w-[16px] px-1 rounded-full bg-[#C86442] text-white text-[10px] font-bold flex items-center justify-center">
+                    <span className="absolute -top-1 -right-1 h-4 min-w-[16px] px-1 rounded-full bg-[#9E4427] text-white text-[10px] font-bold flex items-center justify-center">
                       {pendingCount}
                     </span>
                   )}
@@ -333,7 +333,7 @@ export default function AdminPortalGuardLayout({
                     <Link
                       href="/admin/orders"
                       onClick={() => setBellNoticeOpen(false)}
-                      className="inline-block font-semibold text-[#C86442] hover:underline"
+                      className="inline-block font-semibold text-[#9E4427] hover:underline"
                     >
                       Open Order Verification →
                     </Link>

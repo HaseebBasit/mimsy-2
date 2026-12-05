@@ -288,7 +288,7 @@ export default function AdminStudioSettingsPage() {
               />
             </div>
 
-            <span className="rounded-full bg-white border border-[#EBD7CC] px-3.5 py-1 text-xs font-semibold text-[#C86442]">
+            <span className="rounded-full bg-white border border-[#EBD7CC] px-3.5 py-1 text-xs font-semibold text-[#9E4427]">
               $10.00 USD = PKR {previewPKR.toLocaleString()}
             </span>
           </div>
@@ -299,7 +299,7 @@ export default function AdminStudioSettingsPage() {
             <div className="rounded-2xl bg-[#FAF6F2] border border-[#EFE4DD] p-4 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-2 font-serif font-bold text-base text-[#231915]">
-                  <Landmark className="w-4 h-4 text-[#C86442]" />
+                  <Landmark className="w-4 h-4 text-[#9E4427]" />
                   Local Bank Transfer ({settings.receivingAccounts.bankTransfer.bankName})
                 </span>
                 <button
@@ -430,7 +430,7 @@ export default function AdminStudioSettingsPage() {
             <div className="rounded-2xl bg-[#FAF6F2] border border-[#EFE4DD] p-4 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-2 font-serif font-bold text-base text-[#231915]">
-                  <Smartphone className="w-4 h-4 text-[#C86442]" />
+                  <Smartphone className="w-4 h-4 text-[#9E4427]" />
                   JazzCash Mobile Wallet
                 </span>
                 <button
@@ -517,7 +517,7 @@ export default function AdminStudioSettingsPage() {
             <div className="rounded-2xl bg-[#FAF6F2] border border-[#EFE4DD] p-4 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-2 font-serif font-bold text-base text-[#231915]">
-                  <CreditCard className="w-4 h-4 text-[#C86442]" />
+                  <CreditCard className="w-4 h-4 text-[#9E4427]" />
                   EasyPaisa Mobile Wallet
                 </span>
                 <button
@@ -626,7 +626,7 @@ export default function AdminStudioSettingsPage() {
           <button
             type="submit"
             disabled={isSavingPayments}
-            className="rounded-xl bg-[#C86442] hover:bg-[#B25333] disabled:opacity-60 text-white px-6 py-2.5 text-sm font-semibold shadow-xs transition-colors"
+            className="rounded-xl bg-[#9E4427] hover:bg-[#85381F] disabled:opacity-60 text-white px-6 py-2.5 text-sm font-semibold shadow-xs transition-colors"
           >
             {isSavingPayments
               ? "Saving Accounts..."
@@ -760,13 +760,13 @@ export default function AdminStudioSettingsPage() {
             <div className="bg-[#F9EFEA] border border-[#EBD7CC] rounded-xl p-4 my-3 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#231915]">
-                  <KeyRound className="w-3.5 h-3.5 text-[#C86442]" />
+                  <KeyRound className="w-3.5 h-3.5 text-[#9E4427]" />
                   Secret Admin 2FA Access Key
                 </span>
                 <button
                   type="button"
                   onClick={() => setShowAccessKey((prev) => !prev)}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#C86442] hover:underline"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#9E4427] hover:underline"
                 >
                   {showAccessKey ? (
                     <>
@@ -798,7 +798,7 @@ export default function AdminStudioSettingsPage() {
                 <button
                   type="button"
                   onClick={handleGenerateNewKey}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#C86442] bg-white hover:bg-[#FAF6F2] px-3 py-2 text-xs font-semibold text-[#C86442] transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#C86442] bg-white hover:bg-[#FAF6F2] px-3 py-2 text-xs font-semibold text-[#9E4427] transition-colors"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                   Generate New 6-Digit Key
@@ -873,7 +873,7 @@ export default function AdminStudioSettingsPage() {
             <button
               type="submit"
               disabled={isSavingSecurity}
-              className="w-full rounded-xl bg-[#C86442] hover:bg-[#B25333] disabled:opacity-60 text-white py-2.5 text-sm font-semibold shadow-xs transition-colors"
+              className="w-full rounded-xl bg-[#9E4427] hover:bg-[#85381F] disabled:opacity-60 text-white py-2.5 text-sm font-semibold shadow-xs transition-colors"
             >
               {isSavingSecurity
                 ? "Updating Security..."
@@ -956,7 +956,7 @@ export default function AdminStudioSettingsPage() {
                 placeholder="https://youtube.com/watch?v=..."
                 className="w-full rounded-xl border border-[#E5D8D0] bg-white px-3.5 py-2.5 text-sm text-[#231915] focus:border-[#C86442] focus:outline-none"
               />
-              <label className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#C86442] hover:underline cursor-pointer">
+              <label className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#9E4427] hover:underline cursor-pointer">
                 <UploadCloud className="w-3.5 h-3.5" />
                 <span>
                   {isUploadingTutorialVideo
@@ -1001,7 +1001,7 @@ export default function AdminStudioSettingsPage() {
             <button
               type="submit"
               disabled={isSavingTutorialVideo}
-              className="rounded-xl bg-[#C86442] hover:bg-[#B25333] disabled:opacity-60 text-white px-6 py-2.5 text-sm font-semibold shadow-xs transition-colors"
+              className="rounded-xl bg-[#9E4427] hover:bg-[#85381F] disabled:opacity-60 text-white px-6 py-2.5 text-sm font-semibold shadow-xs transition-colors"
             >
               {isSavingTutorialVideo
                 ? "Saving Walkthrough..."

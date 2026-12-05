@@ -251,7 +251,7 @@ export default function DashboardSettingsPage() {
       <div className="space-y-2">
         <Link
           href="/dashboard"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#C86442] hover:text-[#A34D30] transition-colors"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#9E4427] hover:text-[#A34D30] transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           ← Back to Dashboard
@@ -288,7 +288,7 @@ export default function DashboardSettingsPage() {
                 className="rounded-full h-full w-full"
               />
               <label
-                className="absolute -bottom-1 -right-1 h-7 w-7 rounded-full bg-[#C86442] hover:bg-[#B25333] text-white flex items-center justify-center shadow-sm cursor-pointer border-2 border-white transition-colors"
+                className="absolute -bottom-1 -right-1 h-7 w-7 rounded-full bg-[#9E4427] hover:bg-[#85381F] text-white flex items-center justify-center shadow-sm cursor-pointer border-2 border-white transition-colors"
                 title="Upload profile avatar"
               >
                 <Camera className="w-3.5 h-3.5" />
@@ -364,7 +364,7 @@ export default function DashboardSettingsPage() {
                 onClick={() => setSkillLevel("Beginner")}
                 className={`text-left rounded-xl p-3.5 border transition-all flex items-start justify-between gap-2 ${
                   skillLevel === "Beginner"
-                    ? "bg-[#C86442] border-[#C86442] text-white shadow-xs"
+                    ? "bg-[#9E4427] border-[#C86442] text-white shadow-xs"
                     : "bg-white border-[#E5D8D0] text-[#231915] hover:border-[#C86442]/60"
                 }`}
               >
@@ -392,7 +392,7 @@ export default function DashboardSettingsPage() {
                 onClick={() => setSkillLevel("Advanced")}
                 className={`text-left rounded-xl p-3.5 border transition-all flex items-start justify-between gap-2 ${
                   skillLevel === "Advanced"
-                    ? "bg-[#C86442] border-[#C86442] text-white shadow-xs"
+                    ? "bg-[#9E4427] border-[#C86442] text-white shadow-xs"
                     : "bg-white border-[#E5D8D0] text-[#231915] hover:border-[#C86442]/60"
                 }`}
               >
@@ -423,7 +423,7 @@ export default function DashboardSettingsPage() {
               htmlFor="settings-timezone"
               className="flex items-center gap-2 text-sm font-bold text-[#231915]"
             >
-              <Clock className="w-4 h-4 text-[#C86442]" />
+              <Clock className="w-4 h-4 text-[#9E4427]" />
               Preferred Timezone &amp; Synchronization
             </label>
             <select
@@ -447,7 +447,7 @@ export default function DashboardSettingsPage() {
           <button
             type="submit"
             disabled={isSavingProfile}
-            className="bg-[#C86442] hover:bg-[#B25333] disabled:opacity-60 text-white px-5 py-2.5 rounded-xl font-medium text-sm transition-colors"
+            className="bg-[#9E4427] hover:bg-[#85381F] disabled:opacity-60 text-white px-5 py-2.5 rounded-xl font-medium text-sm transition-colors"
           >
             {isSavingProfile ? "Saving Profile..." : "Save Profile Changes"}
           </button>
@@ -467,7 +467,7 @@ export default function DashboardSettingsPage() {
                   &amp; classes.
                 </p>
               </div>
-              <Receipt className="w-5 h-5 text-[#C86442] shrink-0 mt-1" />
+              <Receipt className="w-5 h-5 text-[#9E4427] shrink-0 mt-1" />
             </div>
 
             <div className="mt-4 overflow-x-auto rounded-xl border border-[#EFE4DD]">
@@ -527,7 +527,7 @@ export default function DashboardSettingsPage() {
                           <button
                             type="button"
                             onClick={() => setSelectedReceipt(order)}
-                            className="text-xs font-semibold text-[#C86442] hover:underline"
+                            className="text-xs font-semibold text-[#9E4427] hover:underline"
                           >
                             Download Receipt
                           </button>
@@ -541,7 +541,7 @@ export default function DashboardSettingsPage() {
 
             <div className="bg-[#FAF6F2] rounded-xl px-4 py-2.5 mt-4 font-semibold text-sm text-[#231915] flex items-center justify-between gap-2">
               <span>Lifetime Purchases:</span>
-              <span className="text-[#C86442]">
+              <span className="text-[#9E4427]">
                 ${lifetimeTotals.usd.toFixed(2)} USD (PKR{" "}
                 {lifetimeTotals.pkr.toLocaleString()})
               </span>
@@ -721,7 +721,7 @@ export default function DashboardSettingsPage() {
               </div>
               <div className="flex justify-between gap-3 py-1.5">
                 <span className="text-[#5E504A]">Total Amount</span>
-                <span className="font-serif font-bold text-base text-[#C86442]">
+                <span className="font-serif font-bold text-base text-[#9E4427]">
                   ${selectedReceipt.amountUSD.toFixed(2)} USD (PKR{" "}
                   {selectedReceipt.amountPKR.toLocaleString()})
                 </span>
@@ -738,7 +738,7 @@ export default function DashboardSettingsPage() {
                 <button
                   type="button"
                   onClick={() => handleDownloadPrintableReceipt(selectedReceipt)}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#C86442] hover:bg-[#B25333] text-white px-5 py-2 text-xs font-semibold"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#9E4427] hover:bg-[#85381F] text-white px-5 py-2 text-xs font-semibold"
                 >
                   <Download className="w-3.5 h-3.5" />
                   Save Printable Copy

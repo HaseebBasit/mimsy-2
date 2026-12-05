@@ -240,7 +240,7 @@ export default function AdminLiveSlotsPage() {
 
         <div className="flex flex-wrap items-center justify-between gap-4 mt-3 pt-3 border-t border-[#F4E7E0]">
           <p className="text-xs sm:text-sm text-[#5E504A] flex items-center gap-2">
-            <Clock className="w-4 h-4 text-[#C86442] shrink-0" />
+            <Clock className="w-4 h-4 text-[#9E4427] shrink-0" />
             <span>
               Instructor Location &amp; Base Timezone:{" "}
               <strong className="text-[#231915]">
@@ -281,7 +281,7 @@ export default function AdminLiveSlotsPage() {
                 aria-checked={settings.vacationMode}
                 onClick={() => void handleToggleMasterFlag("vacationMode")}
                 className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                  settings.vacationMode ? "bg-[#C86442]" : "bg-[#D5C2B7]"
+                  settings.vacationMode ? "bg-[#9E4427]" : "bg-[#D5C2B7]"
                 }`}
               >
                 <span
@@ -346,7 +346,7 @@ export default function AdminLiveSlotsPage() {
                       onClick={() => toggleTimeSlot("morning", slot)}
                       className={`rounded-full px-3.5 py-1.5 text-xs font-medium border transition-colors ${
                         enabled
-                          ? "bg-[#C86442] border-[#C86442] text-white"
+                          ? "bg-[#9E4427] border-[#C86442] text-white"
                           : "bg-[#FAF6F2] border-[#E5D8D0] text-[#5E504A] hover:border-[#C86442]/50"
                       }`}
                     >
@@ -372,7 +372,7 @@ export default function AdminLiveSlotsPage() {
                       onClick={() => toggleTimeSlot("afternoon", slot)}
                       className={`rounded-full px-3.5 py-1.5 text-xs font-medium border transition-colors ${
                         enabled
-                          ? "bg-[#C86442] border-[#C86442] text-white"
+                          ? "bg-[#9E4427] border-[#C86442] text-white"
                           : "bg-[#FAF6F2] border-[#E5D8D0] text-[#5E504A] hover:border-[#C86442]/50"
                       }`}
                     >
@@ -398,7 +398,7 @@ export default function AdminLiveSlotsPage() {
                       onClick={() => toggleTimeSlot("evening", slot)}
                       className={`rounded-full px-3.5 py-1.5 text-xs font-medium border transition-colors ${
                         enabled
-                          ? "bg-[#C86442] border-[#C86442] text-white"
+                          ? "bg-[#9E4427] border-[#C86442] text-white"
                           : "bg-[#FAF6F2] border-[#E5D8D0] text-[#5E504A] hover:border-[#C86442]/50"
                       }`}
                     >
@@ -437,7 +437,7 @@ export default function AdminLiveSlotsPage() {
               />
               <button
                 type="submit"
-                className="rounded-lg bg-[#C86442] text-white px-3.5 py-2 text-xs font-semibold"
+                className="rounded-lg bg-[#9E4427] text-white px-3.5 py-2 text-xs font-semibold"
               >
                 Add Slot
               </button>
@@ -456,7 +456,7 @@ export default function AdminLiveSlotsPage() {
             <button
               type="button"
               onClick={() => setShowCustomSlotForm((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#C86442] bg-white hover:bg-[#FAF6F2] px-4 py-2 text-xs font-semibold text-[#C86442] transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#C86442] bg-white hover:bg-[#FAF6F2] px-4 py-2 text-xs font-semibold text-[#9E4427] transition-colors"
             >
               <Plus className="w-3.5 h-3.5" />+ Add Custom 45-Min Slot
             </button>
@@ -465,7 +465,7 @@ export default function AdminLiveSlotsPage() {
               type="button"
               disabled={isSaving}
               onClick={() => void handleSaveAvailability()}
-              className="inline-flex items-center gap-2 rounded-full bg-[#C86442] hover:bg-[#B25333] disabled:opacity-60 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-xs transition-colors"
+              className="inline-flex items-center gap-2 rounded-full bg-[#9E4427] hover:bg-[#85381F] disabled:opacity-60 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-xs transition-colors"
             >
               <Save className="w-4 h-4" />
               {isSaving ? "Saving..." : "Save Availability"}
@@ -701,7 +701,7 @@ export default function AdminLiveSlotsPage() {
                           type="button"
                           onClick={() => openEditLinkModal(item)}
                           aria-label={`Edit meeting link for ${item.studentName}`}
-                          className="p-2 rounded-lg border border-[#E5D8D0] bg-white hover:border-[#C86442] text-[#5E504A] hover:text-[#C86442] transition-colors"
+                          className="p-2 rounded-lg border border-[#E5D8D0] bg-white hover:border-[#C86442] text-[#5E504A] hover:text-[#9E4427] transition-colors"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
                         </button>
@@ -711,7 +711,7 @@ export default function AdminLiveSlotsPage() {
                             href={item.meetingLink}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded-full bg-[#C86442] hover:bg-[#B25333] text-white px-4 py-1.5 text-xs font-semibold transition-colors"
+                            className="inline-flex items-center gap-1.5 rounded-full bg-[#9E4427] hover:bg-[#85381F] text-white px-4 py-1.5 text-xs font-semibold transition-colors"
                           >
                             <Video className="w-3.5 h-3.5" />
                             {item.platform === "Zoom"
@@ -723,7 +723,7 @@ export default function AdminLiveSlotsPage() {
                           <button
                             type="button"
                             onClick={() => openEditLinkModal(item)}
-                            className="inline-flex items-center gap-1.5 rounded-full border border-[#DFC7BA] bg-white hover:border-[#C86442] text-[#C86442] px-4 py-1.5 text-xs font-semibold transition-colors"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-[#DFC7BA] bg-white hover:border-[#C86442] text-[#9E4427] px-4 py-1.5 text-xs font-semibold transition-colors"
                           >
                             <Video className="w-3.5 h-3.5" />
                             Add Meeting Link
@@ -816,7 +816,7 @@ export default function AdminLiveSlotsPage() {
                 </button>
                 <button
                   type="submit"
-                  className="rounded-full bg-[#C86442] hover:bg-[#B25333] text-white px-5 py-2 text-xs font-semibold"
+                  className="rounded-full bg-[#9E4427] hover:bg-[#85381F] text-white px-5 py-2 text-xs font-semibold"
                 >
                   Save Session Link
                 </button>

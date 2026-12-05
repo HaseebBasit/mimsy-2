@@ -289,7 +289,7 @@ export default function CoursesPage() {
 
                         <p className="mt-4 flex items-center gap-1.5 text-sm text-[#5E504A]">
                           <Star
-                            className="w-4 h-4 text-[#C86442] fill-[#C86442]"
+                            className="w-4 h-4 text-[#9E4427] fill-[#C86442]"
                             aria-hidden="true"
                           />
                           <span>Studio Guided Track • Instant Portal Access</span>

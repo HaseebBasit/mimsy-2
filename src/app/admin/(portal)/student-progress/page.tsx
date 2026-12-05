@@ -189,7 +189,7 @@ export default function AdminStudentProgressPage() {
             <p className="text-xs font-semibold uppercase tracking-wide text-[#5E504A]">
               Active Learners This Week
             </p>
-            <Users className="w-4 h-4 text-[#C86442]" />
+            <Users className="w-4 h-4 text-[#9E4427]" />
           </div>
           <p className="font-serif text-3xl font-bold text-[#231915]">
             {data.kpis.activeLearnersThisWeek} Students
@@ -314,7 +314,7 @@ export default function AdminStudentProgressPage() {
                               className={
                                 isHighProgress
                                   ? "text-[#4D5E46]"
-                                  : "text-[#C86442]"
+                                  : "text-[#9E4427]"
                               }
                             >
                               {stu.percentComplete}%
@@ -327,7 +327,7 @@ export default function AdminStudentProgressPage() {
                           <div className="h-2 w-full rounded-full bg-[#EFE4DD] overflow-hidden">
                             <div
                               className={`h-full rounded-full transition-all duration-300 ${
-                                isHighProgress ? "bg-[#6B8063]" : "bg-[#C86442]"
+                                isHighProgress ? "bg-[#6B8063]" : "bg-[#9E4427]"
                               }`}
                               style={{ width: `${stu.percentComplete}%` }}
                             />
@@ -404,7 +404,7 @@ export default function AdminStudentProgressPage() {
                         <p className="font-serif font-bold text-sm text-[#231915] truncate">
                           {q.studentName}
                         </p>
-                        <p className="text-[11px] font-medium text-[#C86442] truncate">
+                        <p className="text-[11px] font-medium text-[#9E4427] truncate">
                           {q.courseTitle} • {q.lectureTitle} ({q.timestampLabel})
                         </p>
                       </div>
@@ -452,7 +452,7 @@ export default function AdminStudentProgressPage() {
                           type="button"
                           disabled={isBusy}
                           onClick={() => void handleReplyAction(q, true)}
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#C86442] hover:bg-[#B25333] disabled:opacity-60 text-white px-4 py-2 text-xs font-semibold transition-colors"
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#9E4427] hover:bg-[#85381F] disabled:opacity-60 text-white px-4 py-2 text-xs font-semibold transition-colors"
                         >
                           <Send className="w-3.5 h-3.5" />
                           Send Reply
@@ -539,13 +539,13 @@ export default function AdminStudentProgressPage() {
                     >
                       <div className="flex items-center justify-between text-xs font-semibold">
                         <span className="text-[#231915]">{course.title}</span>
-                        <span className="text-[#C86442]">
+                        <span className="text-[#9E4427]">
                           {course.percentComplete}%
                         </span>
                       </div>
                       <div className="h-2 w-full rounded-full bg-[#EFE4DD] overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-[#C86442]"
+                          className="h-full rounded-full bg-[#9E4427]"
                           style={{ width: `${course.percentComplete}%` }}
                         />
                       </div>
@@ -561,7 +561,7 @@ export default function AdminStudentProgressPage() {
               {/* Unlocked PDF Patterns */}
               <div className="space-y-3">
                 <h4 className="font-serif text-base font-bold text-[#231915] flex items-center gap-1.5">
-                  <FileText className="w-4 h-4 text-[#C86442]" />
+                  <FileText className="w-4 h-4 text-[#9E4427]" />
                   Unlocked PDF Patterns ({selectedStudent.unlockedPatternsCount})
                 </h4>
                 {selectedStudent.unlockedPatterns.length === 0 ? (
@@ -595,7 +595,7 @@ export default function AdminStudentProgressPage() {
               {/* 1-on-1 Coaching History */}
               <div className="space-y-3">
                 <h4 className="font-serif text-base font-bold text-[#231915] flex items-center gap-1.5">
-                  <Calendar className="w-4 h-4 text-[#C86442]" />
+                  <Calendar className="w-4 h-4 text-[#9E4427]" />
                   1-on-1 Coaching History ({selectedStudent.liveSessionsCount})
                 </h4>
                 {selectedStudent.liveSessions.length === 0 ? (
@@ -631,7 +631,7 @@ export default function AdminStudentProgressPage() {
               <button
                 type="button"
                 onClick={() => setSelectedStudent(null)}
-                className="w-full rounded-full bg-[#C86442] hover:bg-[#B25333] text-white py-2.5 text-sm font-semibold transition-colors"
+                className="w-full rounded-full bg-[#9E4427] hover:bg-[#85381F] text-white py-2.5 text-sm font-semibold transition-colors"
               >
                 Close Student Profile
               </button>

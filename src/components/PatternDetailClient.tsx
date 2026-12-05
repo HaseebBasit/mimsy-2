@@ -382,7 +382,7 @@ export function PatternDetailClient({ pattern }: PatternDetailClientProps) {
               <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-xs sm:text-sm text-[#5E504A]">
                 {pattern.materials.map((item) => (
                   <li key={item} className="flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#C86442] shrink-0" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#9E4427] shrink-0" />
                     <span>{item}</span>
                   </li>
                 ))}

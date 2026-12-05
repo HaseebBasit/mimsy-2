@@ -124,7 +124,7 @@ export default function TutorialsPage() {
           <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
             <div className="bg-white border border-[#EFE4DD] rounded-2xl p-6 shadow-card grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
               <div className="lg:col-span-5 space-y-3">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4E7E0] px-3 py-1 text-xs font-bold text-[#C86442]">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4E7E0] px-3 py-1 text-xs font-bold text-[#9E4427]">
                   <Video className="w-3.5 h-3.5" aria-hidden="true" />
                   LMS Platform Walkthrough
                 </span>
@@ -200,7 +200,7 @@ export default function TutorialsPage() {
             </div>
           ) : tutorials.length === 0 ? (
             <div className="mt-8 bg-white border border-dashed border-[#D5C2B7] rounded-2xl p-10 text-center shadow-card">
-              <Video className="w-8 h-8 text-[#C86442] mx-auto mb-2" aria-hidden="true" />
+              <Video className="w-8 h-8 text-[#9E4427] mx-auto mb-2" aria-hidden="true" />
               <h2 className="font-serif font-bold text-2xl text-[#231915]">
                 New stitch tutorials are being recorded by Mimsy — check back soon!
               </h2>
@@ -222,7 +222,7 @@ export default function TutorialsPage() {
                   setActiveTopic("All Tutorials");
                   setSearchQuery("");
                 }}
-                className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#C86442] hover:bg-[#B25333] text-white font-bold text-sm px-5 py-2.5 transition-colors"
+                className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#9E4427] hover:bg-[#85381F] text-white font-bold text-sm px-5 py-2.5 transition-colors"
               >
                 <RotateCcw className="w-4 h-4" aria-hidden="true" />
                 Show All Tutorials
@@ -274,7 +274,7 @@ export default function TutorialsPage() {
 
                         {isBookmarked && (
                           <span
-                            className="inline-flex items-center gap-1 text-[11px] font-bold text-[#C86442]"
+                            className="inline-flex items-center gap-1 text-[11px] font-bold text-[#9E4427]"
                             title="Bookmarked"
                           >
                             <Bookmark className="w-3.5 h-3.5 fill-[#C86442]" aria-hidden="true" />
@@ -287,7 +287,7 @@ export default function TutorialsPage() {
                         <button
                           type="button"
                           onClick={() => setActiveTutorial(tutorial)}
-                          className="text-left hover:text-[#C86442] transition-colors"
+                          className="text-left hover:text-[#9E4427] transition-colors"
                         >
                           {tutorial.title}
                         </button>
@@ -303,7 +303,7 @@ export default function TutorialsPage() {
                       <button
                         type="button"
                         onClick={() => setActiveTutorial(tutorial)}
-                        className="font-bold text-[#C86442] hover:text-[#B25333] transition-colors shrink-0"
+                        className="font-bold text-[#9E4427] hover:text-[#B25333] transition-colors shrink-0"
                       >
                         Watch →
                       </button>

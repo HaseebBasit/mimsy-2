@@ -275,7 +275,7 @@ export default function AdminOrdersLedgerPage() {
             onClick={() => void handleExportCsv()}
             className="inline-flex items-center justify-center gap-2 rounded-full border border-[#DFC7BA] bg-white hover:border-[#C86442] px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#231915] transition-colors shrink-0 self-start sm:self-auto"
           >
-            <Download className="w-4 h-4 text-[#C86442]" />↓ Export CSV
+            <Download className="w-4 h-4 text-[#9E4427]" />↓ Export CSV
           </button>
         </div>
 
@@ -287,7 +287,7 @@ export default function AdminOrdersLedgerPage() {
               onClick={() => setActiveTab("all")}
               className={`rounded-full px-4 py-2 text-xs sm:text-sm font-semibold transition-colors ${
                 activeTab === "all"
-                  ? "bg-[#C86442] text-white"
+                  ? "bg-[#9E4427] text-white"
                   : "bg-[#F4E7E0] text-[#5E504A] hover:bg-[#EBD7CC]"
               }`}
             >
@@ -299,7 +299,7 @@ export default function AdminOrdersLedgerPage() {
               onClick={() => setActiveTab("pending")}
               className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs sm:text-sm font-semibold transition-colors ${
                 activeTab === "pending"
-                  ? "bg-[#C86442] text-white"
+                  ? "bg-[#9E4427] text-white"
                   : "bg-[#F4E7E0] text-[#5E504A] hover:bg-[#EBD7CC]"
               }`}
             >
@@ -307,8 +307,8 @@ export default function AdminOrdersLedgerPage() {
               <span
                 className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
                   activeTab === "pending"
-                    ? "bg-white text-[#C86442]"
-                    : "bg-[#C86442] text-white"
+                    ? "bg-white text-[#9E4427]"
+                    : "bg-[#9E4427] text-white"
                 }`}
               >
                 {counts.pending}
@@ -320,7 +320,7 @@ export default function AdminOrdersLedgerPage() {
               onClick={() => setActiveTab("approved")}
               className={`rounded-full px-4 py-2 text-xs sm:text-sm font-semibold transition-colors ${
                 activeTab === "approved"
-                  ? "bg-[#C86442] text-white"
+                  ? "bg-[#9E4427] text-white"
                   : "bg-[#F4E7E0] text-[#5E504A] hover:bg-[#EBD7CC]"
               }`}
             >
@@ -332,7 +332,7 @@ export default function AdminOrdersLedgerPage() {
               onClick={() => setActiveTab("rejected")}
               className={`rounded-full px-4 py-2 text-xs sm:text-sm font-semibold transition-colors ${
                 activeTab === "rejected"
-                  ? "bg-[#C86442] text-white"
+                  ? "bg-[#9E4427] text-white"
                   : "bg-[#F4E7E0] text-[#5E504A] hover:bg-[#EBD7CC]"
               }`}
             >
@@ -432,7 +432,7 @@ export default function AdminOrdersLedgerPage() {
                 <p className="font-mono font-bold text-[#231915] truncate">
                   Transaction ID: {inspectedOrder.transactionId}
                 </p>
-                <p className="font-semibold text-[#C86442]">
+                <p className="font-semibold text-[#9E4427]">
                   PKR {inspectedOrder.amountPKR.toLocaleString()} / $
                   {inspectedOrder.amountUSD} USD
                 </p>
@@ -481,7 +481,7 @@ export default function AdminOrdersLedgerPage() {
 
                 <div>
                   <span className="text-[#7D6C63]">Submitted Amount:</span>{" "}
-                  <strong className="text-[#C86442]">
+                  <strong className="text-[#9E4427]">
                     PKR {inspectedOrder.amountPKR.toLocaleString()} (~$
                     {inspectedOrder.amountUSD.toFixed(2)} USD)
                   </strong>
@@ -518,7 +518,7 @@ export default function AdminOrdersLedgerPage() {
                     type="button"
                     disabled={isVerifying}
                     onClick={() => void handleVerifyAction("reject")}
-                    className="inline-flex items-center gap-1.5 border border-[#C86442] text-[#C86442] hover:bg-[#FDF7F4] disabled:opacity-60 px-4 py-2 rounded-xl font-medium text-xs sm:text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 border border-[#C86442] text-[#9E4427] hover:bg-[#FDF7F4] disabled:opacity-60 px-4 py-2 rounded-xl font-medium text-xs sm:text-sm transition-colors"
                   >
                     ✕ Reject with Note
                   </button>
@@ -649,7 +649,7 @@ export default function AdminOrdersLedgerPage() {
                           <button
                             type="button"
                             onClick={() => handleSelectForInspection(item)}
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-[#C86442] hover:bg-[#B25333] text-white px-3 py-1.5 text-xs font-semibold transition-colors"
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-[#9E4427] hover:bg-[#85381F] text-white px-3 py-1.5 text-xs font-semibold transition-colors"
                           >
                             <Eye className="w-3.5 h-3.5" />
                             Inspect Receipt
@@ -756,7 +756,7 @@ export default function AdminOrdersLedgerPage() {
               </p>
               <p>
                 <span className="text-[#7D6C63]">Amount:</span>{" "}
-                <strong className="text-[#C86442]">
+                <strong className="text-[#9E4427]">
                   ${detailModalItem.amountUSD.toFixed(2)} USD (PKR{" "}
                   {detailModalItem.amountPKR.toLocaleString()})
                 </strong>
@@ -771,7 +771,7 @@ export default function AdminOrdersLedgerPage() {
                 <button
                   type="button"
                   onClick={() => setDetailModalItem(null)}
-                  className="rounded-full bg-[#C86442] text-white px-5 py-2 text-xs font-semibold"
+                  className="rounded-full bg-[#9E4427] text-white px-5 py-2 text-xs font-semibold"
                 >
                   Close
                 </button>

@@ -104,7 +104,7 @@ export default function StudentDashboardPage() {
         >
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-serif font-bold text-xl text-[#231915] inline-flex items-center gap-2">
-              <Clock className="w-5 h-5 text-[#C86442]" aria-hidden="true" />
+              <Clock className="w-5 h-5 text-[#9E4427]" aria-hidden="true" />
               My Learning Progress
             </h2>
             {featuredCourse?.status === "Pending Verification" ? (
@@ -148,11 +148,11 @@ export default function StudentDashboardPage() {
                       <span className="text-[#5E504A]">
                         {progressPercent}% Completed
                       </span>
-                      <span className="text-[#C86442]">{progressPercent}%</span>
+                      <span className="text-[#9E4427]">{progressPercent}%</span>
                     </div>
                     <div className="w-full h-2.5 rounded-full bg-[#EFE4DD] overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-[#C86442] transition-all duration-300"
+                        className="h-full rounded-full bg-[#9E4427] transition-all duration-300"
                         style={{ width: `${progressPercent}%` }}
                       />
                     </div>
@@ -179,7 +179,7 @@ export default function StudentDashboardPage() {
               <div className="space-y-3 mt-auto">
                 <Link
                   href={`/dashboard/courses/${featuredCourse.slug || featuredCourse.id}`}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#C86442] hover:bg-[#B25333] text-white font-bold text-sm px-5 py-3 shadow-sm transition-all duration-200 active:scale-[0.98]"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#9E4427] hover:bg-[#85381F] text-white font-bold text-sm px-5 py-3 shadow-sm transition-all duration-200 active:scale-[0.98]"
                 >
                   <Play className="w-4 h-4 fill-current" aria-hidden="true" />
                   Continue Course
@@ -188,7 +188,7 @@ export default function StudentDashboardPage() {
             </>
           ) : (
             <div className="flex-1 flex flex-col items-center justify-center text-center py-8 px-4 bg-[#FAF6F2] rounded-xl border border-dashed border-[#D5C2B7]">
-              <BookOpen className="w-8 h-8 text-[#C86442] mb-2" aria-hidden="true" />
+              <BookOpen className="w-8 h-8 text-[#9E4427] mb-2" aria-hidden="true" />
               <h3 className="font-serif font-bold text-lg text-[#231915]">
                 No enrolled courses yet — browse available courses
               </h3>
@@ -199,7 +199,7 @@ export default function StudentDashboardPage() {
               <div className="mt-5 flex flex-wrap justify-center gap-3">
                 <Link
                   href="/courses"
-                  className="rounded-xl bg-[#C86442] hover:bg-[#B25333] text-white font-bold text-sm px-5 py-2.5 shadow-sm transition-colors"
+                  className="rounded-xl bg-[#9E4427] hover:bg-[#85381F] text-white font-bold text-sm px-5 py-2.5 shadow-sm transition-colors"
                 >
                   Browse Courses
                 </Link>
@@ -221,7 +221,7 @@ export default function StudentDashboardPage() {
         >
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-serif font-bold text-xl text-[#231915] inline-flex items-center gap-2">
-              <Video className="w-5 h-5 text-[#C86442]" aria-hidden="true" />
+              <Video className="w-5 h-5 text-[#9E4427]" aria-hidden="true" />
               Upcoming 1-on-1 Live Session
             </h2>
             {nextBooking?.status === "Pending Verification" ? (
@@ -244,7 +244,7 @@ export default function StudentDashboardPage() {
 
                 <div className="flex items-start gap-2 text-xs sm:text-sm text-[#5E504A]">
                   <Calendar
-                    className="w-4 h-4 text-[#C86442] shrink-0 mt-0.5"
+                    className="w-4 h-4 text-[#9E4427] shrink-0 mt-0.5"
                     aria-hidden="true"
                   />
                   <div>
@@ -270,7 +270,7 @@ export default function StudentDashboardPage() {
               <div className="space-y-2.5 mt-auto">
                 <Link
                   href={`/dashboard/live-class/${nextBooking.id}`}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#C86442] hover:bg-[#B25333] text-white font-bold text-sm px-5 py-3 shadow-sm transition-all duration-200 active:scale-[0.98]"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#9E4427] hover:bg-[#85381F] text-white font-bold text-sm px-5 py-3 shadow-sm transition-all duration-200 active:scale-[0.98]"
                 >
                   <Video className="w-4 h-4" aria-hidden="true" />
                   Open Classroom Details
@@ -288,7 +288,7 @@ export default function StudentDashboardPage() {
               </p>
               <Link
                 href="/dashboard/live-class"
-                className="mt-4 inline-flex items-center justify-center rounded-xl bg-[#C86442] hover:bg-[#B25333] text-white font-bold text-xs px-4 py-2.5 transition-colors"
+                className="mt-4 inline-flex items-center justify-center rounded-xl bg-[#9E4427] hover:bg-[#85381F] text-white font-bold text-xs px-4 py-2.5 transition-colors"
               >
                 Book 1-on-1 Session
               </Link>
@@ -304,7 +304,7 @@ export default function StudentDashboardPage() {
           className="bg-white border border-[#EFE4DD] rounded-2xl p-6 shadow-[0_4px_20px_rgba(35,25,21,0.04)] grid grid-cols-1 lg:grid-cols-12 gap-6 items-center"
         >
           <div className="lg:col-span-5 space-y-2.5">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4E7E0] px-3 py-1 text-xs font-bold text-[#C86442]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4E7E0] px-3 py-1 text-xs font-bold text-[#9E4427]">
               <Video className="w-3.5 h-3.5" aria-hidden="true" />
               MIMSY Studio Walkthrough
             </span>
@@ -344,7 +344,7 @@ export default function StudentDashboardPage() {
 
             {displayedPatterns.length === 0 ? (
               <div className="bg-[#FAF6F2] border border-dashed border-[#D5C2B7] rounded-xl p-5 text-center space-y-2">
-                <FileText className="w-6 h-6 text-[#C86442] mx-auto" aria-hidden="true" />
+                <FileText className="w-6 h-6 text-[#9E4427] mx-auto" aria-hidden="true" />
                 <p className="text-xs font-bold text-[#231915]">
                   No paid patterns unlocked yet
                 </p>
@@ -389,7 +389,7 @@ export default function StudentDashboardPage() {
                       <button
                         type="button"
                         onClick={() => triggerPdfDownload(pattern.title, pattern.pdfUrl)}
-                        className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#C86442] hover:bg-[#B25333] text-white text-xs font-bold transition-colors"
+                        className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#9E4427] hover:bg-[#85381F] text-white text-xs font-bold transition-colors"
                       >
                         <Download className="w-3.5 h-3.5" aria-hidden="true" />
                         PDF
@@ -404,7 +404,7 @@ export default function StudentDashboardPage() {
           <div className="mt-auto pt-4 border-t border-[#EFE4DD]">
             <Link
               href="/dashboard/patterns"
-              className="inline-flex items-center gap-1 text-xs font-bold text-[#C86442] hover:text-[#B25333] hover:underline underline-offset-2"
+              className="inline-flex items-center gap-1 text-xs font-bold text-[#9E4427] hover:text-[#B25333] hover:underline underline-offset-2"
             >
               View All Patterns →
             </Link>
@@ -436,7 +436,7 @@ export default function StudentDashboardPage() {
               </div>
               <div className="py-2.5 flex items-center justify-between">
                 <dt className="text-[#5E504A]">Total Hours Watched</dt>
-                <dd className="font-bold text-[#C86442]">
+                <dd className="font-bold text-[#9E4427]">
                   {dashboardStats.totalHoursWatched} hrs
                 </dd>
               </div>
@@ -469,7 +469,7 @@ export default function StudentDashboardPage() {
 
             {featuredCourse ? (
               <div className="bg-[#FAF6F2] border border-[#EFE4DD] rounded-xl p-3.5">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#C86442]">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#9E4427]">
                   Resume Learning
                 </p>
                 <p className="mt-1 text-sm font-bold text-[#231915] leading-snug">
@@ -477,7 +477,7 @@ export default function StudentDashboardPage() {
                 </p>
                 <Link
                   href={`/dashboard/courses/${featuredCourse.slug || featuredCourse.id}`}
-                  className="mt-2.5 inline-flex items-center gap-1 text-xs font-bold text-[#C86442] hover:text-[#B25333] hover:underline underline-offset-2"
+                  className="mt-2.5 inline-flex items-center gap-1 text-xs font-bold text-[#9E4427] hover:text-[#B25333] hover:underline underline-offset-2"
                 >
                   Open Video Player
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -485,7 +485,7 @@ export default function StudentDashboardPage() {
               </div>
             ) : (
               <div className="bg-[#FAF6F2] border border-[#EFE4DD] rounded-xl p-3.5">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#C86442]">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#9E4427]">
                   Studio Quick Start
                 </p>
                 <p className="mt-1 text-sm font-bold text-[#231915] leading-snug">
@@ -493,7 +493,7 @@ export default function StudentDashboardPage() {
                 </p>
                 <Link
                   href="/dashboard/resources"
-                  className="mt-2.5 inline-flex items-center gap-1 text-xs font-bold text-[#C86442] hover:text-[#B25333] hover:underline underline-offset-2"
+                  className="mt-2.5 inline-flex items-center gap-1 text-xs font-bold text-[#9E4427] hover:text-[#B25333] hover:underline underline-offset-2"
                 >
                   Open Resource Library
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
