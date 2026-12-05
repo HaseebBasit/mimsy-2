@@ -9,6 +9,23 @@ export const metadata: Metadata = buildPageMetadata({
   path: "/signup",
 });
 
-export default function SignupPage() {
-  return <AuthShell initialMode="signup" />;
+/** Flattens Next.js searchParams to single string values. */
+async function readQuery(
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+): Promise<Record<string, string>> {
+  const raw = await searchParams;
+  const out: Record<string, string> = {};
+  for (const [key, value] of Object.entries(raw)) {
+    const first = Array.isArray(value) ? value[0] : value;
+    if (typeof first === "string") out[key] = first.slice(0, 500);
+  }
+  return out;
+}
+
+export default async function SignupPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  return <AuthShell initialMode="signup" query={await readQuery(searchParams)} />;
 }

@@ -1,9 +1,9 @@
 "use client";
 
-import { Suspense, useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Check, Eye, EyeOff, Lock, MailCheck } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -37,17 +37,23 @@ type SignupStep = "details" | "otp";
 
 interface AuthShellProps {
   initialMode: AuthMode;
+  /** URL query (redirect, checkout intent, expired flag) read by the server page. */
+  query?: Record<string, string>;
   founderAvatarSrc?: string;
   showcaseImageSrc?: string;
 }
 
-function AuthShellInner({
+const EMPTY_QUERY: Record<string, string> = {};
+
+export function AuthShell({
   initialMode,
+  query = EMPTY_QUERY,
   founderAvatarSrc,
   showcaseImageSrc,
 }: AuthShellProps) {
   const router = useRouter();
-  const searchParams = useSearchParams();
+  // Query is read on the server and passed in, so the page renders fully in HTML.
+  const searchParams = useMemo(() => new URLSearchParams(query), [query]);
   const { login, sendSignupOtp, verifySignupOtp } = useAuth();
   const otpInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -744,19 +750,5 @@ function AuthShellInner({
 
       <Footer />
     </div>
-  );
-}
-
-export function AuthShell(props: AuthShellProps) {
-  return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen bg-[#FAF6F2] flex items-center justify-center text-sm text-[#5E504A]">
-          Loading sign in...
-        </div>
-      }
-    >
-      <AuthShellInner {...props} />
-    </Suspense>
   );
 }
