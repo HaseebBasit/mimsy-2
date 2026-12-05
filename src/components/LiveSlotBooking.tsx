@@ -8,6 +8,7 @@ import {
   LiveSlotOption,
 } from "@/data/liveMentorship";
 import { fetchLiveAvailability } from "@/lib/api";
+import { bookableSlotsForDate, formatSlotDate } from "@/lib/liveSlots";
 import { useAuth } from "@/context/AuthContext";
 
 type PlatformOption = "Google Meet" | "Zoom";
@@ -73,7 +74,9 @@ export function LiveSlotBooking() {
   );
   const [monthCursor, setMonthCursor] = useState(0);
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
-  const [selectedSlotStart, setSelectedSlotStart] = useState("02:30 PM");
+  const [selectedSlotStart, setSelectedSlotStart] = useState("");
+  const [loadState, setLoadState] = useState<"loading" | "ready" | "error">("loading");
+  const [now] = useState(() => Date.now());
   const [platform, setPlatform] = useState<PlatformOption>("Google Meet");
   const [timezone, setTimezone] = useState<TimezoneOption>("GMT+8");
   const [stitchNote, setStitchNote] = useState("");
@@ -82,8 +85,12 @@ export function LiveSlotBooking() {
     let cancelled = false;
     (async () => {
       const res = await fetchLiveAvailability();
-      if (!cancelled && res.source === "api") {
+      if (cancelled) return;
+      if (res.source === "api") {
         setAvailability(res.availability);
+        setLoadState("ready");
+      } else {
+        setLoadState("error");
       }
     })();
     return () => {
@@ -112,19 +119,16 @@ export function LiveSlotBooking() {
     return { leadingEmptyDays: firstDay, daysInMonth: totalDays };
   }, [activeMonth]);
 
-  const getDayConfig = useCallback(
-    (dayNumber: number) => {
-      const dateObj = new Date(
+  const slotsForDay = useCallback(
+    (dayNumber: number) =>
+      bookableSlotsForDate(
+        availability,
         activeMonth.year,
         activeMonth.monthIndex,
-        dayNumber
-      );
-      const weekdayShort = WEEKDAYS[dateObj.getDay()];
-      return availability.weeklyAvailability.find(
-        (d) => d.day.slice(0, 3).toLowerCase() === weekdayShort.toLowerCase()
-      );
-    },
-    [activeMonth, availability.weeklyAvailability]
+        dayNumber,
+        now
+      ),
+    [activeMonth, availability, now]
   );
 
   const isDayDisabled = useCallback(
@@ -135,11 +139,9 @@ export function LiveSlotBooking() {
         dayNumber
       );
       if (dateObj.getTime() < todayTimestamp) return true;
-      const cfg = getDayConfig(dayNumber);
-      if (!cfg) return false;
-      return !cfg.enabled || cfg.slots.length === 0;
+      return slotsForDay(dayNumber).length === 0;
     },
-    [activeMonth, getDayConfig, todayTimestamp]
+    [activeMonth, slotsForDay, todayTimestamp]
   );
 
   const firstEnabledDayInMonth = useMemo(() => {
@@ -163,36 +165,21 @@ export function LiveSlotBooking() {
     return firstEnabledDayInMonth;
   }, [selectedDay, daysInMonth, firstEnabledDayInMonth, isDayDisabled]);
 
-  const daySlots: LiveSlotOption[] = useMemo(() => {
-    if (effectiveDay !== null) {
-      const cfg = getDayConfig(effectiveDay);
-      if (cfg && cfg.slots.length > 0) {
-        return cfg.slots;
-      }
-    }
-    return (
-      availability.weeklyAvailability.find((d) => d.enabled && d.slots.length > 0)
-        ?.slots ||
-      FALLBACK_LIVE_AVAILABILITY.weeklyAvailability[0]?.slots ||
-      []
-    );
-  }, [effectiveDay, getDayConfig, availability.weeklyAvailability]);
+  const daySlots: LiveSlotOption[] = useMemo(
+    () => (effectiveDay !== null ? slotsForDay(effectiveDay) : []),
+    [effectiveDay, slotsForDay]
+  );
 
   const selectedSlot =
     daySlots.find((slot) => slot.gmt8Start === selectedSlotStart) ??
     daySlots[0];
 
   const formattedSelectedDate = useMemo(() => {
+    if (loadState === "loading") return "Loading available dates…";
+    if (loadState === "error") return "Couldn't load available dates";
     if (effectiveDay === null) return "No open dates in this month";
-    const dateObj = new Date(
-      activeMonth.year,
-      activeMonth.monthIndex,
-      effectiveDay
-    );
-    const weekday = dateObj.toLocaleDateString("en-US", { weekday: "long" });
-    const monthShort = dateObj.toLocaleDateString("en-US", { month: "short" });
-    return `${weekday}, ${monthShort} ${effectiveDay}, ${activeMonth.year}`;
-  }, [activeMonth, effectiveDay]);
+    return formatSlotDate(activeMonth.year, activeMonth.monthIndex, effectiveDay);
+  }, [activeMonth, effectiveDay, loadState]);
 
   const formattedSummaryTime = selectedSlot
     ? timezone === "GMT+8"
@@ -204,7 +191,8 @@ export function LiveSlotBooking() {
     availability.vacationMode || availability.acceptingBookings === false
   );
 
-  const canConfirm = !isPaused && effectiveDay !== null && Boolean(selectedSlot);
+  const canConfirm =
+    loadState === "ready" && !isPaused && effectiveDay !== null && Boolean(selectedSlot);
 
   const handleConfirmSlot = () => {
     if (!canConfirm || effectiveDay === null || !selectedSlot) return;
@@ -225,6 +213,11 @@ export function LiveSlotBooking() {
 
   return (
     <div className="bg-[#FAF6F2] border border-[#E5CFC2] rounded-2xl px-2 py-4 sm:p-6 md:p-8 shadow-sm">
+      {loadState === "error" && (
+        <div role="alert" className="mb-6 rounded-xl border border-[#EBD7CC] bg-[#F4E7E0] p-4 text-sm text-[#231915]">
+          We couldn&apos;t load Mimsy&apos;s live schedule. Please refresh the page in a moment.
+        </div>
+      )}
       {isPaused && (
         <div className="mb-6 rounded-xl border border-[#EBD7CC] bg-[#F4E7E0] p-4 text-sm text-[#231915]">
           Live 1-on-1 mentorship bookings are temporarily paused while Mimsy updates studio hours. Please check back soon!

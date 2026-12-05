@@ -25,6 +25,8 @@ export interface LiveAvailabilityResponse {
   acceptingBookings?: boolean;
   vacationMode?: boolean;
   weeklyAvailability: LiveAvailabilityDay[];
+  /** ISO start times already held by other bookings. */
+  bookedSlotStarts?: string[];
 }
 
 export interface LiveChecklistItem {
@@ -135,96 +137,13 @@ export const LIVE_PATTERN_MATERIALS: Record<string, SharedPatternMaterial> = {
   },
 };
 
+/** Used until the API answers: shows no slots rather than invented ones. */
 export const FALLBACK_LIVE_AVAILABILITY: LiveAvailabilityResponse = {
   instructorTimezone: "Asia/Shanghai",
   sessionPriceUSD: 45,
   sessionPricePKR: 12500,
   sessionDurationMins: 45,
-  weeklyAvailability: [
-    {
-      day: "Mon",
-      enabled: true,
-      slots: [
-        {
-          gmt8Start: "09:00 AM",
-          gmt8Range: "09:00 AM – 09:45 AM (GMT+8)",
-          pktStart: "06:00 AM",
-          pktRange: "06:00 AM – 06:45 AM (PKT)",
-        },
-        {
-          gmt8Start: "02:30 PM",
-          gmt8Range: "02:30 PM – 03:15 PM (GMT+8)",
-          pktStart: "11:30 AM",
-          pktRange: "11:30 AM – 12:15 PM (PKT)",
-        },
-        {
-          gmt8Start: "04:00 PM",
-          gmt8Range: "04:00 PM – 04:45 PM (GMT+8)",
-          pktStart: "01:00 PM",
-          pktRange: "01:00 PM – 01:45 PM (PKT)",
-        },
-        {
-          gmt8Start: "06:30 PM",
-          gmt8Range: "06:30 PM – 07:15 PM (GMT+8)",
-          pktStart: "03:30 PM",
-          pktRange: "03:30 PM – 04:15 PM (PKT)",
-        },
-      ],
-    },
-    {
-      day: "Tue",
-      enabled: true,
-      slots: [
-        {
-          gmt8Start: "02:30 PM",
-          gmt8Range: "02:30 PM – 03:15 PM (GMT+8)",
-          pktStart: "11:30 AM",
-          pktRange: "11:30 AM – 12:15 PM (PKT)",
-        },
-        {
-          gmt8Start: "04:00 PM",
-          gmt8Range: "04:00 PM – 04:45 PM (GMT+8)",
-          pktStart: "01:00 PM",
-          pktRange: "01:00 PM – 01:45 PM (PKT)",
-        },
-      ],
-    },
-    {
-      day: "Thu",
-      enabled: true,
-      slots: [
-        {
-          gmt8Start: "02:30 PM",
-          gmt8Range: "02:30 PM – 03:15 PM (GMT+8)",
-          pktStart: "11:30 AM",
-          pktRange: "11:30 AM – 12:15 PM (PKT)",
-        },
-        {
-          gmt8Start: "06:00 PM",
-          gmt8Range: "06:00 PM – 06:45 PM (GMT+8)",
-          pktStart: "03:00 PM",
-          pktRange: "03:00 PM – 03:45 PM (PKT)",
-        },
-      ],
-    },
-    {
-      day: "Sat",
-      enabled: true,
-      slots: [
-        {
-          gmt8Start: "10:00 AM",
-          gmt8Range: "10:00 AM – 10:45 AM (GMT+8)",
-          pktStart: "07:00 AM",
-          pktRange: "07:00 AM – 07:45 AM (PKT)",
-        },
-        {
-          gmt8Start: "05:00 PM",
-          gmt8Range: "05:00 PM – 05:45 PM (GMT+8)",
-          pktStart: "02:00 PM",
-          pktRange: "02:00 PM – 02:45 PM (PKT)",
-        },
-      ],
-    },
-  ],
+  weeklyAvailability: [],
+  bookedSlotStarts: [],
 };
 

@@ -27,6 +27,8 @@ import {
   validateReceiptFile,
 } from "@/lib/paymentChannels";
 import { useDialogA11y } from "@/lib/useDialogA11y";
+import { upcomingBookableDates } from "@/lib/liveSlots";
+import { useAuth } from "@/context/AuthContext";
 
 interface BookLiveClassModalProps {
   availability: LiveAvailabilityResponse;
@@ -45,20 +47,6 @@ interface BookLiveClassModalProps {
     receiptFile?: File | null;
   }) => Promise<void> | void;
 }
-
-const UPCOMING_DATE_CHOICES = [
-  { day: "Mon", dateStr: "Monday, Dec 21, 2026" },
-  { day: "Tue", dateStr: "Tuesday, Dec 22, 2026" },
-  { day: "Thu", dateStr: "Thursday, Dec 24, 2026" },
-  { day: "Sat", dateStr: "Saturday, Dec 26, 2026" },
-];
-
-const PATTERN_OPTIONS = [
-  { slug: "amigurumi-bunny-plushie", label: "Amigurumi Bunny Plushie (Rows 14–22)" },
-  { slug: "crochet-pocket-wallet", label: "Crochet Pocket Wallet (Fold & Flap)" },
-  { slug: "easy-floral-coaster", label: "Easy Floral Coaster (Magic Ring)" },
-  { slug: "", label: "General Stitch & Tension Troubleshooting (No Pattern)" },
-];
 
 export default function BookLiveClassModal({
   availability,
@@ -118,28 +106,31 @@ export default function BookLiveClassModal({
   const visiblePaymentChannels = paymentChannels.filter((c) =>
     enabledChannelIds.includes(c.id)
   );
+  // Real upcoming dates from the studio schedule (past and taken slots removed).
+  const dateChoices = useMemo(
+    () => upcomingBookableDates(availability, 8),
+    [availability]
+  );
   const [selectedDateIdx, setSelectedDateIdx] = useState(0);
-  const selectedDateChoice = UPCOMING_DATE_CHOICES[selectedDateIdx];
-
-  const availableSlots = useMemo(() => {
-    const matchedDay = availability.weeklyAvailability.find(
-      (d) => d.day === selectedDateChoice.day && d.enabled && d.slots.length > 0
-    );
-    if (matchedDay) return matchedDay.slots;
-    const firstEnabled = availability.weeklyAvailability.find(
-      (d) => d.enabled && d.slots.length > 0
-    );
-    return firstEnabled?.slots || [];
-  }, [availability, selectedDateChoice.day]);
+  const selectedDateChoice = dateChoices[selectedDateIdx] ?? dateChoices[0] ?? null;
+  const availableSlots = selectedDateChoice?.slots ?? [];
 
   const [selectedSlotIndex, setSelectedSlotIndex] = useState(0);
   const activeSlot = availableSlots[selectedSlotIndex] || availableSlots[0];
 
   const [platform, setPlatform] = useState<"Google Meet" | "Zoom">("Google Meet");
-  const [topic, setTopic] = useState(
-    "Tension Control & Invisible Decreases Review"
+  const [topic, setTopic] = useState("");
+  const { unlockedPatterns } = useAuth();
+  const patternOptions = useMemo(
+    () => [
+      ...unlockedPatterns
+        .filter((p) => p.status === "Unlocked")
+        .map((p) => ({ slug: p.slug, label: p.title })),
+      { slug: "", label: "General stitch & tension help (no specific pattern)" },
+    ],
+    [unlockedPatterns]
   );
-  const [patternSlug, setPatternSlug] = useState("amigurumi-bunny-plushie");
+  const [patternSlug, setPatternSlug] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<
     "Local Bank" | "JazzCash" | "EasyPaisa"
   >("Local Bank");
@@ -189,7 +180,7 @@ export default function BookLiveClassModal({
       setErrorMsg("Please add a brief crochet topic for your live session.");
       return;
     }
-    if (!activeSlot) {
+    if (!selectedDateChoice || !activeSlot) {
       setErrorMsg("Please choose an available time slot.");
       return;
     }
@@ -275,7 +266,12 @@ export default function BookLiveClassModal({
                 Select Date
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                {UPCOMING_DATE_CHOICES.map((choice, idx) => (
+                {dateChoices.length === 0 && (
+                  <p className="col-span-full rounded-xl border border-[#E6D6CC] bg-white px-3 py-2.5 text-xs text-[#5E504A]">
+                    No open slots right now. Please check back soon.
+                  </p>
+                )}
+                {dateChoices.map((choice, idx) => (
                   <button
                     key={choice.dateStr}
                     type="button"
@@ -291,7 +287,7 @@ export default function BookLiveClassModal({
                   >
                     <div className="flex items-center gap-1.5 text-xs font-bold text-[#9E4427]">
                       <Calendar className="w-3.5 h-3.5" />
-                      {choice.day}
+                      {choice.shortDay}
                     </div>
                     <p className="text-xs font-medium mt-0.5 text-[#231915]">
                       {choice.dateStr.replace(/^[^,]+,\s*/, "")}
@@ -368,8 +364,8 @@ export default function BookLiveClassModal({
                   onChange={(e) => setPatternSlug(e.target.value)}
                   className="w-full min-h-[44px] rounded-xl border border-[#E6D6CC] bg-white px-3 py-2.5 text-xs text-[#231915] focus:border-[#9E4427] focus-visible:ring-2 focus-visible:ring-[#9E4427] focus-visible:ring-offset-1"
                 >
-                  {PATTERN_OPTIONS.map((opt) => (
-                    <option key={opt.label} value={opt.slug}>
+                  {patternOptions.map((opt) => (
+                    <option key={opt.slug || "general"} value={opt.slug}>
                       {opt.label}
                     </option>
                   ))}

@@ -17,9 +17,9 @@ const connectSrcList = Array.from(
   new Set([
     "'self'",
     "https://mimsy-crochets.onrender.com",
-    "https://*.onrender.com",
+    apiOrigin,
     "https://res.cloudinary.com",
-    ...(isProd ? [] : ["http://localhost:5000", apiOrigin]),
+    ...(isProd ? [] : ["http://localhost:5000"]),
   ])
 ).join(" ");
 
