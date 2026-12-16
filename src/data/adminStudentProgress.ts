@@ -5,6 +5,9 @@ export interface AdminStudentDirectoryEntry {
   avatarUrl?: string;
   skillLevel: "Beginner" | "Advanced";
   enrolledCourseTitle: string;
+  /** Other enrolled courses besides the one shown. */
+  otherCoursesCount?: number;
+  lastActiveAt?: string | null;
   percentComplete: number;
   completedLecturesCount: number;
   totalLecturesCount: number;
@@ -54,6 +57,8 @@ export interface AdminStudentProgressData {
     avgCompletionRate: number;
     trendLabel: string;
     activeLearnersThisWeek: number;
+    totalStudents?: number;
+    completedCourses?: number;
     unansweredQuestionsCount: number;
   };
   studentsDirectory: AdminStudentDirectoryEntry[];

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { DM_Sans, Fraunces } from "next/font/google";
 import { AuthProvider } from "@/context/AuthContext";
 import { CheckoutModal } from "@/components/CheckoutModal";
+import { PaymentSubmittedDialog } from "@/components/PaymentSubmittedDialog";
 import { safeJsonLd, SITE_URL } from "@/lib/seo";
 import { SUPPORT_EMAIL } from "@/lib/contact";
 import "./globals.css";
@@ -106,6 +107,7 @@ export default function RootLayout({
         <AuthProvider>
           {children}
           <CheckoutModal />
+          <PaymentSubmittedDialog />
         </AuthProvider>
       </body>
     </html>

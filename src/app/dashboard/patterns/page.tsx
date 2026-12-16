@@ -1,5 +1,6 @@
 "use client";
 
+import { announcePaymentSubmitted } from "@/lib/paymentSubmitted";
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Award,
@@ -136,6 +137,11 @@ export default function StudentPatternsLibraryPage() {
     setBannerNotice(
       `Receipt submitted for ${purchaseTarget.title} (${payload.tier} tier). Pending verification.`
     );
+    announcePaymentSubmitted({
+      kind: "pattern",
+      title: purchaseTarget.title,
+      detail: payload.tier === "advanced" ? "Advanced tier" : "Beginner tier",
+    });
   };
 
   const handleToggleRow = async (rowNumber: number) => {
