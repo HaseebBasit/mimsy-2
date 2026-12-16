@@ -69,9 +69,14 @@ export default function HomePage() {
     })),
     ...resources.starterPdfs.slice(0, 2).map((p) => ({
       id: p.id,
-      kind: "pdf" as const,
+      kind: (p.kind === "course" ? "course" : "pdf") as "course" | "pdf",
       title: p.title,
-      badge: `${p.category} • Free PDF Download`,
+      badge:
+        p.kind === "course"
+          ? "Free Course • PDF Guide"
+          : p.kind === "pattern"
+            ? "Free Pattern • PDF"
+            : "Free PDF Guide",
       youtubeId: "",
       href: getStarterPdfDetailHref(p),
       ctaLabel:
@@ -226,17 +231,17 @@ export default function HomePage() {
                 </div>
               </div>
             ) : (
-              <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch min-h-[260px]">
+              <div className="mt-10 flex flex-wrap justify-center gap-6">
                 {starterItems.map((item) => (
                   <article
                     key={item.id}
-                    className="flex flex-col h-full min-h-[260px] bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-[0_4px_20px_rgba(35,25,21,0.04)] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_10px_28px_rgba(200,100,66,0.10)]"
+                    className="w-full md:w-[calc((100%_-_3rem)/3)] flex flex-col bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-[0_4px_20px_rgba(35,25,21,0.04)] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_10px_28px_rgba(200,100,66,0.10)]"
                   >
                     <div className="flex-1 flex items-start gap-4">
                       {item.youtubeId ? (
                         <div className="w-24 h-24 sm:w-28 sm:h-28 shrink-0">
                           <MediaPlaceholder
-                            type={item.kind}
+                            type={item.kind === "video" ? "video" : "pdf"}
                             youtubeId={item.youtubeId}
                             aspectClassName="aspect-square"
                             showPlayButton={item.kind === "video"}
@@ -253,6 +258,8 @@ export default function HomePage() {
                         >
                           {item.kind === "video" ? (
                             <Video className="w-7 h-7" />
+                          ) : item.kind === "course" ? (
+                            <BookOpen className="w-7 h-7" />
                           ) : (
                             <Download className="w-7 h-7" />
                           )}
@@ -267,7 +274,7 @@ export default function HomePage() {
                         </span>
                       </div>
                     </div>
-                    <div className="mt-auto pt-4 border-t border-[#EFE4DD]">
+                    <div className="mt-5 pt-4 border-t border-[#EFE4DD]">
                       <Link
                         href={item.href}
                         className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl border border-[#D9C5B9] bg-[#FAF6F2] hover:border-[#9E4427] hover:text-[#9E4427] text-[#231915] font-bold text-sm px-4 py-2.5 transition-all duration-200"
@@ -427,9 +434,9 @@ export default function HomePage() {
               </p>
             </div>
 
-            <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch min-h-[260px]">
+            <div className="mt-10 flex flex-wrap justify-center items-stretch gap-6">
               {!loaded ? (
-                <div className="md:col-span-2 min-h-[260px] bg-white border border-[#EFE4DD] rounded-2xl p-8 shadow-card animate-pulse flex flex-col justify-center gap-3">
+                <div className="w-full md:w-[calc((200%_-_1.5rem)/3)] min-h-[260px] bg-white border border-[#EFE4DD] rounded-2xl p-8 shadow-card animate-pulse flex flex-col justify-center gap-3">
                   <div className="h-6 bg-[#EFE4DD] rounded w-1/2 mx-auto" />
                   <div className="h-4 bg-[#F4E7E0] rounded w-2/3 mx-auto" />
                   <div className="h-10 bg-[#F4E7E0] rounded-xl w-44 mx-auto mt-2" />
@@ -438,10 +445,10 @@ export default function HomePage() {
                 featuredCourses.map((course) => (
                   <article
                     key={course.id}
-                    className="flex flex-col h-full min-h-[260px] bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-[0_4px_20px_rgba(35,25,21,0.04)] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_10px_28px_rgba(200,100,66,0.10)]"
+                    className="w-full md:w-[calc((100%_-_3rem)/3)] flex flex-col bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-[0_4px_20px_rgba(35,25,21,0.04)] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_10px_28px_rgba(200,100,66,0.10)]"
                   >
                     <div className="flex-1">
-                      {(course.thumbnailUrl || course.previewYoutubeId) && (
+                      {course.thumbnailUrl || course.previewYoutubeId ? (
                         <MediaPlaceholder
                           type="video"
                           src={course.thumbnailUrl || undefined}
@@ -452,6 +459,22 @@ export default function HomePage() {
                           label={course.title}
                           className="rounded-xl mb-4"
                         />
+                      ) : (
+                        <div className="rounded-xl bg-[#DCE3D6]/60 border border-[#C9D6C0] p-4 flex items-center gap-3 mb-4">
+                          <div className="w-11 h-11 rounded-xl bg-[#4D5E46] text-white flex items-center justify-center shrink-0">
+                            <BookOpen className="w-5 h-5" aria-hidden="true" />
+                          </div>
+                          <div>
+                            <p className="text-xs font-bold text-[#4D5E46]">
+                              Self-Paced Video Course
+                            </p>
+                            <p className="text-xs text-[#5E504A]">
+                              {course.pdfCount > 0
+                                ? "Lessons + printable PDF guide"
+                                : "Watch anytime, at your own pace"}
+                            </p>
+                          </div>
+                        </div>
                       )}
                       <span className="inline-block px-2.5 py-1 rounded-full text-xs font-medium bg-[#DCE3D6] text-[#4D5E46]">
                         {course.totalLectures} {course.totalLectures === 1 ? "Lesson" : "Lessons"}
@@ -463,10 +486,11 @@ export default function HomePage() {
                         {course.title}
                       </h3>
                       <p className="mt-2 text-sm text-[#5E504A] leading-relaxed">
-                        {course.description || "Guided video masterclass by Mimsy."}
+                        {course.description ||
+                          "Follow Mimsy's guided video lessons row by row, with close-up stitch demos you can pause and replay anytime."}
                       </p>
                     </div>
-                    <div className="mt-auto pt-4 border-t border-[#EFE4DD]">
+                    <div className="mt-5 pt-4 border-t border-[#EFE4DD]">
                       <Link
                         href="/courses"
                         className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-bold text-[#9E4427] hover:text-[#85381F] transition-colors"
@@ -478,7 +502,7 @@ export default function HomePage() {
                   </article>
                 ))
               ) : (
-                <article className="md:col-span-2 flex flex-col justify-center min-h-[260px] bg-white border border-dashed border-[#D5C2B7] rounded-2xl p-8 text-center shadow-card">
+                <article className="w-full md:w-[calc((200%_-_1.5rem)/3)] flex flex-col justify-center min-h-[260px] bg-white border border-dashed border-[#D5C2B7] rounded-2xl p-8 text-center shadow-card">
                   <BookOpen className="w-8 h-8 text-[#9E4427] mx-auto mb-2" aria-hidden="true" />
                   <h3 className="font-serif font-bold text-xl text-[#231915]">
                     Video Courses Coming Soon
@@ -498,7 +522,7 @@ export default function HomePage() {
                 </article>
               )}
 
-              <article className="flex flex-col h-full min-h-[260px] bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-[0_4px_20px_rgba(35,25,21,0.04)] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_10px_28px_rgba(200,100,66,0.10)]">
+              <article className="w-full md:w-[calc((100%_-_3rem)/3)] flex flex-col bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-[0_4px_20px_rgba(35,25,21,0.04)] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_10px_28px_rgba(200,100,66,0.10)]">
                 <div className="flex-1">
                   <div className="rounded-xl bg-[#F4E7E0] border border-[#EBD7CC] p-4 flex items-center gap-3">
                     <div className="w-11 h-11 rounded-xl bg-[#9E4427] text-white flex items-center justify-center shrink-0">
@@ -524,7 +548,7 @@ export default function HomePage() {
                     work through the row together.
                   </p>
                 </div>
-                <div className="mt-auto pt-4 border-t border-[#EFE4DD]">
+                <div className="mt-5 pt-4 border-t border-[#EFE4DD]">
                   <Link
                     href="/courses#live-coaching"
                     className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-bold text-[#9E4427] hover:text-[#85381F] transition-colors"
