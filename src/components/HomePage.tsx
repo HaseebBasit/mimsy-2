@@ -20,6 +20,7 @@ import {
   fetchPublicCoursesApi,
   fetchPublicPatternsApi,
   fetchPublicResourcesApi,
+  getStarterPdfDetailHref,
   type PublicCourseRecord,
   type PublicPatternRecord,
   type PublicResourcesResponse,
@@ -72,8 +73,13 @@ export default function HomePage() {
       title: p.title,
       badge: `${p.category} • Free PDF Download`,
       youtubeId: "",
-      href: `/patterns/${p.slug}`,
-      ctaLabel: "Download Free Pattern",
+      href: getStarterPdfDetailHref(p),
+      ctaLabel:
+        p.kind === "pattern"
+          ? "Get Free Pattern"
+          : p.kind === "course"
+            ? "View Free Course"
+            : "Download Free PDF",
     })),
   ].slice(0, 3);
 
@@ -133,7 +139,7 @@ export default function HomePage() {
                     </span>
                   </div>
                   <p className="text-xs sm:text-sm font-medium text-[#5E504A]">
-                    Handmade Studio Patterns • Unlisted HD Tutorials • Live 1-on-1 Help
+                    Handmade Studio Patterns • HD Video Lessons • Live 1-on-1 Help
                   </p>
                 </div>
               </div>

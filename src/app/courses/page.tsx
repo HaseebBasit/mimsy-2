@@ -282,9 +282,11 @@ export default function CoursesPage() {
                               ? ` • ${course.totalHours} ${course.totalHours === 1 ? "hr" : "hrs"}`
                               : ""}
                           </span>
-                          <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-[#FAF6F2] border border-[#EFE4DD] text-[#5E504A]">
-                            {course.pdfCount} PDF Guides
-                          </span>
+                          {course.pdfCount > 0 && (
+                            <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-[#FAF6F2] border border-[#EFE4DD] text-[#5E504A]">
+                              {course.pdfCount} PDF {course.pdfCount === 1 ? "Guide" : "Guides"}
+                            </span>
+                          )}
                         </div>
 
                         <p className="mt-4 flex items-center gap-1.5 text-sm text-[#5E504A]">
@@ -292,7 +294,11 @@ export default function CoursesPage() {
                             className="w-4 h-4 text-[#9E4427] fill-[#C86442]"
                             aria-hidden="true"
                           />
-                          <span>Studio Guided Track • Instant Portal Access</span>
+                          <span>
+                            {course.isFree || Number(course.priceUSD) === 0
+                              ? "Studio Guided Track • Instant Portal Access"
+                              : "Studio Guided Track • Portal Access After Payment Verification"}
+                          </span>
                         </p>
                       </div>
 

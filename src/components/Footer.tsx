@@ -7,7 +7,7 @@ const FOOTER_LINKS = [
   { label: "About", href: "/about" },
   { label: "Courses", href: "/courses" },
   { label: "Patterns", href: "/patterns" },
-  { label: "Free Tutorials", href: "/free-resources" },
+  { label: "Free Resources", href: "/free-resources" },
   { label: "Contact", href: "/contact" },
   { label: "Terms", href: "/terms" },
   { label: "Privacy", href: "/privacy" },

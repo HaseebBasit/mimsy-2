@@ -175,7 +175,7 @@ export default function AboutPage() {
                     </p>
                     <p className="text-sm text-[#231915] leading-relaxed">
                       Every pattern at MIMSY is written row by row with clear stitch counts,
-                      paired with unlisted HD video walkthroughs and optional 1-on-1 live
+                      paired with HD video walkthroughs and optional 1-on-1 live
                       coaching whenever you want feedback on tension or shaping.
                     </p>
                     <div className="pt-1 flex flex-wrap gap-3">

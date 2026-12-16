@@ -571,6 +571,7 @@ export default function DashboardSettingsPage() {
                 <div className="relative">
                   <input
                     id="current-password"
+                    name="current-password" autoComplete="current-password"
                     type={showCurrentPassword ? "text" : "password"}
                     value={currentPassword}
                     onChange={(e) => setCurrentPassword(e.target.value)}
@@ -606,6 +607,7 @@ export default function DashboardSettingsPage() {
                 <div className="relative">
                   <input
                     id="new-password"
+                    name="new-password" autoComplete="new-password"
                     type={showNewPassword ? "text" : "password"}
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}

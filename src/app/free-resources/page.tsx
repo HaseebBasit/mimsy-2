@@ -23,6 +23,8 @@ import {
 } from "@/data/freeResources";
 import {
   fetchPublicResourcesApi,
+  getStarterPdfDetailHref,
+  getStarterPdfSizeLabel,
   resolveApiAssetUrl,
   trackResourceDownloadApi,
   type PublicStarterPdfRecord,
@@ -216,7 +218,7 @@ export default function FreeResourcesPage() {
                       />
 
                       <span className="inline-block mt-4 px-2.5 py-1 rounded-full text-xs font-bold bg-[#DCE3D6] text-[#4D5E46]">
-                        Free Starter • {pattern.totalRows} Rows
+                        Free Starter • {getStarterPdfSizeLabel(pattern)}
                       </span>
 
                       <h3 className="mt-2.5 font-serif font-bold text-xl text-[#231915] leading-snug">
@@ -245,7 +247,7 @@ export default function FreeResourcesPage() {
                         </a>
                       ) : (
                         <Link
-                          href={`/patterns/${pattern.slug}`}
+                          href={getStarterPdfDetailHref(pattern)}
                           className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#4D5E46] hover:bg-[#3E4C38] text-white font-bold text-sm px-4 py-3 shadow-sm transition-all duration-200 active:scale-[0.98]"
                         >
                           <Download className="w-4 h-4" aria-hidden="true" />

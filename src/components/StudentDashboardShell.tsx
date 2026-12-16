@@ -81,15 +81,15 @@ export function StudentDashboardShell({
 
   if (!isHydrated) {
     return (
-      <div className="min-h-screen bg-[#FAF6F2] flex items-center justify-center text-sm text-[#5E504A]">
+      <main id="main-content" tabIndex={-1} aria-busy="true" className="min-h-screen bg-[#FAF6F2] flex items-center justify-center text-sm text-[#5E504A] focus:outline-none">
         Loading your learning studio...
-      </div>
+      </main>
     );
   }
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-[#FAF6F2] flex flex-col items-center justify-center p-4">
+      <main id="main-content" tabIndex={-1} className="min-h-screen bg-[#FAF6F2] flex flex-col items-center justify-center p-4 focus:outline-none">
         <div className="mb-6">
           <MimsyLogo variant="brand" />
         </div>
@@ -122,7 +122,7 @@ export function StudentDashboardShell({
             </Link>
           </div>
         </div>
-      </div>
+      </main>
     );
   }
 

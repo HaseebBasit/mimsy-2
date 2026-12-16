@@ -7,7 +7,6 @@ import {
   Check,
   ChevronRight,
   Download,
-  Heart,
   ShieldCheck,
   ShoppingBag,
   Video,
@@ -35,7 +34,6 @@ export function PatternDetailClient({ pattern }: PatternDetailClientProps) {
   const [selectedTierId, setSelectedTierId] = useState<"beginner" | "advanced">(
     pattern.tiers[0]?.id ?? "beginner"
   );
-  const [wishlisted, setWishlisted] = useState(false);
   const [freeDownloaded, setFreeDownloaded] = useState(false);
 
   const selectedTier =
@@ -421,28 +419,12 @@ export function PatternDetailClient({ pattern }: PatternDetailClientProps) {
                   ) : (
                     <>
                       <ShoppingBag className="w-4 h-4" aria-hidden="true" />
-                      {`Add to Cart / Buy Now — $${activePriceUsd.toFixed(2)} (PKR ${activePricePkr.toLocaleString()})`}
+                      {`Buy Now — $${activePriceUsd.toFixed(2)} (PKR ${activePricePkr.toLocaleString()})`}
                     </>
                   )}
                 </button>
               )}
 
-              <button
-                type="button"
-                onClick={() => setWishlisted((prev) => !prev)}
-                aria-pressed={wishlisted}
-                className={`min-h-[48px] inline-flex items-center justify-center gap-2 rounded-lg border px-5 py-3.5 text-sm font-bold transition-colors ${
-                  wishlisted
-                    ? "border-[#9E4427] bg-[#FDF7F4] text-[#9E4427]"
-                    : "border-[#D9C5B9] bg-[#FAF6F2] text-[#231915] hover:border-[#9E4427] hover:text-[#9E4427]"
-                }`}
-              >
-                <Heart
-                  className={`w-4 h-4 ${wishlisted ? "fill-[#9E4427]" : ""}`}
-                  aria-hidden="true"
-                />
-                {wishlisted ? "Saved to Wishlist" : "Save to Wishlist"}
-              </button>
             </div>
 
             {/* Secure Payment / Free Delivery Strip */}
@@ -458,7 +440,9 @@ export function PatternDetailClient({ pattern }: PatternDetailClientProps) {
                 <>
                   <div className="flex items-center gap-1.5 text-xs font-medium text-[#5E504A] mb-2.5">
                     <ShieldCheck className="w-4 h-4 text-[#4D5E46]" aria-hidden="true" />
-                    <span>Instant digital delivery • Secure checkout</span>
+                    <span>
+                      Unlocked in your library once our studio verifies your payment receipt
+                    </span>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     {[
