@@ -20,6 +20,7 @@ import {
   ZoomOut,
 } from "lucide-react";
 import BookLiveClassModal from "@/components/BookLiveClassModal";
+import { announcePaymentSubmitted } from "@/lib/paymentSubmitted";
 import { MediaPlaceholder } from "@/components/MediaPlaceholder";
 import { useAuth } from "@/context/AuthContext";
 import {
@@ -153,6 +154,11 @@ export default function DashboardLiveClassesPage() {
     setBannerNotice(
       `Booking submitted for "${payload.topic}" on ${payload.dateStr}. Pending Mimsy's receipt check.`
     );
+    announcePaymentSubmitted({
+      kind: "live",
+      title: payload.topic || "your 1-on-1 live session",
+      detail: [payload.dateStr, payload.timeSlotStudentLocal].filter(Boolean).join(", "),
+    });
   };
 
   const handleToggleChecklistItem = async (itemId: string) => {

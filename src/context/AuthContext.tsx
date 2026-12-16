@@ -1,5 +1,6 @@
 "use client";
 
+import { announcePaymentSubmitted } from "@/lib/paymentSubmitted";
 import {
   createContext,
   useCallback,
@@ -596,6 +597,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       setActiveCheckout(null);
       router.push("/dashboard");
+      if (isPending) announcePaymentSubmitted({
+        kind: item.type,
+        title: item.title,
+        detail: item.type === "live" ? item.slot : item.tierLabel,
+      });
     },
     [router, user]
   );

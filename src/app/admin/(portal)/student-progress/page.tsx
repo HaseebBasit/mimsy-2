@@ -164,22 +164,29 @@ export default function AdminStudentProgressPage() {
             </span>
           </div>
 
-          {/* Subtle SVG Sparkline */}
+          {/* Completion ring: drawn from the real average, not decoration */}
           <svg
-            width="84"
-            height="42"
-            viewBox="0 0 84 42"
-            fill="none"
-            className="shrink-0"
+            width="64"
+            height="64"
+            viewBox="0 0 64 64"
+            className="shrink-0 -rotate-90"
             aria-hidden="true"
           >
-            <path
-              d="M3 34C13 31 19 26 28 24C37 22 44 14 54 15C63 16 71 7 81 5"
-              stroke="#6B8063"
-              strokeWidth="2.5"
+            <circle cx="32" cy="32" r="26" fill="none" stroke="#EFE4DD" strokeWidth="7" />
+            <circle
+              cx="32"
+              cy="32"
+              r="26"
+              fill="none"
+              stroke={data.kpis.avgCompletionRate >= 80 ? "#6B8063" : "#9E4427"}
+              strokeWidth="7"
               strokeLinecap="round"
+              strokeDasharray={2 * Math.PI * 26}
+              strokeDashoffset={
+                2 * Math.PI * 26 * (1 - Math.min(100, Math.max(0, data.kpis.avgCompletionRate)) / 100)
+              }
+              style={{ transition: "stroke-dashoffset 0.6s ease" }}
             />
-            <circle cx="81" cy="5" r="3" fill="#C86442" />
           </svg>
         </div>
 
@@ -192,10 +199,13 @@ export default function AdminStudentProgressPage() {
             <Users className="w-4 h-4 text-[#9E4427]" />
           </div>
           <p className="font-serif text-3xl font-bold text-[#231915]">
-            {data.kpis.activeLearnersThisWeek} Students
+            {data.kpis.activeLearnersThisWeek}{" "}
+            {data.kpis.activeLearnersThisWeek === 1 ? "Student" : "Students"}
           </p>
           <p className="text-xs text-[#5E504A]">
-            Watching lectures &amp; downloading patterns
+            {typeof data.kpis.totalStudents === "number"
+              ? `of ${data.kpis.totalStudents} signed in or studied in the last 7 days`
+              : "Signed in or studied in the last 7 days"}
           </p>
         </div>
 
@@ -306,9 +316,21 @@ export default function AdminStudentProgressPage() {
 
                         <td className="px-4 py-3 font-medium text-[#231915]">
                           {stu.enrolledCourseTitle}
+                          {(stu.otherCoursesCount ?? 0) > 0 && (
+                            <span className="block mt-0.5 text-[11px] font-semibold text-[#9E4427]">
+                              +{stu.otherCoursesCount} more course
+                              {stu.otherCoursesCount === 1 ? "" : "s"}
+                            </span>
+                          )}
                         </td>
 
                         <td className="px-4 py-3 min-w-[165px]">
+                          {stu.totalLecturesCount === 0 ? (
+                            <span className="text-[11px] font-semibold text-[#7D6C63]">
+                              Not enrolled in a course
+                            </span>
+                          ) : (
+                          <>
                           <div className="flex items-center justify-between text-[11px] font-semibold mb-1">
                             <span
                               className={
@@ -332,6 +354,8 @@ export default function AdminStudentProgressPage() {
                               style={{ width: `${stu.percentComplete}%` }}
                             />
                           </div>
+                          </>
+                          )}
                         </td>
 
                         <td className="px-4 py-3 text-xs text-[#5E504A]">

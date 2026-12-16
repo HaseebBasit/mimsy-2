@@ -1028,6 +1028,31 @@ export async function submitCourseReceipt(
   }
 }
 
+/**
+ * Tells the backend the student opened a course. Returns firstOpen: true the
+ * very first time, which the portal uses to show the welcome screen.
+ */
+export async function openStudentCourseApi(slug: string): Promise<{
+  firstOpen: boolean;
+  verifiedPurchase: boolean;
+} | null> {
+  if (!getStoredToken()) return null;
+  try {
+    const response = await fetchWithTimeout(
+      `${API_BASE_URL}/courses/${encodeURIComponent(slug)}/open`,
+      { method: "POST", headers: buildAuthHeaders() }
+    );
+    if (!response.ok) return null;
+    const data = await response.json();
+    return {
+      firstOpen: Boolean(data.firstOpen),
+      verifiedPurchase: Boolean(data.verifiedPurchase),
+    };
+  } catch {
+    return null;
+  }
+}
+
 export async function toggleCatalogLectureApi(
   slug: string,
   lectureId: string,

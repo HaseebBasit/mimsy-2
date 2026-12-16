@@ -1,7 +1,9 @@
 "use client";
 
+import { announcePaymentSubmitted } from "@/lib/paymentSubmitted";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  BadgeCheck,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -17,12 +19,15 @@ import {
 } from "lucide-react";
 import { MediaPlaceholder } from "@/components/MediaPlaceholder";
 import { CourseReceiptModal } from "@/components/CourseReceiptModal";
+import { CourseWelcomeDialog } from "@/components/CourseWelcomeDialog";
+import { useAuth } from "@/context/AuthContext";
 import {
   type StudentCatalogCourse,
 } from "@/data/studentCourses";
 import {
   fetchCourseQuestionsApi,
   fetchStudentCourseCatalog,
+  openStudentCourseApi,
   postCourseQuestionApi,
   resolveApiAssetUrl,
   submitCourseReceipt,
@@ -70,6 +75,13 @@ export function StudentCoursesWorkspace({
     }[]
   >([]);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const { user } = useAuth();
+  const [welcomeCourse, setWelcomeCourse] = useState<{
+    title: string;
+    totalLectures: number;
+    verifiedPurchase: boolean;
+  } | null>(null);
+  const openedCourseSlugs = useRef<Set<string>>(new Set());
 
   // Hydrate catalog strictly from backend API
   useEffect(() => {
@@ -110,6 +122,24 @@ export function StudentCoursesWorkspace({
     if (requested) return requested;
     return courses.find((c) => c.enrollmentStatus === "unlocked") ?? null;
   }, [courses, activeCourseSlug]);
+
+  // The first time a student opens a course they own, celebrate it.
+  const activeCourseSlugResolved = activeCourse?.slug;
+  useEffect(() => {
+    if (!activeCourse || openedCourseSlugs.current.has(activeCourse.slug)) return;
+    openedCourseSlugs.current.add(activeCourse.slug);
+    const { title, totalLectures } = activeCourse;
+    void openStudentCourseApi(activeCourse.slug).then((res) => {
+      if (res?.firstOpen) {
+        setWelcomeCourse({
+          title,
+          totalLectures,
+          verifiedPurchase: res.verifiedPurchase,
+        });
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once per course
+  }, [activeCourseSlugResolved]);
 
   const currentLecture = useMemo(() => {
     if (!activeCourse) return null;
@@ -173,6 +203,7 @@ export function StudentCoursesWorkspace({
     setToastMessage(
       `Receipt submitted for ${receiptTargetCourse.title}! Status: Receipt Under Review.`
     );
+    announcePaymentSubmitted({ kind: "course", title: receiptTargetCourse.title });
   };
 
   const handleToggleLectureComplete = async () => {
@@ -396,9 +427,17 @@ export function StudentCoursesWorkspace({
                   {/* Status Badge */}
                   <div className="mt-4 flex flex-wrap items-center gap-2">
                     {isUnlocked ? (
-                      <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-[#DCE3D6] text-[#4D5E46]">
-                        ✓ Unlocked • {course.percentComplete}% Complete
-                      </span>
+                      <>
+                        {course.verifiedPurchase && (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[#231915] text-white">
+                            <BadgeCheck className="w-3.5 h-3.5 text-[#DCE3D6]" aria-hidden="true" />
+                            Verified Purchase
+                          </span>
+                        )}
+                        <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-[#DCE3D6] text-[#4D5E46]">
+                          ✓ Unlocked • {course.percentComplete}% Complete
+                        </span>
+                      </>
                     ) : isPending ? (
                       <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-[#FEF3C7] text-[#92400E]">
                         ⏳ Receipt Under Review
@@ -519,6 +558,12 @@ export function StudentCoursesWorkspace({
                   {activeCourse.modules[activeModuleIndex]?.moduleTitle ||
                     "Module 3"}
                 </span>
+                {activeCourse.verifiedPurchase && (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#231915] text-white">
+                    <BadgeCheck className="w-3.5 h-3.5 text-[#DCE3D6]" aria-hidden="true" />
+                    Verified Purchase
+                  </span>
+                )}
                 <span className="text-xs font-bold text-[#4D5E46]">
                   Course Progress: {activeCourse.percentComplete}% Complete (
                   {activeCourse.completedLectureIds.length}/
@@ -850,6 +895,19 @@ export function StudentCoursesWorkspace({
       />
 
       {/* Feedback Toast */}
+      {welcomeCourse && (
+        <CourseWelcomeDialog
+          courseTitle={welcomeCourse.title}
+          studentName={user?.name}
+          totalLectures={welcomeCourse.totalLectures}
+          verifiedPurchase={welcomeCourse.verifiedPurchase}
+          onStart={() => {
+            setWelcomeCourse(null);
+            playerSectionRef.current?.scrollIntoView({ behavior: "smooth" });
+          }}
+        />
+      )}
+
       {toastMessage && (
         <div
           role="status"

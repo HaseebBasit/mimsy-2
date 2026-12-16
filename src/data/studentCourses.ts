@@ -40,6 +40,8 @@ export interface StudentCatalogCourse {
   pdfCount: number;
   modules: StudentCourseModule[];
   enrollmentStatus: CourseEnrollmentStatus;
+  /** Paid course whose payment Mimsy has verified. */
+  verifiedPurchase?: boolean;
   percentComplete: number;
   completedLectureIds: string[];
   lastWatchedLectureId: string;
