@@ -220,7 +220,7 @@ export default function BookLiveClassModal({
         <div
           ref={dialogRef}
           tabIndex={-1}
-          className="relative flex flex-col w-full max-w-2xl max-h-full rounded-3xl bg-[#FAF6F2] border border-[#E6D6CC] shadow-2xl overflow-hidden outline-none"
+          className="relative flex flex-col w-full max-w-2xl max-h-full rounded-3xl bg-[#FAF6F2] border border-[#E6D6CC] shadow-2xl overflow-clip outline-none"
         >
           <div className="shrink-0 flex items-start justify-between gap-4 px-6 py-5 bg-[#F4E7E0] border-b border-[#E6D6CC]">
             <div>
@@ -498,7 +498,7 @@ export default function BookLiveClassModal({
                 <label className="block text-sm font-medium text-[#231915] mb-1.5">
                   Upload Payment Receipt Screenshot
                 </label>
-                <label className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#DFC7BA] bg-white px-4 py-5 cursor-pointer hover:border-[#9E4427] transition-colors">
+                <label className="relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#DFC7BA] bg-white px-4 py-5 cursor-pointer hover:border-[#9E4427] transition-colors">
                   <input
                     type="file"
                     accept={RECEIPT_ACCEPT}
