@@ -287,6 +287,7 @@ export default function AdminLoginPage() {
                 </label>
                 <input
                   id="admin-email"
+                  name="email" autoComplete="username"
                   type="email"
                   required
                   value={email}
@@ -319,6 +320,7 @@ export default function AdminLoginPage() {
                 <div className="relative">
                   <input
                     id="admin-password"
+                    name="password" autoComplete="current-password"
                     type={showPassword ? "text" : "password"}
                     required
                     value={password}

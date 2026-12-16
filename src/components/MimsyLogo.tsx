@@ -86,7 +86,7 @@ export function MimsyLogo({ variant = "brand", className = "" }: MimsyLogoProps)
     <Link
       href="/"
       className={`inline-flex items-center gap-3 group rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9E4427] focus-visible:ring-offset-2 ${className}`}
-      aria-label="Mimsy - Crochet Patterns & Classes Home"
+      aria-label="MIMSY Crochet Patterns & Classes, home"
     >
       <MimsyMark
         color={primaryColor}

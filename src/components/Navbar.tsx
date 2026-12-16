@@ -65,7 +65,7 @@ export function Navbar() {
     if (isDashboardRoute) return item.label === "My Dashboard";
     if (isAuthRoute) return item.label === "My Account / Login";
     if (selectedAnchor) return item.label === selectedAnchor;
-    return item.label === "Home";
+    return item.label === "Home" && pathname === "/";
   };
 
   const handleSearchSubmit = (e: React.FormEvent) => {
@@ -116,6 +116,7 @@ export function Navbar() {
                     <li key={item.label}>
                       <Link
                         href={item.href}
+                        aria-current={isActive ? "page" : undefined}
                         onClick={() =>
                           setSelectedAnchor(
                             item.href.startsWith("/#") ? item.label : null
@@ -140,7 +141,7 @@ export function Navbar() {
           <div className="hidden xl:block shrink-0">
             {isAuthRoute ? (
               <Link
-                href="/courses#live-coaching"
+                href="/contact"
                 className="inline-flex items-center gap-2 min-h-[44px] rounded-lg border border-[#E5D8D0] bg-white hover:border-[#9E4427] text-[#5E504A] hover:text-[#9E4427] font-semibold text-sm px-4 py-2.5 transition-colors"
               >
                 <HelpCircle
@@ -219,6 +220,7 @@ export function Navbar() {
                   <li key={item.label}>
                     <Link
                       href={item.href}
+                      aria-current={isActive ? "page" : undefined}
                       onClick={() => {
                         setSelectedAnchor(
                           item.href.startsWith("/#") ? item.label : null
@@ -243,7 +245,7 @@ export function Navbar() {
           <div className="pt-2">
             {isAuthRoute ? (
               <Link
-                href="/courses#live-coaching"
+                href="/contact"
                 onClick={() => setMobileOpen(false)}
                 className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-lg border border-[#E5D8D0] bg-white hover:border-[#9E4427] text-[#231915] font-semibold text-sm px-5 py-3 transition-colors"
               >

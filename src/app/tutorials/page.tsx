@@ -30,7 +30,7 @@ function mapVideoToTutorialItem(vid: PublicStitchVideoRecord): TutorialItem {
       ? "Intermediate"
       : "Beginner",
     duration: vid.durationLabel || "Video Guide",
-    viewsLabel: "Unlisted HD Video",
+    viewsLabel: "HD Video Lesson",
     instructor: "Mimsy",
     thumbnailLabel: vid.title,
     description:

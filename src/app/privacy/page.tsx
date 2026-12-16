@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { buildPageMetadata } from "@/lib/seo";
-import { SUPPORT_HREF, SUPPORT_LABEL } from "@/lib/contact";
+import { SUPPORT_EMAIL, SUPPORT_HREF } from "@/lib/contact";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Privacy Policy",
@@ -87,19 +87,26 @@ export default function PrivacyPage() {
                 5. Account Deletion &amp; Data Requests
               </h2>
               <p className="mt-2">
-                To request updates or deletion of your account information, contact{" "}
-                <a
-                  href={SUPPORT_HREF}
-                  className="inline-flex items-center min-h-[44px] py-1 font-bold text-[#9E4427] hover:text-[#85381F] underline underline-offset-2"
-                >
-                  {SUPPORT_LABEL}
-                </a>{" "}
-                or visit{" "}
+                To request updates or deletion of your account information,{" "}
+                {SUPPORT_EMAIL ? (
+                  <>
+                    email{" "}
+                    <a
+                      href={SUPPORT_HREF}
+                      className="inline-flex items-center min-h-[44px] py-1 font-bold text-[#9E4427] hover:text-[#85381F] underline underline-offset-2"
+                    >
+                      {SUPPORT_EMAIL}
+                    </a>{" "}
+                    or use{" "}
+                  </>
+                ) : (
+                  "use "
+                )}
                 <Link
                   href="/contact"
                   className="inline-flex items-center min-h-[44px] py-1 font-bold text-[#9E4427] hover:text-[#85381F] underline underline-offset-2"
                 >
-                  Contact Studio Support
+                  our contact form
                 </Link>
                 .
               </p>

@@ -647,6 +647,29 @@ export interface PublicStarterPdfRecord {
   totalRows: number;
 }
 
+/**
+ * Where a free starter item's detail lives. Only patterns have a
+ * /patterns/[slug] page; courses live on /courses and standalone resources
+ * only on /free-resources.
+ */
+export function getStarterPdfDetailHref(item: PublicStarterPdfRecord): string {
+  if (item.kind === "pattern") return `/patterns/${encodeURIComponent(item.slug)}`;
+  if (item.kind === "course") return "/courses";
+  return "/free-resources";
+}
+
+/** Badge text for a free starter item: rows for patterns, lessons for courses. */
+export function getStarterPdfSizeLabel(item: PublicStarterPdfRecord): string {
+  const count = Number(item.totalRows) || 0;
+  if (item.kind === "pattern" && count > 0) {
+    return `${count} ${count === 1 ? "Row" : "Rows"}`;
+  }
+  if (item.kind === "course" && count > 0) {
+    return `${count} ${count === 1 ? "Lesson" : "Lessons"}`;
+  }
+  return "Free PDF";
+}
+
 export interface PublicStitchVideoRecord {
   id: string;
   slug: string;

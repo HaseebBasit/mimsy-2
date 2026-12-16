@@ -371,11 +371,12 @@ export function AuthShell({
                     </label>
                     <input
                       id="login-email"
+                      name="email" autoComplete="email"
                       type="email"
                       required
                       value={loginEmail}
                       onChange={(e) => setLoginEmail(e.target.value)}
-                      placeholder="e.g., haseeb@example.com"
+                      placeholder="you@example.com"
                       className="w-full min-h-[44px] bg-[#FAF6F2]/50 border border-[#E5D8D0] focus:border-[#9E4427] focus:bg-white rounded-xl px-4 py-2.5 text-sm text-[#231915] placeholder:text-[#6E5E57] transition-colors"
                     />
                   </div>
@@ -390,6 +391,7 @@ export function AuthShell({
                     <div className="relative">
                       <input
                         id="login-password"
+                        name="password" autoComplete="current-password"
                         type={showPassword ? "text" : "password"}
                         required
                         value={loginPassword}
@@ -472,6 +474,7 @@ export function AuthShell({
                     </label>
                     <input
                       id="signup-name"
+                      name="name" autoComplete="name"
                       type="text"
                       required
                       value={fullName}
@@ -490,6 +493,7 @@ export function AuthShell({
                     </label>
                     <input
                       id="signup-email"
+                      name="email" autoComplete="email"
                       type="email"
                       required
                       value={signupEmail}
@@ -509,6 +513,7 @@ export function AuthShell({
                     <div className="relative">
                       <input
                         id="signup-password"
+                        name="new-password" autoComplete="new-password"
                         type={showPassword ? "text" : "password"}
                         required
                         minLength={MIN_PASSWORD_LENGTH}

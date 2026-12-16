@@ -279,8 +279,8 @@ export function LiveSlotBooking() {
 
             <div
               className="grid grid-cols-7 gap-px sm:gap-1.5"
-              role="grid"
-              aria-label={activeMonth.label}
+              role="group"
+              aria-label={`Choose a day in ${activeMonth.label}`}
             >
               {Array.from({ length: leadingEmptyDays }).map((_, idx) => (
                 <span key={`empty-${idx}`} className="min-h-[44px]" aria-hidden="true" />
