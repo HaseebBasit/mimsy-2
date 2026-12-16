@@ -115,3 +115,12 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/*
+ * Full-screen overlays (modals, drawers) are often rendered inside a
+ * space-y-* wrapper, whose margin-top would shift a fixed inset-0 backdrop
+ * down and leave an undimmed strip at the top of the screen.
+ */
+.fixed.inset-0 {
+  margin: 0 !important;
+}
