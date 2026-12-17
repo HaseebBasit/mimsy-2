@@ -425,7 +425,7 @@ export default function AdminLoginPage() {
               type="button"
               onClick={() =>
                 setHelperNotice(
-                  "Lost your key or authenticator? Changing ADMIN_ACCESS_KEY on the server resets it."
+                  "Lost your key or authenticator? Contact developer: Haseeb"
                 )
               }
               className="min-h-[44px] px-1 font-semibold text-[#9E4427] hover:underline"
