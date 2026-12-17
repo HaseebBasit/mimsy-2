@@ -1,13 +1,10 @@
 "use client";
+/* eslint-disable @next/next/no-img-element */
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, Eye, EyeOff, Lock, MailCheck } from "lucide-react";
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
-import { MimsyMark } from "@/components/MimsyLogo";
+import { Eye, EyeOff, Lock, MailCheck } from "lucide-react";
 import { SkillLevelChoice, useAuth } from "@/context/AuthContext";
 
 type AuthMode = "login" | "signup";
@@ -48,7 +45,6 @@ const EMPTY_QUERY: Record<string, string> = {};
 export function AuthShell({
   initialMode,
   query = EMPTY_QUERY,
-  founderAvatarSrc,
   showcaseImageSrc,
 }: AuthShellProps) {
   const router = useRouter();
@@ -226,78 +222,23 @@ export function AuthShell({
     }
   };
 
+  const heading = mode === "login" ? "Welcome back" : signupStep === "details" ? "Create your account" : "Check your email";
+  const sub = mode === "login" ? "Your patterns, courses and place in the row are waiting." : signupStep === "details" ? "Free to join. Your patterns, bookmarks and notes live here." : "Enter the 6-digit code we sent you.";
+  const sideImg = mode === "login" ? "/design/cardigan.jpg" : "/design/badge.png";
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF6F2] text-[#231915]">
-      <Navbar />
-
-      <main id="main-content" tabIndex={-1} className="flex-1 px-4 sm:px-6 lg:px-8 focus:outline-none">
-        <div className="max-w-5xl mx-auto my-8 md:my-10 bg-white border border-[#EFE4DD] rounded-2xl shadow-card overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-          {/* Left Column: Brand Welcome & Maker Social Proof */}
-          <div className="lg:col-span-5 bg-[#F4E7E0] p-8 md:p-10 flex flex-col justify-between gap-6">
-            <div>
-              <div className="flex items-center gap-2.5">
-                <MimsyMark color="#9E4427" size={34} />
-                <span className="text-xs font-bold uppercase tracking-wider text-[#9E4427]">
-                  Welcome to Mimsy
-                </span>
-              </div>
-
-              <h1 className="mt-4 font-serif font-bold text-3xl md:text-4xl text-[#231915] leading-tight">
-                Your Space to Learn &amp; Make Crochet
-              </h1>
-
-              <p className="mt-3 text-sm sm:text-base text-[#5E504A] leading-relaxed">
-                Join makers turning yarn into handmade gifts, plushies, and cozy
-                garments.
-              </p>
-
-              {/* Founder Pull-Quote Card */}
-              <div className="bg-white/95 border border-[#EBD7CC] rounded-xl p-4 my-6 flex items-start gap-3">
-                <div className="w-11 h-11 shrink-0 rounded-full bg-[#FAF6F2] border border-[#EBD7CC] flex items-center justify-center overflow-hidden">
-                  {founderAvatarSrc ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={founderAvatarSrc}
-                      alt="Mimsy, Founder"
-                      loading="lazy"
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <MimsyMark color="#9E4427" size={24} />
-                  )}
-                </div>
-                <div>
-                  <p className="text-xs sm:text-sm italic text-[#231915] leading-relaxed">
-                    &ldquo;Stitch by stitch, anyone can learn crochet. Whether you’re tying your
-                    first slip knot or shaping a cardigan, you belong here.&rdquo;
-                  </p>
-                  <p className="mt-1.5 text-xs font-bold text-[#9E4427]">
-                    — Mimsy, Founder
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="relative w-full aspect-[16/10] rounded-xl overflow-hidden border border-[#EBD7CC]">
-              <Image
-                src={showcaseImageSrc || "/images/hero-crochet.jpg"}
-                alt="Handcrafted crochet stitchwork by Mimsy"
-                fill
-                sizes="(max-width: 1024px) 100vw, 40vw"
-                priority
-                className="object-cover"
-              />
-            </div>
-          </div>
-
-          {/* Right Column: Email Sign In & 2-Step Verified Signup */}
-          <div className="lg:col-span-7 bg-white p-8 md:p-10 flex flex-col justify-between">
-            <div>
+    <div className="min-h-screen bg-white text-[#261A17]">
+      <main id="main-content" tabIndex={-1} className="flex flex-wrap min-h-screen focus:outline-none">
+          <div className="box-border flex-[1_1_440px] min-w-0 flex flex-col justify-between gap-10 py-10 px-[clamp(20px,6vw,100px)]">
+            <Link href="/" aria-label="Mimsy home" className="self-start"><img src="/design/logo.png" alt="Mimsy" className="block w-[176px] h-auto" /></Link>
+            <div className="m-reveal w-full max-w-[430px] flex flex-col gap-[22px]">
+              <h1 className="m-0 m-serif text-[clamp(34px,3.6vw,50px)] leading-[1.14] tracking-[-0.015em]">{heading}</h1>
+              <p className="m-0 text-base leading-[1.55] text-[#6E5B53]">{sub}</p>
               {/* Gated Purchase Redirect Banner */}
               {isCheckoutRedirect && (
-                <div className="mb-5 bg-[#F9EFEA] border border-[#E4C7B9] rounded-xl p-3.5 flex items-start gap-2.5 text-xs sm:text-sm text-[#231915]">
+                <div className="mb-5 bg-[#F9EFEA] border border-[#E4C7B9] rounded-xl p-3.5 flex items-start gap-2.5 text-xs sm:text-sm text-[#261A17]">
                   <Lock
-                    className="w-4 h-4 text-[#9E4427] shrink-0 mt-0.5"
+                    className="w-4 h-4 text-[#B54E30] shrink-0 mt-0.5"
                     aria-hidden="true"
                   />
                   <p className="font-medium leading-snug">
@@ -320,8 +261,8 @@ export function AuthShell({
                   onClick={() => switchMode("login")}
                   className={`min-h-[44px] pb-3.5 pt-2 text-sm sm:text-base font-bold transition-colors border-b-2 -mb-px ${
                     mode === "login"
-                      ? "text-[#9E4427] border-[#9E4427]"
-                      : "text-[#5E504A] border-transparent hover:text-[#231915]"
+                      ? "text-[#B54E30] border-[#B54E30]"
+                      : "text-[#6E5B53] border-transparent hover:text-[#261A17]"
                   }`}
                 >
                   Sign In
@@ -333,8 +274,8 @@ export function AuthShell({
                   onClick={() => switchMode("signup")}
                   className={`min-h-[44px] pb-3.5 pt-2 text-sm sm:text-base font-bold transition-colors border-b-2 -mb-px ${
                     mode === "signup"
-                      ? "text-[#9E4427] border-[#9E4427]"
-                      : "text-[#5E504A] border-transparent hover:text-[#231915]"
+                      ? "text-[#B54E30] border-[#B54E30]"
+                      : "text-[#6E5B53] border-transparent hover:text-[#261A17]"
                   }`}
                 >
                   Create Account
@@ -365,7 +306,7 @@ export function AuthShell({
                   <div>
                     <label
                       htmlFor="login-email"
-                      className="block text-xs font-bold uppercase tracking-wider text-[#5E504A] mb-1.5"
+                      className="block text-[13px] font-semibold text-[#261A17] mb-[7px]"
                     >
                       Email Address
                     </label>
@@ -377,14 +318,14 @@ export function AuthShell({
                       value={loginEmail}
                       onChange={(e) => setLoginEmail(e.target.value)}
                       placeholder="you@example.com"
-                      className="w-full min-h-[44px] bg-[#FAF6F2]/50 border border-[#E5D8D0] focus:border-[#9E4427] focus:bg-white rounded-xl px-4 py-2.5 text-sm text-[#231915] placeholder:text-[#6E5E57] transition-colors"
+                      className="w-full min-h-[48px] bg-white border border-[#CDB9AD] focus:border-[#B54E30] rounded px-4 py-2.5 text-sm text-[#261A17] placeholder:text-[#6E5E57] transition-colors"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="login-password"
-                      className="block text-xs font-bold uppercase tracking-wider text-[#5E504A] mb-1.5"
+                      className="block text-[13px] font-semibold text-[#261A17] mb-[7px]"
                     >
                       Password
                     </label>
@@ -397,13 +338,13 @@ export function AuthShell({
                         value={loginPassword}
                         onChange={(e) => setLoginPassword(e.target.value)}
                         placeholder="Enter your password"
-                        className="w-full min-h-[44px] bg-[#FAF6F2]/50 border border-[#E5D8D0] focus:border-[#9E4427] focus:bg-white rounded-xl pl-4 pr-12 py-2.5 text-sm text-[#231915] placeholder:text-[#6E5E57] transition-colors"
+                        className="w-full min-h-[48px] bg-white border border-[#CDB9AD] focus:border-[#B54E30] rounded pl-4 pr-12 py-2.5 text-sm text-[#261A17] placeholder:text-[#6E5E57] transition-colors"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword((prev) => !prev)}
                         aria-label={showPassword ? "Hide password" : "Show password"}
-                        className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-[#5E504A] hover:text-[#231915] rounded-lg"
+                        className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-[#6E5B53] hover:text-[#261A17] rounded-lg"
                       >
                         {showPassword ? (
                           <EyeOff className="w-4 h-4" aria-hidden="true" />
@@ -415,12 +356,12 @@ export function AuthShell({
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
-                    <label className="inline-flex items-center min-h-[44px] gap-2 text-[#5E504A] cursor-pointer">
+                    <label className="inline-flex items-center min-h-[44px] gap-2 text-[#6E5B53] cursor-pointer">
                       <input
                         type="checkbox"
                         checked={rememberMe}
                         onChange={(e) => setRememberMe(e.target.checked)}
-                        className="w-4 h-4 rounded border-[#D5C2B7] text-[#9E4427] focus:ring-[#9E4427]"
+                        className="w-4 h-4 rounded border-[#D5C2B7] text-[#B54E30] focus:ring-[#9E4427]"
                       />
                       <span>Remember Me</span>
                     </label>
@@ -431,7 +372,7 @@ export function AuthShell({
                           ? `/forgot-password?email=${encodeURIComponent(loginEmail.trim())}`
                           : "/forgot-password"
                       }
-                      className="inline-flex items-center min-h-[44px] px-1 font-semibold text-[#9E4427] hover:text-[#85381F] hover:underline underline-offset-2 transition-colors"
+                      className="inline-flex items-center min-h-[44px] px-1 font-semibold text-[#B54E30] hover:text-[#7E3118] hover:underline underline-offset-2 transition-colors"
                     >
                       Forgot Password?
                     </Link>
@@ -440,7 +381,7 @@ export function AuthShell({
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full min-h-[44px] bg-[#9E4427] hover:bg-[#85381F] disabled:opacity-60 text-white py-3 rounded-xl font-semibold text-sm sm:text-base shadow-sm transition-colors"
+                    className="m-btn m-btn-clay w-full disabled:opacity-60"
                   >
                     {isSubmitting
                       ? "Signing In..."
@@ -449,7 +390,7 @@ export function AuthShell({
                         : "Sign In to My Account"}
                   </button>
 
-                  <p className="text-center text-sm text-[#5E504A] pt-1">
+                  <p className="text-center text-sm text-[#6E5B53] pt-1">
                     New to Mimsy?{" "}
                     <Link
                       href="/signup"
@@ -457,7 +398,7 @@ export function AuthShell({
                         e.preventDefault();
                         switchMode("signup");
                       }}
-                      className="inline-flex items-center min-h-[44px] font-bold text-[#9E4427] hover:text-[#85381F] hover:underline underline-offset-2"
+                      className="inline-flex items-center min-h-[44px] font-bold text-[#B54E30] hover:text-[#7E3118] hover:underline underline-offset-2"
                     >
                       Create a Free Account
                     </Link>
@@ -468,7 +409,7 @@ export function AuthShell({
                   <div>
                     <label
                       htmlFor="signup-name"
-                      className="block text-xs font-bold uppercase tracking-wider text-[#5E504A] mb-1.5"
+                      className="block text-[13px] font-semibold text-[#261A17] mb-[7px]"
                     >
                       Full Name
                     </label>
@@ -480,14 +421,14 @@ export function AuthShell({
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="e.g., Ayesha Khan"
-                      className="w-full min-h-[44px] bg-[#FAF6F2]/50 border border-[#E5D8D0] focus:border-[#9E4427] focus:bg-white rounded-xl px-4 py-2.5 text-sm text-[#231915] placeholder:text-[#6E5E57] transition-colors"
+                      className="w-full min-h-[48px] bg-white border border-[#CDB9AD] focus:border-[#B54E30] rounded px-4 py-2.5 text-sm text-[#261A17] placeholder:text-[#6E5E57] transition-colors"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="signup-email"
-                      className="block text-xs font-bold uppercase tracking-wider text-[#5E504A] mb-1.5"
+                      className="block text-[13px] font-semibold text-[#261A17] mb-[7px]"
                     >
                       Email Address
                     </label>
@@ -499,14 +440,14 @@ export function AuthShell({
                       value={signupEmail}
                       onChange={(e) => setSignupEmail(e.target.value)}
                       placeholder="e.g., ayesha@example.com"
-                      className="w-full min-h-[44px] bg-[#FAF6F2]/50 border border-[#E5D8D0] focus:border-[#9E4427] focus:bg-white rounded-xl px-4 py-2.5 text-sm text-[#231915] placeholder:text-[#6E5E57] transition-colors"
+                      className="w-full min-h-[48px] bg-white border border-[#CDB9AD] focus:border-[#B54E30] rounded px-4 py-2.5 text-sm text-[#261A17] placeholder:text-[#6E5E57] transition-colors"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="signup-password"
-                      className="block text-xs font-bold uppercase tracking-wider text-[#5E504A] mb-1.5"
+                      className="block text-[13px] font-semibold text-[#261A17] mb-[7px]"
                     >
                       Password
                     </label>
@@ -520,13 +461,13 @@ export function AuthShell({
                         value={signupPassword}
                         onChange={(e) => setSignupPassword(e.target.value)}
                         placeholder="Create a password (min. 8 characters)"
-                        className="w-full min-h-[44px] bg-[#FAF6F2]/50 border border-[#E5D8D0] focus:border-[#9E4427] focus:bg-white rounded-xl pl-4 pr-12 py-2.5 text-sm text-[#231915] placeholder:text-[#6E5E57] transition-colors"
+                        className="w-full min-h-[48px] bg-white border border-[#CDB9AD] focus:border-[#B54E30] rounded pl-4 pr-12 py-2.5 text-sm text-[#261A17] placeholder:text-[#6E5E57] transition-colors"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword((prev) => !prev)}
                         aria-label={showPassword ? "Hide password" : "Show password"}
-                        className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-[#5E504A] hover:text-[#231915] rounded-lg"
+                        className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-[#6E5B53] hover:text-[#261A17] rounded-lg"
                       >
                         {showPassword ? (
                           <EyeOff className="w-4 h-4" aria-hidden="true" />
@@ -539,7 +480,7 @@ export function AuthShell({
 
                   {/* Interactive "Select Your Skill Level" Radio Cards */}
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-wider text-[#5E504A] mb-2">
+                    <p className="text-xs font-bold uppercase tracking-wider text-[#6E5B53] mb-2">
                       Select Your Skill Level
                     </p>
                     <div
@@ -577,13 +518,13 @@ export function AuthShell({
                               value={option.id}
                               checked={isSelected}
                               onChange={() => setSkillLevel(option.id)}
-                              className="mt-0.5 w-4 h-4 text-[#9E4427] border-[#D5C2B7] focus:ring-[#C86442]"
+                              className="mt-0.5 w-4 h-4 text-[#B54E30] border-[#D5C2B7] focus:ring-[#C86442]"
                             />
                             <div className="leading-tight">
-                              <span className="block text-sm font-bold text-[#231915]">
+                              <span className="block text-sm font-bold text-[#261A17]">
                                 {option.label}
                               </span>
-                              <span className="block text-xs text-[#5E504A] mt-0.5">
+                              <span className="block text-xs text-[#6E5B53] mt-0.5">
                                 {option.subtitle}
                               </span>
                             </div>
@@ -593,27 +534,27 @@ export function AuthShell({
                     </div>
                   </div>
 
-                  <div className="flex items-start min-h-[44px] gap-2.5 text-xs text-[#5E504A] pt-1">
+                  <div className="flex items-start min-h-[44px] gap-2.5 text-xs text-[#6E5B53] pt-1">
                     <input
                       id="signup-agree-terms"
                       type="checkbox"
                       required
                       checked={agreedTerms}
                       onChange={(e) => setAgreedTerms(e.target.checked)}
-                      className="mt-0.5 w-4 h-4 rounded border-[#D5C2B7] text-[#9E4427] focus:ring-[#9E4427] cursor-pointer"
+                      className="mt-0.5 w-4 h-4 rounded border-[#D5C2B7] text-[#B54E30] focus:ring-[#9E4427] cursor-pointer"
                     />
                     <label htmlFor="signup-agree-terms" className="leading-relaxed">
                       I agree to the{" "}
                       <Link
                         href="/terms"
-                        className="inline-flex items-center min-h-[44px] py-1 font-bold text-[#9E4427] hover:text-[#85381F] underline underline-offset-2"
+                        className="inline-flex items-center min-h-[44px] py-1 font-bold text-[#B54E30] hover:text-[#7E3118] underline underline-offset-2"
                       >
                         Terms of Service
                       </Link>{" "}
                       &amp;{" "}
                       <Link
                         href="/privacy"
-                        className="inline-flex items-center min-h-[44px] py-1 font-bold text-[#9E4427] hover:text-[#85381F] underline underline-offset-2"
+                        className="inline-flex items-center min-h-[44px] py-1 font-bold text-[#B54E30] hover:text-[#7E3118] underline underline-offset-2"
                       >
                         Privacy Policy
                       </Link>
@@ -623,14 +564,14 @@ export function AuthShell({
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full min-h-[44px] bg-[#9E4427] hover:bg-[#85381F] disabled:opacity-60 text-white py-3 rounded-xl font-semibold text-sm sm:text-base shadow-sm transition-colors"
+                    className="m-btn m-btn-clay w-full disabled:opacity-60"
                   >
                     {isSubmitting
                       ? "Sending Verification Code..."
                       : "Send Verification Code →"}
                   </button>
 
-                  <p className="text-center text-sm text-[#5E504A] pt-1">
+                  <p className="text-center text-sm text-[#6E5B53] pt-1">
                     Already have an account?{" "}
                     <Link
                       href="/login"
@@ -638,7 +579,7 @@ export function AuthShell({
                         e.preventDefault();
                         switchMode("login");
                       }}
-                      className="inline-flex items-center min-h-[44px] font-bold text-[#9E4427] hover:text-[#85381F] hover:underline underline-offset-2"
+                      className="inline-flex items-center min-h-[44px] font-bold text-[#B54E30] hover:text-[#7E3118] hover:underline underline-offset-2"
                     >
                       Sign In
                     </Link>
@@ -650,13 +591,13 @@ export function AuthShell({
                   className="space-y-5 animate-fade-up"
                 >
                   <div className="bg-[#FAF6F2] border border-[#EBD7CC] rounded-xl p-4 flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-full bg-[#F4E7E0] text-[#9E4427] flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-full bg-[#F4E7E0] text-[#B54E30] flex items-center justify-center shrink-0">
                       <MailCheck className="w-5 h-5" aria-hidden="true" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium text-[#231915] leading-relaxed">
+                      <p className="text-sm font-medium text-[#261A17] leading-relaxed">
                         We sent a 6-digit verification code to{" "}
-                        <strong className="font-bold text-[#231915] break-all">
+                        <strong className="font-bold text-[#261A17] break-all">
                           {signupEmail}
                         </strong>
                       </p>
@@ -667,7 +608,7 @@ export function AuthShell({
                           setOtpCode("");
                           setSignupStep("details");
                         }}
-                        className="mt-1 inline-flex items-center min-h-[44px] text-xs font-bold text-[#9E4427] hover:text-[#85381F] hover:underline underline-offset-2"
+                        className="mt-1 inline-flex items-center min-h-[44px] text-xs font-bold text-[#B54E30] hover:text-[#7E3118] hover:underline underline-offset-2"
                       >
                         Change email
                       </button>
@@ -677,7 +618,7 @@ export function AuthShell({
                   <div>
                     <label
                       htmlFor="signup-otp"
-                      className="block text-xs font-bold uppercase tracking-wider text-[#5E504A] mb-2 text-center"
+                      className="block text-xs font-bold uppercase tracking-wider text-[#6E5B53] mb-2 text-center"
                     >
                       Enter 6-Digit Verification Code
                     </label>
@@ -694,24 +635,24 @@ export function AuthShell({
                         setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))
                       }
                       placeholder="••••••"
-                      className="w-full min-h-[52px] bg-[#FAF6F2] border-2 border-[#E5D8D0] focus:border-[#9E4427] focus:bg-white rounded-xl px-4 py-3.5 text-center font-mono text-2xl sm:text-3xl font-bold tracking-[0.45em] text-[#231915] placeholder:text-[#7A6B64] transition-colors"
+                      className="w-full min-h-[52px] bg-[#FAF6F2] border-2 border-[#E5D8D0] focus:border-[#B54E30] focus:bg-white rounded-xl px-4 py-3.5 text-center font-mono text-2xl sm:text-3xl font-bold tracking-[0.45em] text-[#261A17] placeholder:text-[#7A6B64] transition-colors"
                     />
                   </div>
 
                   <button
                     type="submit"
                     disabled={isSubmitting || otpCode.length !== 6}
-                    className="w-full min-h-[44px] bg-[#9E4427] hover:bg-[#85381F] disabled:opacity-60 text-white py-3 rounded-xl font-semibold text-sm sm:text-base shadow-sm transition-colors"
+                    className="m-btn m-btn-clay w-full disabled:opacity-60"
                   >
                     {isSubmitting
                       ? "Verifying & Creating Account..."
                       : "Verify & Create Account"}
                   </button>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-[#5E504A] pt-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-[#6E5B53] pt-1">
                     <span>Didn&apos;t receive the email? Check spam or resend:</span>
                     {resendSeconds > 0 ? (
-                      <span className="font-semibold text-[#5E504A] tabular-nums">
+                      <span className="font-semibold text-[#6E5B53] tabular-nums">
                         Resend code in {resendSeconds}s
                       </span>
                     ) : (
@@ -719,7 +660,7 @@ export function AuthShell({
                         type="button"
                         disabled={isSubmitting}
                         onClick={handleResendOtp}
-                        className="inline-flex items-center min-h-[44px] font-bold text-[#9E4427] hover:text-[#85381F] hover:underline underline-offset-2 disabled:opacity-50"
+                        className="inline-flex items-center min-h-[44px] font-bold text-[#B54E30] hover:text-[#7E3118] hover:underline underline-offset-2 disabled:opacity-50"
                       >
                         Resend Code
                       </button>
@@ -729,31 +670,19 @@ export function AuthShell({
               )}
             </div>
 
-            {/* Bottom Member Benefits Box */}
-            <div className="bg-[#F9EFEA] border border-[#EBD7CC] rounded-xl p-4 mt-6">
-              <p className="text-sm font-bold text-[#231915] mb-2.5">
-                Member Benefits Included:
-              </p>
-              <ul className="space-y-1.5 text-xs sm:text-sm text-[#5E504A]">
-                <li className="flex items-center gap-2">
-                  <Check className="w-4 h-4 text-[#4D5E46] shrink-0" aria-hidden="true" />
-                  <span>Track Completed &amp; Ongoing Courses</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <Check className="w-4 h-4 text-[#4D5E46] shrink-0" aria-hidden="true" />
-                  <span>Book Live 1-on-1 Mentorship with Mimsy</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <Check className="w-4 h-4 text-[#9E4427] shrink-0" aria-hidden="true" />
-                  <span>Access Instant-Download PDF Pattern Library</span>
-                </li>
-              </ul>
-            </div>
+            <p className="m-0 text-sm text-[#6E5B53]">© 2026 Mimsy</p>
           </div>
-        </div>
+          <div className={`relative overflow-hidden flex-[1_1_440px] min-h-[420px] ${mode === "login" ? "" : "bg-[#F8CDB5] flex items-center justify-center"}`}>
+            {mode === "login" ? (
+              <img src={showcaseImageSrc || sideImg} alt="" className="absolute inset-0 w-full h-full object-cover" />
+            ) : (
+              <>
+                <img src="/design/doily-dark.svg" alt="" aria-hidden="true" className="m-spin absolute max-w-none w-[900px] opacity-10" />
+                <img src={sideImg} alt="Mimsy, crochet learning ecosystem" className="m-spin relative w-[min(70%,440px)] rounded-full bg-[#FBF4EE]" style={{ animationDuration: "60s" }} />
+              </>
+            )}
+          </div>
       </main>
-
-      <Footer />
     </div>
   );
 }

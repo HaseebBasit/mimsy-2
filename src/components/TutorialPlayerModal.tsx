@@ -34,7 +34,7 @@ export function TutorialPlayerModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#231915]/60 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#261A17]/60 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="tutorial-modal-title"
@@ -43,14 +43,14 @@ export function TutorialPlayerModal({
       <div
         ref={dialogRef}
         tabIndex={-1}
-        className="w-full max-w-3xl bg-[#FAF6F2] border border-[#E5CFC2] rounded-2xl p-5 sm:p-7 shadow-xl relative max-h-[92vh] overflow-y-auto animate-modal-pop outline-none"
+        className="m-reveal w-full max-w-3xl bg-white rounded-[10px] p-5 sm:p-7 shadow-[0_30px_80px_rgba(38,26,23,.35)] relative max-h-[92vh] overflow-y-auto outline-none border-t-[6px] border-[#B54E30]"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="Close tutorial video player"
-          className="absolute top-4 right-4 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg text-[#5E504A] hover:text-[#231915] hover:bg-[#EFE4DD] transition-colors"
+          className="absolute top-4 right-4 w-11 h-11 inline-flex items-center justify-center rounded-full bg-[#FBF4EE] text-[#261A17] hover:bg-[#F8CDB5] transition-colors"
         >
           <X className="w-5 h-5" />
         </button>
@@ -59,30 +59,30 @@ export function TutorialPlayerModal({
         <div className="pr-10">
           <div className="flex flex-wrap items-center gap-2">
             <span
-              className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
+              className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${
                 tutorial.skillLevel === "Beginner"
-                  ? "bg-[#DCE3D6] text-[#4D5E46]"
-                  : "bg-[#F7E3DC] text-[#9E472A]"
+                  ? "bg-[#E5EDE1] text-[#4E6248]"
+                  : "bg-[#F8CDB5] text-[#B54E30]"
               }`}
             >
               {tutorial.skillLevel}
             </span>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#EFE4DD] text-[#5E504A]">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#EADCD2] text-[#6E5B53]">
               Free Tutorial • {tutorial.duration}
             </span>
           </div>
 
           <h2
             id="tutorial-modal-title"
-            className="mt-2.5 font-serif font-bold text-2xl text-[#231915]"
+            className="mt-2.5 m-h3"
           >
             {tutorial.title}
           </h2>
-          <p className="mt-1 text-sm text-[#5E504A]">{tutorial.description}</p>
+          <p className="mt-1 text-[16px] text-[#6E5B53]">{tutorial.description}</p>
         </div>
 
         {/* 16:9 Unlisted YouTube Video Player Wrapper */}
-        <div className="mt-5 bg-white border border-[#EFE4DD] rounded-2xl p-2 shadow-sm">
+        <div className="mt-5 bg-[#3A241D] rounded-[10px] p-2">
           <MediaPlaceholder
             type="video"
             aspectClassName="aspect-video"
@@ -94,14 +94,14 @@ export function TutorialPlayerModal({
             label={`Unlisted YouTube Video Player Wrapper${
               activeChapter ? ` • Chapter ${activeChapter.time} (${activeChapter.label})` : ""
             }`}
-            className="rounded-xl"
+            className="rounded-md"
           />
         </div>
 
         {/* Clickable Stitch Chapter Timestamps */}
         <div className="mt-5">
-          <p className="text-xs font-bold uppercase tracking-wider text-[#5E504A] mb-2.5 flex items-center gap-1.5">
-            <Clock className="w-3.5 h-3.5 text-[#9E4427]" aria-hidden="true" />
+          <p className="text-[13px] font-semibold text-[#6E5B53] mb-2.5 flex items-center gap-1.5">
+            <Clock className="w-3.5 h-3.5 text-[#B54E30]" aria-hidden="true" />
             Stitch Chapter Timestamps
           </p>
           <div className="flex flex-wrap gap-2">
@@ -113,10 +113,10 @@ export function TutorialPlayerModal({
                   type="button"
                   onClick={() => setActiveChapterIndex(index)}
                   aria-pressed={isSelected}
-                  className={`min-h-[44px] inline-flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-bold border transition-colors ${
+                  className={`min-h-[44px] inline-flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold border transition-colors ${
                     isSelected
-                      ? "bg-[#9E4427] border-[#9E4427] text-white shadow-sm"
-                      : "bg-white border-[#E5D8D0] text-[#231915] hover:border-[#9E4427] hover:text-[#9E4427]"
+                      ? "bg-[#B54E30] border-[#B54E30] text-white shadow-sm"
+                      : "bg-white border-[#EADCD2] text-[#261A17] hover:border-[#B54E30] hover:text-[#B54E30]"
                   }`}
                 >
                   <span className="opacity-85">{chapter.time}</span>
@@ -128,19 +128,19 @@ export function TutorialPlayerModal({
         </div>
 
         {/* Action Footer: Bookmark + 1-on-1 Help Link */}
-        <div className="mt-6 pt-4 border-t border-[#EFE4DD] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="mt-6 pt-4 border-t border-[#EADCD2] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => onToggleBookmark(tutorial.id)}
             aria-pressed={isBookmarked}
-            className={`min-h-[44px] inline-flex items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-bold transition-colors ${
+            className={`min-h-[44px] inline-flex items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-semibold transition-colors ${
               isBookmarked
-                ? "border-[#9E4427] bg-[#F7E3DC] text-[#9E4427]"
-                : "border-[#D9C5B9] bg-white text-[#231915] hover:border-[#9E4427] hover:text-[#9E4427]"
+                ? "border-[#B54E30] bg-[#F8CDB5] text-[#B54E30]"
+                : "border-[#CDB8AC] bg-white text-[#261A17] hover:border-[#B54E30] hover:text-[#B54E30]"
             }`}
           >
             <Bookmark
-              className={`w-4 h-4 ${isBookmarked ? "fill-[#9E4427]" : ""}`}
+              className={`w-4 h-4 ${isBookmarked ? "fill-[#B54E30]" : ""}`}
               aria-hidden="true"
             />
             {isBookmarked ? "Tutorial Bookmarked" : "Bookmark Tutorial"}
@@ -149,7 +149,7 @@ export function TutorialPlayerModal({
           <Link
             href="/courses#live-coaching"
             onClick={onClose}
-            className="min-h-[44px] inline-flex items-center justify-center gap-1.5 text-sm font-bold text-[#9E4427] hover:text-[#85381F] hover:underline underline-offset-4 transition-colors"
+            className="min-h-[44px] inline-flex items-center justify-center gap-1.5 text-sm font-semibold text-[#B54E30] hover:text-[#7E3118] hover:underline underline-offset-4 transition-colors"
           >
             Need 1-on-1 Help With This Stitch? → Book a Live Session
             <ArrowRight className="w-4 h-4" aria-hidden="true" />

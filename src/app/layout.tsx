@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DM_Sans, Fraunces } from "next/font/google";
+import { Instrument_Sans, Young_Serif } from "next/font/google";
 import { AuthProvider } from "@/context/AuthContext";
 import { CheckoutModal } from "@/components/CheckoutModal";
 import { PaymentSubmittedDialog } from "@/components/PaymentSubmittedDialog";
@@ -7,16 +7,16 @@ import { safeJsonLd, SITE_URL } from "@/lib/seo";
 import { SUPPORT_EMAIL } from "@/lib/contact";
 import "./globals.css";
 
-const dmSans = DM_Sans({
+const dmSans = Instrument_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-dm-sans",
   display: "swap",
 });
 
-const fraunces = Fraunces({
+const fraunces = Young_Serif({
   subsets: ["latin"],
-  weight: ["400", "600", "700"],
+  weight: ["400"],
   variable: "--font-fraunces",
   display: "swap",
 });
@@ -70,7 +70,7 @@ export default function RootLayout({
       lang="en"
       className={`${dmSans.variable} ${fraunces.variable} scroll-smooth overflow-x-clip`}
     >
-      <body className="min-h-screen bg-[#FAF6F2] text-[#231915] font-sans antialiased overflow-x-clip">
+      <body className="min-h-screen bg-white text-[#261A17] font-sans antialiased overflow-x-clip">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

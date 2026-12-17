@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from "react";
 import {
   CheckCircle2,
-  Clock,
   Edit3,
   ExternalLink,
   Plus,
@@ -23,6 +22,7 @@ import {
   updateAdminBookingLinkApi,
   updateAdminLiveSettingsApi,
 } from "@/lib/api";
+import { formatSlotDate, parseTimeLabel, slotStartMs } from "@/lib/liveSlots";
 import { useDialogA11y } from "@/lib/useDialogA11y";
 
 export default function AdminLiveSlotsPage() {
@@ -49,6 +49,7 @@ export default function AdminLiveSlotsPage() {
   const [customPasscodeDraft, setCustomPasscodeDraft] = useState("");
 
   const [isSaving, setIsSaving] = useState(false);
+  const [weekOffset, setWeekOffset] = useState(0);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   useEffect(() => {
@@ -205,560 +206,231 @@ export default function AdminLiveSlotsPage() {
 
   const isBookingActive = settings.acceptingBookings && !settings.vacationMode;
 
+  const field = "w-full min-h-[48px] rounded border border-[#CDB8AC] bg-white px-4 text-base focus:border-[#B54E30] focus-visible:outline-none";
+  const label = "block text-[13px] font-semibold mb-[7px]";
+  const card = "bg-white border border-[#EADCD2] rounded-[10px] p-[clamp(20px,2.4vw,28px)] flex flex-col gap-5";
+  const periods = [
+    { key: "morning" as const, name: "Morning", options: settings.morningOptionsGMT8, picked: settings.morningSlotsGMT8 },
+    { key: "afternoon" as const, name: "Afternoon", options: settings.afternoonOptionsGMT8, picked: settings.afternoonSlotsGMT8 },
+    { key: "evening" as const, name: "Evening", options: settings.eveningOptionsGMT8, picked: settings.eveningSlotsGMT8 },
+  ];
+  const statusCls: Record<AdminLiveBookedSession["status"], [string, string]> = {
+    confirmed: ["bg-[#E5EDE1] text-[#4E6248]", "Confirmed"],
+    pending_verification: ["bg-[#FBF4EE] text-[#7E3118]", "Pending"],
+    completed: ["bg-[#EADCD2] text-[#261A17]", "Done"],
+    rejected: ["bg-[#FBE9E4] text-[#8A2E17]", "Rejected"],
+  };
+  const g8Now = new Date(Date.now() + 8 * 3600 * 1000);
+  const mondayOffset = (g8Now.getUTCDay() + 6) % 7;
+  const weekStart = new Date(Date.UTC(g8Now.getUTCFullYear(), g8Now.getUTCMonth(), g8Now.getUTCDate() - mondayOffset + weekOffset * 7));
+  const allPicked = [...settings.morningSlotsGMT8, ...settings.afternoonSlotsGMT8, ...settings.eveningSlotsGMT8];
+  const weekDays = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(weekStart.getTime() + i * 86400000);
+    const y = d.getUTCFullYear(), m = d.getUTCMonth(), day = d.getUTCDate();
+    const short = ALL_WEEKDAYS[i];
+    const dateStr = formatSlotDate(y, m, day);
+    const booked = queue.filter((q) => q.dateStr === dateStr && q.status !== "rejected");
+    const slots = Array.from(new Set([...(settings.activeDays.includes(short) ? allPicked : []), ...booked.map((b) => b.timeSlotGMT8)]))
+      .sort((a, b) => (parseTimeLabel(a) ?? 0) - (parseTimeLabel(b) ?? 0));
+    const cells = slots.map((slot) => {
+      const b = booked.find((q) => q.timeSlotGMT8 === slot);
+      const start = slotStartMs(y, m, day, slot.split(" - ")[0]);
+      const past = start !== null && start < Date.now();
+      return { slot, student: b?.studentName ?? "", state: past || b?.status === "completed" ? "done" : b ? "booked" : "open" };
+    });
+    return { key: dateStr, short, date: day, isToday: weekOffset === 0 && i === mondayOffset, cells };
+  });
+  const fmtShort = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
+  const weekLabel = `${fmtShort(weekStart).split(" ")[0]} to ${fmtShort(new Date(weekStart.getTime() + 6 * 86400000))}`;
+  const Switch = ({ id, on, onToggle, title, sub }: { id: string; on: boolean; onToggle: () => void; title: string; sub: string }) => (
+    <div className="flex items-center justify-between gap-4 py-3 border-b-2 border-dashed border-[#EADCD2] last:border-b-0">
+      <div><label htmlFor={id} className="text-[16px] font-semibold cursor-pointer">{title}</label><p className="m-0 text-[14px] text-[#6E5B53]">{sub}</p></div>
+      <button id={id} type="button" role="switch" aria-checked={on} onClick={onToggle} className={`relative w-[52px] h-[30px] rounded-full flex-none transition-colors ${on ? "bg-[#B54E30]" : "bg-[#CDB8AC]"}`}>
+        <span className={`absolute top-[3px] w-6 h-6 rounded-full bg-white transition-[left] ${on ? "left-[25px]" : "left-[3px]"}`} />
+      </button>
+    </div>
+  );
+
   return (
-    <div className="space-y-6">
-      {/* Page Header */}
-      <div>
-        <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#231915]">
-          Live Class Slots &amp; Scheduler
-        </h1>
-        <p className="text-sm text-[#5E504A] mt-1">
-          Manage your recurring availability, platform connections, and upcoming
-          student appointments.
-        </p>
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="m-h2">Live slots</h1>
+          <p className="m-0 mt-1 text-base text-[#6E5B53]">All times in China time (GMT+8). Students see their own.</p>
+        </div>
+        <button type="button" onClick={() => setShowCustomSlotForm(true)} className="m-btn m-btn-clay"><Plus className="w-4 h-4" aria-hidden="true" />Add slot</button>
       </div>
 
-      {/* 3.1 Master Timezone Synchronization Bar */}
-      <section className="bg-white border border-[#EFE4DD] rounded-2xl p-5 mb-6 shadow-xs">
+      {!isBookingActive && (
+        <p role="status" className="m-0 rounded-lg bg-[#F8CDB5] px-5 py-4 text-[15px] font-semibold">{settings.vacationMode ? "Vacation pause is on. Students cannot see any open times." : "Bookings are off. Students cannot request new times."}</p>
+      )}
+
+      <section className={card} aria-label="This week">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-serif text-lg sm:text-xl font-bold text-[#231915]">
-            3.1 Master Timezone Synchronization Bar
-          </h2>
-
-          {isBookingActive ? (
-            <span className="inline-flex items-center gap-2 rounded-full bg-[#DCE3D6] px-3.5 py-1 text-xs font-semibold text-[#4D5E46]">
-              <span className="h-2 w-2 rounded-full bg-[#4D5E46]" />● Active •
-              Booking Live Sessions
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-2 rounded-full bg-[#FEF3C7] px-3.5 py-1 text-xs font-semibold text-[#92400E]">
-              <span className="h-2 w-2 rounded-full bg-[#D97706]" />
-              Vacation Mode • Bookings Paused
-            </span>
-          )}
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-4 mt-3 pt-3 border-t border-[#F4E7E0]">
-          <p className="text-xs sm:text-sm text-[#5E504A] flex items-center gap-2">
-            <Clock className="w-4 h-4 text-[#9E4427] shrink-0" />
-            <span>
-              Instructor Location &amp; Base Timezone:{" "}
-              <strong className="text-[#231915]">
-                China (Asia/Shanghai) GMT+8
-              </strong>{" "}
-              • Synced Auto-Conversion: Pakistan (PKT) GMT+5 &amp; Global Student
-              Local Timezones
-            </span>
-          </p>
-
-          <div className="flex flex-wrap items-center gap-5 text-xs font-semibold text-[#231915]">
-            {/* Accepting Bookings Toggle */}
-            <label className="inline-flex items-center gap-2.5 cursor-pointer">
-              <span>Accepting Live Bookings:</span>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={settings.acceptingBookings}
-                onClick={() => void handleToggleMasterFlag("acceptingBookings")}
-                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                  settings.acceptingBookings ? "bg-[#4D5E46]" : "bg-[#D5C2B7]"
-                }`}
-              >
-                <span
-                  className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                    settings.acceptingBookings ? "translate-x-6" : "translate-x-1"
-                  }`}
-                />
-              </button>
-            </label>
-
-            {/* Vacation / Pause Toggle */}
-            <label className="inline-flex items-center gap-2.5 cursor-pointer">
-              <span>Vacation / Pause Bookings:</span>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={settings.vacationMode}
-                onClick={() => void handleToggleMasterFlag("vacationMode")}
-                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                  settings.vacationMode ? "bg-[#9E4427]" : "bg-[#D5C2B7]"
-                }`}
-              >
-                <span
-                  className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                    settings.vacationMode ? "translate-x-6" : "translate-x-1"
-                  }`}
-                />
-              </button>
-            </label>
+          <h2 className="m-h3">{weekLabel}</h2>
+          <div className="flex gap-2">
+            <button type="button" onClick={() => setWeekOffset((w) => w - 1)} className="m-btn m-btn-sm bg-[#FBF4EE] border-[#FBF4EE]">Previous</button>
+            <button type="button" onClick={() => setWeekOffset(0)} disabled={weekOffset === 0} className="m-btn m-btn-sm bg-[#FBF4EE] border-[#FBF4EE] disabled:opacity-50">This week</button>
+            <button type="button" onClick={() => setWeekOffset((w) => w + 1)} className="m-btn m-btn-sm bg-[#FBF4EE] border-[#FBF4EE]">Next</button>
           </div>
+        </div>
+        <div className="overflow-x-auto">
+          <div className="grid grid-cols-7 gap-2 min-w-[760px]">
+            {weekDays.map((day) => (
+              <div key={day.key} className="flex flex-col gap-2">
+                <div className={`rounded-md py-2 text-center text-[14px] font-semibold ${day.isToday ? "bg-[#3A241D] text-white" : "bg-[#FBF4EE]"}`}>{day.short}<span className="block text-[18px] m-serif font-normal">{day.date}</span></div>
+                {day.cells.length === 0 && <span className="rounded-md border-2 border-dashed border-[#EADCD2] py-3 text-center text-[13px] text-[#6E5B53]">Closed</span>}
+                {day.cells.map((c) => (
+                  <div key={c.slot} className={`rounded-md px-2 py-2 text-[13px] leading-[1.35] ${c.state === "booked" ? "bg-[#B54E30] text-white" : c.state === "done" ? "bg-[#EADCD2] text-[#6E5B53]" : "bg-[#F8CDB5]"}`}>
+                    <span className="block font-semibold">{c.slot.split(" - ")[0]}</span>
+                    {c.state === "booked" ? c.student : c.state === "done" ? (c.student ? `Done, ${c.student}` : "Finished") : "Open"}
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-4 text-[14px] text-[#6E5B53]">
+          <span className="flex items-center gap-2"><span className="w-3 h-3 rounded bg-[#F8CDB5]" />Open</span>
+          <span className="flex items-center gap-2"><span className="w-3 h-3 rounded bg-[#B54E30]" />Booked</span>
+          <span className="flex items-center gap-2"><span className="w-3 h-3 rounded bg-[#EADCD2]" />Finished</span>
+          <span>Times in China (GMT+8)</span>
         </div>
       </section>
 
-      {/* 2-Column Availability & Video Platform Split */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6 items-start">
-        {/* Left 7 Columns — 3.2 Weekly Recurring Availability Grid */}
-        <section className="lg:col-span-7 bg-white border border-[#EFE4DD] rounded-2xl p-6 shadow-xs space-y-5">
-          <div>
-            <h2 className="font-serif text-xl font-bold text-[#231915]">
-              3.2 Weekly Recurring Availability Grid
-            </h2>
-            <p className="text-xs sm:text-sm text-[#5E504A] mt-0.5">
-              Weekly Recurring Availability Grid (Mon – Sun)
-            </p>
+      <div className="flex flex-wrap gap-6 items-start">
+        <section className={`${card} flex-[1.6_1_560px] min-w-0`} aria-busy={isLoading}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="m-h3">Weekly times</h2>
+            <span className="text-[14px] text-[#6E5B53]">Tap a day to open or close it, then pick its times.</span>
           </div>
-
-          {/* 7 Day Toggle Buttons */}
-          <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
-            {ALL_WEEKDAYS.map((day) => {
-              const active = settings.activeDays.includes(day);
+          <div className="grid grid-cols-7 gap-2">
+            {ALL_WEEKDAYS.map((d) => {
+              const on = settings.activeDays.includes(d);
               return (
-                <button
-                  key={day}
-                  type="button"
-                  onClick={() => toggleDay(day)}
-                  className={`rounded-xl py-2.5 text-xs sm:text-sm border transition-all ${
-                    active
-                      ? "bg-[#F7E3DC] border-[#C86442] text-[#231915] font-medium"
-                      : "bg-[#FAF6F2] border-[#E5D8D0] text-[#7D6C63] hover:border-[#C86442]/45"
-                  }`}
-                >
-                  {day}
+                <button key={d} type="button" aria-pressed={on} onClick={() => toggleDay(d)} className={`min-h-[56px] rounded-md text-[15px] font-semibold border ${on ? "bg-[#3A241D] text-white border-[#3A241D]" : "bg-[#FBF4EE] text-[#6E5B53] border-[#EADCD2]"}`}>
+                  {d}<span className="block text-[12px] font-normal">{on ? "Open" : "Closed"}</span>
                 </button>
               );
             })}
           </div>
-
-          {/* Slot Categories & 45-Minute Pills */}
-          <div className="space-y-4 pt-1">
-            {/* Morning */}
-            <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wide text-[#5E504A]">
-                Morning Slots (09:00 AM – 11:30 AM GMT+8)
-              </p>
+          {periods.map((per) => (
+            <div key={per.key} className="flex flex-col gap-2">
+              <h3 className="m-0 text-[15px] font-semibold">{per.name}</h3>
               <div className="flex flex-wrap gap-2">
-                {settings.morningOptionsGMT8.map((slot) => {
-                  const enabled = settings.morningSlotsGMT8.includes(slot);
+                {per.options.length === 0 && <span className="text-[14px] text-[#6E5B53]">No times yet.</span>}
+                {per.options.map((opt) => {
+                  const on = per.picked.includes(opt);
                   return (
-                    <button
-                      key={slot}
-                      type="button"
-                      onClick={() => toggleTimeSlot("morning", slot)}
-                      className={`rounded-full px-3.5 py-1.5 text-xs font-medium border transition-colors ${
-                        enabled
-                          ? "bg-[#9E4427] border-[#C86442] text-white"
-                          : "bg-[#FAF6F2] border-[#E5D8D0] text-[#5E504A] hover:border-[#C86442]/50"
-                      }`}
-                    >
-                      {slot}
+                    <button key={opt} type="button" aria-pressed={on} onClick={() => toggleTimeSlot(per.key, opt)} className={`min-h-[44px] px-4 rounded-full text-[14px] font-semibold border ${on ? "bg-[#F8CDB5] border-[#B54E30] text-[#261A17]" : "bg-white border-[#EADCD2] text-[#6E5B53]"}`}>
+                      {on && <CheckCircle2 className="inline w-4 h-4 mr-1 -mt-0.5 text-[#B54E30]" aria-hidden="true" />}{opt}
                     </button>
                   );
                 })}
               </div>
             </div>
-
-            {/* Afternoon */}
-            <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wide text-[#5E504A]">
-                Afternoon Slots (02:00 PM – 05:00 PM GMT+8)
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {settings.afternoonOptionsGMT8.map((slot) => {
-                  const enabled = settings.afternoonSlotsGMT8.includes(slot);
-                  return (
-                    <button
-                      key={slot}
-                      type="button"
-                      onClick={() => toggleTimeSlot("afternoon", slot)}
-                      className={`rounded-full px-3.5 py-1.5 text-xs font-medium border transition-colors ${
-                        enabled
-                          ? "bg-[#9E4427] border-[#C86442] text-white"
-                          : "bg-[#FAF6F2] border-[#E5D8D0] text-[#5E504A] hover:border-[#C86442]/50"
-                      }`}
-                    >
-                      {slot}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Evening */}
-            <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wide text-[#5E504A]">
-                Evening Slots (06:30 PM – 08:30 PM GMT+8)
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {settings.eveningOptionsGMT8.map((slot) => {
-                  const enabled = settings.eveningSlotsGMT8.includes(slot);
-                  return (
-                    <button
-                      key={slot}
-                      type="button"
-                      onClick={() => toggleTimeSlot("evening", slot)}
-                      className={`rounded-full px-3.5 py-1.5 text-xs font-medium border transition-colors ${
-                        enabled
-                          ? "bg-[#9E4427] border-[#C86442] text-white"
-                          : "bg-[#FAF6F2] border-[#E5D8D0] text-[#5E504A] hover:border-[#C86442]/50"
-                      }`}
-                    >
-                      {slot}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+          ))}
+          <div className="flex flex-wrap items-center gap-4 pt-2">
+            <button type="button" disabled={isSaving} onClick={() => void handleSaveAvailability()} className="m-btn m-btn-clay disabled:opacity-60"><Save className="w-4 h-4" aria-hidden="true" />{isSaving ? "Saving..." : "Save weekly times"}</button>
+            <span className="flex items-center gap-2 text-[14px] text-[#6E5B53]"><span className="w-3 h-3 rounded-full bg-[#F8CDB5] border border-[#B54E30]" />Open</span>
+            <span className="flex items-center gap-2 text-[14px] text-[#6E5B53]"><span className="w-3 h-3 rounded-full bg-white border border-[#EADCD2]" />Not offered</span>
           </div>
+        </section>
+
+        <div className="flex-[1_1_340px] min-w-0 flex flex-col gap-6">
+          <section className={card}>
+            <h2 className="m-h3">Availability</h2>
+            <div>
+              <Switch id="sw-accept" on={settings.acceptingBookings} onToggle={() => void handleToggleMasterFlag("acceptingBookings")} title="Accept bookings" sub="Students can request open times" />
+              <Switch id="sw-vacation" on={settings.vacationMode} onToggle={() => void handleToggleMasterFlag("vacationMode")} title="Vacation pause" sub="Hides every open slot until you turn it off" />
+            </div>
+          </section>
 
           {showCustomSlotForm && (
-            <form
-              onSubmit={handleAddCustomSlot}
-              className="rounded-xl bg-[#FAF6F2] border border-[#E5D8D0] p-3.5 flex flex-wrap items-center gap-2.5"
-            >
-              <select
-                value={customPeriod}
-                onChange={(e) =>
-                  setCustomPeriod(
-                    e.target.value as "morning" | "afternoon" | "evening"
-                  )
-                }
-                className="rounded-lg border border-[#E5D8D0] bg-white px-3 py-2 text-xs text-[#231915]"
-              >
-                <option value="morning">Morning</option>
-                <option value="afternoon">Afternoon</option>
-                <option value="evening">Evening</option>
-              </select>
-              <input
-                type="text"
-                value={customSlotLabel}
-                onChange={(e) => setCustomSlotLabel(e.target.value)}
-                placeholder="e.g., 05:00 PM - 05:45 PM"
-                className="flex-1 min-w-[160px] rounded-lg border border-[#E5D8D0] bg-white px-3 py-2 text-xs text-[#231915]"
-              />
-              <button
-                type="submit"
-                className="rounded-lg bg-[#9E4427] text-white px-3.5 py-2 text-xs font-semibold"
-              >
-                Add Slot
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowCustomSlotForm(false)}
-                className="rounded-lg border border-[#E5D8D0] bg-white px-3 py-2 text-xs text-[#5E504A]"
-              >
-                Cancel
-              </button>
+            <form onSubmit={handleAddCustomSlot} className={`${card} m-reveal`}>
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="m-h3">Add a slot</h2>
+                <button type="button" onClick={() => setShowCustomSlotForm(false)} aria-label="Close" className="w-10 h-10 rounded-full flex items-center justify-center text-[#6E5B53]"><X className="w-5 h-5" aria-hidden="true" /></button>
+              </div>
+              <div>
+                <label htmlFor="slot-period" className={label}>Part of the day</label>
+                <select id="slot-period" value={customPeriod} onChange={(e) => setCustomPeriod(e.target.value as "morning" | "afternoon" | "evening")} className={field}>
+                  <option value="morning">Morning</option><option value="afternoon">Afternoon</option><option value="evening">Evening</option>
+                </select>
+              </div>
+              <div>
+                <label htmlFor="slot-label" className={label}>Time</label>
+                <input id="slot-label" value={customSlotLabel} onChange={(e) => setCustomSlotLabel(e.target.value)} placeholder="05:00 PM - 05:45 PM" className={field} />
+              </div>
+              <div><button type="submit" className="m-btn m-btn-outline">Save slot</button></div>
             </form>
           )}
-
-          {/* Footer Controls */}
-          <div className="pt-3 border-t border-[#F4E7E0] flex flex-wrap items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={() => setShowCustomSlotForm((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#C86442] bg-white hover:bg-[#FAF6F2] px-4 py-2 text-xs font-semibold text-[#9E4427] transition-colors"
-            >
-              <Plus className="w-3.5 h-3.5" />+ Add Custom 45-Min Slot
-            </button>
-
-            <button
-              type="button"
-              disabled={isSaving}
-              onClick={() => void handleSaveAvailability()}
-              className="inline-flex items-center gap-2 rounded-full bg-[#9E4427] hover:bg-[#85381F] disabled:opacity-60 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-xs transition-colors"
-            >
-              <Save className="w-4 h-4" />
-              {isSaving ? "Saving..." : "Save Availability"}
-            </button>
-          </div>
-        </section>
-
-        {/* Right 5 Columns — 3.3 Video Platform Integration Settings */}
-        <section className="lg:col-span-5 bg-white border border-[#EFE4DD] rounded-2xl p-6 shadow-xs space-y-4">
-          <h2 className="font-serif text-xl font-bold text-[#231915]">
-            3.3 Video Platform Integration Settings
-          </h2>
-
-          {/* Configured Badges & Editable Permanent Room URLs */}
-          <div className="space-y-3 rounded-xl bg-[#FAF6F2] border border-[#EFE4DD] p-4">
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-[#231915]">
-                  Google Meet Room Link:
-                </span>
-                <span className="rounded-full bg-[#DCE3D6] px-2.5 py-0.5 font-semibold text-[#4D5E46]">
-                  Configured ✓
-                </span>
-              </div>
-              <input
-                type="url"
-                value={settings.defaultGoogleMeetUrl}
-                onChange={(e) =>
-                  setSettings((prev) => ({
-                    ...prev,
-                    defaultGoogleMeetUrl: e.target.value,
-                  }))
-                }
-                aria-label="Default Google Meet room URL"
-                className="w-full rounded-lg border border-[#E5D8D0] bg-white px-3 py-2 font-mono text-xs text-[#231915] focus:border-[#C86442] focus:outline-none"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-[#231915]">
-                  Zoom PMI Link:
-                </span>
-                <span className="rounded-full bg-[#DCE3D6] px-2.5 py-0.5 font-semibold text-[#4D5E46]">
-                  Configured ✓
-                </span>
-              </div>
-              <input
-                type="url"
-                value={settings.defaultZoomUrl}
-                onChange={(e) =>
-                  setSettings((prev) => ({
-                    ...prev,
-                    defaultZoomUrl: e.target.value,
-                  }))
-                }
-                aria-label="Default Zoom PMI URL"
-                className="w-full rounded-lg border border-[#E5D8D0] bg-white px-3 py-2 font-mono text-xs text-[#231915] focus:border-[#C86442] focus:outline-none"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div>
-              <label
-                htmlFor="default-platform-select"
-                className="block text-xs font-semibold uppercase tracking-wide text-[#5E504A] mb-1.5"
-              >
-                Default Platform
-              </label>
-              <select
-                id="default-platform-select"
-                value={settings.defaultPlatform}
-                onChange={(e) =>
-                  setSettings((prev) => ({
-                    ...prev,
-                    defaultPlatform:
-                      e.target.value === "Zoom" ? "Zoom" : "Google Meet",
-                  }))
-                }
-                className="w-full rounded-xl border border-[#E5D8D0] bg-white px-3 py-2.5 text-sm text-[#231915] focus:border-[#C86442] focus:outline-none"
-              >
-                <option value="Google Meet">Google Meet</option>
-                <option value="Zoom">Zoom</option>
-              </select>
-            </div>
-
-            <div>
-              <label
-                htmlFor="buffer-minutes-select"
-                className="block text-xs font-semibold uppercase tracking-wide text-[#5E504A] mb-1.5"
-              >
-                Buffer Between Sessions
-              </label>
-              <select
-                id="buffer-minutes-select"
-                value={settings.bufferMinutes}
-                onChange={(e) =>
-                  setSettings((prev) => ({
-                    ...prev,
-                    bufferMinutes: Number(e.target.value),
-                  }))
-                }
-                className="w-full rounded-xl border border-[#E5D8D0] bg-white px-3 py-2.5 text-sm text-[#231915] focus:border-[#C86442] focus:outline-none"
-              >
-                <option value={15}>15 Minutes</option>
-                <option value={30}>30 Minutes</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3.5">
-            <div>
-              <label
-                htmlFor="hourly-fee-usd"
-                className="block text-xs font-semibold uppercase tracking-wide text-[#5E504A] mb-1.5"
-              >
-                Hourly Coaching Fee (USD)
-              </label>
-              <input
-                id="hourly-fee-usd"
-                type="number"
-                min={0}
-                value={settings.hourlyFeeUSD}
-                onChange={(e) =>
-                  setSettings((prev) => ({
-                    ...prev,
-                    hourlyFeeUSD: Number(e.target.value) || 0,
-                  }))
-                }
-                className="w-full rounded-xl border border-[#E5D8D0] bg-white px-3.5 py-2.5 text-sm text-[#231915] focus:border-[#C86442] focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="hourly-fee-pkr"
-                className="block text-xs font-semibold uppercase tracking-wide text-[#5E504A] mb-1.5"
-              >
-                Hourly Coaching Fee (PKR)
-              </label>
-              <input
-                id="hourly-fee-pkr"
-                type="number"
-                min={0}
-                value={settings.hourlyFeePKR}
-                onChange={(e) =>
-                  setSettings((prev) => ({
-                    ...prev,
-                    hourlyFeePKR: Number(e.target.value) || 0,
-                  }))
-                }
-                className="w-full rounded-xl border border-[#E5D8D0] bg-white px-3.5 py-2.5 text-sm text-[#231915] focus:border-[#C86442] focus:outline-none"
-              />
-            </div>
-          </div>
-
-          <p className="text-xs text-[#5E504A] leading-relaxed bg-[#F4E7E0]/70 border border-[#EBD7CC] rounded-xl p-3">
-            Auto-assigns your saved conference link to students as soon as their
-            payment receipt is verified.
-          </p>
-        </section>
+        </div>
       </div>
 
-      {/* 3.4 Upcoming 1-on-1 Booked Sessions Queue */}
-      <section className="bg-white border border-[#EFE4DD] rounded-2xl p-6 shadow-xs space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-serif text-xl font-bold text-[#231915]">
-            3.4 Upcoming 1-on-1 Booked Sessions Queue
-          </h2>
-          <span className="rounded-full bg-[#F4E7E0] px-3 py-1 text-xs font-semibold text-[#9A4B30]">
-            {queue.length} Scheduled
-          </span>
-        </div>
-
-        <div className="overflow-x-auto rounded-xl border border-[#EFE4DD]">
-          <table className="w-full text-left border-collapse min-w-[780px]">
-            <thead>
-              <tr className="bg-[#F4E7E0] text-[#231915] text-[11px] font-bold uppercase tracking-wider">
-                <th className="px-4 py-3">Student</th>
-                <th className="px-4 py-3">Crochet Topic / Stitch Issue</th>
-                <th className="px-4 py-3">Date &amp; Time (GMT+8 China)</th>
-                <th className="px-4 py-3">
-                  Student Local Time (PKT / Global)
-                </th>
-                <th className="px-4 py-3">Platform</th>
-                <th className="px-4 py-3 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#EFE4DD] text-xs sm:text-sm">
+      <section className="flex flex-col gap-4">
+        <h2 className="m-h3">Booked sessions</h2>
+        <div className="overflow-x-auto rounded-lg border border-[#EADCD2] bg-white">
+          <table className="w-full min-w-[820px] border-collapse text-left text-[15px]">
+            <thead><tr className="bg-[#FBF4EE]">{["When", "Student and their local time", "Platform", "Link", "Status", ""].map((h, i) => (<th key={i} scope="col" className="px-4 py-3 font-semibold">{h}</th>))}</tr></thead>
+            <tbody>
               {queue.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={6}
-                    className="px-4 py-8 text-center text-sm text-[#5E504A]"
-                  >
-                    {isLoading
-                      ? "Loading live 1-on-1 coaching bookings..."
-                      : "No upcoming 1-on-1 calls in queue right now."}
-                  </td>
+                <tr><td colSpan={6} className="px-4 py-8 text-center text-[#6E5B53]">{isLoading ? "Loading sessions..." : "No sessions booked yet."}</td></tr>
+              ) : queue.map((q) => (
+                <tr key={q.id} className="border-t border-dashed border-[#EADCD2]">
+                  <td className="px-4 py-3"><span className="block font-semibold">{q.dateStr}</span><span className="block text-[14px] text-[#6E5B53]">{q.timeSlotGMT8}</span></td>
+                  <td className="px-4 py-3"><span className="block font-semibold">{q.studentName}</span><span className="block text-[14px] text-[#6E5B53]">{q.timeSlotStudentLocal}</span></td>
+                  <td className="px-4 py-3"><span className="inline-flex items-center gap-1.5"><Video className="w-4 h-4 text-[#B54E30]" aria-hidden="true" />{q.platform}</span></td>
+                  <td className="px-4 py-3 max-w-[220px]">{q.meetingLink ? <a href={q.meetingLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-[#B54E30] truncate max-w-full">Open<ExternalLink className="w-3.5 h-3.5" aria-hidden="true" /></a> : <span className="text-[#6E5B53]">Not set</span>}{q.meetingPasscode && <span className="block text-[13px] text-[#6E5B53]">Passcode {q.meetingPasscode}</span>}</td>
+                  <td className="px-4 py-3"><span className={`m-tag ${statusCls[q.status][0]}`}>{statusCls[q.status][1]}</span></td>
+                  <td className="px-4 py-3 text-right"><button type="button" onClick={() => openEditLinkModal(q)} aria-label={`Edit link for ${q.studentName}`} className="w-10 h-10 rounded border border-[#EADCD2] inline-flex items-center justify-center text-[#B54E30]"><Edit3 className="w-4 h-4" aria-hidden="true" /></button></td>
                 </tr>
-              ) : (
-                queue.map((item) => (
-                  <tr key={item.id} className="hover:bg-[#FAF6F2]/75">
-                    <td className="px-4 py-3.5 font-serif font-bold text-[#231915] whitespace-nowrap">
-                      {item.studentName}
-                    </td>
-
-                    <td className="px-4 py-3.5 font-medium text-[#231915]">
-                      {item.topic}
-                    </td>
-
-                    <td className="px-4 py-3.5 text-[#5E504A] whitespace-nowrap">
-                      {item.dateStr} •{" "}
-                      <strong className="text-[#231915]">
-                        {item.timeSlotGMT8}
-                      </strong>
-                    </td>
-
-                    <td className="px-4 py-3.5 text-[#5E504A] whitespace-nowrap">
-                      {item.timeSlotStudentLocal}
-                    </td>
-
-                    <td className="px-4 py-3.5 whitespace-nowrap">
-                      <span className="rounded-full bg-[#DCE3D6] px-2.5 py-0.5 text-[11px] font-semibold text-[#4D5E46]">
-                        {item.platform}
-                      </span>
-                    </td>
-
-                    <td className="px-4 py-3.5 text-right whitespace-nowrap">
-                      <div className="inline-flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => openEditLinkModal(item)}
-                          aria-label={`Edit meeting link for ${item.studentName}`}
-                          className="p-2 rounded-lg border border-[#E5D8D0] bg-white hover:border-[#C86442] text-[#5E504A] hover:text-[#9E4427] transition-colors"
-                        >
-                          <Edit3 className="w-3.5 h-3.5" />
-                        </button>
-
-                        {item.meetingLink ? (
-                          <a
-                            href={item.meetingLink}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded-full bg-[#9E4427] hover:bg-[#85381F] text-white px-4 py-1.5 text-xs font-semibold transition-colors"
-                          >
-                            <Video className="w-3.5 h-3.5" />
-                            {item.platform === "Zoom"
-                              ? "Join Zoom Call"
-                              : "Start Google Meet"}
-                            <ExternalLink className="w-3 h-3" />
-                          </a>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => openEditLinkModal(item)}
-                            className="inline-flex items-center gap-1.5 rounded-full border border-[#DFC7BA] bg-white hover:border-[#C86442] text-[#9E4427] px-4 py-1.5 text-xs font-semibold transition-colors"
-                          >
-                            <Video className="w-3.5 h-3.5" />
-                            Add Meeting Link
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
+              ))}
             </tbody>
           </table>
         </div>
       </section>
 
+      <section className={card}>
+        <h2 className="m-h3">Session defaults</h2>
+        <div className="grid gap-5" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,260px),1fr))" }}>
+          <div><label htmlFor="d-meet" className={label}>Google Meet link</label><input id="d-meet" value={settings.defaultGoogleMeetUrl} onChange={(e) => setSettings((p) => ({ ...p, defaultGoogleMeetUrl: e.target.value }))} placeholder="Paste your Meet link" className={field} /></div>
+          <div><label htmlFor="d-zoom" className={label}>Zoom link</label><input id="d-zoom" value={settings.defaultZoomUrl} onChange={(e) => setSettings((p) => ({ ...p, defaultZoomUrl: e.target.value }))} placeholder="Paste your Zoom link" className={field} /></div>
+          <div><label htmlFor="d-zpass" className={label}>Zoom passcode</label><input id="d-zpass" value={settings.defaultZoomPasscode} onChange={(e) => setSettings((p) => ({ ...p, defaultZoomPasscode: e.target.value }))} className={field} /></div>
+          <div>
+            <label htmlFor="d-plat" className={label}>Default platform</label>
+            <select id="d-plat" value={settings.defaultPlatform} onChange={(e) => setSettings((p) => ({ ...p, defaultPlatform: e.target.value as "Google Meet" | "Zoom" }))} className={field}><option>Google Meet</option><option>Zoom</option></select>
+          </div>
+          <div>
+            <label htmlFor="d-gap" className={label}>Gap between sessions</label>
+            <select id="d-gap" value={settings.bufferMinutes} onChange={(e) => setSettings((p) => ({ ...p, bufferMinutes: Number(e.target.value) }))} className={field}>{[0, 15, 30, 60].map((m) => (<option key={m} value={m}>{m} minutes</option>))}</select>
+          </div>
+          <div><label htmlFor="d-pkr" className={label}>Fee in PKR</label><input id="d-pkr" type="number" min={0} value={settings.hourlyFeePKR} onChange={(e) => setSettings((p) => ({ ...p, hourlyFeePKR: Number(e.target.value) }))} className={field} /></div>
+          <div><label htmlFor="d-usd" className={label}>Fee in USD</label><input id="d-usd" type="number" min={0} value={settings.hourlyFeeUSD} onChange={(e) => setSettings((p) => ({ ...p, hourlyFeeUSD: Number(e.target.value) }))} className={field} /></div>
+        </div>
+        <div><button type="button" disabled={isSaving} onClick={() => void handleSaveAvailability()} className="m-btn m-btn-outline disabled:opacity-60">{isSaving ? "Saving..." : "Save defaults"}</button></div>
+      </section>
+
       {/* Edit Custom Link Modal */}
       {editingBooking && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#231915]/55 backdrop-blur-xs p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#261A17]/55 p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="edit-live-link-title"
         >
           <form ref={editingBookingDialogRef} tabIndex={-1}
             onSubmit={handleSaveBookingLink}
-            className="outline-none w-full max-w-md rounded-3xl bg-[#FAF6F2] border border-[#E6D6CC] shadow-2xl overflow-hidden"
+            className="m-reveal outline-none w-full max-w-md rounded-[10px] bg-white shadow-[0_30px_80px_rgba(38,26,23,.35)] overflow-hidden"
           >
-            <div className="flex items-center justify-between px-6 py-4 bg-[#F4E7E0] border-b border-[#E6D6CC]">
+            <div className="flex items-center justify-between px-6 py-4 bg-[#FBF4EE] border-b border-[#E6D6CC]">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#9A4B30]">
+                <p className="text-[11px] font-semibold text-[#9A4B30]">
                   Custom Session Link Override
                 </p>
                 <h3
                   id="edit-live-link-title"
-                  className="font-serif text-lg font-bold text-[#231915]"
+                  className="m-serif text-[22px] leading-[1.25] text-[#261A17]"
                 >
                   {editingBooking.studentName}
                 </h3>
@@ -766,7 +438,7 @@ export default function AdminLiveSlotsPage() {
               <button
                 type="button"
                 onClick={() => setEditingBooking(null)}
-                className="p-1.5 rounded-full text-[#5E504A] hover:bg-[#E6D6CC]/60"
+                className="p-1.5 rounded-full text-[#6E5B53] hover:bg-[#E6D6CC]/60"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -776,7 +448,7 @@ export default function AdminLiveSlotsPage() {
               <div>
                 <label
                   htmlFor="custom-session-url"
-                  className="block text-xs font-semibold uppercase tracking-wide text-[#5E504A] mb-1.5"
+                  className="block text-xs font-semibold uppercase tracking-wide text-[#6E5B53] mb-1.5"
                 >
                   Meeting URL ({editingBooking.platform})
                 </label>
@@ -786,14 +458,14 @@ export default function AdminLiveSlotsPage() {
                   required
                   value={customLinkDraft}
                   onChange={(e) => setCustomLinkDraft(e.target.value)}
-                  className="w-full rounded-xl border border-[#E5D8D0] bg-white px-3.5 py-2.5 font-mono text-xs text-[#231915]"
+                  className="w-full rounded-md border border-[#EADCD2] bg-white px-3.5 py-2.5 font-mono text-xs text-[#261A17]"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="custom-session-passcode"
-                  className="block text-xs font-semibold uppercase tracking-wide text-[#5E504A] mb-1.5"
+                  className="block text-xs font-semibold uppercase tracking-wide text-[#6E5B53] mb-1.5"
                 >
                   Passcode
                 </label>
@@ -802,7 +474,7 @@ export default function AdminLiveSlotsPage() {
                   type="text"
                   value={customPasscodeDraft}
                   onChange={(e) => setCustomPasscodeDraft(e.target.value)}
-                  className="w-full rounded-xl border border-[#E5D8D0] bg-white px-3.5 py-2.5 font-mono text-xs text-[#231915]"
+                  className="w-full rounded-md border border-[#EADCD2] bg-white px-3.5 py-2.5 font-mono text-xs text-[#261A17]"
                 />
               </div>
 
@@ -810,13 +482,13 @@ export default function AdminLiveSlotsPage() {
                 <button
                   type="button"
                   onClick={() => setEditingBooking(null)}
-                  className="rounded-full border border-[#DFC7BA] px-4 py-2 text-xs font-semibold text-[#5E504A]"
+                  className="rounded-full border border-[#DFC7BA] px-4 py-2 text-xs font-semibold text-[#6E5B53]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="rounded-full bg-[#9E4427] hover:bg-[#85381F] text-white px-5 py-2 text-xs font-semibold"
+                  className="rounded-full bg-[#B54E30] hover:bg-[#7E3118] text-white px-5 py-2 text-xs font-semibold"
                 >
                   Save Session Link
                 </button>
@@ -831,20 +503,20 @@ export default function AdminLiveSlotsPage() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 bg-white border border-[#DCE3D6] rounded-2xl px-4 py-3 shadow-xl flex items-center gap-3 max-w-sm"
+          className="fixed bottom-5 right-5 z-50 bg-white border border-[#E5EDE1] rounded-[10px] px-4 py-3 shadow-xl flex items-center gap-3 max-w-sm"
         >
           <CheckCircle2
-            className="w-5 h-5 text-[#4D5E46] shrink-0"
+            className="w-5 h-5 text-[#4E6248] shrink-0"
             aria-hidden="true"
           />
-          <p className="text-xs sm:text-sm font-semibold text-[#231915]">
+          <p className="text-xs sm:text-sm font-semibold text-[#261A17]">
             {toastMessage}
           </p>
           <button
             type="button"
             onClick={() => setToastMessage(null)}
             aria-label="Close notification"
-            className="p-1 text-[#5E504A] hover:text-[#231915]"
+            className="p-1 text-[#6E5B53] hover:text-[#261A17]"
           >
             <X className="w-4 h-4" />
           </button>

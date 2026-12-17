@@ -1,4 +1,5 @@
 "use client";
+/* eslint-disable @next/next/no-img-element */
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
@@ -6,15 +7,12 @@ import {
   Calendar,
   Check,
   CheckCircle2,
-  Clock,
   DollarSign,
   Eye,
-  ExternalLink,
   MessageSquare,
   Plus,
   Receipt,
   Users,
-  Video,
   X,
 } from "lucide-react";
 import { MediaPlaceholder } from "@/components/MediaPlaceholder";
@@ -138,331 +136,124 @@ export default function AdminOverviewPage() {
     );
   };
 
+  const q = overview.pendingVerificationQueue;
+  const oldest = q.length > 0 ? q[q.length - 1] : null;
+  const nextCall = overview.upcomingLiveSessions[0];
+  const ago = (iso: string) => {
+    const mins = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+    if (mins < 60) return `${mins} min ago`;
+    if (mins < 1440) return `${Math.round(mins / 60)} hours ago`;
+    return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  };
+  const ITEM_IMG: Record<string, string> = { course: "/design/cardigan.jpg", pattern: "/design/rabbit.jpg", live_session: "/design/hands.jpg" };
+  const tiles = [
+    { label: "Revenue", value: formatCompactPKR(overview.revenue.totalPKR).replace("PKR", "Rs"), sub: overview.revenue.growthLabel, Icon: DollarSign, cls: "bg-[#3A241D] text-white", sub2: "text-white", doily: true },
+    { label: "Pending receipts", value: String(overview.pendingReceiptsCount), sub: oldest ? `Oldest from ${ago(oldest.createdAt)}` : "Nothing waiting", Icon: Receipt, cls: "bg-[#B54E30] text-white", sub2: "text-white", doily: true },
+    { label: "Active students", value: String(overview.activeStudents.totalCount), sub: `${overview.activeStudents.activeThisWeek} learning this week`, Icon: Users, cls: "bg-white border border-[#EADCD2]", sub2: "text-[#6E5B53]", doily: false },
+    { label: "Upcoming calls", value: String(overview.upcomingSessionsCount), sub: nextCall ? `Next: ${nextCall.dateStr}, ${nextCall.timeSlotGMT8}` : "None booked", Icon: Calendar, cls: "bg-white border border-[#EADCD2]", sub2: "text-[#6E5B53]", doily: false },
+  ];
+
   return (
-    <div className="space-y-6">
-      {/* 1. Header Row */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-        <div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#231915]">
-            Welcome back, Mimsy! Studio &amp; Storefront Overview
-          </h1>
-          <p className="text-sm text-[#5E504A] mt-1">
-            Monitor pending receipt verifications, upcoming China GMT+8
-            coaching calls, and catalog sales.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3 shrink-0">
-          <Link
-            href="/admin/catalog"
-            className="inline-flex items-center gap-2 rounded-full border border-[#DFC7BA] bg-white hover:border-[#C86442] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#231915] transition-colors"
-          >
-            <Plus className="w-4 h-4 text-[#9E4427]" />+ Add Pattern / Course
-          </Link>
-
-          <Link
-            href="/admin/orders"
-            className="inline-flex items-center gap-2 rounded-full bg-[#9E4427] hover:bg-[#85381F] px-5 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-xs transition-colors"
-          >
-            <Receipt className="w-4 h-4" />
-            Verify Receipts ({overview.pendingReceiptsCount})
-          </Link>
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="m-h2">Overview</h1>
+        <div className="flex flex-wrap gap-3">
+          <Link href="/admin/catalog" className="m-btn m-btn-outline"><Plus className="w-4 h-4" aria-hidden="true" />Add to catalog</Link>
+          <Link href="/admin/orders" className="m-btn m-btn-clay">Verify receipts</Link>
         </div>
       </div>
 
-      {/* 2. 4-Column KPI Summary Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 my-6">
-        {/* Card 1: Total Revenue */}
-        <div className="bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-xs space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wide text-[#5E504A]">
-              Total Revenue
-            </span>
-            <span className="h-8 w-8 rounded-xl bg-[#F4E7E0] flex items-center justify-center text-[#9E4427]">
-              <DollarSign className="w-4 h-4" />
-            </span>
+      <div className="flex flex-wrap gap-4" aria-busy={isLoading}>
+        {tiles.map((t) => (
+          <div key={t.label} className={`relative overflow-hidden flex-[1_1_200px] min-w-0 rounded-lg p-[22px] flex flex-col gap-1.5 ${t.cls}`}>
+            {t.doily && <img src="/design/doily-peach.svg" alt="" aria-hidden="true" className="m-spin absolute max-w-none pointer-events-none w-[260px] right-[-110px] bottom-[-130px] opacity-30" />}
+            <div className="relative flex items-center justify-between gap-3">
+              <span className="text-[15px] font-semibold">{t.label}</span>
+              <span className={`w-10 h-10 rounded-full flex items-center justify-center ${t.doily ? "bg-white/20" : "bg-[#FBF4EE] text-[#B54E30]"}`}><t.Icon className="w-5 h-5" aria-hidden="true" /></span>
+            </div>
+            <span className="relative m-serif text-[38px] leading-[1.25] whitespace-nowrap">{isLoading ? "…" : t.value}</span>
+            <span className={`relative text-[14px] ${t.sub2}`}>{t.sub}</span>
           </div>
-          <p className="font-serif text-xl sm:text-2xl font-bold text-[#231915]">
-            ${overview.revenue.totalUSD.toLocaleString()} USD /{" "}
-            {formatCompactPKR(overview.revenue.totalPKR)}
-          </p>
-          <span className="inline-flex rounded-full bg-[#DCE3D6] px-2.5 py-0.5 text-[11px] font-semibold text-[#4D5E46]">
-            {overview.revenue.growthLabel}
-          </span>
-        </div>
-
-        {/* Card 2: Pending Receipt Verifications */}
-        <Link
-          href="/admin/orders"
-          className="block bg-[#FFF9F2] border border-[#F59E0B]/40 rounded-2xl p-5 shadow-xs space-y-2 hover:border-[#C86442] transition-colors"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wide text-[#92400E]">
-              Pending Receipts
-            </span>
-            <span className="h-8 w-8 rounded-xl bg-[#FEF3C7] flex items-center justify-center text-[#92400E]">
-              <Receipt className="w-4 h-4" />
-            </span>
-          </div>
-          <p className="font-serif text-2xl font-bold text-[#231915]">
-            {overview.pendingReceiptsCount} Awaiting Check
-          </p>
-          <span className="inline-flex rounded-full bg-[#FEF3C7] px-2.5 py-0.5 text-[11px] font-semibold text-[#92400E]">
-            Requires Review →
-          </span>
-        </Link>
-
-        {/* Card 3: Active Students */}
-        <div className="bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-xs space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wide text-[#5E504A]">
-              Active Students
-            </span>
-            <span className="h-8 w-8 rounded-xl bg-[#F4E7E0] flex items-center justify-center text-[#9E4427]">
-              <Users className="w-4 h-4" />
-            </span>
-          </div>
-          <p className="font-serif text-2xl font-bold text-[#231915]">
-            {overview.activeStudents.totalCount} Enrolled Makers
-          </p>
-          <p className="text-xs font-medium text-[#5E504A]">
-            {overview.activeStudents.label}
-          </p>
-        </div>
-
-        {/* Card 4: Upcoming 1-on-1 Sessions */}
-        <div className="bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-xs space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wide text-[#5E504A]">
-              Upcoming 1-on-1 Calls
-            </span>
-            <span className="h-8 w-8 rounded-xl bg-[#DCE3D6] flex items-center justify-center text-[#4D5E46]">
-              <Calendar className="w-4 h-4" />
-            </span>
-          </div>
-          <p className="font-serif text-2xl font-bold text-[#231915]">
-            {overview.upcomingSessionsCount} Confirmed This Week
-          </p>
-          <p className="text-xs font-medium text-[#4D5E46]">
-            Synced China GMT+8
-          </p>
-        </div>
+        ))}
       </div>
 
-      {/* 3. Main 2-Column Operational Workspace */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        {/* Left 7 Columns — Pending Manual Receipt Verifications */}
-        <section className="xl:col-span-7 bg-white border border-[#EFE4DD] rounded-2xl p-6 shadow-xs space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="font-serif text-xl font-bold text-[#231915]">
-                Pending Manual Receipt Verifications
-              </h2>
-              <p className="text-xs sm:text-sm text-[#5E504A] mt-0.5">
-                Inspect Bank, JazzCash, and EasyPaisa screenshots to unlock
-                patterns, courses, or live classes.
-              </p>
-            </div>
-            <Link
-              href="/admin/orders"
-              className="text-xs font-semibold text-[#9E4427] hover:underline"
-            >
-              View All Orders →
-            </Link>
+      <div className="flex flex-wrap gap-6 items-start">
+        <section className="flex-[1.5_1_520px] min-w-0 bg-white border border-[#EADCD2] rounded-[10px] p-[clamp(20px,2.4vw,28px)] flex flex-col gap-4">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="m-h3">Receipts waiting</h2>
+            <Link href="/admin/orders" className="text-[15px] font-semibold text-[#B54E30]">Open orders</Link>
           </div>
-
-          {overview.pendingVerificationQueue.length === 0 ? (
-            <div className="rounded-2xl bg-[#FAF6F2] border border-[#EFE4DD] p-8 text-center space-y-1.5">
-              <p className="font-serif text-lg font-semibold text-[#231915]">
-                {isLoading
-                  ? "Loading live studio receipts..."
-                  : "No payment receipts awaiting verification"}
-              </p>
-              <p className="text-xs text-[#5E504A]">
-                New student bank or wallet transfers will appear here as they
-                arrive.
-              </p>
-            </div>
+          {q.length === 0 ? (
+            <p className="m-0 rounded-lg bg-[#FBF4EE] px-5 py-6 text-[15px] text-[#6E5B53]">No receipts waiting. Nice and tidy.</p>
           ) : (
-            <div className="space-y-3">
-              {overview.pendingVerificationQueue.map((item) => {
-                const isBusy = processingId === item.id;
-                return (
-                  <div
-                    key={item.id}
-                    className="rounded-2xl bg-[#FAF6F2] border border-[#EFE4DD] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                  >
-                    <div className="space-y-1 min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-serif font-bold text-base text-[#231915]">
-                          {item.studentName}
-                        </span>
-                        <span className="rounded-full bg-[#FEF3C7] px-2.5 py-0.5 text-[11px] font-semibold text-[#92400E]">
-                          {formatChannelName(item.paymentMethod)}
-                        </span>
-                        <span className="font-mono text-[11px] font-semibold text-[#5E504A]">
-                          Ref: {item.transactionId}
-                        </span>
-                      </div>
-
-                      <p className="text-sm font-medium text-[#231915]">
-                        {item.itemTitle}{" "}
-                        <span className="text-xs font-normal text-[#7D6C63]">
-                          ({item.tier})
-                        </span>
-                      </p>
-
-                      <p className="text-xs font-semibold text-[#9E4427]">
-                        PKR {item.amountPKR.toLocaleString()} / ${item.amountUSD}{" "}
-                        USD
-                      </p>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => setInspectItem(item)}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-[#DFC7BA] bg-white hover:border-[#C86442] px-3 py-1.5 text-xs font-semibold text-[#231915] transition-colors"
-                      >
-                        <Eye className="w-3.5 h-3.5 text-[#9E4427]" />
-                        Inspect Receipt
-                      </button>
-
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => handleQuickVerify(item, "approve")}
-                        className="inline-flex items-center gap-1 rounded-full bg-[#4D5E46] hover:bg-[#3F4E39] disabled:opacity-60 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors"
-                      >
-                        <Check className="w-3.5 h-3.5" />✓ Approve &amp; Unlock
-                      </button>
-
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => handleQuickVerify(item, "reject")}
-                        className="inline-flex items-center gap-1 rounded-full border border-[#F5B5B5] bg-white hover:bg-[#FDE8E8] disabled:opacity-60 px-3 py-1.5 text-xs font-semibold text-[#9B1C1C] transition-colors"
-                      >
-                        ✕ Reject
-                      </button>
-                    </div>
+            <ul className="m-0 p-0 list-none flex flex-col">
+              {q.slice(0, 6).map((item) => (
+                <li key={item.id} className="flex flex-wrap items-center gap-4 py-4 border-b-2 border-dashed border-[#EADCD2] last:border-b-0">
+                  <img src={ITEM_IMG[item.itemType] || "/design/shell.jpg"} alt="" className="w-14 h-14 rounded-md object-cover flex-none" />
+                  <div className="flex-[1_1_200px] min-w-0">
+                    <p className="m-0 text-[16px] font-semibold">{item.studentName}</p>
+                    <p className="m-0 text-[14px] text-[#6E5B53]">{item.itemTitle}{item.tier ? `, ${item.tier}` : ""}</p>
                   </div>
-                );
-              })}
-            </div>
+                  <span className="text-[14px] text-[#6E5B53]">{formatChannelName(item.paymentMethod)}</span>
+                  <span className="text-[16px] font-semibold whitespace-nowrap">Rs {item.amountPKR.toLocaleString()}</span>
+                  <div className="flex gap-2">
+                    <button type="button" onClick={() => setInspectItem(item)} className="m-btn m-btn-clay m-btn-sm"><Eye className="w-4 h-4" aria-hidden="true" />Review</button>
+                    <button type="button" disabled={processingId === item.id} onClick={() => void handleQuickVerify(item, "approve")} aria-label={`Approve ${item.itemTitle}`} className="w-10 h-10 rounded border border-[#EADCD2] flex items-center justify-center text-[#4E6248] disabled:opacity-50"><Check className="w-5 h-5" aria-hidden="true" /></button>
+                  </div>
+                </li>
+              ))}
+            </ul>
           )}
         </section>
 
-        {/* Right 5 Columns — Live 1-on-1 Sessions & Recent Questions */}
-        <div className="xl:col-span-5 space-y-6">
-          {/* Today's Live 1-on-1 Sessions (China GMT+8) */}
-          <section className="bg-white border border-[#EFE4DD] rounded-2xl p-6 shadow-xs space-y-4">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="font-serif text-xl font-bold text-[#231915]">
-                Today&apos;s Live 1-on-1 Sessions (China GMT+8)
-              </h2>
-              <Link
-                href="/admin/live-slots"
-                className="text-xs font-semibold text-[#9E4427] hover:underline shrink-0"
-              >
-                Manage Slots
-              </Link>
+        <div className="flex-[1_1_360px] min-w-0 flex flex-col gap-6">
+          <section className="relative overflow-hidden rounded-[10px] bg-[#3A241D] p-[clamp(20px,2.4vw,28px)] flex flex-col gap-4 text-white">
+            <img src="/design/doily-peach.svg" alt="" aria-hidden="true" className="m-spin absolute max-w-none pointer-events-none w-[420px] right-[-180px] top-[-200px] opacity-[.16]" />
+            <div className="relative flex items-center justify-between gap-3">
+              <h2 className="m-h3 !text-white">Next live calls</h2>
+              <Link href="/admin/live-slots" className="text-[15px] font-semibold text-[#F8CDB5]">All slots</Link>
             </div>
-
             {overview.upcomingLiveSessions.length === 0 ? (
-              <p className="text-sm text-[#5E504A] py-4">
-                No confirmed live 1-on-1 calls scheduled right now.
-              </p>
+              <p className="relative m-0 text-[15px] text-[#EADCD2]">No calls booked yet.</p>
             ) : (
-              <div className="space-y-3">
-                {overview.upcomingLiveSessions.map((session) => (
-                  <div
-                    key={session.id}
-                    className="rounded-2xl bg-[#FAF6F2] border border-[#EFE4DD] p-4 space-y-2.5"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <p className="font-serif font-bold text-base text-[#231915]">
-                          {session.topic}
-                        </p>
-                        <p className="text-xs text-[#5E504A]">
-                          Student: <strong>{session.studentName}</strong> •{" "}
-                          {session.dateStr}
-                        </p>
-                      </div>
-                      <span className="rounded-full bg-[#DCE3D6] px-2.5 py-0.5 text-[11px] font-semibold text-[#4D5E46] shrink-0">
-                        {session.platform}
-                      </span>
+              <ul className="relative m-0 p-0 list-none flex flex-col gap-3">
+                {overview.upcomingLiveSessions.slice(0, 4).map((sess) => (
+                  <li key={sess.id} className="flex items-center gap-4 rounded-lg bg-white/10 p-3">
+                    <span className="w-14 flex-none rounded bg-white text-[#261A17] text-center py-1.5 text-[13px] font-semibold leading-tight">{sess.dateStr}</span>
+                    <div className="flex-1 min-w-0">
+                      <p className="m-0 text-[16px] font-semibold truncate">{sess.studentName}</p>
+                      <p className="m-0 text-[14px] text-[#EADCD2]">{sess.timeSlotGMT8}, {sess.platform}</p>
                     </div>
-
-                    <div className="flex flex-wrap items-center gap-2 text-[11px] font-medium text-[#5E504A]">
-                      <span className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 border border-[#EFE4DD]">
-                        <Clock className="w-3 h-3 text-[#9E4427]" />
-                        China: {session.timeSlotGMT8}
-                      </span>
-                      <span className="rounded-lg bg-white px-2.5 py-1 border border-[#EFE4DD]">
-                        Student PKT: {session.timeSlotStudentLocal}
-                      </span>
-                    </div>
-
-                    {session.meetingLink ? (
-                      <a
-                        href={session.meetingLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#9E4427] hover:bg-[#85381F] text-white text-xs font-semibold py-2 transition-colors"
-                      >
-                        <Video className="w-3.5 h-3.5" />
-                        {session.platform === "Zoom"
-                          ? "Join Zoom Classroom"
-                          : "Start Google Meet"}
-                        <ExternalLink className="w-3 h-3" />
-                      </a>
-                    ) : (
-                      <Link
-                        href="/admin/live-slots"
-                        className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-[#DFC7BA] bg-white hover:border-[#C86442] text-[#9E4427] text-xs font-semibold py-2 transition-colors"
-                      >
-                        <Video className="w-3.5 h-3.5" />
-                        Assign Meeting Link in Live Slots
-                      </Link>
-                    )}
-                  </div>
+                    {sess.meetingLink ? <a href={sess.meetingLink} target="_blank" rel="noopener noreferrer" className="m-btn m-btn-peach m-btn-sm">Start</a> : <Link href="/admin/live-slots" className="m-btn m-btn-peach m-btn-sm">Add link</Link>}
+                  </li>
                 ))}
-              </div>
+              </ul>
             )}
           </section>
 
-          {/* Recent Student Stitch Questions */}
-          <section className="bg-white border border-[#EFE4DD] rounded-2xl p-6 shadow-xs space-y-3">
-            <h2 className="font-serif text-lg font-bold text-[#231915] flex items-center gap-2">
-              <MessageSquare className="w-4 h-4 text-[#9E4427]" />
-              Recent Student Stitch Questions
-            </h2>
-
+          <section className="bg-white border border-[#EADCD2] rounded-[10px] p-[clamp(20px,2.4vw,28px)] flex flex-col gap-4">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="m-h3">New stitch questions</h2>
+              <Link href="/admin/student-progress" className="text-[15px] font-semibold text-[#B54E30]">Open inbox</Link>
+            </div>
             {overview.recentStitchQuestions.length === 0 ? (
-              <p className="text-xs text-[#5E504A]">
-                No unanswered stitch questions from students right now.
-              </p>
+              <p className="m-0 text-[15px] text-[#6E5B53]">No new questions.</p>
             ) : (
-              <div className="space-y-2.5">
-                {overview.recentStitchQuestions.map((q) => (
-                  <div
-                    key={q.id}
-                    className="rounded-xl bg-[#FAF6F2] border border-[#EFE4DD] p-3 text-xs space-y-1"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-[#231915]">
-                        {q.topicTitle}
-                      </span>
-                      <span className="text-[#7D6C63]">{q.studentName}</span>
+              <ul className="m-0 p-0 list-none flex flex-col gap-4">
+                {overview.recentStitchQuestions.slice(0, 3).map((qq) => (
+                  <li key={qq.id} className="flex gap-3">
+                    <span className="w-10 h-10 rounded-full bg-[#3A241D] text-white text-[13px] font-semibold flex items-center justify-center flex-none">{qq.studentName.split(" ").map((w) => w[0]).slice(0, 2).join("")}</span>
+                    <div className="flex-1 min-w-0 flex flex-col gap-1">
+                      <p className="m-0 text-[15px]"><span className="font-semibold">{qq.studentName}</span> <span className="text-[#6E5B53]">{qq.topicTitle}</span></p>
+                      <p className="m-0 text-[15px] leading-[1.5]">{qq.questionOrNote}</p>
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="text-[13px] text-[#6E5B53]">{ago(qq.createdAt)}</span>
+                        <Link href="/admin/student-progress" className="m-btn m-btn-clay m-btn-sm"><MessageSquare className="w-4 h-4" aria-hidden="true" />Reply</Link>
+                      </div>
                     </div>
-                    <p className="text-[#5E504A] leading-relaxed">
-                      {q.questionOrNote}
-                    </p>
-                  </div>
+                  </li>
                 ))}
-              </div>
+              </ul>
             )}
           </section>
         </div>
@@ -471,20 +262,20 @@ export default function AdminOverviewPage() {
       {/* Inspect Payment Receipt Lightbox Modal */}
       {inspectItem && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#231915]/60 backdrop-blur-xs p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#261A17]/60 p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="inspect-receipt-title"
         >
-          <div ref={inspectItemDialogRef} tabIndex={-1} className="outline-none w-full max-w-lg rounded-3xl bg-[#FAF6F2] border border-[#E6D6CC] shadow-2xl overflow-hidden">
-            <div className="flex items-center justify-between px-6 py-4 bg-[#F4E7E0] border-b border-[#E6D6CC]">
+          <div ref={inspectItemDialogRef} tabIndex={-1} className="m-reveal outline-none w-full max-w-lg rounded-[10px] bg-white shadow-[0_30px_80px_rgba(38,26,23,.35)] overflow-hidden">
+            <div className="flex items-center justify-between px-6 py-4 bg-[#FBF4EE] border-b border-[#E6D6CC]">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#9A4B30]">
+                <p className="text-[11px] font-semibold text-[#9A4B30]">
                   Receipt Verification Preview
                 </p>
                 <h3
                   id="inspect-receipt-title"
-                  className="font-serif text-xl font-bold text-[#231915]"
+                  className="m-serif text-[22px] leading-[1.25] text-[#261A17]"
                 >
                   {inspectItem.studentName} — {inspectItem.itemTitle}
                 </h3>
@@ -493,7 +284,7 @@ export default function AdminOverviewPage() {
                 type="button"
                 onClick={() => setInspectItem(null)}
                 aria-label="Close receipt inspection modal"
-                className="p-1.5 rounded-full text-[#5E504A] hover:bg-[#E6D6CC]/60"
+                className="p-1.5 rounded-full text-[#6E5B53] hover:bg-[#E6D6CC]/60"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -501,12 +292,12 @@ export default function AdminOverviewPage() {
 
             <div className="p-6 space-y-4">
               {inspectItem.receiptImageUrl ? (
-                <div className="rounded-2xl overflow-hidden border border-[#E6D6CC] bg-white p-2 flex justify-center">
+                <div className="rounded-[10px] overflow-hidden border border-[#E6D6CC] bg-white p-2 flex justify-center">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={inspectItem.receiptImageUrl}
                     alt={`Receipt screenshot from ${inspectItem.studentName}`}
-                    className="max-h-72 object-contain rounded-xl"
+                    className="max-h-72 object-contain rounded-md"
                   />
                 </div>
               ) : (
@@ -514,20 +305,20 @@ export default function AdminOverviewPage() {
                   type="image"
                   aspectClassName="aspect-[16/10]"
                   label={`Payment Receipt Screenshot (${formatChannelName(inspectItem.paymentMethod)} • ${inspectItem.transactionId})`}
-                  className="rounded-2xl"
+                  className="rounded-[10px]"
                 />
               )}
 
-              <div className="rounded-2xl bg-white border border-[#EFE4DD] p-4 grid grid-cols-2 gap-3 text-xs">
+              <div className="rounded-[10px] bg-white border border-[#EADCD2] p-4 grid grid-cols-2 gap-3 text-xs">
                 <div>
                   <p className="text-[#7D6C63]">Transaction ID</p>
-                  <p className="font-mono font-bold text-[#231915] mt-0.5">
+                  <p className="font-mono font-semibold text-[#261A17] mt-0.5">
                     {inspectItem.transactionId}
                   </p>
                 </div>
                 <div>
                   <p className="text-[#7D6C63]">Amount</p>
-                  <p className="font-bold text-[#9E4427] mt-0.5">
+                  <p className="font-semibold text-[#B54E30] mt-0.5">
                     PKR {inspectItem.amountPKR.toLocaleString()} ($
                     {inspectItem.amountUSD})
                   </p>
@@ -545,7 +336,7 @@ export default function AdminOverviewPage() {
                 <button
                   type="button"
                   onClick={() => handleQuickVerify(inspectItem, "approve")}
-                  className="rounded-full bg-[#9E4427] hover:bg-[#85381F] px-5 py-2 text-xs font-semibold text-white"
+                  className="rounded-full bg-[#B54E30] hover:bg-[#7E3118] px-5 py-2 text-xs font-semibold text-white"
                 >
                   ✓ Approve &amp; Unlock Access
                 </button>
@@ -560,20 +351,20 @@ export default function AdminOverviewPage() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 bg-white border border-[#DCE3D6] rounded-2xl px-4 py-3 shadow-xl flex items-center gap-3 max-w-sm"
+          className="fixed bottom-5 right-5 z-50 bg-white border border-[#E5EDE1] rounded-[10px] px-4 py-3 shadow-xl flex items-center gap-3 max-w-sm"
         >
           <CheckCircle2
-            className="w-5 h-5 text-[#4D5E46] shrink-0"
+            className="w-5 h-5 text-[#4E6248] shrink-0"
             aria-hidden="true"
           />
-          <p className="text-xs sm:text-sm font-semibold text-[#231915]">
+          <p className="text-xs sm:text-sm font-semibold text-[#261A17]">
             {toastMessage}
           </p>
           <button
             type="button"
             onClick={() => setToastMessage(null)}
             aria-label="Close notification"
-            className="p-1 text-[#5E504A] hover:text-[#231915]"
+            className="p-1 text-[#6E5B53] hover:text-[#261A17]"
           >
             <X className="w-4 h-4" />
           </button>

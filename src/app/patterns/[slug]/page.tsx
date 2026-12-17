@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { PatternDetailClient } from "@/components/PatternDetailClient";
-import { fetchPublicPatternBySlugApi } from "@/lib/api";
+import { fetchPublicPatternBySlugApi, fetchPublicPatternsApi } from "@/lib/api";
+import { MoreToMake } from "@/components/MoreToMake";
+import { Scallop } from "@/components/Scallop";
 import { mapPublicPatternToPatternItem } from "@/lib/publicCatalog";
 import { buildPageMetadata, safeJsonLd, SITE_URL } from "@/lib/seo";
 
@@ -47,6 +49,10 @@ export default async function PatternDetailPage({
   }
 
   const pattern = mapPublicPatternToPatternItem(record);
+  const morePatterns = (await fetchPublicPatternsApi().catch(() => []))
+    .filter((r) => r.slug !== pattern.slug)
+    .slice(0, 4)
+    .map((r, i) => mapPublicPatternToPatternItem(r, i));
   const productSchema = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -67,14 +73,22 @@ export default async function PatternDetailPage({
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF6F2] text-[#231915]">
+    <div className="min-h-screen flex flex-col bg-white text-[#261A17]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(productSchema) }}
       />
       <Navbar />
       <PatternDetailClient pattern={pattern} />
-      <Footer />
+      {morePatterns.length > 0 ? (
+        <>
+          <Scallop top="#3A241D" bottom="#FFFFFF" />
+          <MoreToMake patterns={morePatterns} />
+          <Footer />
+        </>
+      ) : (
+        <Footer above="#3A241D" />
+      )}
     </div>
   );
 }

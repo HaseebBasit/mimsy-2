@@ -1,9 +1,12 @@
 "use client";
+/* eslint-disable @next/next/no-img-element */
 
 import { announcePaymentSubmitted } from "@/lib/paymentSubmitted";
 import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import {
   BadgeCheck,
+  ChevronLeft,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -12,7 +15,6 @@ import {
   Download,
   FileText,
   Lock,
-  MessageSquare,
   Play,
   Send,
   X,
@@ -40,7 +42,6 @@ type CatalogFilter =
   | "Pending Verification"
   | "Available to Enroll";
 
-type LessonTab = "notes" | "pdfs" | "qa";
 
 
 interface StudentCoursesWorkspaceProps {
@@ -57,13 +58,12 @@ export function StudentCoursesWorkspace({
   const [filterTab, setFilterTab] = useState<CatalogFilter>("All Courses");
   const [receiptTargetCourse, setReceiptTargetCourse] =
     useState<StudentCatalogCourse | null>(null);
-  const [activeCourseSlug, setActiveCourseSlug] = useState<string>(
+  const [activeCourseSlug] = useState<string>(
     initialCourseSlug || ""
   );
   const [activeLectureId, setActiveLectureId] = useState<string>("");
   const [activeChapterTime, setActiveChapterTime] = useState<string>("08:15");
   const [openModuleIndexes, setOpenModuleIndexes] = useState<number[]>([0]);
-  const [lessonTab, setLessonTab] = useState<LessonTab>("notes");
   const [qaInput, setQaInput] = useState("");
   const [qaComments, setQaComments] = useState<
     {
@@ -160,14 +160,6 @@ export function StudentCoursesWorkspace({
     return found >= 0 ? found : 0;
   }, [activeCourse, currentLecture]);
 
-  const handleSelectUnlockedCourse = (slug: string) => {
-    setActiveCourseSlug(slug);
-    const target = courses.find((c) => c.slug === slug);
-    if (target) {
-      setActiveLectureId(target.lastWatchedLectureId || "");
-    }
-    playerSectionRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
 
   const handleSubmitReceipt = async (payload: {
     paymentMethod: "Local Bank" | "JazzCash" | "EasyPaisa";
@@ -333,555 +325,251 @@ export function StudentCoursesWorkspace({
     setToastMessage('Downloading "Magic Ring Stitch Guide.pdf"!');
   };
 
+  const COVERS = ["/design/cardigan.jpg", "/design/shell.jpg", "/design/coasters.jpg", "/design/rabbit.jpg", "/design/tote.jpg", "/design/shawl.jpg"];
+  const allLectures = activeCourse ? activeCourse.modules.flatMap((m) => m.lectures) : [];
+  const lectureIndex = currentLecture ? allLectures.findIndex((l) => l.id === currentLecture.id) : -1;
+  const goToLecture = (idx: number) => {
+    const target = allLectures[idx];
+    if (target) setActiveLectureId(target.id);
+  };
+  const handleCompleteAndContinue = async () => {
+    if (!isCurrentCompleted) await handleToggleLectureComplete();
+    if (lectureIndex >= 0 && lectureIndex < allLectures.length - 1) goToLecture(lectureIndex + 1);
+  };
+  const unlockedList = courses.filter((c) => c.enrollmentStatus === "unlocked");
+  const resumeCourse = unlockedList.find((c) => c.percentComplete < 100) ?? unlockedList[0] ?? null;
+  const resumeLecture = resumeCourse ? resumeCourse.modules.flatMap((m) => m.lectures).find((l) => l.id === resumeCourse.lastWatchedLectureId) ?? resumeCourse.modules[0]?.lectures[0] : null;
+  const lecturesLeft = unlockedList.reduce((n, c) => n + Math.max(0, c.totalLectures - c.completedLectureIds.length), 0);
+  const cardShell = "m-lift flex flex-col bg-white rounded-lg overflow-hidden border border-[#EADCD2]";
+  const showPlayer = Boolean(initialCourseSlug);
+
   return (
-    <div className="space-y-10">
-      {/* 1. Top Section: All Paid Courses Catalog & Enrollment Status */}
-      <section aria-label="My Courses and Catalog">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-          <div>
-            <h1 className="font-serif font-bold text-3xl sm:text-4xl text-[#231915]">
-              My Courses &amp; Masterclasses
-            </h1>
-            <p className="mt-1.5 text-sm sm:text-base text-[#5E504A]">
-              Watch unlocked classes, check payment receipt reviews, or enroll in
-              a new crochet track.
-            </p>
-          </div>
-
-          {/* Filter Pills */}
-          <div
-            role="tablist"
-            aria-label="Filter your courses"
-            className="bg-[#F4E7E0] p-1 rounded-xl inline-flex flex-wrap gap-1 self-start"
-          >
-            {(
-              [
-                "All Courses",
-                "Unlocked & Active",
-                "Pending Verification",
-                "Available to Enroll",
-              ] as CatalogFilter[]
-            ).map((tab) => {
-              const active = filterTab === tab;
-              const label =
-                tab === "All Courses" ? `All Courses (${courses.length})` : tab;
-              return (
-                <button
-                  key={tab}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setFilterTab(tab)}
-                  className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm transition-all ${
-                    active
-                      ? "bg-white text-[#231915] font-bold shadow-sm"
-                      : "text-[#5E504A] hover:text-[#231915] font-medium"
-                  }`}
-                >
-                  {label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* 3-Column Course Cards Grid */}
-        {isLoading ? (
-          <div className="mt-6 bg-white border border-[#EFE4DD] rounded-2xl p-10 text-center text-sm text-[#5E504A] mb-8">
-            Loading courses catalog...
-          </div>
-        ) : filteredCourses.length === 0 ? (
-          <div className="mt-6 bg-white border border-dashed border-[#D5C2B7] rounded-2xl p-10 text-center mb-8 space-y-2">
-            <h2 className="font-serif font-bold text-xl text-[#231915]">
-              {courses.length === 0
-                ? "New courses are being filmed by Mimsy — check back soon!"
-                : "No courses match this filter"}
-            </h2>
-            <p className="text-sm text-[#5E504A] max-w-md mx-auto">
-              {courses.length === 0
-                ? "As soon as Mimsy publishes video courses in the admin studio, they will appear right here."
-                : "Switch back to All Courses to explore available masterclasses."}
-            </p>
-          </div>
-        ) : (
-        <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-5 mb-8 items-stretch">
-          {filteredCourses.map((course) => {
-            const isUnlocked = course.enrollmentStatus === "unlocked";
-            const isPending = course.enrollmentStatus === "pending";
-
-            return (
-              <article
-                key={course.slug}
-                className="flex flex-col h-full bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-[0_4px_20px_rgba(35,25,21,0.04)] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_10px_28px_rgba(200,100,66,0.10)]"
-              >
-                <div className="flex-1">
-                  <MediaPlaceholder
-                    type="video"
-                    aspectClassName="aspect-[16/10]"
-                    showPlayButton={isUnlocked}
-                    playButtonVariant="terracotta"
-                    label={`${course.title} Preview`}
-                    className="rounded-xl"
-                  />
-
-                  {/* Status Badge */}
-                  <div className="mt-4 flex flex-wrap items-center gap-2">
-                    {isUnlocked ? (
-                      <>
-                        {course.verifiedPurchase && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[#231915] text-white">
-                            <BadgeCheck className="w-3.5 h-3.5 text-[#DCE3D6]" aria-hidden="true" />
-                            Verified Purchase
-                          </span>
-                        )}
-                        <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-[#DCE3D6] text-[#4D5E46]">
-                          ✓ Unlocked • {course.percentComplete}% Complete
-                        </span>
-                      </>
-                    ) : isPending ? (
-                      <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-[#FEF3C7] text-[#92400E]">
-                        ⏳ Receipt Under Review
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[#F4E7E0] text-[#5E504A]">
-                        <Lock className="w-3 h-3" aria-hidden="true" />
-                        Locked • Full Course Access
-                      </span>
-                    )}
-                  </div>
-
-                  <h2 className="mt-3 font-serif font-bold text-xl text-[#231915] leading-snug">
-                    {course.title}
-                  </h2>
-
-                  <p className="mt-1.5 text-xs sm:text-sm text-[#5E504A] leading-relaxed">
-                    {course.description}
-                  </p>
-
-                  {/* State-specific Progress / Pending Info / Price */}
-                  {isUnlocked ? (
-                    <div className="mt-4">
-                      <div className="flex items-center justify-between text-xs font-bold mb-1.5">
-                        <span className="text-[#5E504A]">
-                          {course.completedLectureIds.length}/{course.totalLectures}{" "}
-                          Lectures
-                        </span>
-                        <span className="text-[#9E4427]">
-                          {course.percentComplete}%
-                        </span>
-                      </div>
-                      <div className="w-full h-2 rounded-full bg-[#EFE4DD] overflow-hidden">
-                        <div
-                          className="h-full rounded-full bg-[#9E4427] transition-all duration-300"
-                          style={{ width: `${course.percentComplete}%` }}
-                        />
-                      </div>
-                    </div>
-                  ) : isPending && course.pendingOrder ? (
-                    <div className="mt-4 bg-[#FEF3C7]/60 border border-[#FDE68A] rounded-xl p-3 text-xs text-[#92400E] space-y-1">
-                      <p className="font-bold">
-                        TX ID: {course.pendingOrder.transactionId}
-                      </p>
-                      <p>
-                        Submitted{" "}
-                        {new Date(
-                          course.pendingOrder.submittedAt
-                        ).toLocaleDateString()}
-                      </p>
-                      <p>Waiting for Mimsy to verify your transfer screenshot</p>
-                    </div>
-                  ) : (
-                    <div className="mt-4 pt-3 border-t border-[#EFE4DD] flex items-center justify-between text-xs sm:text-sm">
-                      <div>
-                        <span className="font-bold text-base text-[#9E4427]">
-                          ${course.priceUSD}
-                        </span>{" "}
-                        <span className="text-[#5E504A]">
-                          / PKR {course.pricePKR.toLocaleString()}
-                        </span>
-                      </div>
-                      <span className="text-xs font-medium text-[#5E504A]">
-                        {course.totalLectures} Lectures • {course.pdfCount} PDFs
-                      </span>
-                    </div>
-                  )}
-                </div>
-
-                {/* Bottom Card CTA */}
-                <div className="mt-auto pt-4 space-y-2">
-                  {isUnlocked ? (
-                    <button
-                      type="button"
-                      onClick={() => handleSelectUnlockedCourse(course.slug)}
-                      className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#9E4427] hover:bg-[#85381F] text-white font-bold text-sm px-4 py-3 shadow-sm transition-all duration-200 active:scale-[0.98]"
-                    >
-                      <Play className="w-4 h-4 fill-current" aria-hidden="true" />
-                      Continue Watching
-                    </button>
-                  ) : isPending ? (
-                    <button
-                      type="button"
-                      disabled
-                      className="w-full min-h-[44px] rounded-xl bg-[#EFE4DD] text-[#5E504A] font-bold text-sm px-4 py-3 cursor-not-allowed"
-                    >
-                      Verification Pending
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setReceiptTargetCourse(course)}
-                      className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#9E4427] hover:bg-[#85381F] text-white font-bold text-sm px-4 py-3 shadow-sm transition-all duration-200 active:scale-[0.98]"
-                    >
-                      Buy Course • Upload Receipt
-                    </button>
-                  )}
-                </div>
-              </article>
-            );
-          })}
-        </div>
-        )}
-      </section>
-
-      {/* 3. Bottom Section: Active Course Video Player & Curriculum Workspace */}
-      {activeCourse && currentLecture && (
-        <section
-          ref={playerSectionRef}
-          aria-label="Active Course Video Player"
-          className="space-y-6 pt-4 border-t border-[#EBD7CC]"
-        >
-          {/* Course Progress Header Bar */}
-          <div className="bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div className="flex flex-col gap-8">
+      {!showPlayer && (
+        <>
+          <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#F4E7E0] text-[#9E4427]">
-                  {activeCourse.modules[activeModuleIndex]?.moduleTitle ||
-                    "Module 3"}
-                </span>
-                {activeCourse.verifiedPurchase && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#231915] text-white">
-                    <BadgeCheck className="w-3.5 h-3.5 text-[#DCE3D6]" aria-hidden="true" />
-                    Verified Purchase
-                  </span>
-                )}
-                <span className="text-xs font-bold text-[#4D5E46]">
-                  Course Progress: {activeCourse.percentComplete}% Complete (
-                  {activeCourse.completedLectureIds.length}/
-                  {activeCourse.totalLectures} Lectures Watched)
-                </span>
-              </div>
-              <h2 className="mt-2 font-serif font-bold text-xl sm:text-2xl text-[#231915]">
-                {activeCourse.title} — {currentLecture.title}
-              </h2>
+              <h1 className="m-h2">My courses</h1>
+              <p className="m-0 mt-1 text-base text-[#6E5B53]">
+                {isLoading ? "Loading your courses..." : `${unlockedList.length} unlocked${courses.some((c) => c.enrollmentStatus === "pending") ? ", some waiting for payment approval" : ""}.`}
+              </p>
             </div>
-
-            <button
-              type="button"
-              onClick={() => void handleToggleLectureComplete()}
-              aria-pressed={isCurrentCompleted}
-              className={`shrink-0 min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-colors ${
-                isCurrentCompleted
-                  ? "bg-[#DCE3D6] text-[#4D5E46]"
-                  : "bg-[#9E4427] hover:bg-[#85381F] text-white shadow-sm"
-              }`}
-            >
-              <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-              {isCurrentCompleted
-                ? "Lecture Completed ✓"
-                : "Mark Lecture Complete"}
-            </button>
+            <div role="tablist" aria-label="Filter courses" className="flex flex-wrap gap-2">
+              {(["All Courses", "Unlocked & Active", "Pending Verification", "Available to Enroll"] as CatalogFilter[]).map((tab) => {
+                const on = filterTab === tab;
+                const label = { "All Courses": "All", "Unlocked & Active": "Unlocked", "Pending Verification": "Pending", "Available to Enroll": "Available" }[tab];
+                return (
+                  <button key={tab} type="button" role="tab" aria-selected={on} onClick={() => setFilterTab(tab)}
+                    className={`min-h-[44px] px-4 rounded-full text-[15px] font-semibold border transition-colors ${on ? "bg-[#B54E30] border-[#B54E30] text-white" : "bg-white border-[#CDB8AC] hover:border-[#B54E30]"}`}>{label}</button>
+                );
+              })}
+            </div>
           </div>
 
-          {/* 2-Column Player + Curriculum Layout */}
-          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
-            {/* Left 2 Columns: Player + Chapter Markers + Tabbed Lesson Drawer */}
-            <div className="xl:col-span-2 space-y-5">
-              <div className="bg-white border border-[#EFE4DD] rounded-2xl p-4 shadow-card space-y-4">
-                <MediaPlaceholder
-                  type="video"
-                  youtubeId={currentLecture.youtubeId}
-                  aspectClassName="aspect-video"
-                  showPlayButton
-                  playButtonVariant="terracotta"
-                  durationBadge={`${currentLecture.durationMins} mins • ${activeChapterTime}`}
-                  label="Gated Unlisted YouTube Player (1080p • 1.0x)"
-                  className="rounded-xl"
-                />
-
-                {/* Clickable Stitch Chapter Markers */}
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-[#5E504A] mb-2 flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-[#9E4427]" aria-hidden="true" />
-                    Stitch Chapter Markers
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {currentLecture.timestamps.map((marker) => {
-                      const active = activeChapterTime === marker.time;
-                      return (
-                        <button
-                          key={marker.time}
-                          type="button"
-                          onClick={() => setActiveChapterTime(marker.time)}
-                          className={`min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
-                            active
-                              ? "bg-[#9E4427] border-[#9E4427] text-white"
-                              : "bg-[#FAF6F2] border-[#E5D8D0] text-[#231915] hover:border-[#9E4427]"
-                          }`}
-                        >
-                          {marker.time} {marker.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
+          {resumeCourse && filterTab === "All Courses" && (
+            <section aria-label="Pick up where you stopped" className="relative overflow-hidden rounded-[10px] bg-[#3A241D] flex flex-wrap">
+              <div className="relative flex-[1_1_320px] min-h-[300px]">
+                <img src={COVERS[0]} alt={resumeCourse.title} className="absolute inset-0 w-full h-full object-cover" />
               </div>
+              <div className="relative overflow-hidden flex-[1.3_1_380px] min-w-0 p-[clamp(24px,3vw,40px)] flex flex-col gap-4 justify-center">
+                <img src="/design/doily-peach.svg" alt="" aria-hidden="true" className="m-spin absolute max-w-none pointer-events-none w-[520px] right-[-220px] bottom-[-260px] opacity-[.16]" />
+                <span className="relative text-[15px] font-semibold text-[#F8CDB5]">Pick up where you stopped</span>
+                <h2 className="relative m-0 m-serif text-[clamp(30px,3vw,42px)] leading-[1.15] text-white">{resumeLecture?.title || resumeCourse.title}</h2>
+                <p className="relative m-0 text-base text-[#EADCD2]">{resumeCourse.title}, {resumeCourse.completedLectureIds.length} of {resumeCourse.totalLectures} lectures watched</p>
+                {resumeLecture && resumeLecture.timestamps.length > 0 && (
+                  <ul className="relative m-0 p-0 list-none flex flex-wrap gap-2">
+                    {resumeLecture.timestamps.slice(0, 3).map((t) => (<li key={t.time} className="px-3 py-1.5 rounded bg-white/10 text-[14px] text-white">{t.label}</li>))}
+                  </ul>
+                )}
+                <div className="relative"><Link href={`/dashboard/courses/${resumeCourse.slug}`} className="m-btn m-btn-peach m-btn-lg"><Play className="w-4 h-4 fill-current" aria-hidden="true" />Continue watching</Link></div>
+              </div>
+            </section>
+          )}
 
-              {/* Tabbed Lesson Drawer */}
-              <div className="bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-card">
-                <div
-                  role="tablist"
-                  aria-label="Lesson Tabs"
-                  className="flex flex-wrap gap-4 border-b border-[#EFE4DD] pb-3"
-                >
-                  {(
-                    [
-                      { id: "notes", label: "Lesson Notes & Resources" },
-                      { id: "pdfs", label: "PDF Attachments (1)" },
-                      { id: "qa", label: "Stitch Q&A & Comments" },
-                    ] as const
-                  ).map((tab) => {
-                    const active = lessonTab === tab.id;
+          {isLoading ? (
+            <div className="grid gap-6" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(min(100%,280px),1fr))" }} aria-busy="true">
+              {[1, 2, 3].map((n) => (<div key={n} className="h-[380px] rounded-lg bg-[#FBF4EE] animate-pulse" />))}
+            </div>
+          ) : filteredCourses.length === 0 ? (
+            <div className="bg-[#FBF4EE] rounded-[10px] p-12 text-center flex flex-col items-center gap-4">
+              <h2 className="m-h3">{courses.length === 0 ? "No courses yet" : "Nothing in this list"}</h2>
+              <Link href="/courses" className="m-btn m-btn-clay">Browse courses</Link>
+            </div>
+          ) : (
+            <div className="grid gap-6" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(min(100%,280px),1fr))" }}>
+              {filteredCourses.map((course, i) => {
+                const done = course.enrollmentStatus === "unlocked" && course.percentComplete >= 100;
+                return (
+                  <article key={course.slug} className={cardShell}>
+                    <div className="relative">
+                      <img src={COVERS[(i + 1) % COVERS.length]} alt={course.title} className="block w-full aspect-[4/3] object-cover" />
+                      {course.enrollmentStatus === "pending" && <span className="m-tag bg-[#FBF4EE] absolute left-3 top-3"><Clock className="w-4 h-4" aria-hidden="true" />Verification pending</span>}
+                      {done && <span className="m-tag bg-[#E5EDE1] text-[#4E6248] absolute left-3 top-3"><BadgeCheck className="w-4 h-4" aria-hidden="true" />Completed</span>}
+                      {course.enrollmentStatus === "locked" && <span className="m-tag bg-white absolute left-3 top-3"><Lock className="w-4 h-4" aria-hidden="true" />Not enrolled</span>}
+                    </div>
+                    <div className="flex flex-col gap-3 p-6 flex-1">
+                      <h2 className="m-serif m-0 text-[24px] leading-[1.25]">{course.title}</h2>
+                      {course.enrollmentStatus === "unlocked" ? (
+                        <>
+                          <p className="m-0 text-[15px] text-[#6E5B53]">{course.completedLectureIds.length} of {course.totalLectures} lectures</p>
+                          <div className="h-2 rounded bg-[#EADCD2]"><div className="h-2 rounded bg-[#B54E30] transition-all duration-500" style={{ width: `${course.percentComplete}%` }} /></div>
+                          <div className="mt-auto pt-2"><Link href={`/dashboard/courses/${course.slug}`} className={`m-btn w-full ${done ? "m-btn-outline" : "m-btn-clay"}`}>{done ? "Watch again" : "Continue watching"}</Link></div>
+                        </>
+                      ) : course.enrollmentStatus === "pending" ? (
+                        <>
+                          <p className="m-0 text-[15px] leading-[1.55] text-[#6E5B53]">
+                            Receipt sent{course.pendingOrder ? ` ${new Date(course.pendingOrder.submittedAt).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}, transaction ${course.pendingOrder.transactionId}` : ""}. It usually takes less than a day.
+                          </p>
+                        </>
+                      ) : (
+                        <>
+                          <p className="m-0 text-[15px] text-[#6E5B53]">{course.totalLectures} lectures, {course.pdfCount} PDFs</p>
+                          <div className="mt-auto pt-2 flex items-center justify-between gap-3">
+                            <span className="text-[17px] font-semibold">Rs {course.pricePKR.toLocaleString()} / ${course.priceUSD}</span>
+                            <button type="button" onClick={() => setReceiptTargetCourse(course)} className="m-btn m-btn-clay">Enroll</button>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+
+          {unlockedList.length > 0 && lecturesLeft > 0 && (
+            <section className="rounded-[10px] bg-[#F8CDB5] p-[clamp(24px,3vw,36px)] flex flex-wrap items-center justify-between gap-5 outline-2 outline-dashed outline-[#B54E30] -outline-offset-[10px]">
+              <div className="flex flex-col gap-2 max-w-[640px]">
+                <span className="m-tag bg-white self-start"><Clock className="w-4 h-4" aria-hidden="true" />{lecturesLeft} lectures left</span>
+                <h2 className="m-h3">Keep going, one lecture at a time</h2>
+                <p className="m-0 text-base leading-[1.55]">Finish your unlocked courses, or add a new one when you are ready.</p>
+              </div>
+              <Link href="/courses" className="m-btn m-btn-cocoa m-btn-lg">Browse courses</Link>
+            </section>
+          )}
+        </>
+      )}
+
+      {showPlayer && !isLoading && (!activeCourse || !currentLecture) && (
+        <div className="bg-[#FBF4EE] rounded-[10px] p-12 text-center flex flex-col items-center gap-4">
+          <h1 className="m-h3">This course is not unlocked yet</h1>
+          <p className="m-0 text-base text-[#6E5B53]">If you sent a receipt, it unlocks as soon as Mimsy approves it.</p>
+          <Link href="/dashboard/courses" className="m-btn m-btn-clay">Back to my courses</Link>
+        </div>
+      )}
+
+      {showPlayer && activeCourse && currentLecture && (
+        <section ref={playerSectionRef} className="flex flex-col gap-6">
+          <div>
+            <Link href="/dashboard/courses" className="inline-flex items-center gap-2 text-[15px] font-semibold text-[#B54E30] mb-3"><ChevronLeft className="w-4 h-4" aria-hidden="true" />My courses</Link>
+            <h1 className="m-h2">{activeCourse.title}</h1>
+            <p className="m-0 mt-1 text-base text-[#6E5B53]">Lecture {lectureIndex + 1} of {allLectures.length}, {currentLecture.title}</p>
+          </div>
+
+          <div className="flex flex-wrap gap-x-8 gap-y-8 items-start">
+            <div className="flex-[2_1_560px] min-w-0 flex flex-col gap-6">
+              <MediaPlaceholder type="video" youtubeId={currentLecture.youtubeId} aspectClassName="aspect-video" playButtonVariant="terracotta" label={currentLecture.title} durationBadge={`${currentLecture.durationMins} min`} className="rounded-[10px] overflow-hidden" />
+
+              {currentLecture.timestamps.length > 0 && (
+                <div className="flex flex-wrap gap-2" role="group" aria-label="Chapters">
+                  {currentLecture.timestamps.map((m) => {
+                    const on = activeChapterTime === m.time;
                     return (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={active}
-                        onClick={() => setLessonTab(tab.id)}
-                        className={`min-h-[44px] text-sm font-bold pb-1 border-b-2 transition-colors ${
-                          active
-                            ? "text-[#9E4427] border-[#9E4427]"
-                            : "text-[#5E504A] border-transparent hover:text-[#231915]"
-                        }`}
-                      >
-                        {tab.label}
+                      <button key={m.time} type="button" onClick={() => setActiveChapterTime(m.time)} aria-pressed={on}
+                        className={`min-h-[44px] px-4 rounded text-[15px] border transition-colors ${on ? "bg-[#F8CDB5] border-[#B54E30]" : "bg-[#FBF4EE] border-transparent hover:border-[#CDB8AC]"}`}>
+                        <span className="font-semibold text-[#B54E30] mr-2">{m.time}</span>{m.label}
                       </button>
                     );
                   })}
                 </div>
+              )}
 
-                {lessonTab === "notes" && (
-                  <div className="mt-4 space-y-4">
-                    <p className="text-sm text-[#5E504A] leading-relaxed">
-                      {currentLecture.notes}
-                    </p>
-                    <div className="bg-[#FAF6F2] border border-[#EFE4DD] rounded-xl p-3.5 flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-2.5">
-                        <FileText
-                          className="w-5 h-5 text-[#9E4427] shrink-0"
-                          aria-hidden="true"
-                        />
-                        <div>
-                          <p className="text-sm font-bold text-[#231915]">
-                            Magic Ring Stitch Guide.pdf
-                          </p>
-                          <p className="text-xs text-[#5E504A]">
-                            Printable stitch diagram &amp; tension checklist
-                          </p>
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={handleDownloadLecturePdf}
-                        className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl bg-[#9E4427] hover:bg-[#85381F] text-white text-xs font-bold px-3.5 py-2 transition-colors shrink-0"
-                      >
-                        <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                        Download
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {lessonTab === "pdfs" && (
-                  <div className="mt-4">
-                    <div className="bg-[#FAF6F2] border border-[#EFE4DD] rounded-xl p-4 flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-3">
-                        <FileText
-                          className="w-5 h-5 text-[#9E4427]"
-                          aria-hidden="true"
-                        />
-                        <div>
-                          <p className="text-sm font-bold text-[#231915]">
-                            Magic Ring Stitch Guide.pdf
-                          </p>
-                          <p className="text-xs text-[#5E504A]">
-                            2.4 MB • Companion sheet for {currentLecture.title}
-                          </p>
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={handleDownloadLecturePdf}
-                        className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl bg-[#9E4427] hover:bg-[#85381F] text-white text-xs font-bold px-4 py-2 transition-colors"
-                      >
-                        <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                        Download PDF
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {lessonTab === "qa" && (
-                  <div className="mt-4 space-y-4">
-                    <form onSubmit={handlePostComment} className="flex gap-2">
-                      <input
-                        type="text"
-                        value={qaInput}
-                        onChange={(e) => setQaInput(e.target.value)}
-                        aria-label="Ask Mimsy a stitch question"
-                        placeholder="Ask Mimsy a question about this timestamp..."
-                        className="flex-1 min-h-[44px] bg-[#FAF6F2] border border-[#E5D8D0] focus:border-[#9E4427] focus:bg-white focus-visible:ring-2 focus-visible:ring-[#9E4427] focus-visible:ring-offset-1 rounded-xl px-4 py-2.5 text-sm text-[#231915]"
-                      />
-                      <button
-                        type="submit"
-                        className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl bg-[#9E4427] hover:bg-[#85381F] text-white font-bold text-sm px-4 py-2.5 transition-colors"
-                      >
-                        <Send className="w-4 h-4" aria-hidden="true" />
-                        Post
-                      </button>
-                    </form>
-
-                    <ul className="space-y-2.5">
-                      {qaComments.map((comment, idx) => (
-                        <li
-                          key={`${comment.author}-${idx}`}
-                          className="bg-[#FAF6F2] border border-[#EFE4DD] rounded-xl p-3 text-sm"
-                        >
-                          <div className="flex items-center justify-between text-xs text-[#5E504A] mb-1">
-                            <span className="font-bold text-[#231915] inline-flex items-center gap-1.5">
-                              <MessageSquare
-                                className="w-3.5 h-3.5 text-[#9E4427]"
-                                aria-hidden="true"
-                              />
-                              {comment.author}
-                            </span>
-                            <span>{comment.time}</span>
-                          </div>
-                          <p className="text-[#5E504A]">{comment.text}</p>
-                          {comment.instructorReply && (
-                            <div className="mt-2 rounded-lg bg-[#F4E7E0]/80 border border-[#EBD7CC] px-3 py-2 text-xs text-[#231915]">
-                              <strong className="text-[#9E4427]">
-                                Mimsy&apos;s Reply:
-                              </strong>{" "}
-                              {comment.instructorReply}
-                            </div>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
+              <div className="flex flex-wrap justify-between gap-3">
+                <button type="button" disabled={lectureIndex <= 0} onClick={() => goToLecture(lectureIndex - 1)} className="m-btn m-btn-outline disabled:opacity-50">Previous lecture</button>
+                <button type="button" onClick={() => void handleCompleteAndContinue()} className="m-btn m-btn-clay">
+                  {isCurrentCompleted ? (lectureIndex < allLectures.length - 1 ? "Next lecture" : "Completed") : lectureIndex < allLectures.length - 1 ? "Mark complete and continue" : "Mark complete"}
+                </button>
               </div>
+
+              {currentLecture.notes && <p className="m-0 text-[17px] leading-[1.65] text-[#6E5B53]">{currentLecture.notes}</p>}
+
+              <section className="flex flex-col gap-3">
+                <h2 className="m-h3">PDF downloads</h2>
+                <div className="flex items-center justify-between gap-4 bg-[#FBF4EE] rounded-lg px-5 py-4">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <FileText className="w-6 h-6 text-[#B54E30] shrink-0" aria-hidden="true" />
+                    <div className="min-w-0"><p className="m-0 text-[16px] font-semibold truncate">{currentLecture.title} guide</p><p className="m-0 text-[14px] text-[#6E5B53]">PDF</p></div>
+                  </div>
+                  <button type="button" onClick={handleDownloadLecturePdf} className="m-btn m-btn-outline m-btn-sm bg-white"><Download className="w-4 h-4" aria-hidden="true" />Download</button>
+                </div>
+              </section>
+
+              <section className="flex flex-col gap-4">
+                <h2 className="m-h3">Ask a stitch question</h2>
+                <form onSubmit={handlePostComment} className="flex flex-col gap-3">
+                  <label htmlFor="qa-input" className="text-[15px] font-semibold">Your question</label>
+                  <textarea id="qa-input" rows={3} value={qaInput} onChange={(e) => setQaInput(e.target.value)} placeholder="Say which row you are on and what you see"
+                    className="w-full rounded border border-[#CDB8AC] bg-white px-4 py-3 text-base focus:border-[#B54E30] focus-visible:outline-none" />
+                  <div><button type="submit" disabled={!qaInput.trim()} className="m-btn m-btn-clay disabled:opacity-50"><Send className="w-4 h-4" aria-hidden="true" />Send to Mimsy</button></div>
+                </form>
+                {qaComments.length > 0 && (
+                  <ul className="m-0 p-0 list-none flex flex-col gap-4">
+                    {qaComments.map((c, idx) => (
+                      <li key={`${c.author}-${idx}`} className="flex flex-col gap-3">
+                        <div className="flex gap-3">
+                          <span className="w-10 h-10 rounded-full bg-[#3A241D] text-white text-[13px] font-semibold flex items-center justify-center flex-none">{c.author.slice(0, 2).toUpperCase()}</span>
+                          <div className="bg-[#FBF4EE] rounded-lg px-4 py-3 flex-1"><p className="m-0 text-[14px] text-[#6E5B53]">{c.author}, {c.time}</p><p className="m-0 mt-1 text-base">{c.text}</p></div>
+                        </div>
+                        {c.instructorReply && (
+                          <div className="flex gap-3 pl-[52px]">
+                            <img src="/design/badge.png" alt="" className="w-10 h-10 rounded-full flex-none bg-[#FBF4EE]" />
+                            <div className="bg-[#F8CDB5] rounded-lg px-4 py-3 flex-1"><p className="m-0 text-[14px]">Mimsy</p><p className="m-0 mt-1 text-base">{c.instructorReply}</p></div>
+                          </div>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
             </div>
 
-            {/* Right 1 Column: Course Curriculum */}
-            <aside
-              aria-label="Course Curriculum"
-              className="bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-card space-y-4"
-            >
-              <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#EFE4DD]">
-                <h3 className="font-serif font-bold text-lg text-[#231915]">
-                  Course Curriculum — {activeCourse.totalLectures} Lectures
-                </h3>
+            <aside className="flex-[1_1_300px] min-w-0 lg:sticky lg:top-6 flex flex-col gap-3">
+              <div className="flex items-baseline justify-between gap-3">
+                <h2 className="m-h3">Lectures</h2>
+                <p className="m-0 text-[15px] text-[#6E5B53]">{activeCourse.completedLectureIds.length} of {activeCourse.totalLectures} watched</p>
               </div>
-
-              <div className="space-y-2.5 max-h-[520px] overflow-y-auto pr-1">
-                {activeCourse.modules.map((mod, modIdx) => {
-                  const isOpen = openModuleIndexes.includes(modIdx);
-                  const allDone = mod.lectures.every((l) =>
-                    activeCourse.completedLectureIds.includes(l.id)
-                  );
-
-                  return (
-                    <div
-                      key={mod.moduleTitle}
-                      className="border border-[#EFE4DD] rounded-xl overflow-hidden"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => toggleModuleAccordion(modIdx)}
-                        className="w-full min-h-[44px] flex items-center justify-between gap-2 px-3.5 py-3 bg-[#FAF6F2] text-left text-xs sm:text-sm font-bold text-[#231915]"
-                      >
-                        <span>
-                          {mod.moduleTitle} {allDone ? "✓" : ""}
-                        </span>
-                        {isOpen ? (
-                          <ChevronUp className="w-4 h-4 shrink-0 text-[#5E504A]" />
-                        ) : (
-                          <ChevronDown className="w-4 h-4 shrink-0 text-[#5E504A]" />
-                        )}
+              <div className="h-2 rounded bg-[#EADCD2]"><div className="h-2 rounded bg-[#B54E30] transition-all duration-500" style={{ width: `${activeCourse.percentComplete}%` }} /></div>
+              {activeCourse.modules.map((mod, modIdx) => {
+                const isOpen = openModuleIndexes.includes(modIdx) || modIdx === activeModuleIndex;
+                return (
+                  <div key={mod.moduleTitle} className="border-b-2 border-dashed border-[#EADCD2]">
+                    {activeCourse.modules.length > 1 && (
+                      <button type="button" onClick={() => toggleModuleAccordion(modIdx)} aria-expanded={isOpen} className="w-full min-h-[48px] flex items-center justify-between gap-2 text-left text-[16px] font-semibold">
+                        {mod.moduleTitle}{isOpen ? <ChevronUp className="w-4 h-4" aria-hidden="true" /> : <ChevronDown className="w-4 h-4" aria-hidden="true" />}
                       </button>
-
-                      {isOpen && (
-                        <ul className="divide-y divide-[#EFE4DD]">
-                          {mod.lectures.map((lecture) => {
-                            const isCurrent = lecture.id === currentLecture.id;
-                            const isDone =
-                              activeCourse.completedLectureIds.includes(
-                                lecture.id
-                              );
-
-                            return (
-                              <li key={lecture.id}>
-                                <button
-                                  type="button"
-                                  onClick={() => setActiveLectureId(lecture.id)}
-                                  className={`w-full min-h-[44px] text-left px-3.5 py-2.5 flex items-start gap-2.5 text-xs transition-colors ${
-                                    isCurrent
-                                      ? "bg-[#F4E7E0] text-[#9E4427] font-bold"
-                                      : "bg-white hover:bg-[#FAF6F2] text-[#231915]"
-                                  }`}
-                                >
-                                  {isDone ? (
-                                    <Check
-                                      className="w-3.5 h-3.5 text-[#4D5E46] shrink-0 mt-0.5"
-                                      aria-hidden="true"
-                                    />
-                                  ) : (
-                                    <Play
-                                      className="w-3.5 h-3.5 text-[#9E4427] shrink-0 mt-0.5"
-                                      aria-hidden="true"
-                                    />
-                                  )}
-                                  <div className="flex-1 min-w-0">
-                                    <p className="leading-snug">{lecture.title}</p>
-                                    <p className="text-xs text-[#5E504A] mt-0.5">
-                                      {lecture.durationMins} mins
-                                    </p>
-                                  </div>
-                                </button>
-                              </li>
-                            );
-                          })}
-                        </ul>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-
-              <button
-                type="button"
-                onClick={() =>
-                  setToastMessage(
-                    `Downloading "${activeCourse.title} Syllabus.pdf"!`
-                  )
-                }
-                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl border border-[#9E4427] text-[#9E4427] hover:bg-[#9E4427] hover:text-white font-bold text-xs sm:text-sm px-4 py-2.5 transition-colors"
-              >
-                <Download className="w-4 h-4" aria-hidden="true" />
-                Download Full Course Syllabus (PDF)
-              </button>
+                    )}
+                    {isOpen && (
+                      <ol className="m-0 p-0 list-none flex flex-col gap-[2px] pb-2">
+                        {mod.lectures.map((lec) => {
+                          const n = allLectures.findIndex((l) => l.id === lec.id) + 1;
+                          const isDone = activeCourse.completedLectureIds.includes(lec.id);
+                          const on = lec.id === currentLecture.id;
+                          return (
+                            <li key={lec.id}>
+                              <button type="button" onClick={() => setActiveLectureId(lec.id)} aria-current={on ? "true" : undefined}
+                                className={`w-full min-h-[48px] px-3 rounded flex items-center gap-3 text-left text-[15px] transition-colors ${on ? "bg-[#F8CDB5] font-semibold" : "hover:bg-[#FBF4EE]"}`}>
+                                <span className={`w-7 h-7 flex-none rounded-full flex items-center justify-center text-[13px] font-semibold ${isDone ? "bg-[#4E6248] text-white" : "bg-[#FBF4EE] text-[#6E5B53]"}`}>{isDone ? <Check className="w-4 h-4" aria-hidden="true" /> : n}</span>
+                                <span className="flex-1 min-w-0">{lec.title}</span>
+                                <span className="text-[14px] text-[#6E5B53]">{lec.durationMins} min</span>
+                              </button>
+                            </li>
+                          );
+                        })}
+                      </ol>
+                    )}
+                  </div>
+                );
+              })}
             </aside>
           </div>
         </section>
@@ -912,20 +600,20 @@ export function StudentCoursesWorkspace({
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 bg-white border border-[#DCE3D6] rounded-2xl px-4 py-3 shadow-xl flex items-center gap-3 max-w-sm"
+          className="m-reveal fixed bottom-5 right-5 z-50 bg-white border border-[#EADCD2] rounded-[10px] px-4 py-3 shadow-[0_20px_40px_rgba(58,36,29,.2)] flex items-center gap-3 max-w-sm"
         >
           <CheckCircle2
-            className="w-5 h-5 text-[#4D5E46] shrink-0"
+            className="w-5 h-5 text-[#4E6248] shrink-0"
             aria-hidden="true"
           />
-          <p className="text-xs sm:text-sm font-bold text-[#231915]">
+          <p className="text-xs sm:text-sm font-semibold text-[#261A17]">
             {toastMessage}
           </p>
           <button
             type="button"
             onClick={() => setToastMessage(null)}
             aria-label="Close notification"
-            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg text-[#5E504A] hover:text-[#231915]"
+            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg text-[#6E5B53] hover:text-[#261A17]"
           >
             <X className="w-4 h-4" />
           </button>

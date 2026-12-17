@@ -151,3 +151,50 @@
     display: none;
   }
 }
+
+/* ---------- Mimsy design system (canvas "Mimsy website design") ---------- */
+:root {
+  --m-ink: #261A17;
+  --m-muted: #6E5B53;
+  --m-clay: #B54E30;
+  --m-clay-dark: #7E3118;
+  --m-peach: #F8CDB5;
+  --m-cocoa: #3A241D;
+  --m-cream: #FBF4EE;
+  --m-line: #EADCD2;
+  --m-sage: #4E6248;
+}
+.m-wrap { box-sizing: border-box; width: 100%; max-width: 1440px; margin: 0 auto; padding-left: clamp(20px, 5.5vw, 80px); padding-right: clamp(20px, 5.5vw, 80px); }
+.m-serif { font-family: var(--font-fraunces), 'Young Serif', Georgia, serif; font-weight: 400; }
+.m-h1 { margin: 0; font-family: var(--font-fraunces), 'Young Serif', Georgia, serif; font-weight: 400; font-size: clamp(42px, 5.1vw, 72px); line-height: 1.07; letter-spacing: -0.02em; color: var(--m-ink); }
+.m-h2 { margin: 0; font-family: var(--font-fraunces), 'Young Serif', Georgia, serif; font-weight: 400; font-size: clamp(34px, 3.6vw, 50px); line-height: 1.14; letter-spacing: -0.015em; color: var(--m-ink); }
+.m-h3 { margin: 0; font-family: var(--font-fraunces), 'Young Serif', Georgia, serif; font-weight: 400; font-size: clamp(28px, 2.6vw, 36px); line-height: 1.2; letter-spacing: -0.01em; color: var(--m-ink); }
+.m-lead { margin: 0; font-size: 19px; line-height: 1.6; }
+.m-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box; min-height: 48px; padding: 0 24px; border-radius: 4px; font-size: 15px; font-weight: 600; line-height: 1.2; text-decoration: none; text-align: center; cursor: pointer; border: 1px solid transparent; transition: background-color .2s, color .2s, border-color .2s, transform .2s; }
+.m-btn:active { transform: translateY(1px); }
+.m-btn-lg { min-height: 56px; padding: 0 30px; font-size: 16px; }
+.m-btn-sm { min-height: 44px; padding: 0 16px; font-size: 14px; }
+.m-btn-clay { background: var(--m-clay); color: #fff; border-color: var(--m-clay); }
+.m-btn-clay:hover { background: var(--m-clay-dark); border-color: var(--m-clay-dark); color: #fff; }
+.m-btn-cocoa { background: var(--m-cocoa); color: #fff; border-color: var(--m-cocoa); }
+.m-btn-cocoa:hover { background: #1F1310; color: #fff; }
+.m-btn-peach { background: var(--m-peach); color: var(--m-ink); border-color: var(--m-peach); }
+.m-btn-peach:hover { background: #F0B79C; border-color: #F0B79C; }
+.m-btn-outline { background: #fff; color: var(--m-ink); border-color: var(--m-ink); }
+.m-btn-outline:hover { background: var(--m-ink); color: #fff; }
+.m-tag { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; padding: 4px 10px; border-radius: 3px; font-size: 13px; line-height: 1.4; font-weight: 600; }
+.m-scallop { position: relative; margin: -1px 0; height: 25px; background-size: 48px 24px; background-repeat: repeat-x; background-position: center 0; }
+@keyframes m-spin { to { transform: rotate(360deg); } }
+@keyframes m-slide { to { transform: translateX(-50%); } }
+@keyframes m-rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+.m-spin { animation: m-spin 90s linear infinite; }
+.m-marq { animation: m-slide 45s linear infinite; }
+.m-lift { transition: transform .25s, box-shadow .25s; }
+.m-lift:hover { transform: translateY(-6px); }
+.m-reveal { animation: m-rise .7s cubic-bezier(.22,1,.36,1) both; }
+.m-rng { -webkit-appearance: none; appearance: none; background: transparent; }
+@media (prefers-reduced-motion: reduce) {
+  .m-spin, .m-marq, .m-reveal { animation: none; }
+  .m-lift { transition: none; }
+  .m-lift:hover { transform: none; }
+}

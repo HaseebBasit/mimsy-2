@@ -1,84 +1,81 @@
 import Link from "next/link";
-import { Instagram, Mail, Youtube } from "lucide-react";
-import { MimsyLogo } from "./MimsyLogo";
-import { SUPPORT_EMAIL, SUPPORT_HREF } from "@/lib/contact";
+import { Scallop } from "./Scallop";
 
-const FOOTER_LINKS = [
-  { label: "About", href: "/about" },
-  { label: "Courses", href: "/courses" },
-  { label: "Patterns", href: "/patterns" },
-  { label: "Free Resources", href: "/free-resources" },
-  { label: "Contact", href: "/contact" },
-  { label: "Terms", href: "/terms" },
-  { label: "Privacy", href: "/privacy" },
+const COLUMNS = [
+  {
+    title: "Learn",
+    links: [
+      { label: "Courses", href: "/courses" },
+      { label: "Tutorials", href: "/tutorials" },
+      { label: "Live 1-on-1", href: "/dashboard/live-class" },
+    ],
+  },
+  {
+    title: "Make",
+    links: [
+      { label: "Patterns", href: "/patterns" },
+      { label: "Free resources", href: "/free-resources" },
+    ],
+  },
+  {
+    title: "Help",
+    links: [
+      { label: "About Mimsy", href: "/about" },
+      { label: "Contact", href: "/contact" },
+      { label: "Payment help", href: "/contact" },
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
+      { label: "Terms", href: "/terms" },
+      { label: "Privacy", href: "/privacy" },
+    ],
+  },
 ];
 
-const INSTAGRAM_URL = (process.env.NEXT_PUBLIC_INSTAGRAM_URL || "").trim();
-const YOUTUBE_URL = (process.env.NEXT_PUBLIC_YOUTUBE_URL || "").trim();
-
-export function Footer() {
+/** `above` is the background colour of the section right before the footer. */
+export function Footer({ above = "#FFFFFF" }: { above?: string }) {
   return (
-    <footer className="bg-[#9E4427] text-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-9">
-        <div className="flex flex-col xl:flex-row items-center justify-between gap-8">
-          {/* Left: White MIMSY Lockup */}
-          <MimsyLogo variant="white" />
-
-          {/* Center: Footer Navigation Links */}
-          <nav aria-label="Footer Navigation">
-            <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-sm font-medium text-white">
-              {FOOTER_LINKS.map((link) => (
-                <li key={link.label}>
-                  <Link
-                    href={link.href}
-                    className="inline-flex items-center min-h-[44px] px-1.5 hover:underline underline-offset-4 transition-colors rounded"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          {/* Right: Configured Social / Mail Links + Copyright */}
-          <div className="flex flex-col sm:flex-row items-center gap-4">
-            <div className="flex items-center gap-2.5">
-              {INSTAGRAM_URL && (
-                <a
-                  href={INSTAGRAM_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Mimsy on Instagram"
-                  className="w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition-colors"
-                >
-                  <Instagram className="w-4 h-4" aria-hidden="true" />
-                </a>
-              )}
-              {YOUTUBE_URL && (
-                <a
-                  href={YOUTUBE_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Mimsy on YouTube"
-                  className="w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition-colors"
-                >
-                  <Youtube className="w-4 h-4" aria-hidden="true" />
-                </a>
-              )}
-              <a
-                href={SUPPORT_HREF}
-                aria-label={SUPPORT_EMAIL ? "Email Mimsy Crafts" : "Contact Mimsy Crafts"}
-                className="w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition-colors"
-              >
-                <Mail className="w-4 h-4" aria-hidden="true" />
-              </a>
+    <>
+      <Scallop top={above} bottom="#3A241D" />
+      <footer className="relative overflow-hidden bg-[#3A241D]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/design/doily-peach.svg" alt="" aria-hidden="true" className="absolute right-[-220px] top-[-60px] w-[680px] opacity-[.16] pointer-events-none" />
+        <div className="m-wrap relative pt-[52px] flex flex-col gap-10">
+          <div className="flex flex-wrap justify-between gap-10">
+            <div className="flex flex-col gap-5 max-w-[360px]">
+              <p className="m-h3 !text-white">Make something this week.</p>
+              <p className="m-0 text-base leading-[1.55] text-[#EADCD2]">
+                Crochet patterns, video lessons and live 1-on-1 help from Mimsy.
+              </p>
+              <div>
+                <Link href="/signup" className="m-btn m-btn-peach">
+                  Start learning free
+                </Link>
+              </div>
             </div>
-            <p className="text-xs text-white/95 text-center sm:text-left">
-              © 2026 Mimsy Crafts. All rights reserved.
-            </p>
+            {COLUMNS.map((col) => (
+              <div key={col.title} className="flex flex-col gap-1 min-w-[120px]">
+                <p className="m-0 mb-1.5 text-[15px] font-semibold text-[#F8CDB5]">{col.title}</p>
+                {col.links.map((l) => (
+                  <Link key={l.label} href={l.href} className="text-base leading-[1.55] text-white no-underline py-1.5 hover:text-[#F8CDB5]">
+                    {l.label}
+                  </Link>
+                ))}
+              </div>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-5 border-t-2 border-dashed border-[rgba(248,205,181,.35)] pt-5">
+            <p className="m-0 text-sm text-[#EADCD2]">© 2026 Mimsy</p>
+            <p className="m-0 text-sm text-[#EADCD2]">Prices in PKR and USD</p>
+          </div>
+          <div className="overflow-hidden" style={{ height: "clamp(60px,14vw,200px)" }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/design/wordmark-peach.svg" alt="Mimsy" className="block w-full h-auto" />
           </div>
         </div>
-      </div>
-    </footer>
+      </footer>
+    </>
   );
 }

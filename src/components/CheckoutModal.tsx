@@ -1,4 +1,5 @@
 "use client";
+/* eslint-disable @next/next/no-img-element */
 
 import { useEffect, useState } from "react";
 import {
@@ -27,7 +28,7 @@ import {
 import { useDialogA11y } from "@/lib/useDialogA11y";
 
 const PAYMENT_CHANNELS: { id: ManualChannel; label: string }[] = [
-  { id: "Local Bank", label: "Local Bank Transfer" },
+  { id: "Local Bank", label: "Bank transfer" },
   { id: "JazzCash", label: "JazzCash" },
   { id: "EasyPaisa", label: "EasyPaisa" },
 ];
@@ -139,330 +140,120 @@ export function CheckoutModal() {
     }
   };
 
+  const rows: { key: string; label: string; value: string; copy?: string }[] =
+    activeChannel === "Local Bank"
+      ? [
+          { key: "title", label: "Account name", value: bank.accountTitle },
+          { key: "bank", label: "Bank", value: bank.bankName },
+          { key: "acc", label: "Account number", value: bank.accountNumber, copy: bank.accountNumber },
+          { key: "iban", label: "IBAN", value: bank.iban, copy: bank.iban },
+        ]
+      : activeChannel === "JazzCash"
+        ? [
+            { key: "title", label: "Account name", value: jazz.accountTitle },
+            { key: "jazzcash", label: "JazzCash number", value: jazz.mobileNumber, copy: jazz.mobileNumber.replace(/-/g, "") },
+          ]
+        : activeChannel === "EasyPaisa"
+          ? [
+              { key: "title", label: "Account name", value: easy.accountTitle },
+              { key: "easypaisa", label: "EasyPaisa number", value: easy.mobileNumber, copy: easy.mobileNumber.replace(/-/g, "") },
+            ]
+          : [];
+  const amount = `Rs ${activeCheckout.pricePkr.toLocaleString()}`;
+  const step = "m-serif m-0 text-[24px] leading-[1.25]";
+
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#231915]/60 backdrop-blur-sm p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="checkout-modal-title"
-      onClick={closeCheckout}
-    >
-      <div
-        ref={dialogRef}
-        tabIndex={-1}
-        className="w-full max-w-xl bg-[#FAF6F2] border border-[#E5CFC2] rounded-2xl p-5 sm:p-7 shadow-xl relative max-h-[92vh] overflow-y-auto animate-modal-pop outline-none"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <button
-          type="button"
-          onClick={closeCheckout}
-          aria-label="Close checkout modal"
-          className="absolute top-4 right-4 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg text-[#5E504A] hover:text-[#231915] hover:bg-[#EFE4DD] transition-colors"
-        >
-          <X className="w-5 h-5" />
-        </button>
-
-        {/* Modal Header */}
-        <div className="pr-8">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-[#DCE3D6] text-[#4D5E46]">
-            <Lock className="w-3.5 h-3.5" aria-hidden="true" />
-            {user ? `Checking out as ${user.name}` : "Secure Mimsy Checkout"}
-          </span>
-          <h2
-            id="checkout-modal-title"
-            className="mt-2.5 font-serif font-bold text-2xl text-[#231915]"
-          >
-            Complete Your Order
-          </h2>
-        </div>
-
-        {/* Order Summary */}
-        <div className="mt-4 bg-[#F4E7E0] border border-[#EBD7CC] rounded-xl p-4 space-y-2">
-          <div className="flex items-start justify-between gap-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#261A17]/60 p-4" role="dialog" aria-modal="true" aria-labelledby="checkout-modal-title" onClick={closeCheckout}>
+      <div ref={dialogRef} tabIndex={-1} className="m-reveal relative w-full max-w-[640px] max-h-[92vh] overflow-y-auto bg-white rounded-[10px] outline-none shadow-[0_30px_80px_rgba(38,26,23,.35)]" onClick={(e) => e.stopPropagation()}>
+        <div className="relative overflow-hidden bg-[#F8CDB5] px-[clamp(20px,4vw,36px)] pt-7 pb-6">
+          <img src="/design/doily-dark.svg" alt="" aria-hidden="true" className="m-spin absolute max-w-none pointer-events-none w-[420px] right-[-160px] top-[-180px] opacity-10" />
+          <button type="button" onClick={closeCheckout} aria-label="Close checkout" className="absolute top-3 right-3 w-11 h-11 rounded-full bg-white/70 hover:bg-white flex items-center justify-center"><X className="w-5 h-5" /></button>
+          <span className="relative inline-flex items-center gap-2 text-[14px] font-semibold"><Lock className="w-4 h-4" aria-hidden="true" />{user ? `Checking out as ${user.name}` : "Checkout"}</span>
+          <h2 id="checkout-modal-title" className="relative m-h2 mt-2 pr-10">Checkout</h2>
+          <div className="relative mt-4 bg-white rounded-lg p-4 flex items-start justify-between gap-4">
             <div>
-              <p className="font-serif font-bold text-lg text-[#231915] leading-snug">
-                {activeCheckout.title}
-              </p>
-              {activeCheckout.tierLabel && (
-                <p className="text-xs font-bold text-[#9E472A] mt-0.5">
-                  Tier: {activeCheckout.tierLabel}
-                </p>
-              )}
-              {activeCheckout.slot && (
-                <p className="text-xs text-[#5E504A] mt-1">
-                  Live Slot:{" "}
-                  <span className="font-bold text-[#231915]">
-                    {activeCheckout.slot}
-                  </span>
-                  {activeCheckout.platform
-                    ? ` • via ${activeCheckout.platform}`
-                    : ""}
-                </p>
-              )}
+              <p className="m-0 m-serif text-[20px] leading-[1.25]">{activeCheckout.title}</p>
+              {activeCheckout.tierLabel && <p className="m-0 mt-1 text-[14px] text-[#6E5B53]">{activeCheckout.tierLabel}</p>}
+              {activeCheckout.slot && <p className="m-0 mt-1 text-[14px] text-[#6E5B53]">{activeCheckout.slot}{activeCheckout.platform ? `, ${activeCheckout.platform}` : ""}</p>}
             </div>
             <div className="text-right shrink-0">
-              <p className="text-lg font-bold text-[#9E4427]">
-                ${activeCheckout.priceUsd.toFixed(2)} USD
-              </p>
-              <p className="text-xs font-medium text-[#5E504A]">
-                PKR {activeCheckout.pricePkr.toLocaleString()}
-              </p>
+              <p className="m-0 text-[18px] font-semibold">{amount}</p>
+              <p className="m-0 text-[14px] text-[#6E5B53]">${activeCheckout.priceUsd.toFixed(2)}</p>
             </div>
           </div>
         </div>
 
-        {!channelsLoaded ? (
-          <p className="mt-5 rounded-xl border border-[#EBD7CC] bg-white p-4 text-sm text-[#5E504A]" role="status">
-            Loading payment details…
-          </p>
-        ) : enabledChannels.length === 0 ? (
-          <p className="mt-5 rounded-xl border border-[#EBD7CC] bg-[#F4E7E0] p-4 text-sm text-[#231915]" role="alert">
-            {PAYMENTS_UNAVAILABLE_MESSAGE}{" "}
-            <a href="/contact" className="font-bold text-[#9E4427] underline">
-              Contact the studio
-            </a>
-          </p>
-        ) : (
-        <div className="mt-5 space-y-4">
-          <div>
-            <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#5E504A] mb-2">
-              <Landmark className="w-3.5 h-3.5 text-[#9E4427]" aria-hidden="true" />
-              Select Payment Method
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              {PAYMENT_CHANNELS.filter((item) =>
-                enabledChannels.includes(item.id)
-              ).map((item) => {
-                const active = activeChannel === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setChannel(item.id)}
-                    aria-pressed={active}
-                    className={`min-h-[44px] py-2.5 px-3 rounded-xl text-xs font-bold border transition-colors ${
-                      active
-                        ? "border-2 border-[#9E4427] bg-white text-[#9E4427] shadow-sm"
-                        : "border-[#E5D8D0] bg-white/70 text-[#5E504A] hover:border-[#9E4427]"
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                );
-              })}
-            </div>
+        <div className="px-[clamp(20px,4vw,36px)] py-7 flex flex-col gap-7">
+          {!channelsLoaded ? (
+            <p className="m-0 rounded-lg bg-[#FBF4EE] p-4 text-[15px] text-[#6E5B53]" role="status">Loading payment details…</p>
+          ) : enabledChannels.length === 0 ? (
+            <p className="m-0 rounded-lg bg-[#FBF4EE] p-4 text-[15px]" role="alert">{PAYMENTS_UNAVAILABLE_MESSAGE} <a href="/contact" className="font-semibold text-[#B54E30]">Contact the studio</a></p>
+          ) : (
+            <form onSubmit={handleLocalSubmit} className="flex flex-col gap-7">
+              <section className="flex flex-col gap-4">
+                <h3 className={step}>1. Send the payment</h3>
+                <div className="flex flex-wrap gap-2" role="group" aria-label="Payment method">
+                  {PAYMENT_CHANNELS.filter((c) => enabledChannels.includes(c.id)).map((c) => {
+                    const on = activeChannel === c.id;
+                    return (
+                      <button key={c.id} type="button" onClick={() => setChannel(c.id)} aria-pressed={on}
+                        className={`flex-[1_1_140px] min-h-[52px] px-4 rounded-lg border-2 text-[16px] font-semibold transition-colors ${on ? "border-[#B54E30] bg-[#FBF4EE]" : "border-[#EADCD2] bg-white hover:border-[#CDB8AC]"}`}>{c.label}</button>
+                    );
+                  })}
+                </div>
+                <div className="bg-[#FBF4EE] rounded-lg px-5 py-2">
+                  {[...rows, { key: "amount", label: "Amount", value: amount, copy: String(activeCheckout.pricePkr) }].map((r) => (
+                    <div key={r.key} className="flex items-center justify-between gap-4 py-3 border-b-2 border-dashed border-[#EADCD2] last:border-b-0">
+                      <div className="min-w-0">
+                        <p className="m-0 text-[14px] text-[#6E5B53]">{r.label}</p>
+                        <p className="m-0 text-[17px] font-semibold break-all">{r.value || "Not set"}</p>
+                      </div>
+                      {r.copy && (
+                        <button type="button" onClick={() => void handleCopy(r.key, r.copy!)} aria-label={`Copy ${r.label}`} className="flex-none w-11 h-11 rounded-full bg-white border border-[#EADCD2] flex items-center justify-center text-[#B54E30]">
+                          {copiedKey === r.key ? <Check className="w-5 h-5" aria-hidden="true" /> : <Copy className="w-5 h-5" aria-hidden="true" />}
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+                {receivingData.paymentInstructionsNote && <p className="m-0 text-[15px] leading-[1.55] text-[#6E5B53]">{receivingData.paymentInstructionsNote}</p>}
+              </section>
+
+              <section className="flex flex-col gap-4">
+                <h3 className={step}>2. Upload your receipt</h3>
+                <label htmlFor="receipt-upload" className="flex flex-col items-center justify-center gap-2 text-center rounded-lg border-2 border-dashed border-[#CDB8AC] hover:border-[#B54E30] bg-[#FBF4EE] px-5 py-7 cursor-pointer transition-colors">
+                  {receiptPreviewUrl ? (
+                    <>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={receiptPreviewUrl} alt="Your receipt" className="max-h-36 rounded object-contain" />
+                      <span className="text-[15px] font-semibold text-[#4E6248]">{receiptFileName}. Click to replace</span>
+                    </>
+                  ) : (
+                    <>
+                      <Upload className="w-7 h-7 text-[#B54E30]" aria-hidden="true" />
+                      <span className="text-[17px] font-semibold">Choose a screenshot of your receipt</span>
+                      <span className="text-[14px] text-[#6E5B53]">JPG, PNG or PDF, up to 5 MB</span>
+                    </>
+                  )}
+                  <input id="receipt-upload" type="file" accept={RECEIPT_ACCEPT} className="sr-only" onChange={handleFileChange} />
+                </label>
+                <div>
+                  <label htmlFor="local-tx-id" className="block text-[15px] font-semibold mb-2">Transaction ID</label>
+                  <input id="local-tx-id" type="text" required value={transactionId} onChange={(e) => { setTransactionId(e.target.value); setLocalError(""); }} placeholder="As shown on your receipt"
+                    className="w-full min-h-[52px] rounded border border-[#CDB8AC] bg-white px-4 text-base focus:border-[#B54E30] focus-visible:outline-none" />
+                  <p className="m-0 mt-2 text-[14px] text-[#6E5B53]">This helps us match your payment faster.</p>
+                </div>
+              </section>
+
+              {localError && <p className="m-0 rounded-md bg-[#FBE9E4] px-4 py-3 text-[15px] font-semibold text-[#8A2E17]" role="alert">{localError}</p>}
+              <button type="submit" disabled={isSubmitting} className="m-btn m-btn-clay m-btn-lg w-full disabled:opacity-60">{isSubmitting ? "Submitting..." : "Submit for verification"}</button>
+            </form>
+          )}
+          <div className="flex flex-col gap-2 text-[15px] text-[#6E5B53]">
+            <p className="m-0 flex items-start gap-2"><ShieldCheck className="w-5 h-5 text-[#4E6248] shrink-0" aria-hidden="true" />Your item unlocks as soon as Mimsy approves the receipt.</p>
+            <p className="m-0 flex items-start gap-2"><Landmark className="w-5 h-5 text-[#4E6248] shrink-0" aria-hidden="true" />It saves itself to your student portal.</p>
           </div>
-
-          <form
-            onSubmit={handleLocalSubmit}
-            className="bg-white border border-[#EFE4DD] rounded-xl p-5 space-y-4"
-          >
-            {/* Dynamic Receiving Account Details */}
-            <div className="bg-[#F9EFEA] border border-[#EBD7CC] rounded-xl p-3.5 text-xs sm:text-sm space-y-2">
-              <p className="font-bold text-[#231915]">
-                Transfer PKR {activeCheckout.pricePkr.toLocaleString()} to:
-              </p>
-
-              {activeChannel === "Local Bank" && (
-                <div className="flex items-start justify-between gap-3">
-                  <div className="space-y-0.5 text-[#5E504A]">
-                    <p>
-                      <span className="font-bold text-[#231915]">
-                        {bank.bankName}:
-                      </span>{" "}
-                      {bank.accountTitle}
-                    </p>
-                    <p className="font-mono text-xs text-[#231915]">
-                      Account #: {bank.accountNumber}
-                    </p>
-                    <p className="font-mono text-xs font-semibold text-[#231915]">
-                      IBAN: {bank.iban}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => void handleCopy("iban", bank.iban)}
-                    className="inline-flex items-center gap-1 min-h-[44px] px-2 text-xs font-bold text-[#9E4427] hover:text-[#85381F] shrink-0"
-                  >
-                    {copiedKey === "iban" ? (
-                      <>
-                        <Check className="w-3.5 h-3.5" /> Copied
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3.5 h-3.5" /> Copy IBAN
-                      </>
-                    )}
-                  </button>
-                </div>
-              )}
-
-              {activeChannel === "JazzCash" && (
-                <div className="flex items-center justify-between gap-3">
-                  <div className="space-y-0.5 text-[#5E504A]">
-                    <p>
-                      <span className="font-bold text-[#231915]">
-                        JazzCash Account Title:
-                      </span>{" "}
-                      {jazz.accountTitle}
-                    </p>
-                    <p className="font-mono text-sm font-bold text-[#231915]">
-                      {jazz.mobileNumber}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      void handleCopy(
-                        "jazzcash",
-                        jazz.mobileNumber.replace(/-/g, "")
-                      )
-                    }
-                    className="inline-flex items-center gap-1 min-h-[44px] px-2 text-xs font-bold text-[#9E4427] hover:text-[#85381F] shrink-0"
-                  >
-                    {copiedKey === "jazzcash" ? (
-                      <>
-                        <Check className="w-3.5 h-3.5" /> Copied
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3.5 h-3.5" /> Copy Number
-                      </>
-                    )}
-                  </button>
-                </div>
-              )}
-
-              {activeChannel === "EasyPaisa" && (
-                <div className="flex items-center justify-between gap-3">
-                  <div className="space-y-0.5 text-[#5E504A]">
-                    <p>
-                      <span className="font-bold text-[#231915]">
-                        EasyPaisa Account Title:
-                      </span>{" "}
-                      {easy.accountTitle}
-                    </p>
-                    <p className="font-mono text-sm font-bold text-[#231915]">
-                      {easy.mobileNumber}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      void handleCopy(
-                        "easypaisa",
-                        easy.mobileNumber.replace(/-/g, "")
-                      )
-                    }
-                    className="inline-flex items-center gap-1 min-h-[44px] px-2 text-xs font-bold text-[#9E4427] hover:text-[#85381F] shrink-0"
-                  >
-                    {copiedKey === "easypaisa" ? (
-                      <>
-                        <Check className="w-3.5 h-3.5" /> Copied
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3.5 h-3.5" /> Copy Number
-                      </>
-                    )}
-                  </button>
-                </div>
-              )}
-
-              {receivingData.paymentInstructionsNote && (
-                <p className="text-xs text-[#5E504A] pt-1 border-t border-[#EBD7CC]">
-                  {receivingData.paymentInstructionsNote}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <label
-                htmlFor="local-tx-id"
-                className="block text-xs font-bold uppercase tracking-wider text-[#5E504A] mb-1.5"
-              >
-                Transaction ID (TID)
-              </label>
-              <input
-                id="local-tx-id"
-                type="text"
-                required
-                value={transactionId}
-                onChange={(e) => {
-                  setTransactionId(e.target.value);
-                  setLocalError("");
-                }}
-                placeholder="e.g., TID-94827104"
-                className="w-full min-h-[44px] bg-[#FAF6F2]/60 border border-[#E5D8D0] focus:border-[#9E4427] focus:bg-white rounded-lg px-3.5 py-2.5 text-sm text-[#231915] placeholder:text-[#6E5E57]"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="receipt-upload"
-                className="block text-xs font-bold uppercase tracking-wider text-[#5E504A] mb-1.5"
-              >
-                Upload Payment Receipt Screenshot
-              </label>
-              <label
-                htmlFor="receipt-upload"
-                className="flex flex-col items-center justify-center gap-1.5 bg-[#EFE4DD]/70 border-2 border-dashed border-[#D5C2B7] hover:border-[#9E4427] rounded-xl px-4 py-4 cursor-pointer transition-colors text-center"
-              >
-                {receiptPreviewUrl ? (
-                  <div className="space-y-2 w-full flex flex-col items-center">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={receiptPreviewUrl}
-                      alt="Uploaded payment receipt preview"
-                      className="max-h-32 rounded-lg border border-[#D5C2B7] object-contain"
-                    />
-                    <span className="text-xs font-bold text-[#4D5E46]">
-                      Attached: {receiptFileName} (Click to replace)
-                    </span>
-                  </div>
-                ) : (
-                  <>
-                    <Upload
-                      className="w-5 h-5 text-[#9E4427]"
-                      aria-hidden="true"
-                    />
-                    <span className="text-xs font-medium text-[#231915]">
-                      Click to upload Local Bank, JazzCash, or EasyPaisa receipt
-                      screenshot
-                    </span>
-                  </>
-                )}
-                <input
-                  id="receipt-upload"
-                  type="file"
-                  accept={RECEIPT_ACCEPT}
-                  className="sr-only"
-                  onChange={handleFileChange}
-                />
-              </label>
-            </div>
-
-            {localError && (
-              <p className="text-xs font-bold text-[#9E472A]">{localError}</p>
-            )}
-
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full min-h-[48px] bg-[#9E4427] hover:bg-[#85381F] disabled:opacity-60 text-white font-bold text-sm sm:text-base py-3.5 rounded-xl shadow-sm transition-colors"
-            >
-              {isSubmitting
-                ? "Submitting Receipt..."
-                : "Submit Payment Screenshot for Verification"}
-            </button>
-          </form>
         </div>
-        )}
-
-        <p className="mt-4 flex items-center justify-center gap-1.5 text-xs text-[#5E504A]">
-          <ShieldCheck className="w-4 h-4 text-[#4D5E46]" aria-hidden="true" />
-          <span>Saved permanently to your Mimsy Student Dashboard</span>
-        </p>
       </div>
     </div>
   );

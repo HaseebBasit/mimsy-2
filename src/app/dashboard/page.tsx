@@ -1,22 +1,18 @@
 "use client";
+/* eslint-disable @next/next/no-img-element */
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
   Award,
-  BookOpen,
   Calendar,
   CheckCircle2,
-  Clock,
   Download,
-  FileText,
   Play,
-  UserCheck,
   Video,
   X,
 } from "lucide-react";
-import { MediaPlaceholder } from "@/components/MediaPlaceholder";
 import { useAuth } from "@/context/AuthContext";
 
 export default function StudentDashboardPage() {
@@ -51,7 +47,6 @@ export default function StudentDashboardPage() {
     : 0;
 
   const nextBooking = liveBookings[0] || null;
-  const displayedPatterns = unlockedPatterns.slice(0, 2);
 
   const triggerPdfDownload = (title: string, pdfUrl?: string) => {
     const cleanUrl = String(pdfUrl || "").trim();
@@ -76,444 +71,158 @@ export default function StudentDashboardPage() {
 
   return (
     <div className="space-y-6">
-      {/* Welcome Banner */}
-      <header className="bg-white border border-[#EFE4DD] rounded-2xl p-6 shadow-[0_4px_20px_rgba(35,25,21,0.04)] flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="font-serif font-bold text-2xl sm:text-3xl text-[#231915]">
-            Welcome back, {user.name}!
-          </h1>
-          <p className="mt-1 text-sm sm:text-base text-[#5E504A]">
-            Stitch by stitch, you’re doing great.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2 self-start md:self-center shrink-0">
-          <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#DCE3D6] text-[#4D5E46]">
-            <UserCheck className="w-3.5 h-3.5" aria-hidden="true" />
-            Level: {user.skillLevel} Maker • {user.activeDays ?? 1} Active Days
-          </span>
-        </div>
-      </header>
-
-      {/* Top Row (2-Column Asymmetric Split 7/5) */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
-        {/* Left 7 Columns — My Learning Progress Card */}
-        <section
-          aria-label="My Learning Progress"
-          className="xl:col-span-7 bg-white border border-[#EFE4DD] rounded-2xl p-6 shadow-[0_4px_20px_rgba(35,25,21,0.04)] flex flex-col justify-between gap-5"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="font-serif font-bold text-xl text-[#231915] inline-flex items-center gap-2">
-              <Clock className="w-5 h-5 text-[#9E4427]" aria-hidden="true" />
-              My Learning Progress
-            </h2>
-            {featuredCourse?.status === "Pending Verification" ? (
-              <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#FEF3C7] text-[#92400E]">
-                ⏳ Receipt Under Review
-              </span>
-            ) : featuredCourse ? (
-              <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-[#DCE3D6] text-[#4D5E46]">
-                In Progress
-              </span>
-            ) : null}
-          </div>
-
-          {featuredCourse ? (
-            <>
-              <div className="flex flex-col sm:flex-row gap-4 items-start">
-                <div className="w-full sm:w-32 shrink-0">
-                  <MediaPlaceholder
-                    type="video"
-                    aspectClassName="aspect-square"
-                    showPlayButton
-                    playButtonVariant="terracotta"
-                    compact
-                    label="Course"
-                    className="rounded-xl"
-                  />
-                </div>
-
-                <div className="flex-1 min-w-0 w-full">
-                  <h3 className="font-serif font-bold text-lg text-[#231915]">
-                    {featuredCourse.title}
-                  </h3>
-                  <p className="mt-1 text-xs sm:text-sm text-[#5E504A]">
-                    Instructor: {featuredCourse.instructor} • Level:{" "}
-                    {featuredCourse.levelLabel}
-                  </p>
-
-                  {/* Progress Bar */}
-                  <div className="mt-4">
-                    <div className="flex items-center justify-between text-xs font-bold mb-1.5">
-                      <span className="text-[#5E504A]">
-                        {progressPercent}% Completed
-                      </span>
-                      <span className="text-[#9E4427]">{progressPercent}%</span>
-                    </div>
-                    <div className="w-full h-2.5 rounded-full bg-[#EFE4DD] overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-[#9E4427] transition-all duration-300"
-                        style={{ width: `${progressPercent}%` }}
-                      />
-                    </div>
+      <h1 className="sr-only">Dashboard</h1>
+      <div className="flex flex-wrap gap-5">
+        <section aria-label="Continue course" className="relative overflow-hidden flex-[2_1_500px] min-w-0 rounded-[10px] bg-[#3A241D] flex flex-wrap">
+          <img src="/design/doily-peach.svg" alt="" aria-hidden="true" className="m-spin absolute max-w-none pointer-events-none w-[560px] left-[-240px] bottom-[-320px] opacity-[.16]" />
+          <div className="relative flex-[1_1_300px] min-w-0 flex flex-col gap-4 justify-center px-[34px] py-9">
+            {featuredCourse ? (
+              <>
+                <span className="m-tag bg-[#F8CDB5] self-start">{featuredCourse.status === "Pending Verification" ? "Receipt under review" : "Continue course"}</span>
+                <h2 className="m-0 m-serif text-[clamp(34px,3.6vw,50px)] leading-[1.14] tracking-[-0.015em] text-white">{featuredCourse.title}</h2>
+                <p className="m-0 text-base leading-[1.55] text-[#EADCD2]">{featuredCourse.lastWatchedTitle ? `Last watched: ${featuredCourse.lastWatchedTitle}` : `${featuredCourse.levelLabel} course with ${featuredCourse.instructor}`}</p>
+                <div className="flex items-center gap-[14px]">
+                  <div className="flex-1 h-2 rounded bg-white/20" role="progressbar" aria-valuenow={progressPercent} aria-valuemin={0} aria-valuemax={100} aria-label="Course progress">
+                    <div className="h-2 rounded bg-[#F8CDB5] transition-all duration-500" style={{ width: `${progressPercent}%` }} />
                   </div>
+                  <span className="text-[15px] font-semibold text-white">{featuredCourse.completedLectures} of {featuredCourse.totalLectures}</span>
                 </div>
-              </div>
-
-              <div className="bg-[#FAF6F2] border border-[#EFE4DD] rounded-xl p-3.5 space-y-1 text-xs sm:text-sm">
-                <p className="font-medium text-[#231915]">
-                  Completed: {featuredCourse.completedLectures}/
-                  {featuredCourse.totalLectures} lectures • Status:{" "}
-                  {featuredCourse.status}
-                </p>
-                {featuredCourse.lastWatchedTitle && (
-                  <p className="text-[#5E504A]">
-                    Last Watched:{" "}
-                    <span className="font-medium text-[#231915]">
-                      {featuredCourse.lastWatchedTitle}
-                    </span>
-                  </p>
-                )}
-              </div>
-
-              <div className="space-y-3 mt-auto">
-                <Link
-                  href={`/dashboard/courses/${featuredCourse.slug || featuredCourse.id}`}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#9E4427] hover:bg-[#85381F] text-white font-bold text-sm px-5 py-3 shadow-sm transition-all duration-200 active:scale-[0.98]"
-                >
-                  <Play className="w-4 h-4 fill-current" aria-hidden="true" />
-                  Continue Course
-                </Link>
-              </div>
-            </>
-          ) : (
-            <div className="flex-1 flex flex-col items-center justify-center text-center py-8 px-4 bg-[#FAF6F2] rounded-xl border border-dashed border-[#D5C2B7]">
-              <BookOpen className="w-8 h-8 text-[#9E4427] mb-2" aria-hidden="true" />
-              <h3 className="font-serif font-bold text-lg text-[#231915]">
-                No enrolled courses yet — browse available courses
-              </h3>
-              <p className="mt-1.5 text-sm text-[#5E504A] max-w-md">
-                Pick a step-by-step video course or browse starter patterns to
-                begin tracking your progress here.
-              </p>
-              <div className="mt-5 flex flex-wrap justify-center gap-3">
-                <Link
-                  href="/courses"
-                  className="rounded-xl bg-[#9E4427] hover:bg-[#85381F] text-white font-bold text-sm px-5 py-2.5 shadow-sm transition-colors"
-                >
-                  Browse Courses
-                </Link>
-                <Link
-                  href="/patterns"
-                  className="rounded-xl bg-white border border-[#D9C5B9] hover:border-[#C86442] text-[#231915] font-bold text-sm px-5 py-2.5 transition-colors"
-                >
-                  Explore Patterns
-                </Link>
-              </div>
-            </div>
-          )}
+                <div className="mt-1.5"><Link href={`/dashboard/courses/${featuredCourse.slug || featuredCourse.id}`} className="m-btn m-btn-peach m-btn-lg"><Play className="w-4 h-4 fill-current" aria-hidden="true" />Resume learning</Link></div>
+              </>
+            ) : (
+              <>
+                <span className="m-tag bg-[#F8CDB5] self-start">Start here</span>
+                <h2 className="m-0 m-serif text-[clamp(34px,3.6vw,50px)] leading-[1.14] text-white">Pick your first course</h2>
+                <p className="m-0 text-base leading-[1.55] text-[#EADCD2]">Choose a video course or a starter pattern and your progress shows up here.</p>
+                <div className="flex flex-wrap gap-3 mt-1.5">
+                  <Link href="/courses" className="m-btn m-btn-peach m-btn-lg">Browse courses</Link>
+                  <Link href="/patterns" className="m-btn m-btn-lg border border-white/40 text-white">Explore patterns</Link>
+                </div>
+              </>
+            )}
+          </div>
+          <div className="relative flex-[1_1_260px] min-w-0 min-h-[340px]">
+            <img src="/design/cardigan.jpg" alt="" className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: "center 40%" }} />
+            {featuredCourse && (
+              <Link href={`/dashboard/courses/${featuredCourse.slug || featuredCourse.id}`} aria-label="Play course" className="absolute inset-0 flex items-center justify-center">
+                <span className="w-[76px] h-[76px] rounded-full bg-white flex items-center justify-center transition-transform hover:scale-110"><Play className="w-7 h-7 text-[#B54E30] fill-current ml-1" aria-hidden="true" /></span>
+              </Link>
+            )}
+          </div>
         </section>
 
-        {/* Right 5 Columns — Upcoming 1-on-1 Live Session Card */}
-        <section
-          aria-label="Upcoming 1-on-1 Live Session"
-          className="xl:col-span-5 bg-white border border-[#EFE4DD] rounded-2xl p-6 shadow-[0_4px_20px_rgba(35,25,21,0.04)] flex flex-col justify-between gap-5"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="font-serif font-bold text-xl text-[#231915] inline-flex items-center gap-2">
-              <Video className="w-5 h-5 text-[#9E4427]" aria-hidden="true" />
-              Upcoming 1-on-1 Live Session
-            </h2>
-            {nextBooking?.status === "Pending Verification" ? (
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FEF3C7] text-[#92400E]">
-                Pending
-              </span>
-            ) : nextBooking ? (
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#DCE3D6] text-[#4D5E46]">
-                {nextBooking.status}
-              </span>
-            ) : null}
+        <section aria-label="Next live session" className="flex-[1_1_290px] min-w-0 rounded-[10px] bg-[#F8CDB5] p-[30px] flex flex-col gap-[14px] outline-2 outline-dashed outline-[#B54E30] -outline-offset-[10px]">
+          <div className="flex items-center justify-between gap-[10px]">
+            <span className="text-[15px] font-semibold">Next live session</span>
+            {nextBooking && <span className={`m-tag ${nextBooking.status === "Pending Verification" ? "bg-[#FBF4EE]" : "bg-[#E5EDE1] text-[#4E6248]"}`}>{nextBooking.status === "Pending Verification" ? "Pending" : nextBooking.status}</span>}
           </div>
-
           {nextBooking ? (
             <>
-              <div className="bg-[#FAF6F2] border border-[#EFE4DD] rounded-xl p-4 space-y-2.5 text-sm">
-                <p className="font-serif font-bold text-lg text-[#231915]">
-                  {nextBooking.title}
-                </p>
-
-                <div className="flex items-start gap-2 text-xs sm:text-sm text-[#5E504A]">
-                  <Calendar
-                    className="w-4 h-4 text-[#9E4427] shrink-0 mt-0.5"
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <p className="font-bold text-[#231915]">
-                      {nextBooking.dateLabel} • {nextBooking.gmt8Time}
-                    </p>
-                    <p className="text-xs text-[#5E504A] mt-0.5">
-                      Synced Time: China (GMT+8) • {nextBooking.pktTime}
-                    </p>
-                  </div>
+              <div className="flex items-center gap-4">
+                <div className="bg-white rounded-lg overflow-hidden text-center w-[74px] flex-none">
+                  <div className="bg-[#B54E30] text-white text-[13px] font-semibold p-[5px]">{nextBooking.dateLabel.split(" ")[0]}</div>
+                  <div className="m-serif text-[22px] pt-1.5 pb-2 px-1 leading-tight">{nextBooking.dateLabel.split(" ").slice(1).join(" ") || "—"}</div>
                 </div>
-
-                <p className="text-xs sm:text-sm text-[#5E504A] pt-2 border-t border-[#EFE4DD]">
-                  <strong className="text-[#231915]">Mentor:</strong>{" "}
-                  {nextBooking.mentor}
-                </p>
-                <p className="text-xs sm:text-sm text-[#5E504A]">
-                  <strong className="text-[#231915]">Topic:</strong>{" "}
-                  {nextBooking.topic}
-                </p>
+                <div className="flex flex-col gap-[2px] min-w-0">
+                  <span className="m-serif text-[24px] leading-[1.3]">{nextBooking.title}</span>
+                  <span className="text-base leading-[1.55]">{nextBooking.pktTime}</span>
+                </div>
               </div>
-
-              <div className="space-y-2.5 mt-auto">
-                <Link
-                  href={`/dashboard/live-class/${nextBooking.id}`}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#9E4427] hover:bg-[#85381F] text-white font-bold text-sm px-5 py-3 shadow-sm transition-all duration-200 active:scale-[0.98]"
-                >
-                  <Video className="w-4 h-4" aria-hidden="true" />
-                  Open Classroom Details
-                </Link>
+              <p className="m-0 text-base leading-[1.55]">{nextBooking.topic ? `Topic: ${nextBooking.topic}. ` : ""}With {nextBooking.mentor}.</p>
+              <div className="mt-auto flex flex-col gap-2">
+                <Link href={`/dashboard/live-class/${nextBooking.id}`} className="m-btn m-btn-cocoa m-btn-lg w-full"><Video className="w-4 h-4" aria-hidden="true" />Open session</Link>
               </div>
             </>
           ) : (
-            <div className="flex-1 flex flex-col items-center justify-center text-center py-6 px-4 bg-[#FAF6F2] rounded-xl border border-dashed border-[#D5C2B7]">
-              <p className="text-sm font-bold text-[#231915]">
-                No live coaching booked yet
-              </p>
-              <p className="mt-1 text-xs text-[#5E504A]">
-                Need help with stitch counts or sweater shaping? Book a 45-min
-                call with Mimsy.
-              </p>
-              <Link
-                href="/dashboard/live-class"
-                className="mt-4 inline-flex items-center justify-center rounded-xl bg-[#9E4427] hover:bg-[#85381F] text-white font-bold text-xs px-4 py-2.5 transition-colors"
-              >
-                Book 1-on-1 Session
-              </Link>
-            </div>
+            <>
+              <p className="m-0 m-serif text-[24px] leading-[1.3]">Nothing booked yet</p>
+              <p className="m-0 text-base leading-[1.55]">Stuck on stitch counts or shaping? Book a live session with Mimsy.</p>
+              <div className="mt-auto"><Link href="/dashboard/live-class" className="m-btn m-btn-cocoa m-btn-lg w-full"><Calendar className="w-4 h-4" aria-hidden="true" />Book a session</Link></div>
+            </>
           )}
         </section>
       </div>
 
-      {/* Dedicated Admin-Uploaded LMS Platform Tutorial Video */}
-      {lmsTutorialVideo?.youtubeId && (
-        <section
-          aria-label="LMS Platform Tutorial Video"
-          className="bg-white border border-[#EFE4DD] rounded-2xl p-6 shadow-[0_4px_20px_rgba(35,25,21,0.04)] grid grid-cols-1 lg:grid-cols-12 gap-6 items-center"
-        >
-          <div className="lg:col-span-5 space-y-2.5">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4E7E0] px-3 py-1 text-xs font-bold text-[#9E4427]">
-              <Video className="w-3.5 h-3.5" aria-hidden="true" />
-              MIMSY Studio Walkthrough
-            </span>
-            <h2 className="font-serif font-bold text-xl sm:text-2xl text-[#231915]">
-              {lmsTutorialVideo.title || "How to Use MIMSY Crochet Portal"}
-            </h2>
-            <p className="text-sm text-[#5E504A] leading-relaxed">
-              {lmsTutorialVideo.description ||
-                "Watch this walkthrough from Mimsy to explore patterns, stitch progress tracking, courses, and 1-on-1 coaching."}
-            </p>
+      <div className="flex flex-wrap gap-4">
+        {[
+          { label: "Courses in progress", n: dashboardStats.coursesInProgress, sub: unlockedCourses.map((c) => c.title).slice(0, 2).join(" and ") || "None yet", Icon: Play, cls: "bg-white border border-[#EADCD2]" },
+          { label: "Courses completed", n: dashboardStats.completedCourses, sub: "Well done", Icon: CheckCircle2, cls: "bg-white border border-[#EADCD2]" },
+          { label: "Hours watched", n: dashboardStats.totalHoursWatched, sub: "Across every course", Icon: Video, cls: "bg-white border border-[#EADCD2]" },
+          { label: "Certificates", n: dashboardStats.certificatesEarned, sub: dashboardStats.certificatesEarned ? "Ready to download" : "Finish a course to earn one", Icon: Award, cls: "bg-[#3A241D] text-white", dark: true },
+        ].map((t) => (
+          <div key={t.label} className={`relative overflow-hidden flex-[1_1_200px] min-w-0 rounded-lg p-[22px] flex flex-col gap-1.5 ${t.cls}`}>
+            {t.dark && <img src="/design/doily-peach.svg" alt="" aria-hidden="true" className="m-spin absolute max-w-none pointer-events-none w-[260px] right-[-110px] bottom-[-130px] opacity-30" />}
+            <span className="relative flex items-center justify-between gap-3 text-[15px] font-semibold">{t.label}<t.Icon className={`w-5 h-5 ${t.dark ? "text-[#F8CDB5]" : "text-[#B54E30]"}`} aria-hidden="true" /></span>
+            <span className="relative m-serif text-[38px] leading-[1.25]">{t.n}</span>
+            <span className={`relative text-[14px] truncate ${t.dark ? "text-[#EADCD2]" : "text-[#6E5B53]"}`}>{t.sub}</span>
           </div>
-          <div className="lg:col-span-7">
-            <MediaPlaceholder
-              type="video"
-              youtubeId={lmsTutorialVideo.youtubeId}
-              aspectClassName="aspect-video"
-              label={lmsTutorialVideo.title || "LMS Walkthrough Video"}
-              className="rounded-xl"
-            />
+        ))}
+      </div>
+
+      <section className="flex flex-col gap-4">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="m-h3">Unlocked PDF patterns</h2>
+          <Link href="/dashboard/patterns" className="text-[15px] font-semibold text-[#B54E30]">Open library</Link>
+        </div>
+        {unlockedPatterns.length === 0 ? (
+          <div className="rounded-lg bg-[#FBF4EE] px-6 py-8 flex flex-wrap items-center justify-between gap-4">
+            <p className="m-0 text-[16px] text-[#6E5B53]">No patterns yet. Free ones are a good place to start.</p>
+            <Link href="/patterns" className="m-btn m-btn-clay">Browse patterns<ArrowRight className="w-4 h-4" aria-hidden="true" /></Link>
           </div>
-        </section>
-      )}
-
-      {/* Bottom Row (3-Column Equal-Height Grid) */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
-        {/* Card 1 — Unlocked PDF Patterns */}
-        <section
-          aria-label="Unlocked PDF Patterns"
-          className="flex flex-col h-full bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-[0_4px_20px_rgba(35,25,21,0.04)]"
-        >
-          <div className="flex-1">
-            <div className="flex items-center justify-between gap-2 mb-4">
-              <h2 className="font-serif font-bold text-lg text-[#231915]">
-                Unlocked PDF Patterns
-              </h2>
-            </div>
-
-            {displayedPatterns.length === 0 ? (
-              <div className="bg-[#FAF6F2] border border-dashed border-[#D5C2B7] rounded-xl p-5 text-center space-y-2">
-                <FileText className="w-6 h-6 text-[#9E4427] mx-auto" aria-hidden="true" />
-                <p className="text-xs font-bold text-[#231915]">
-                  No paid patterns unlocked yet
-                </p>
-                <p className="text-[11px] text-[#5E504A]">
-                  Explore free &amp; dual-tier patterns to start building your library.
-                </p>
-              </div>
-            ) : (
-              <ul className="space-y-3">
-                {displayedPatterns.map((pattern) => (
-                  <li
-                    key={`${pattern.slug}-${pattern.purchasedAt}`}
-                    className="bg-[#FAF6F2] border border-[#EFE4DD] rounded-xl p-2.5 flex items-center justify-between gap-2.5"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-11 h-11 shrink-0">
-                        <MediaPlaceholder
-                          type="pdf"
-                          aspectClassName="aspect-square"
-                          compact
-                          label="PDF"
-                          className="rounded-lg h-full"
-                        />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-xs sm:text-sm font-bold text-[#231915] truncate">
-                          {pattern.title}
-                        </p>
-                        <p className="text-[11px] text-[#5E504A] truncate">
-                          {pattern.status === "Pending Verification"
-                            ? "Pending Verification"
-                            : pattern.tierLabel}
-                        </p>
-                      </div>
+        ) : (
+          <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(min(100%,220px),1fr))" }}>
+            {unlockedPatterns.slice(0, 4).map((pattern, i) => {
+              const pending = pattern.status === "Pending Verification";
+              return (
+                <article key={`${pattern.slug}-${pattern.purchasedAt}`} className="m-lift bg-white border border-[#EADCD2] rounded-lg overflow-hidden flex flex-col">
+                  <img src={["/design/tote.jpg", "/design/coasters.jpg", "/design/shawl.jpg", "/design/rabbit.jpg"][i % 4]} alt="" className="w-full aspect-[4/3] object-cover" />
+                  <div className="p-4 flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="m-0 text-[16px] font-semibold truncate">{pattern.title}</p>
+                      <p className="m-0 text-[14px] text-[#6E5B53]">{pending ? "Receipt being checked" : pattern.tierLabel}</p>
                     </div>
-
-                    {pattern.status === "Pending Verification" ? (
-                      <span className="shrink-0 px-2.5 py-1.5 rounded-lg bg-[#FEF3C7] text-[#92400E] text-[11px] font-bold">
-                        Pending
-                      </span>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => triggerPdfDownload(pattern.title, pattern.pdfUrl)}
-                        className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#9E4427] hover:bg-[#85381F] text-white text-xs font-bold transition-colors"
-                      >
-                        <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                        PDF
-                      </button>
+                    {pending ? <Calendar className="w-5 h-5 text-[#6E5B53] flex-none" aria-label="Waiting" /> : (
+                      <button type="button" onClick={() => triggerPdfDownload(pattern.title, pattern.pdfUrl)} aria-label={`Download ${pattern.title}`} className="w-10 h-10 flex-none rounded-full border border-[#EADCD2] flex items-center justify-center text-[#B54E30]"><Download className="w-4 h-4" aria-hidden="true" /></button>
                     )}
-                  </li>
-                ))}
-              </ul>
-            )}
+                  </div>
+                </article>
+              );
+            })}
           </div>
+        )}
+      </section>
 
-          <div className="mt-auto pt-4 border-t border-[#EFE4DD]">
-            <Link
-              href="/dashboard/patterns"
-              className="inline-flex items-center gap-1 text-xs font-bold text-[#9E4427] hover:text-[#B25333] hover:underline underline-offset-2"
-            >
-              View All Patterns →
-            </Link>
-          </div>
+      <div className="flex flex-wrap gap-6 items-start">
+        <section className="flex-[1.4_1_420px] min-w-0 relative overflow-hidden rounded-[10px] bg-[#3A241D] aspect-video">
+          {lmsTutorialVideo?.youtubeId ? (
+            <iframe src={`https://www.youtube-nocookie.com/embed/${lmsTutorialVideo.youtubeId}`} title={lmsTutorialVideo.title || "Studio walkthrough"} className="absolute inset-0 w-full h-full" allow="accelerometer; encrypted-media; picture-in-picture" allowFullScreen />
+          ) : (
+            <>
+              <img src="/design/studio.jpg" alt="" className="absolute inset-0 w-full h-full object-cover opacity-70" />
+              <div className="absolute left-5 bottom-5 right-5 text-white">
+                <p className="m-0 m-serif text-[24px]">Studio walkthrough</p>
+                <p className="m-0 text-[15px] text-[#EADCD2]">Mimsy is recording it now.</p>
+              </div>
+            </>
+          )}
         </section>
-
-        {/* Card 2 — Learning Stats */}
-        <section
-          aria-label="Learning Stats"
-          className="flex flex-col h-full bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-[0_4px_20px_rgba(35,25,21,0.04)]"
-        >
-          <div className="flex-1">
-            <h2 className="font-serif font-bold text-lg text-[#231915] mb-4">
-              Learning Stats
-            </h2>
-
-            <dl className="divide-y divide-[#EFE4DD] text-sm">
-              <div className="py-2.5 flex items-center justify-between">
-                <dt className="text-[#5E504A]">Courses in Progress</dt>
-                <dd className="font-bold text-[#231915]">
-                  {dashboardStats.coursesInProgress}
-                </dd>
-              </div>
-              <div className="py-2.5 flex items-center justify-between">
-                <dt className="text-[#5E504A]">Completed Courses</dt>
-                <dd className="font-bold text-[#231915]">
-                  {dashboardStats.completedCourses}
-                </dd>
-              </div>
-              <div className="py-2.5 flex items-center justify-between">
-                <dt className="text-[#5E504A]">Total Hours Watched</dt>
-                <dd className="font-bold text-[#9E4427]">
-                  {dashboardStats.totalHoursWatched} hrs
-                </dd>
-              </div>
-              <div className="py-2.5 flex items-center justify-between">
-                <dt className="text-[#5E504A]">Certificates Earned</dt>
-                <dd className="font-bold text-[#4D5E46] inline-flex items-center gap-1">
-                  <Award className="w-4 h-4" aria-hidden="true" />
-                  {dashboardStats.certificatesEarned}
-                </dd>
-              </div>
-            </dl>
-          </div>
-
-          <p className="mt-auto pt-3 text-xs text-[#5E504A] border-t border-[#EFE4DD]">
-            {featuredCourse
-              ? `Keep going in ${featuredCourse.title}!`
-              : "Start a pattern or course to see your live progress stats."}
-          </p>
-        </section>
-
-        {/* Card 3 — Next Up & Milestones */}
-        <section
-          aria-label="Next Up and Milestones"
-          className="flex flex-col h-full bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-[0_4px_20px_rgba(35,25,21,0.04)]"
-        >
-          <div className="flex-1">
-            <h2 className="font-serif font-bold text-lg text-[#231915] mb-4">
-              Next Up &amp; Milestones
-            </h2>
-
-            {featuredCourse ? (
-              <div className="bg-[#FAF6F2] border border-[#EFE4DD] rounded-xl p-3.5">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#9E4427]">
-                  Resume Learning
-                </p>
-                <p className="mt-1 text-sm font-bold text-[#231915] leading-snug">
-                  {featuredCourse.title}
-                </p>
-                <Link
-                  href={`/dashboard/courses/${featuredCourse.slug || featuredCourse.id}`}
-                  className="mt-2.5 inline-flex items-center gap-1 text-xs font-bold text-[#9E4427] hover:text-[#B25333] hover:underline underline-offset-2"
-                >
-                  Open Video Player
-                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+        <section className="flex-[1_1_300px] min-w-0 bg-[#FBF4EE] rounded-[10px] p-6 flex flex-col gap-3">
+          <h2 className="m-h3">Quick start</h2>
+          <ul className="m-0 p-0 list-none flex flex-col">
+            {[
+              { label: "Watch the walkthrough", done: false, href: "/tutorials" },
+              { label: "Download a free pattern", done: unlockedPatterns.length > 0, href: "/free-resources" },
+              { label: "Bookmark a stitch lesson", done: false, href: "/dashboard/resources" },
+              { label: "Set your timezone", done: Boolean(user.timezone), href: "/dashboard/settings" },
+            ].map((step) => (
+              <li key={step.label} className="border-b-2 border-dashed border-[#EADCD2] last:border-b-0">
+                <Link href={step.href} className="flex items-center gap-3 min-h-[52px] text-[16px]">
+                  {step.done ? <CheckCircle2 className="w-5 h-5 text-[#4E6248]" aria-hidden="true" /> : <span className="w-5 h-5 rounded-full border-2 border-[#CDB8AC]" aria-hidden="true" />}
+                  <span className={step.done ? "text-[#6E5B53] line-through" : ""}>{step.label}</span>
                 </Link>
-              </div>
-            ) : (
-              <div className="bg-[#FAF6F2] border border-[#EFE4DD] rounded-xl p-3.5">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#9E4427]">
-                  Studio Quick Start
-                </p>
-                <p className="mt-1 text-sm font-bold text-[#231915] leading-snug">
-                  Explore free starter guides &amp; crochet hook charts
-                </p>
-                <Link
-                  href="/dashboard/resources"
-                  className="mt-2.5 inline-flex items-center gap-1 text-xs font-bold text-[#9E4427] hover:text-[#B25333] hover:underline underline-offset-2"
-                >
-                  Open Resource Library
-                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                </Link>
-              </div>
-            )}
-          </div>
-
-          <div className="mt-auto pt-4">
-            <div className="bg-[#F4E7E0] border border-[#EBD7CC] rounded-xl p-3 flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-full bg-[#9E4427] text-white flex items-center justify-center shrink-0">
-                <Award className="w-4 h-4" aria-hidden="true" />
-              </div>
-              <p className="text-xs sm:text-sm font-bold text-[#231915]">
-                {unlockedPatterns.length > 0 || unlockedCourses.length > 0
-                  ? `${unlockedPatterns.length + unlockedCourses.length} Studio Items Unlocked`
-                  : "Welcome to MIMSY Studio!"}
-              </p>
-            </div>
-          </div>
+              </li>
+            ))}
+          </ul>
         </section>
       </div>
 
@@ -522,20 +231,20 @@ export default function StudentDashboardPage() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 bg-white border border-[#DCE3D6] rounded-2xl px-4 py-3 shadow-xl flex items-center gap-3 max-w-sm"
+          className="fixed bottom-5 right-5 z-50 bg-white border border-[#E5EDE1] rounded-[10px] px-4 py-3 shadow-xl flex items-center gap-3 max-w-sm"
         >
           <CheckCircle2
-            className="w-5 h-5 text-[#4D5E46] shrink-0"
+            className="w-5 h-5 text-[#4E6248] shrink-0"
             aria-hidden="true"
           />
-          <p className="text-xs sm:text-sm font-bold text-[#231915]">
+          <p className="text-xs sm:text-sm font-semibold text-[#261A17]">
             {downloadToast}
           </p>
           <button
             type="button"
             onClick={() => setDownloadToast(null)}
             aria-label="Close download toast"
-            className="p-1 text-[#5E504A] hover:text-[#231915]"
+            className="p-1 text-[#6E5B53] hover:text-[#261A17]"
           >
             <X className="w-4 h-4" />
           </button>

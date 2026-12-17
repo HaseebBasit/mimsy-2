@@ -36,7 +36,7 @@ export function StitchVideoModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#231915]/60 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#261A17]/60 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="stitch-modal-title"
@@ -45,14 +45,14 @@ export function StitchVideoModal({
       <div
         ref={dialogRef}
         tabIndex={-1}
-        className="w-full max-w-3xl bg-[#FAF6F2] border border-[#E5CFC2] rounded-2xl p-5 sm:p-7 shadow-xl relative max-h-[92vh] overflow-y-auto animate-modal-pop outline-none"
+        className="m-reveal w-full max-w-3xl bg-white rounded-[10px] p-5 sm:p-7 shadow-[0_30px_80px_rgba(38,26,23,.35)] relative max-h-[92vh] overflow-y-auto outline-none border-t-[6px] border-[#B54E30]"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="Close stitch video player"
-          className="absolute top-4 right-4 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg text-[#5E504A] hover:text-[#231915] hover:bg-[#EFE4DD] transition-colors"
+          className="absolute top-4 right-4 w-11 h-11 inline-flex items-center justify-center rounded-full bg-[#FBF4EE] text-[#261A17] hover:bg-[#F8CDB5] transition-colors"
         >
           <X className="w-5 h-5" />
         </button>
@@ -60,25 +60,25 @@ export function StitchVideoModal({
         {/* Lesson Header */}
         <div className="pr-10">
           <span
-            className={`inline-block px-2.5 py-1 rounded-full text-xs font-bold ${
+            className={`inline-block px-2.5 py-1 rounded-full text-xs font-semibold ${
               lesson.levelTone === "beginner"
-                ? "bg-[#DCE3D6] text-[#4D5E46]"
-                : "bg-[#F7E3DC] text-[#9E472A]"
+                ? "bg-[#E5EDE1] text-[#4E6248]"
+                : "bg-[#F8CDB5] text-[#B54E30]"
             }`}
           >
             {lesson.durationBadge}
           </span>
           <h3
             id="stitch-modal-title"
-            className="mt-2.5 font-serif font-bold text-2xl text-[#231915]"
+            className="mt-2.5 m-h3"
           >
             {lesson.title}
           </h3>
-          <p className="mt-1 text-sm text-[#5E504A]">{lesson.note}</p>
+          <p className="mt-1 text-[16px] text-[#6E5B53]">{lesson.note}</p>
         </div>
 
         {/* 16:9 Swappable Video Placeholder */}
-        <div className="mt-5 bg-white border border-[#EFE4DD] rounded-2xl p-2 shadow-sm">
+        <div className="mt-5 bg-[#3A241D] rounded-[10px] p-2">
           <MediaPlaceholder
             type="video"
             src={lesson.src}
@@ -86,60 +86,60 @@ export function StitchVideoModal({
             showPlayButton
             playButtonVariant="terracotta"
             label="Unlisted YouTube Stitch Tutorial Player"
-            className="rounded-xl"
+            className="rounded-md"
           />
         </div>
 
         {/* Stitch Abbreviations Summary & Quick Tip */}
         <div className="mt-5 grid grid-cols-1 md:grid-cols-12 gap-4">
-          <div className="md:col-span-7 bg-white border border-[#EFE4DD] rounded-xl p-4">
-            <p className="text-xs font-bold uppercase tracking-wider text-[#5E504A] mb-2.5">
-              Stitch Abbreviations Covered
+          <div className="md:col-span-7 bg-[#FBF4EE] rounded-md p-4">
+            <p className="text-[13px] font-semibold text-[#6E5B53] mb-2.5">
+              Stitches covered
             </p>
             <ul className="space-y-2 text-sm">
               {lesson.abbreviations.map((abbr) => (
                 <li key={abbr.code} className="flex items-start gap-2.5">
-                  <span className="shrink-0 px-2 py-0.5 rounded bg-[#F4E7E0] text-[#9E4427] font-bold text-xs">
+                  <span className="shrink-0 px-2 py-0.5 rounded bg-[#FBF4EE] text-[#B54E30] font-semibold text-xs">
                     {abbr.code}
                   </span>
-                  <span className="text-[#5E504A]">{abbr.meaning}</span>
+                  <span className="text-[#6E5B53]">{abbr.meaning}</span>
                 </li>
               ))}
             </ul>
           </div>
 
-          <div className="md:col-span-5 bg-[#F4E7E0] border border-[#EBD7CC] rounded-xl p-4 flex flex-col justify-between">
+          <div className="md:col-span-5 bg-[#F8CDB5] rounded-md p-4 outline-2 outline-dashed outline-[#B54E30] -outline-offset-[6px] flex flex-col justify-between">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-[#9E472A] mb-1.5">
-                Mimsy&apos;s Bench Tip
+              <p className="text-[13px] font-semibold text-[#B54E30] mb-1.5">
+                Tip from Mimsy
               </p>
-              <p className="text-sm text-[#231915] leading-relaxed">
+              <p className="text-sm text-[#261A17] leading-relaxed">
                 {lesson.quickTip}
               </p>
             </div>
-            <p className="mt-3 text-xs text-[#5E504A]">
+            <p className="mt-3 text-xs text-[#6E5B53]">
               Lesson {activeIndex + 1} of {lessons.length}
             </p>
           </div>
         </div>
 
         {/* Previous / Next Lesson Controls */}
-        <div className="mt-6 pt-4 border-t border-[#EFE4DD] flex items-center justify-between gap-3">
+        <div className="mt-6 pt-4 border-t border-[#EADCD2] flex items-center justify-between gap-3">
           <button
             type="button"
             disabled={!hasPrev}
             onClick={() => hasPrev && onSelectIndex(activeIndex - 1)}
-            className="min-h-[44px] inline-flex items-center gap-1.5 rounded-lg border border-[#E5D8D0] bg-white px-4 py-2 text-sm font-bold text-[#231915] hover:border-[#9E4427] hover:text-[#9E4427] disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
+            className="min-h-[44px] inline-flex items-center gap-1.5 m-btn m-btn-outline disabled:opacity-45 disabled:cursor-not-allowed"
           >
             <ChevronLeft className="w-4 h-4" aria-hidden="true" />
-            Previous Lesson
+            Previous
           </button>
 
           <button
             type="button"
             disabled={!hasNext}
             onClick={() => hasNext && onSelectIndex(activeIndex + 1)}
-            className="min-h-[44px] inline-flex items-center gap-1.5 rounded-lg bg-[#9E4427] hover:bg-[#85381F] text-white px-4 py-2 text-sm font-bold disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
+            className="min-h-[44px] inline-flex items-center gap-1.5 m-btn m-btn-clay disabled:opacity-45 disabled:cursor-not-allowed"
           >
             Next Lesson
             <ChevronRight className="w-4 h-4" aria-hidden="true" />

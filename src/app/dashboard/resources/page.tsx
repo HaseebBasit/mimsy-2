@@ -1,7 +1,7 @@
 "use client";
+/* eslint-disable @next/next/no-img-element */
 
 import React, { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import {
   Bookmark,
   CheckCircle2,
@@ -11,9 +11,7 @@ import {
   NotebookPen,
   Play,
   Plus,
-  Scissors,
   Search,
-  Star,
   X,
 } from "lucide-react";
 import { MediaPlaceholder } from "@/components/MediaPlaceholder";
@@ -30,7 +28,6 @@ import {
 } from "@/lib/api";
 import { useDialogA11y } from "@/lib/useDialogA11y";
 
-type ResourceTab = "all" | "pdfs" | "videos" | "chart" | "notes";
 
 export default function DashboardResourcesPage() {
   const [resources, setResources] = useState<StudentResourceItem[]>([]);
@@ -39,7 +36,6 @@ export default function DashboardResourcesPage() {
   );
   const [stitchNotes, setStitchNotes] = useState<SavedStitchNote[]>([]);
 
-  const [activeTab, setActiveTab] = useState<ResourceTab>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [chartFilter, setChartFilter] = useState("");
   const [activeVideoGuide, setActiveVideoGuide] =
@@ -220,490 +216,165 @@ export default function DashboardResourcesPage() {
     showToast("Saved stitch note to your notebook!");
   };
 
-  const showVideosSection = activeTab === "all" || activeTab === "videos";
-  const showPdfsSection = activeTab === "all" || activeTab === "pdfs";
-  const showChartSection = activeTab === "all" || activeTab === "chart";
-  const showNotesSection = activeTab === "notes";
 
-  return (
-    <div className="space-y-7">
-      {/* 1. Header, Breadcrumb, Filter Tabs & Live Search */}
-      <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#7D6C63]">
-          <div className="flex items-center gap-1.5 font-medium">
-            <Link href="/dashboard" className="hover:text-[#9E4427]">
-              Dashboard
-            </Link>
-            <span>/</span>
-            <span className="text-[#231915]">
-              Resource Library &amp; Saved Guides
-            </span>
-          </div>
-          <Link
-            href="/free-resources"
-            className="text-xs font-semibold text-[#9E4427] hover:underline"
-          >
-            Public Resource Library →
-          </Link>
-        </div>
-
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-          <div>
-            <h1 className="font-serif font-bold text-2xl sm:text-3xl text-[#231915]">
-              Student Resource Library &amp; Reference Tools
-            </h1>
-            <p className="mt-1 text-sm text-[#5E504A] max-w-2xl">
-              Access your bookmarked stitch guides, saved downloadable PDF
-              resources, and conversion charts.
-            </p>
-          </div>
-
-          <div className="relative w-full lg:w-72 shrink-0">
-            <Search className="w-4 h-4 text-[#7D6C63] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search resources..."
-              className="w-full rounded-full border border-[#E6D6CC] bg-white pl-10 pr-4 py-2.5 text-sm text-[#231915] placeholder:text-[#9C8B82] focus:border-[#C86442] focus:outline-none"
-            />
-          </div>
-        </div>
-
-        {/* Interactive Tab Switcher */}
-        <div className="flex flex-wrap items-center gap-2">
-          {(
-            [
-              { id: "all", label: "All Resources" },
-              {
-                id: "pdfs",
-                label: `Saved Free PDFs (${filteredPdfs.length})`,
-              },
-              {
-                id: "videos",
-                label: `Bookmarked Stitch Videos (${filteredVideos.length})`,
-              },
-              { id: "chart", label: "Yarn & Hook Chart" },
-              {
-                id: "notes",
-                label: `My Stitch Notes & Q&A (${stitchNotes.length})`,
-              },
-            ] as { id: ResourceTab; label: string }[]
-          ).map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`rounded-full px-4 py-2 text-xs sm:text-sm font-medium transition-colors ${
-                activeTab === tab.id
-                  ? "bg-[#9E4427] text-white"
-                  : "bg-[#F4E7E0] text-[#5E504A] hover:bg-[#EBD7CC] hover:text-[#231915]"
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* 2. Top Section: Bookmarked Stitch Videos & Guides (3-Column Grid) */}
-      {showVideosSection && (
-        <section className="space-y-4">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="font-serif text-xl font-bold text-[#231915] flex items-center gap-2">
-              <Bookmark className="w-4 h-4 text-[#9E4427]" />
-              Bookmarked Stitch Videos &amp; Guides
-            </h2>
-            <span className="text-xs font-medium text-[#7D6C63]">
-              {filteredVideos.filter((v) => v.isBookmarked).length} bookmarked
-            </span>
-          </div>
-
-          {filteredVideos.length === 0 ? (
-            <div className="rounded-2xl bg-white border border-[#EFE4DD] p-8 text-center text-sm text-[#5E504A]">
-              No stitch video guides match your search.
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
-              {filteredVideos.map((video) => (
-                <article
-                  key={video.id}
-                  className="flex flex-col h-full bg-white border border-[#EFE4DD] rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-shadow"
-                >
-                  <div className="relative aspect-video w-full shrink-0 overflow-hidden bg-[#EFE4DD]">
-                    <MediaPlaceholder
-                      type="video"
-                      showPlayButton
-                      playButtonVariant="terracotta"
-                      aspectClassName="h-full w-full"
-                      durationBadge={video.durationOrPages}
-                      label="Close-Up Stitch Tutorial Video"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => handleToggleBookmark(video)}
-                      aria-label={
-                        video.isBookmarked
-                          ? `Remove bookmark from ${video.title}`
-                          : `Bookmark ${video.title}`
-                      }
-                      className={`absolute top-3 right-3 h-9 w-9 rounded-full flex items-center justify-center border shadow-xs transition-colors ${
-                        video.isBookmarked
-                          ? "bg-[#9E4427] border-[#C86442] text-white"
-                          : "bg-white/95 border-[#E6D6CC] text-[#7D6C63] hover:text-[#9E4427]"
-                      }`}
-                    >
-                      <Star
-                        className={`w-4 h-4 ${
-                          video.isBookmarked ? "fill-current" : ""
-                        }`}
-                      />
-                    </button>
-                  </div>
-
-                  <div className="flex flex-col flex-1 p-5">
-                    <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <span
-                        className={`rounded-full px-2.5 py-0.5 font-semibold ${
-                          video.level === "Beginner"
-                            ? "bg-[#DCE3D6] text-[#4D5E46]"
-                            : "bg-[#F4E7E0] text-[#9A4B30]"
-                        }`}
-                      >
-                        {video.durationOrPages} • {video.level}
-                      </span>
-                      <span className="text-[#7D6C63] font-medium">
-                        {video.category}
-                      </span>
-                    </div>
-
-                    <h3 className="font-serif font-bold text-lg text-[#231915] mt-2.5">
-                      {video.title}
-                    </h3>
-
-                    <p className="text-xs sm:text-sm text-[#5E504A] mt-2 leading-relaxed">
-                      {video.summary}
-                    </p>
-
-                    <div className="mt-auto pt-4">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setActiveVideoGuide(video);
-                          setActiveTimestampIdx(0);
-                        }}
-                        className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#9E4427] hover:bg-[#B25434] text-white font-semibold text-sm py-2.5 transition-colors"
-                      >
-                        <Play className="w-4 h-4 fill-current" />
-                        Watch Guide
-                      </button>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
-        </section>
-      )}
-
-      {/* 3. Saved Free Starter PDFs Row (3-Column Grid) */}
-      {showPdfsSection && (
-        <section className="space-y-4">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="font-serif text-xl font-bold text-[#231915] flex items-center gap-2">
-              <FileText className="w-4 h-4 text-[#4D5E46]" />
-              Saved Free Starter PDFs
-            </h2>
-            <span className="text-xs font-medium text-[#7D6C63]">
-              Printable pattern downloads
-            </span>
-          </div>
-
-          {filteredPdfs.length === 0 ? (
-            <div className="rounded-2xl bg-white border border-[#EFE4DD] p-8 text-center text-sm text-[#5E504A]">
-              No free starter PDFs match your search.
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
-              {filteredPdfs.map((pdf) => (
-                <article
-                  key={pdf.id}
-                  className="flex flex-col h-full bg-white border border-[#EFE4DD] rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-shadow"
-                >
-                  <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden bg-[#F4E7E0]">
-                    <MediaPlaceholder
-                      type="pdf"
-                      aspectClassName="h-full w-full"
-                      label={pdf.title}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => handleToggleBookmark(pdf)}
-                      aria-label={
-                        pdf.isBookmarked
-                          ? `Remove bookmark from ${pdf.title}`
-                          : `Bookmark ${pdf.title}`
-                      }
-                      className={`absolute top-3 right-3 h-9 w-9 rounded-full flex items-center justify-center border shadow-xs transition-colors ${
-                        pdf.isBookmarked
-                          ? "bg-[#9E4427] border-[#C86442] text-white"
-                          : "bg-white/95 border-[#E6D6CC] text-[#7D6C63] hover:text-[#9E4427]"
-                      }`}
-                    >
-                      <Star
-                        className={`w-4 h-4 ${
-                          pdf.isBookmarked ? "fill-current" : ""
-                        }`}
-                      />
-                    </button>
-                  </div>
-
-                  <div className="flex flex-col flex-1 p-5">
-                    <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <span className="rounded-full bg-[#DCE3D6] px-2.5 py-0.5 font-semibold text-[#4D5E46]">
-                        {pdf.durationOrPages}
-                      </span>
-                      <span className="text-[#7D6C63] font-medium">
-                        {pdf.level}
-                      </span>
-                    </div>
-
-                    <h3 className="font-serif font-bold text-lg text-[#231915] mt-2.5">
-                      {pdf.title}
-                    </h3>
-
-                    <p className="text-xs sm:text-sm text-[#5E504A] mt-2 leading-relaxed">
-                      {pdf.summary}
-                    </p>
-
-                    <div className="mt-auto pt-4">
-                      <button
-                        type="button"
-                        onClick={() => handleDownloadPdf(pdf)}
-                        className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#4D5E46] hover:bg-[#3F4E39] text-white font-semibold text-sm py-2.5 transition-colors"
-                      >
-                        <Download className="w-4 h-4" />
-                        ↓ Download Free PDF
-                      </button>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
-        </section>
-      )}
-
-      {/* 4. Bottom Card: Interactive Crochet Hook & Yarn Weight Conversion Chart */}
-      {showChartSection && (
-        <section className="bg-white border border-[#EFE4DD] rounded-2xl p-6 shadow-sm space-y-5">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div className="flex items-start gap-3.5">
-              <div className="h-10 w-10 rounded-xl bg-[#F4E7E0] border border-[#E6D6CC] flex items-center justify-center text-[#9E4427] shrink-0">
-                <Scissors className="w-5 h-5" />
-              </div>
-              <div>
-                <h2 className="font-serif font-bold text-xl text-[#231915]">
-                  Crochet Hook &amp; Yarn Weight Conversion Chart
-                </h2>
-                <p className="text-xs sm:text-sm text-[#5E504A] mt-0.5">
-                  Quick reference guide matching US, UK, and Metric hook sizes
-                  to standard yarn weight categories.
-                </p>
-              </div>
-            </div>
-
-            <div className="relative w-full lg:w-72 shrink-0">
-              <Search className="w-4 h-4 text-[#7D6C63] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="text"
-                value={chartFilter}
-                onChange={(e) => setChartFilter(e.target.value)}
-                placeholder="Filter by yarn weight or project..."
-                className="w-full rounded-full border border-[#E6D6CC] bg-[#FAF6F2] pl-10 pr-4 py-2 text-xs sm:text-sm text-[#231915] placeholder:text-[#9C8B82] focus:border-[#C86442] focus:outline-none"
-              />
-            </div>
-          </div>
-
-          <div className="overflow-x-auto rounded-xl border border-[#EFE4DD]">
-            <table className="w-full text-left border-collapse min-w-[600px]">
-              <thead>
-                <tr className="bg-[#F4E7E0] text-[#231915] text-xs font-bold uppercase tracking-wider">
-                  <th className="px-4 py-3">Yarn Weight Category</th>
-                  <th className="px-4 py-3">Metric Hook Size</th>
-                  <th className="px-4 py-3">US Hook Letter</th>
-                  <th className="px-4 py-3">Recommended Projects</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#EFE4DD] text-sm">
-                {filteredChartRows.length === 0 ? (
-                  <tr>
-                    <td
-                      colSpan={4}
-                      className="px-4 py-6 text-center text-xs text-[#7D6C63]"
-                    >
-                      No yarn categories match &quot;{chartFilter}&quot;.
-                    </td>
-                  </tr>
-                ) : (
-                  filteredChartRows.map((row) => (
-                    <tr
-                      key={row.cycCategory}
-                      className="hover:bg-[#FAF6F2]/75 transition-colors"
-                    >
-                      <td className="px-4 py-3 font-semibold text-[#231915]">
-                        {row.cycCategory}
-                      </td>
-                      <td className="px-4 py-3 font-semibold text-[#9E4427]">
-                        {row.metricHook}
-                      </td>
-                      <td className="px-4 py-3 text-[#231915]">{row.usHook}</td>
-                      <td className="px-4 py-3 text-[#5E504A]">
-                        {row.recommendedProjects}
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-
-          <div className="pt-2 border-t border-[#F4E7E0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <span className="text-xs font-medium text-[#7D6C63]">
-              Last Updated: Nov 2026 • Printable Format
-            </span>
-            <button
-              type="button"
-              onClick={handleDownloadChartPdf}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#9E4427] hover:bg-[#B25434] text-white font-semibold text-xs sm:text-sm px-5 py-2.5 transition-colors self-start sm:self-auto"
-            >
-              <Download className="w-4 h-4" />
-              ↓ Download Printable Chart (PDF)
-            </button>
-          </div>
-        </section>
-      )}
-
-      {/* 5. My Stitch Notes & Saved Q&A Tab (also accessible via tab switcher) */}
-      {showNotesSection && (
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Add Note Form */}
-          <form
-            onSubmit={handleSaveStitchNote}
-            className="lg:col-span-5 bg-white border border-[#EFE4DD] rounded-2xl p-6 shadow-xs space-y-4"
-          >
-            <div className="flex items-center gap-2.5">
-              <div className="h-9 w-9 rounded-xl bg-[#F4E7E0] flex items-center justify-center text-[#9E4427]">
-                <NotebookPen className="w-4 h-4" />
-              </div>
-              <div>
-                <h2 className="font-serif text-lg font-bold text-[#231915]">
-                  Add Stitch Note or Question
-                </h2>
-                <p className="text-xs text-[#5E504A]">
-                  Keep hook sizes, yarn pairings, and Q&amp;A notes handy.
-                </p>
-              </div>
-            </div>
-
-            <div>
-              <label
-                htmlFor="stitch-note-topic"
-                className="block text-xs font-semibold uppercase tracking-wide text-[#5E504A] mb-1.5"
-              >
-                Topic Title
-              </label>
-              <input
-                id="stitch-note-topic"
-                type="text"
-                value={noteTopic}
-                onChange={(e) => setNoteTopic(e.target.value)}
-                placeholder="e.g., Bunny Plushie Tension & Hook Size"
-                className="w-full rounded-xl border border-[#E6D6CC] bg-[#FAF6F2] px-3.5 py-2.5 text-sm text-[#231915] placeholder:text-[#9C8B82] focus:border-[#C86442] focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="stitch-note-body"
-                className="block text-xs font-semibold uppercase tracking-wide text-[#5E504A] mb-1.5"
-              >
-                Your Reminder or Question
-              </label>
-              <textarea
-                id="stitch-note-body"
-                rows={4}
-                value={noteBody}
-                onChange={(e) => setNoteBody(e.target.value)}
-                placeholder="Use 3.5mm hook with Cotton DK yarn for tighter amigurumi stitches..."
-                className="w-full rounded-xl border border-[#E6D6CC] bg-[#FAF6F2] p-3.5 text-sm text-[#231915] placeholder:text-[#9C8B82] focus:border-[#C86442] focus:outline-none"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={isSavingNote}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#9E4427] hover:bg-[#B25434] disabled:opacity-60 text-white font-semibold text-sm py-2.5 transition-colors"
-            >
-              <Plus className="w-4 h-4" />
-              {isSavingNote ? "Saving Note..." : "Save Stitch Note"}
-            </button>
-          </form>
-
-          {/* Saved Notes List */}
-          <div className="lg:col-span-7 space-y-3">
-            {stitchNotes.map((note) => (
-              <article
-                key={note.id}
-                className="bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-xs space-y-2.5"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="font-serif text-lg font-bold text-[#231915]">
-                    {note.topicTitle}
-                  </h3>
-                  <span className="text-xs text-[#7D6C63]">
-                    {new Date(note.createdAt).toLocaleDateString("en-US", {
-                      month: "short",
-                      day: "numeric",
-                      year: "numeric",
-                    })}
-                  </span>
-                </div>
-
-                <p className="text-sm text-[#231915] leading-relaxed">
-                  {note.questionOrNote}
-                </p>
-
-                {note.instructorReply && (
-                  <div className="rounded-xl bg-[#F4E7E0]/75 border border-[#E6D6CC] px-3.5 py-2.5 text-xs text-[#5E504A]">
-                    <strong className="text-[#9A4B30]">Note Status:</strong>{" "}
-                    {note.instructorReply}
-                  </div>
-                )}
-              </article>
+  const bookmarked = filteredVideos.filter((v) => v.isBookmarked);
+  const otherVideos = filteredVideos.filter((v) => !v.isBookmarked);
+  const lastNote = stitchNotes[0] ? new Date(stitchNotes[0].createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "long" }) : null;
+  const VID = ["/design/hands.jpg", "/design/shell.jpg", "/design/doily.jpg"];
+  const field = "w-full rounded border border-[#CDB8AC] bg-white px-4 text-base focus:border-[#B54E30] focus-visible:outline-none";
+  const videoRow = (v: StudentResourceItem, i: number) => (
+    <li key={v.id} className="m-lift flex flex-wrap items-center gap-5 bg-white border border-[#EADCD2] rounded-lg p-4">
+      <button type="button" onClick={() => { setActiveVideoGuide(v); setActiveTimestampIdx(0); }} className="relative flex-none w-[180px] aspect-video rounded-md overflow-hidden" aria-label={`Play ${v.title}`}>
+        <img src={v.youtubeId ? `https://img.youtube.com/vi/${v.youtubeId}/hqdefault.jpg` : VID[i % VID.length]} alt="" className="absolute inset-0 w-full h-full object-cover" />
+        <span className="absolute inset-0 m-auto w-11 h-11 rounded-full bg-white/90 flex items-center justify-center"><Play className="w-4 h-4 text-[#B54E30] ml-0.5" aria-hidden="true" /></span>
+      </button>
+      <div className="flex-[1_1_240px] min-w-0 flex flex-col gap-2">
+        <p className="m-0 m-serif text-[22px] leading-[1.25]">{v.title}</p>
+        <p className="m-0 text-[15px] text-[#6E5B53]">{v.durationOrPages}</p>
+        {v.timestamps.length > 0 && (
+          <div className="flex flex-wrap gap-x-4 gap-y-1">
+            {v.timestamps.slice(0, 3).map((t, idx) => (
+              <button key={t.time} type="button" onClick={() => { setActiveVideoGuide(v); setActiveTimestampIdx(idx); }} className="text-[14px] font-semibold text-[#B54E30] underline underline-offset-4">{t.time} {t.label}</button>
             ))}
           </div>
-        </section>
-      )}
+        )}
+      </div>
+      <button type="button" onClick={() => void handleToggleBookmark(v)} aria-pressed={v.isBookmarked} aria-label={v.isBookmarked ? `Remove bookmark: ${v.title}` : `Bookmark: ${v.title}`}
+        className={`w-11 h-11 rounded-full flex items-center justify-center border ${v.isBookmarked ? "bg-[#F8CDB5] border-[#F8CDB5]" : "bg-white border-[#EADCD2]"}`}>
+        <Bookmark className={`w-5 h-5 text-[#B54E30] ${v.isBookmarked ? "fill-[#B54E30]" : ""}`} aria-hidden="true" />
+      </button>
+    </li>
+  );
 
-      {/* Stitch Guide Lightbox Modal */}
+  return (
+    <div className="flex flex-col gap-10">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="m-h2">Resources</h1>
+          <p className="m-0 mt-1 text-base text-[#6E5B53]">Your bookmarks, free PDFs, notes and size charts.</p>
+        </div>
+        <label className="relative flex-[0_1_360px]">
+          <span className="sr-only">Search resources</span>
+          <Search className="w-5 h-5 text-[#6E5B53] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+          <input type="search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search videos and PDFs" className={`${field} min-h-[52px] pl-12`} />
+        </label>
+      </div>
+
+      <section className="relative overflow-hidden rounded-[10px] bg-[#3A241D] p-[clamp(20px,2.6vw,32px)] grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,200px),1fr))" }}>
+        <img src="/design/doily-peach.svg" alt="" aria-hidden="true" className="m-spin absolute max-w-none pointer-events-none w-[600px] right-[-200px] top-[-280px] opacity-[.16]" />
+        {[
+          { label: "Bookmarked videos", Icon: Bookmark, n: resources.filter((r) => r.type === "stitch_video" && r.isBookmarked).length, sub: "Open any time" },
+          { label: "Free PDFs", Icon: FileText, n: resources.filter((r) => r.type === "free_pdf").length, sub: "Open any time" },
+          { label: "Notes", Icon: NotebookPen, n: stitchNotes.length, sub: lastNote ? `Last one ${lastNote}` : "None yet" },
+        ].map(({ label, Icon, n, sub }) => (
+          <div key={label} className="relative rounded-lg bg-white/10 p-5 flex flex-col gap-1 text-white">
+            <span className="flex items-center justify-between text-[15px] font-semibold">{label}<Icon className="w-5 h-5 text-[#F8CDB5]" aria-hidden="true" /></span>
+            <span className="m-serif text-[40px] leading-[1.2]">{n}</span>
+            <span className="text-[14px] text-[#EADCD2]">{sub}</span>
+          </div>
+        ))}
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <h2 className="m-h3">Bookmarked stitch videos</h2>
+        {bookmarked.length === 0 ? (
+          <p className="m-0 text-base text-[#6E5B53]">No bookmarks yet. Tap the bookmark on any video below to keep it here.</p>
+        ) : (
+          <ul className="m-0 p-0 list-none flex flex-col gap-3">{bookmarked.map(videoRow)}</ul>
+        )}
+        {otherVideos.length > 0 && (
+          <>
+            <h3 className="m-0 mt-4 text-[17px] font-semibold">More stitch videos</h3>
+            <ul className="m-0 p-0 list-none flex flex-col gap-3">{otherVideos.map(videoRow)}</ul>
+          </>
+        )}
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <h2 className="m-h3">Free PDFs</h2>
+        {filteredPdfs.length === 0 ? (
+          <p className="m-0 text-base text-[#6E5B53]">No free PDFs yet.</p>
+        ) : (
+          <ul className="m-0 p-0 list-none bg-[#FBF4EE] rounded-lg px-5">
+            {filteredPdfs.map((pdf) => (
+              <li key={pdf.id} className="flex items-center justify-between gap-4 py-4 border-b-2 border-dashed border-[#EADCD2] last:border-b-0">
+                <div className="flex items-center gap-3 min-w-0">
+                  <FileText className="w-6 h-6 text-[#B54E30] shrink-0" aria-hidden="true" />
+                  <div className="min-w-0"><p className="m-0 text-[16px] font-semibold">{pdf.title}</p><p className="m-0 text-[14px] text-[#6E5B53]">{pdf.durationOrPages}</p></div>
+                </div>
+                {pdf.pdfUrl ? (
+                  <a href={pdf.pdfUrl} target="_blank" rel="noopener noreferrer" className="m-btn m-btn-outline m-btn-sm bg-white"><Download className="w-4 h-4" aria-hidden="true" />Download</a>
+                ) : (
+                  <button type="button" onClick={() => handleDownloadPdf(pdf)} className="m-btn m-btn-outline m-btn-sm bg-white"><Download className="w-4 h-4" aria-hidden="true" />Download</button>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <h2 className="m-h3">My notes and questions</h2>
+        <form onSubmit={handleSaveStitchNote} className="flex flex-col gap-3 max-w-[720px]">
+          <label htmlFor="note-topic" className="text-[15px] font-semibold">Topic</label>
+          <input id="note-topic" value={noteTopic} onChange={(e) => setNoteTopic(e.target.value)} placeholder="For example, edges leaning left" className={`${field} min-h-[48px]`} />
+          <label htmlFor="note-body" className="text-[15px] font-semibold">New note</label>
+          <textarea id="note-body" rows={4} value={noteBody} onChange={(e) => setNoteBody(e.target.value)} placeholder="Something to remember, or to ask next time" className={`${field} py-3`} />
+          <div><button type="submit" disabled={isSavingNote} className="m-btn m-btn-clay disabled:opacity-60"><Plus className="w-4 h-4" aria-hidden="true" />{isSavingNote ? "Saving..." : "Save note"}</button></div>
+        </form>
+        {stitchNotes.length > 0 && (
+          <ul className="m-0 p-0 list-none grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(min(100%,320px),1fr))" }}>
+            {stitchNotes.map((n) => (
+              <li key={n.id} className="bg-[#FBF4EE] rounded-lg p-5 flex flex-col gap-2">
+                <span className="text-[14px] text-[#6E5B53]">{new Date(n.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}</span>
+                <p className="m-0 text-[16px] font-semibold">{n.topicTitle}</p>
+                <p className="m-0 text-[15px] leading-[1.55]">{n.questionOrNote}</p>
+                {n.instructorReply && <p className="m-0 mt-1 rounded bg-white px-3 py-2 text-[14px] text-[#6E5B53]"><span className="font-semibold text-[#261A17]">Mimsy: </span>{n.instructorReply}</p>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h2 className="m-h3">Hook and yarn conversion</h2>
+          <div className="flex flex-wrap gap-3">
+            <input type="search" value={chartFilter} onChange={(e) => setChartFilter(e.target.value)} placeholder="Try 5 mm" aria-label="Filter the chart" className={`${field} min-h-[44px] w-[200px]`} />
+            <button type="button" onClick={handleDownloadChartPdf} className="m-btn m-btn-outline"><Download className="w-4 h-4" aria-hidden="true" />Download</button>
+          </div>
+        </div>
+        <div className="overflow-x-auto rounded-lg border border-[#EADCD2]">
+          <table className="w-full min-w-[600px] border-collapse text-left text-[16px]">
+            <thead><tr className="bg-[#FBF4EE]">{["Metric", "US hook", "Yarn weight (CYC)", "Good for"].map((h) => (<th key={h} scope="col" className="px-5 py-4 font-semibold">{h}</th>))}</tr></thead>
+            <tbody>
+              {filteredChartRows.map((r) => (
+                <tr key={`${r.metricHook}-${r.usHook}`} className="border-t border-dashed border-[#EADCD2]">
+                  <td className="px-5 py-4 font-semibold text-[#B54E30]">{r.metricHook}</td><td className="px-5 py-4">{r.usHook}</td><td className="px-5 py-4">{r.cycCategory}</td><td className="px-5 py-4 text-[#6E5B53]">{r.recommendedProjects}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       {activeVideoGuide && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#231915]/60 backdrop-blur-xs p-4 overflow-y-auto"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#261A17]/60 p-4 overflow-y-auto"
           role="dialog"
           aria-modal="true"
           aria-labelledby="stitch-lightbox-title"
         >
-          <div ref={activeVideoGuideDialogRef} tabIndex={-1} className="outline-none w-full max-w-3xl rounded-3xl bg-[#FAF6F2] border border-[#E6D6CC] shadow-2xl overflow-hidden my-auto">
-            <div className="flex items-start justify-between gap-4 px-6 py-4 bg-[#F4E7E0] border-b border-[#E6D6CC]">
+          <div ref={activeVideoGuideDialogRef} tabIndex={-1} className="m-reveal outline-none w-full max-w-3xl rounded-[10px] bg-white m-reveal shadow-[0_30px_80px_rgba(38,26,23,.35)] overflow-hidden my-auto">
+            <div className="flex items-start justify-between gap-4 px-6 py-4 bg-[#FBF4EE] border-b border-[#E6D6CC]">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#9A4B30]">
+                <p className="text-xs font-semibold text-[#9A4B30]">
                   {activeVideoGuide.category} • {activeVideoGuide.level} •{" "}
                   {activeVideoGuide.durationOrPages}
                 </p>
                 <h2
                   id="stitch-lightbox-title"
-                  className="font-serif text-xl sm:text-2xl font-bold text-[#231915] mt-0.5"
+                  className="m-serif text-[22px] leading-[1.25] sm:text-2xl font-semibold text-[#261A17] mt-0.5"
                 >
                   {activeVideoGuide.title}
                 </h2>
@@ -712,7 +383,7 @@ export default function DashboardResourcesPage() {
                 type="button"
                 onClick={() => setActiveVideoGuide(null)}
                 aria-label="Close stitch video guide"
-                className="p-2 rounded-full text-[#5E504A] hover:bg-[#E6D6CC]/60 hover:text-[#231915] transition-colors"
+                className="p-2 rounded-full text-[#6E5B53] hover:bg-[#E6D6CC]/60 hover:text-[#261A17] transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -723,18 +394,18 @@ export default function DashboardResourcesPage() {
                 type="video"
                 youtubeId={activeVideoGuide.youtubeId}
                 playButtonVariant="terracotta"
-                aspectClassName="aspect-video w-full rounded-2xl"
+                aspectClassName="aspect-video w-full rounded-[10px]"
                 label={`${activeVideoGuide.title} — Close-Up Stitch Guide`}
               />
 
-              <p className="text-sm text-[#5E504A] leading-relaxed">
+              <p className="text-sm text-[#6E5B53] leading-relaxed">
                 {activeVideoGuide.summary}
               </p>
 
               {activeVideoGuide.timestamps.length > 0 && (
                 <div className="space-y-2.5">
-                  <h3 className="font-serif text-base font-bold text-[#231915] flex items-center gap-1.5">
-                    <Clock className="w-4 h-4 text-[#9E4427]" />
+                  <h3 className="m-serif text-[18px] text-[#261A17] flex items-center gap-1.5">
+                    <Clock className="w-4 h-4 text-[#B54E30]" />
                     Clickable Chapter Timestamps
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -743,16 +414,16 @@ export default function DashboardResourcesPage() {
                         key={ts.time}
                         type="button"
                         onClick={() => setActiveTimestampIdx(idx)}
-                        className={`rounded-xl px-3.5 py-2.5 border text-left flex items-center gap-3 transition-all ${
+                        className={`rounded-md px-3.5 py-2.5 border text-left flex items-center gap-3 transition-all ${
                           activeTimestampIdx === idx
-                            ? "border-[#C86442] bg-white shadow-xs"
-                            : "border-[#E6D6CC] bg-white/60 hover:border-[#C86442]/45"
+                            ? "border-[#B54E30] bg-white shadow-xs"
+                            : "border-[#E6D6CC] bg-white/60 hover:border-[#B54E30]/45"
                         }`}
                       >
-                        <span className="font-mono text-xs font-bold text-[#9E4427] bg-[#F4E7E0] px-2 py-0.5 rounded-md">
+                        <span className="font-mono text-xs font-semibold text-[#B54E30] bg-[#FBF4EE] px-2 py-0.5 rounded-md">
                           {ts.time}
                         </span>
-                        <span className="text-xs sm:text-sm font-medium text-[#231915]">
+                        <span className="text-xs sm:text-sm font-medium text-[#261A17]">
                           {ts.label}
                         </span>
                       </button>
@@ -770,20 +441,20 @@ export default function DashboardResourcesPage() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 bg-white border border-[#DCE3D6] rounded-2xl px-4 py-3 shadow-xl flex items-center gap-3 max-w-sm"
+          className="fixed bottom-5 right-5 z-50 bg-white border border-[#E5EDE1] rounded-[10px] px-4 py-3 shadow-xl flex items-center gap-3 max-w-sm"
         >
           <CheckCircle2
-            className="w-5 h-5 text-[#4D5E46] shrink-0"
+            className="w-5 h-5 text-[#4E6248] shrink-0"
             aria-hidden="true"
           />
-          <p className="text-xs sm:text-sm font-semibold text-[#231915]">
+          <p className="text-xs sm:text-sm font-semibold text-[#261A17]">
             {toastMessage}
           </p>
           <button
             type="button"
             onClick={() => setToastMessage(null)}
             aria-label="Close notification"
-            className="p-1 text-[#5E504A] hover:text-[#231915]"
+            className="p-1 text-[#6E5B53] hover:text-[#261A17]"
           >
             <X className="w-4 h-4" />
           </button>

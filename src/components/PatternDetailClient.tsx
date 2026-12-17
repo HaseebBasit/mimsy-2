@@ -1,17 +1,10 @@
 "use client";
+/* eslint-disable @next/next/no-img-element */
 
 import { useState } from "react";
 import Link from "next/link";
-import {
-  ArrowLeft,
-  Check,
-  ChevronRight,
-  Download,
-  ShieldCheck,
-  ShoppingBag,
-  Video,
-} from "lucide-react";
-import { MediaPlaceholder } from "@/components/MediaPlaceholder";
+import { Check, ChevronRight, Download, FileText, ListChecks, PlayCircle, ShieldCheck, ShoppingBag, Video } from "lucide-react";
+import { Scallop } from "@/components/Scallop";
 import { PatternItem } from "@/data/patterns";
 import { useAuth } from "@/context/AuthContext";
 import {
@@ -155,315 +148,132 @@ export function PatternDetailClient({ pattern }: PatternDetailClientProps) {
     });
   };
 
+  const rs = (usd: number, pkr: number) => (usd === 0 ? "Free" : pkr > 0 ? `Rs ${pkr.toLocaleString()} / $${usd}` : `$${usd}`);
+  const specs = [
+    ["Finished size", pattern.dimensions],
+    ["Hook", pattern.hookSize],
+    ["Yarn", pattern.yarnInfo],
+    ["Skill level", pattern.skillRangeLabel],
+    ["Time to make", pattern.craftTime],
+  ].filter(([, v]) => v);
+
   return (
-    <main id="main-content" tabIndex={-1} className="flex-1">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
-        {/* Top Back Link & Breadcrumbs */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-6 border-b border-[#EFE4DD]">
-          <Link
-            href="/patterns"
-            className="inline-flex items-center gap-2 min-h-[44px] text-sm font-bold text-[#9E4427] hover:text-[#85381F] transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-            Back to Patterns Catalog
-          </Link>
+    <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
+      <div className="m-wrap pt-8 pb-20">
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-[15px] mb-8">
+          <Link href="/patterns" className="text-[#B54E30] font-semibold">Patterns</Link>
+          <ChevronRight className="w-4 h-4 text-[#6E5B53]" aria-hidden="true" />
+          <span className="text-[#6E5B53]">{pattern.category}</span>
+          <ChevronRight className="w-4 h-4 text-[#6E5B53]" aria-hidden="true" />
+          <span aria-current="page">{pattern.title}</span>
+        </nav>
 
-          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-sm">
-            <Link
-              href="/"
-              className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] px-1 font-medium text-[#9E4427] hover:text-[#85381F] transition-colors"
-            >
-              Home
-            </Link>
-            <ChevronRight className="w-4 h-4 text-[#8A7B74]" aria-hidden="true" />
-            <Link
-              href="/patterns"
-              className="inline-flex items-center min-h-[44px] px-1 font-medium text-[#9E4427] hover:text-[#85381F] transition-colors"
-            >
-              Patterns
-            </Link>
-            <ChevronRight className="w-4 h-4 text-[#8A7B74]" aria-hidden="true" />
-            <span className="text-[#231915] font-medium">{pattern.title}</span>
-          </nav>
-        </div>
-
-        {/* 2-Column Split Layout */}
-        <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-          {/* Left Column: Media Gallery & Quick Specs */}
-          <div className="lg:col-span-6 space-y-4">
-            <MediaPlaceholder
-              type={isVideoPreview ? "video" : "image"}
-              src={activeSlide.src}
-              priority
-              sizes="(max-width: 1024px) 100vw, 50vw"
-              showPlayButton={isVideoPreview}
-              playButtonVariant="terracotta"
-              topOverlayTitle={
-                isVideoPreview
-                  ? "Companion Video Walkthrough (Unlocks on Purchase)"
-                  : undefined
-              }
-              aspectClassName="aspect-[4/4.2]"
-              label={activeLabel}
-              className="rounded-2xl shadow-card"
-            />
-
-            {/* 4-Column Interactive Thumbnail Selector */}
-            <div className="grid grid-cols-4 gap-3" role="group" aria-label="Pattern media gallery">
-              {mediaSlides.slice(0, 4).map((slide, index) => {
-                const isSelected = index === selectedImageIndex;
-                const isThumbVideo = slide.kind === "video";
-                return (
-                  <button
-                    key={`${slide.label}-${index}`}
-                    type="button"
-                    onClick={() => setSelectedImageIndex(index)}
-                    aria-label={`View ${slide.label}`}
-                    aria-pressed={isSelected}
-                    className={`rounded-xl overflow-hidden text-left transition-all ${
-                      isSelected
-                        ? "ring-2 ring-[#9E4427] ring-offset-2 ring-offset-[#FAF6F2]"
-                        : "opacity-80 hover:opacity-100"
-                    }`}
-                  >
-                    <MediaPlaceholder
-                      type={isThumbVideo ? "video" : "image"}
-                      src={slide.src}
-                      showPlayButton={isThumbVideo}
-                      playButtonVariant="dark"
-                      aspectClassName="aspect-square"
-                      sizes="96px"
-                      compact
-                      label={slide.label}
-                      className="rounded-xl"
-                    />
+        <div className="flex flex-wrap gap-x-14 gap-y-10 items-start">
+          <div className="flex-[1.1_1_460px] min-w-0 flex flex-col gap-4 lg:sticky lg:top-28">
+            <div className="relative rounded-[10px] overflow-hidden bg-[#FBF4EE]">
+              <img src={activeSlide.src || "/design/shell.jpg"} alt={activeLabel} className="block w-full aspect-square object-cover" />
+              {isVideoPreview && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#261A17]/35 text-white">
+                  <span className="w-20 h-20 rounded-full bg-[#B54E30] flex items-center justify-center"><PlayCircle className="w-9 h-9" aria-hidden="true" /></span>
+                  <span className="text-[15px] font-semibold">Companion video unlocks with the pattern</span>
+                </div>
+              )}
+            </div>
+            {mediaSlides.length > 1 && (
+              <div className="grid grid-cols-4 gap-3" role="group" aria-label="Pattern photos">
+                {mediaSlides.slice(0, 4).map((slide, index) => (
+                  <button key={`${slide.label}-${index}`} type="button" onClick={() => setSelectedImageIndex(index)} aria-label={`View ${slide.label}`} aria-pressed={index === selectedImageIndex}
+                    className={`relative rounded-md overflow-hidden border-2 ${index === selectedImageIndex ? "border-[#B54E30]" : "border-transparent opacity-80 hover:opacity-100"}`}>
+                    <img src={slide.src || "/design/shell.jpg"} alt="" className="block w-full aspect-square object-cover" />
+                    {slide.kind === "video" && <PlayCircle className="absolute inset-0 m-auto w-8 h-8 text-white" aria-hidden="true" />}
                   </button>
-                );
-              })}
-            </div>
-
-            {/* Summary Spec Box */}
-            <div className="bg-[#F9EFEA] border border-[#EBD7CC] rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm text-[#231915]">
-              <div className="font-medium">
-                <span className="text-[#5E504A] block text-xs">Format</span>
-                PDF Format • Immediate Download
+                ))}
               </div>
-              <div className="font-medium">
-                <span className="text-[#5E504A] block text-xs">Skill Level</span>
-                {pattern.skillRangeLabel}
-              </div>
-              <div className="font-medium">
-                <span className="text-[#5E504A] block text-xs">Finished Size</span>
-                {pattern.dimensions}
-              </div>
-              <div className="font-medium">
-                <span className="text-[#5E504A] block text-xs">Estimated Craft Time</span>
-                {pattern.craftTime}
-              </div>
-            </div>
+            )}
           </div>
 
-          {/* Right Column: Interactive Dual-Tier Selector & Checkout */}
-          <div className="lg:col-span-6">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-[#DCE3D6] text-[#4D5E46]">
-                {pattern.badgeLabel}
-              </span>
-              {hasCompanionVideo && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#F7E3DC] text-[#9E4427]">
-                  <Video className="w-3.5 h-3.5" aria-hidden="true" />
-                  Includes Companion Video Walkthrough
-                </span>
-              )}
+          <div className="flex-[1_1_400px] min-w-0 flex flex-col gap-6">
+            <div className="flex flex-wrap gap-2">
+              {hasCompanionVideo && <span className="m-tag bg-[#F8CDB5]"><Video className="w-4 h-4" aria-hidden="true" />Companion video</span>}
+              <span className="m-tag bg-[#FBF4EE]">PDF</span>
             </div>
+            <h1 className="m-h1">{pattern.title}</h1>
+            <p className="m-lead text-[#6E5B53]">{pattern.fullDescription}</p>
 
-            <h1 className="mt-3 font-serif font-bold text-3xl sm:text-4xl text-[#231915] leading-tight">
-              {pattern.title}
-            </h1>
+            <fieldset className="border-0 p-0 m-0 flex flex-col gap-3">
+              <legend className="m-0 mb-3 text-[17px] font-semibold">Choose your tier</legend>
+              {pattern.tiers.map((tier) => {
+                const on = selectedTier?.id === tier.id;
+                return (
+                  <label key={tier.id} className={`flex items-start gap-4 cursor-pointer rounded-lg border-2 p-5 transition-colors ${on ? "border-[#B54E30] bg-[#FBF4EE]" : "border-[#EADCD2] bg-white"}`}>
+                    <input type="radio" name="pattern-tier" value={tier.id} checked={on} onChange={() => { setSelectedTierId(tier.id); setFreeDownloaded(false); }} className="mt-1 w-5 h-5 accent-[#B54E30]" />
+                    <span className="flex-1 flex flex-col gap-1">
+                      <span className="flex flex-wrap items-baseline justify-between gap-2">
+                        <span className="m-serif text-[22px]">{tier.name}</span>
+                        <span className="text-[17px] font-semibold">{rs(tier.priceUsd, tier.pricePkr)}</span>
+                      </span>
+                      <span className="text-[15px] leading-[1.5] text-[#6E5B53]">{tier.summary || tier.features.slice(0, 2).join(", ")}</span>
+                    </span>
+                  </label>
+                );
+              })}
+            </fieldset>
 
-            {pattern.makerCount > 0 && (
-              <p className="mt-2.5 text-sm text-[#5E504A]">
-                <span className="font-bold text-[#231915]">
-                  {pattern.makerCount.toLocaleString()}
-                </span>{" "}
-                {pattern.makerCount === 1 ? "maker has" : "makers have"} downloaded this
-                pattern
-              </p>
-            )}
+            <p className="m-0 m-serif text-[32px]" aria-live="polite">{rs(activePriceUsd, activePricePkr)}</p>
 
-            <p className="mt-4 text-sm sm:text-base text-[#5E504A] leading-relaxed">
-              {pattern.fullDescription}
-            </p>
-
-            {/* Interactive "Choose Your Skill Tier" Radio Cards */}
-            <div className="mt-6">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#5E504A] mb-3">
-                Choose Your Skill Tier
-              </p>
-
-              <div className="space-y-3" role="radiogroup" aria-label="Choose Your Skill Tier">
-                {pattern.tiers.map((tier) => {
-                  const isSelected = selectedTier?.id === tier.id;
-                  const formattedPrice =
-                    tier.priceUsd === 0
-                      ? "Free ($0.00)"
-                      : `$${tier.priceUsd.toFixed(2)} / PKR ${tier.pricePkr.toLocaleString()}`;
-
-                  return (
-                    <label
-                      key={tier.id}
-                      onClick={() => {
-                        setSelectedTierId(tier.id);
-                        setFreeDownloaded(false);
-                      }}
-                      className={`block cursor-pointer rounded-2xl p-4 sm:p-5 transition-all ${
-                        isSelected
-                          ? "border-2 border-[#9E4427] bg-[#FDF7F4] shadow-sm"
-                          : "border border-[#EFE4DD] bg-white hover:border-[#D9C5B9]"
-                      }`}
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex items-center gap-3">
-                          <input
-                            type="radio"
-                            name="pattern-tier"
-                            value={tier.id}
-                            checked={isSelected}
-                            onChange={() => {
-                              setSelectedTierId(tier.id);
-                              setFreeDownloaded(false);
-                            }}
-                            className="w-4 h-4 text-[#9E4427] border-[#D5C2B7] focus:ring-[#9E4427]"
-                          />
-                          <div>
-                            <span className="font-serif font-bold text-lg text-[#231915]">
-                              {tier.name}
-                            </span>
-                            <span
-                              className={`ml-2 inline-block px-2 py-0.5 rounded-full text-xs font-bold ${
-                                tier.id === "advanced"
-                                  ? "bg-[#F7E3DC] text-[#9E4427]"
-                                  : "bg-[#DCE3D6] text-[#4D5E46]"
-                              }`}
-                            >
-                              {tier.shortLabel}
-                            </span>
-                          </div>
-                        </div>
-                        <span className="font-bold text-sm sm:text-base text-[#9E4427]">
-                          {formattedPrice}
-                        </span>
-                      </div>
-
-                      <ul className="mt-3.5 pl-7 space-y-2 text-xs sm:text-sm text-[#5E504A]">
-                        {tier.features.map((feature) => (
-                          <li key={feature} className="flex items-start gap-2">
-                            <Check
-                              className="w-4 h-4 text-[#4D5E46] shrink-0 mt-0.5"
-                              aria-hidden="true"
-                            />
-                            <span>{feature}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </label>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Materials Required Box */}
-            <div className="mt-6 bg-[#F4E7E0]/60 border border-[#EBD7CC] rounded-xl p-4">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#231915] mb-2.5">
-                Materials Required
-              </p>
-              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-xs sm:text-sm text-[#5E504A]">
-                {pattern.materials.map((item) => (
-                  <li key={item} className="flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#9E4427] shrink-0" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Action Buttons Row */}
-            <div className="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div className="flex flex-wrap gap-3">
               {isFreeSelection && resolvedActivePdfUrl ? (
-                <a
-                  href={resolvedActivePdfUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  download={`${pattern.slug}.pdf`}
-                  onClick={handleFreeClaimSync}
-                  className="flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 rounded-lg bg-[#4D5E46] hover:bg-[#3E4C38] text-white font-bold text-sm sm:text-base px-6 py-3.5 shadow-sm transition-colors"
-                >
-                  <Download className="w-4 h-4" aria-hidden="true" />
-                  {freeDownloaded
-                    ? "PDF Ready — Free Guide Downloaded!"
-                    : "Download Free Guide"}
+                <a href={resolvedActivePdfUrl} target="_blank" rel="noopener noreferrer" download={`${pattern.slug}.pdf`} onClick={handleFreeClaimSync} className="m-btn m-btn-clay m-btn-lg">
+                  <Download className="w-5 h-5" aria-hidden="true" />{freeDownloaded ? "Downloaded" : "Download free"}
                 </a>
               ) : (
-                <button
-                  type="button"
-                  onClick={handlePrimaryAction}
-                  className="flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 rounded-lg bg-[#9E4427] hover:bg-[#85381F] text-white font-bold text-sm sm:text-base px-6 py-3.5 shadow-sm transition-colors"
-                >
-                  {isFreeSelection ? (
-                    <>
-                      <Download className="w-4 h-4" aria-hidden="true" />
-                      {freeDownloaded
-                        ? "Unlocked Free Guide in Library!"
-                        : "Download Free Guide"}
-                    </>
-                  ) : (
-                    <>
-                      <ShoppingBag className="w-4 h-4" aria-hidden="true" />
-                      {`Buy Now — $${activePriceUsd.toFixed(2)} (PKR ${activePricePkr.toLocaleString()})`}
-                    </>
-                  )}
+                <button type="button" onClick={handlePrimaryAction} className="m-btn m-btn-clay m-btn-lg">
+                  {isFreeSelection ? (<><Download className="w-5 h-5" aria-hidden="true" />{freeDownloaded ? "Saved to your library" : "Download free"}</>) : (<><ShoppingBag className="w-5 h-5" aria-hidden="true" />Get pattern</>)}
                 </button>
               )}
-
             </div>
+            <p className="m-0 flex items-center gap-2 text-[15px] text-[#6E5B53]">
+              <ShieldCheck className="w-5 h-5 text-[#4E6248]" aria-hidden="true" />
+              {isFreeSelection ? "Free, no receipt needed." : "Pay by bank transfer, JazzCash or EasyPaisa. Unlocks once the receipt is approved."}
+            </p>
 
-            {/* Secure Payment / Free Delivery Strip */}
-            <div className="mt-5 pt-4 border-t border-[#EFE4DD]">
-              {isFreeSelection ? (
-                <div className="flex items-center gap-1.5 text-xs font-medium text-[#4D5E46]">
-                  <ShieldCheck className="w-4 h-4 text-[#4D5E46]" aria-hidden="true" />
-                  <span>
-                    Free digital access • Instant download with no checkout or payment required
-                  </span>
-                </div>
-              ) : (
-                <>
-                  <div className="flex items-center gap-1.5 text-xs font-medium text-[#5E504A] mb-2.5">
-                    <ShieldCheck className="w-4 h-4 text-[#4D5E46]" aria-hidden="true" />
-                    <span>
-                      Unlocked in your library once our studio verifies your payment receipt
-                    </span>
+            {specs.length > 0 && (
+              <dl className="m-0 border-t-2 border-dashed border-[#EADCD2]">
+                {specs.map(([k, v]) => (
+                  <div key={k} className="flex justify-between gap-6 py-3 border-b-2 border-dashed border-[#EADCD2] text-base">
+                    <dt className="text-[#6E5B53]">{k}</dt><dd className="m-0 font-semibold text-right">{v}</dd>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    {[
-                      "Local Bank Transfer",
-                      "JazzCash",
-                      "EasyPaisa",
-                    ].map((badge) => (
-                      <span
-                        key={badge}
-                        className="px-2.5 py-1 rounded-md bg-white border border-[#E5D8D0] text-xs font-bold text-[#5E504A]"
-                      >
-                        {badge}
-                      </span>
-                    ))}
-                  </div>
-                </>
-              )}
-            </div>
+                ))}
+              </dl>
+            )}
+
+            {pattern.materials.length > 0 && (
+              <div className="bg-[#FBF4EE] rounded-lg p-5">
+                <p className="m-0 mb-3 text-[17px] font-semibold">You will need</p>
+                <ul className="m-0 p-0 list-none grid gap-2 sm:grid-cols-2">
+                  {pattern.materials.map((m) => (<li key={m} className="flex items-start gap-2 text-[15px]"><Check className="w-4 h-4 mt-1 text-[#4E6248] shrink-0" aria-hidden="true" />{m}</li>))}
+                </ul>
+              </div>
+            )}
           </div>
         </div>
       </div>
+
+      <Scallop top="#FFFFFF" bottom="#3A241D" />
+      <section className="relative overflow-hidden bg-[#3A241D]">
+        <div className="m-wrap pt-16 pb-20 flex flex-wrap items-center gap-x-16 gap-y-10">
+          <div className="flex-[1_1_420px] min-w-0 bg-[#FBF4EE] rounded-[10px] p-6">
+            <img src="/design/chart-dark.svg" alt="Stitch chart, row 6 highlighted" className="block w-full max-w-[420px] mx-auto" />
+          </div>
+          <div className="flex-[1_1_420px] min-w-0 flex flex-col gap-5">
+            <h2 className="m-h2 !text-white">Follow it row by row</h2>
+            <p className="m-lead text-[#EADCD2]">Once it is in your library, the stitch tracker highlights the row you are on and remembers it for next time.</p>
+            <ul className="m-0 p-0 list-none flex flex-col gap-3 text-white text-[17px]">
+              {[[FileText, "Printable PDF for each tier"], [Video, hasCompanionVideo ? "Companion video" : "Clear photos for new stitches"], [ListChecks, "Every row in the tracker"]].map(([Icon, t]) => { const I = Icon as typeof Video; return (<li key={t as string} className="flex items-center gap-3"><I className="w-5 h-5 text-[#F8CDB5]" aria-hidden="true" />{t as string}</li>); })}
+            </ul>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }

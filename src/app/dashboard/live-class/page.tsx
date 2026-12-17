@@ -1,4 +1,5 @@
 "use client";
+/* eslint-disable @next/next/no-img-element */
 
 import React, { useEffect, useMemo, useState } from "react";
 import {
@@ -6,7 +7,6 @@ import {
   Camera,
   Check,
   CheckCircle2,
-  Circle,
   Clock,
   Copy,
   Download,
@@ -21,7 +21,6 @@ import {
 } from "lucide-react";
 import BookLiveClassModal from "@/components/BookLiveClassModal";
 import { announcePaymentSubmitted } from "@/lib/paymentSubmitted";
-import { MediaPlaceholder } from "@/components/MediaPlaceholder";
 import { useAuth } from "@/context/AuthContext";
 import {
   FALLBACK_LIVE_AVAILABILITY,
@@ -42,7 +41,8 @@ export default function DashboardLiveClassesPage() {
     FALLBACK_LIVE_AVAILABILITY
   );
   const [sessions, setSessions] = useState<LiveSessionRecord[]>([]);
-  const [showBookModal, setShowBookModal] = useState(false);
+  const [bookingKey, setBookingKey] = useState(0);
+  const openBooking = () => document.getElementById("book-session")?.scrollIntoView({ behavior: "smooth", block: "start" });
   const [isSubmittingBooking, setIsSubmittingBooking] = useState(false);
   const [savingChecklist, setSavingChecklist] = useState(false);
   const [copiedField, setCopiedField] = useState<"id" | "passcode" | null>(
@@ -150,7 +150,7 @@ export default function DashboardLiveClassesPage() {
     const updated = [apiRes.booking, ...sessions];
     setSessions(updated);
     setIsSubmittingBooking(false);
-    setShowBookModal(false);
+    setBookingKey((k) => k + 1);
     setBannerNotice(
       `Booking submitted for "${payload.topic}" on ${payload.dateStr}. Pending Mimsy's receipt check.`
     );
@@ -234,516 +234,179 @@ export default function DashboardLiveClassesPage() {
     URL.revokeObjectURL(url);
   };
 
-  return (
-    <div className="space-y-6">
-      {/* 1. Header & + Book New 1-on-1 Slot */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="font-serif font-bold text-2xl sm:text-3xl text-[#231915]">
-            Live 1-on-1 Mentorship &amp; Classroom
-          </h1>
-          <p className="mt-1 text-sm text-[#5E504A] max-w-2xl">
-            Join your private live session with Mimsy, review patterns together,
-            or book a new troubleshooting slot.
-          </p>
-        </div>
+  const next = upcomingConfirmedSession;
+  const pending = pendingVerificationSessions[0] ?? null;
+  const heroSession = next ?? pending;
+  const rows = sharedMaterial.rows;
+  const copyRows: { key: "id" | "passcode" | "link"; label: string; value: string }[] = next
+    ? [
+        { key: "link", label: "Link", value: next.meetingLink },
+        { key: "id", label: "Meeting ID", value: next.meetingId },
+        { key: "passcode", label: "Passcode", value: next.meetingPasscode },
+      ]
+    : [];
 
-        <button
-          type="button"
-          onClick={() => setShowBookModal(true)}
-          className="inline-flex items-center justify-center gap-2 rounded-full bg-[#9E4427] hover:bg-[#B25434] text-white font-semibold text-sm px-5 py-3 shadow-sm transition-colors shrink-0 self-start sm:self-auto"
-        >
-          <Plus className="w-4 h-4" />
-          Book New 1-on-1 Slot
-        </button>
+  return (
+    <div className="flex flex-col gap-10">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="m-h2">Live 1-on-1</h1>
+          <p className="m-0 mt-1 text-base text-[#6E5B53]">Private sessions with Mimsy on Google Meet or Zoom.</p>
+        </div>
+        <button type="button" onClick={openBooking} className="m-btn m-btn-clay"><Plus className="w-4 h-4" aria-hidden="true" />Book a session</button>
       </div>
 
       {bannerNotice && (
-        <div className="rounded-2xl bg-[#DCE3D6] border border-[#BFD0B4] px-4 py-3 flex items-center justify-between gap-3 text-sm font-medium text-[#4D5E46]">
+        <div role="status" className="m-reveal flex items-center justify-between gap-3 rounded-lg bg-[#E5EDE1] px-5 py-4 text-[15px] font-semibold text-[#4E6248]">
           <span>{bannerNotice}</span>
-          <button
-            type="button"
-            onClick={() => setBannerNotice("")}
-            className="text-xs underline hover:no-underline"
-          >
-            Dismiss
-          </button>
+          <button type="button" onClick={() => setBannerNotice("")} className="underline">Dismiss</button>
         </div>
       )}
 
-      {/* 2. Pending Verification Banner(s) */}
-      {pendingVerificationSessions.map((pending) => (
-        <div
-          key={pending.id}
-          className="bg-[#FEF3C7]/60 border border-[#F59E0B]/40 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3"
-        >
-          <div className="flex items-start gap-3 text-sm text-[#92400E]">
-            <Clock className="w-5 h-5 shrink-0 mt-0.5 text-[#D97706]" />
-            <p className="leading-relaxed">
-              <strong>Booking Under Review:</strong> {pending.topic} on{" "}
-              <strong>{pending.dateStr}</strong> ({pending.timeSlotGMT8} /{" "}
-              {pending.timeSlotStudentLocal}) • Waiting for Mimsy to verify your
-              payment receipt before unlocking your {pending.platform} link.
-            </p>
+      {heroSession ? (
+        <section aria-label="Your next session" className="relative overflow-hidden rounded-[10px] bg-[#3A241D] flex flex-wrap">
+          <div className="relative flex-[1_1_320px] min-h-[300px]">
+            <img src="/design/hands.jpg" alt="Hands crocheting" className="absolute inset-0 w-full h-full object-cover" />
+            <span className={`m-tag absolute left-4 top-4 ${next ? "bg-[#E5EDE1] text-[#4E6248]" : "bg-[#FBF4EE]"}`}>{next ? "Confirmed" : "Payment being checked"}</span>
           </div>
-        </div>
-      ))}
-
-      {/* 3. Active Confirmed Classroom Lobby */}
-      {upcomingConfirmedSession ? (
-        <div className="space-y-6">
-          {/* Session Banner Card */}
-          <div className="bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-xs">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-              <div className="space-y-1.5">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4E7E0] px-3 py-1 text-xs font-semibold text-[#9A4B30]">
-                  <Video className="w-3.5 h-3.5 text-[#9E4427]" />
-                  Live 1-on-1 Mentorship Session
-                </span>
-                <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#231915]">
-                  {upcomingConfirmedSession.topic}
-                </h2>
-                <p className="text-sm text-[#5E504A]">
-                  Instructor:{" "}
-                  <strong className="text-[#231915]">
-                    {upcomingConfirmedSession.mentorName}
-                  </strong>{" "}
-                  • Student:{" "}
-                  <strong className="text-[#231915]">
-                    {user?.name || upcomingConfirmedSession.studentName}
-                  </strong>{" "}
-                  • {upcomingConfirmedSession.dateStr}
-                </p>
-              </div>
-
-              <div className="flex flex-col sm:flex-row lg:flex-col items-start lg:items-end gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FAF6F2] border border-[#EFE4DD] px-3.5 py-1.5 text-xs font-medium text-[#231915]">
-                  <Clock className="w-3.5 h-3.5 text-[#9E4427]" />
-                  Synced: China (GMT+8) • PKT (GMT+5) •{" "}
-                  {upcomingConfirmedSession.timeSlotStudentLocal.replace(
-                    /\s*\(PKT\)$/i,
-                    ""
-                  )}
-                </span>
-                <span className="inline-flex items-center gap-2 rounded-full bg-[#DCE3D6] px-3.5 py-1 text-xs font-semibold text-[#4D5E46]">
-                  <span className="h-2 w-2 rounded-full bg-[#4D5E46] animate-pulse" />
-                  Live Session Ready
-                </span>
-              </div>
+          <div className="relative overflow-hidden flex-[1.3_1_380px] min-w-0 p-[clamp(24px,3vw,40px)] flex flex-col gap-4 justify-center">
+            <img src="/design/doily-peach.svg" alt="" aria-hidden="true" className="m-spin absolute max-w-none pointer-events-none w-[520px] right-[-220px] bottom-[-260px] opacity-[.16]" />
+            <span className="relative text-[15px] font-semibold text-[#F8CDB5]">Your next session</span>
+            <h2 className="relative m-0 m-serif text-[clamp(30px,3vw,42px)] leading-[1.15] text-white">{heroSession.topic}</h2>
+            <p className="relative m-0 text-base text-[#EADCD2]">{heroSession.dateStr}, {heroSession.timeSlotStudentLocal} on {heroSession.platform}, with {heroSession.mentorName}.</p>
+            {!next && <p className="relative m-0 text-[15px] text-[#EADCD2]">Your {heroSession.platform} link appears here once Mimsy approves the receipt.</p>}
+            <div className="relative flex flex-wrap gap-3">
+              {next && next.meetingLink && <a href={next.meetingLink} target="_blank" rel="noopener noreferrer" className="m-btn m-btn-peach m-btn-lg"><Video className="w-4 h-4" aria-hidden="true" />Join on {next.platform}</a>}
+              <button type="button" onClick={openBooking} className="m-btn m-btn-lg bg-white border-white text-[#261A17]">Book another time</button>
             </div>
           </div>
-
-          {/* 2-Column Split */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
-            {/* Left Card — Your Live Classroom Portal */}
-            <div className="bg-white border border-[#EFE4DD] rounded-2xl p-6 flex flex-col justify-between gap-5 shadow-xs">
-              <div className="space-y-4">
-                <div>
-                  <h3 className="font-serif text-xl font-bold text-[#231915]">
-                    Your Live Classroom Portal
-                  </h3>
-                  <p className="text-xs sm:text-sm text-[#5E504A] mt-1">
-                    Join straight from your browser or desktop app. Keep your hook
-                    and yarn swatch close by!
-                  </p>
-                </div>
-
-                {/* Launch Buttons */}
-                <div className="flex flex-col sm:flex-row gap-3">
-                  {upcomingConfirmedSession.meetingLink ? (
-                  <a
-                    href={upcomingConfirmedSession.meetingLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-[#9E4427] hover:bg-[#B25434] text-white font-semibold text-sm px-5 py-3 shadow-xs transition-colors"
-                  >
-                    <Video className="w-4 h-4" />
-                    Launch Live Classroom ({upcomingConfirmedSession.platform})
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
-                  ) : (
-                    <p className="flex-1 rounded-2xl border border-[#EFE4DD] bg-[#FAF6F2] px-4 py-3 text-sm text-[#5E504A]">
-                      Mimsy will add your {upcomingConfirmedSession.platform} link here before the session starts.
-                    </p>
-                  )}
-                </div>
-
-                {/* Copyable Meeting ID & Passcode */}
-                <div className="rounded-2xl bg-[#FAF6F2] border border-[#EFE4DD] p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="flex items-center justify-between gap-2 bg-white rounded-xl px-3.5 py-2.5 border border-[#EFE4DD]">
-                    <div className="min-w-0">
-                      <p className="text-[11px] font-medium uppercase tracking-wide text-[#7D6C63]">
-                        Meeting ID
-                      </p>
-                      <p className="font-mono text-xs sm:text-sm font-bold text-[#231915] truncate">
-                        {upcomingConfirmedSession.meetingId || "—"}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleCopy(
-                          "id",
-                          upcomingConfirmedSession.meetingId || ""
-                        )
-                      }
-                      aria-label="Copy Meeting ID"
-                      className="p-1.5 rounded-lg text-[#9E4427] hover:bg-[#F4E7E0] transition-colors shrink-0"
-                    >
-                      {copiedField === "id" ? (
-                        <Check className="w-4 h-4 text-[#4D5E46]" />
-                      ) : (
-                        <Copy className="w-4 h-4" />
-                      )}
-                    </button>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-2 bg-white rounded-xl px-3.5 py-2.5 border border-[#EFE4DD]">
-                    <div className="min-w-0">
-                      <p className="text-[11px] font-medium uppercase tracking-wide text-[#7D6C63]">
-                        Passcode
-                      </p>
-                      <p className="font-mono text-xs sm:text-sm font-bold text-[#231915] truncate">
-                        {upcomingConfirmedSession.meetingPasscode || "—"}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleCopy(
-                          "passcode",
-                          upcomingConfirmedSession.meetingPasscode || ""
-                        )
-                      }
-                      aria-label="Copy Passcode"
-                      className="p-1.5 rounded-lg text-[#9E4427] hover:bg-[#F4E7E0] transition-colors shrink-0"
-                    >
-                      {copiedField === "passcode" ? (
-                        <Check className="w-4 h-4 text-[#4D5E46]" />
-                      ) : (
-                        <Copy className="w-4 h-4" />
-                      )}
-                    </button>
-                  </div>
-                </div>
-
-                {/* Pre-Flight Camera & Mic Readiness Check */}
-                <div className="space-y-2">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[#5E504A]">
-                    Pre-Flight Camera &amp; Mic Readiness Check
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setCameraReady((prev) => !prev)}
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold border transition-colors ${
-                        cameraReady
-                          ? "bg-[#DCE3D6] border-[#BFD0B4] text-[#4D5E46]"
-                          : "bg-[#FAF6F2] border-[#E6D6CC] text-[#7D6C63]"
-                      }`}
-                    >
-                      <Camera className="w-3.5 h-3.5" />
-                      {cameraReady ? "Camera Ready ✓" : "Check Camera"}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setMicReady((prev) => !prev)}
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold border transition-colors ${
-                        micReady
-                          ? "bg-[#DCE3D6] border-[#BFD0B4] text-[#4D5E46]"
-                          : "bg-[#FAF6F2] border-[#E6D6CC] text-[#7D6C63]"
-                      }`}
-                    >
-                      <Mic className="w-3.5 h-3.5" />
-                      {micReady ? "Mic Ready ✓" : "Check Mic"}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setNetworkStrong((prev) => !prev)}
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold border transition-colors ${
-                        networkStrong
-                          ? "bg-[#DCE3D6] border-[#BFD0B4] text-[#4D5E46]"
-                          : "bg-[#FAF6F2] border-[#E6D6CC] text-[#7D6C63]"
-                      }`}
-                    >
-                      <Wifi className="w-3.5 h-3.5" />
-                      {networkStrong ? "Network Strong" : "Recheck Wi-Fi"}
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {/* Bottom Status Strip */}
-              <div className="pt-4 border-t border-[#F4E7E0] flex items-center justify-between gap-2 text-xs font-medium text-[#4D5E46]">
-                <span className="inline-flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#4D5E46]" />
-                  Mimsy • Instructor is Online
-                </span>
-                <span className="text-[#7D6C63]">
-                  GMT+8 ({upcomingConfirmedSession.timeSlotGMT8})
-                </span>
-              </div>
-            </div>
-
-            {/* Right Card — Shared Session Materials (Interactive Pattern Viewer) */}
-            <div className="bg-white border border-[#EFE4DD] rounded-2xl p-6 flex flex-col justify-between gap-4 shadow-xs">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <h3 className="font-serif text-xl font-bold text-[#231915]">
-                    Shared Session Materials
-                  </h3>
-                  <p className="text-xs sm:text-sm font-medium text-[#9E4427] mt-0.5">
-                    Pattern: {sharedMaterial.title}
-                  </p>
-                  <p className="text-xs text-[#5E504A]">
-                    {sharedMaterial.hookAndYarn}
-                  </p>
-                </div>
-
-                {/* Zoom In / Zoom Out Controls */}
-                <div className="inline-flex items-center gap-1 rounded-full border border-[#E6D6CC] bg-[#FAF6F2] p-1">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setDiagramZoom((z) => Math.max(1, Number((z - 0.15).toFixed(2))))
-                    }
-                    aria-label="Zoom out stitch diagram"
-                    className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-[#5E504A] hover:bg-white transition-colors"
-                  >
-                    <ZoomOut className="w-3.5 h-3.5" />
-                    Zoom Out
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setDiagramZoom((z) =>
-                        Math.min(1.45, Number((z + 0.15).toFixed(2)))
-                      )
-                    }
-                    aria-label="Zoom in stitch diagram"
-                    className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-[#231915] hover:bg-white transition-colors"
-                  >
-                    <ZoomIn className="w-3.5 h-3.5 text-[#9E4427]" />
-                    Zoom In
-                  </button>
-                </div>
-              </div>
-
-              {/* Stitch Diagram Placeholder with smooth zoom */}
-              <div className="rounded-2xl overflow-hidden border border-[#EFE4DD]">
-                <div
-                  className="transition-transform duration-200 origin-center"
-                  style={{ transform: `scale(${diagramZoom})` }}
-                >
-                  <MediaPlaceholder
-                    type="image"
-                    aspectClassName="aspect-[16/9] w-full"
-                    label={sharedMaterial.diagramLabel}
-                  />
-                </div>
-              </div>
-
-              {/* Clickable Row Highlighter Buttons */}
-              <div className="space-y-2">
-                <p className="text-xs font-semibold uppercase tracking-wide text-[#5E504A]">
-                  Highlight Live Row Together
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {sharedMaterial.rows.map((row, idx) => (
-                    <button
-                      key={row.code}
-                      type="button"
-                      onClick={() => setActiveRowIndex(idx)}
-                      className={`rounded-xl px-3 py-1.5 text-xs font-semibold border transition-all ${
-                        activeRowIndex === idx
-                          ? "bg-[#9E4427] border-[#C86442] text-white shadow-xs"
-                          : "bg-[#FAF6F2] border-[#E6D6CC] text-[#231915] hover:border-[#C86442]/50"
-                      }`}
-                    >
-                      {row.code}
-                    </button>
-                  ))}
-                </div>
-                {sharedMaterial.rows[activeRowIndex] && (
-                  <p className="rounded-xl bg-[#F4E7E0]/75 border border-[#E6D6CC] px-3.5 py-2 text-xs text-[#231915]">
-                    <strong>Active Focus:</strong>{" "}
-                    {sharedMaterial.rows[activeRowIndex].detail}
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Bottom Card — Session Notes & Post-Class Action Items */}
-          <div className="bg-white border border-[#EFE4DD] rounded-2xl p-6 shadow-xs">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              {/* Left: Live Instructor Notes */}
-              <div className="lg:col-span-6 space-y-2.5">
-                <h3 className="font-serif text-lg font-bold text-[#231915] flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-[#9E4427]" />
-                  Live Instructor Notes
-                </h3>
-                <p className="text-xs text-[#5E504A]">
-                  Shared notes from Mimsy — jot extra reminders during your session
-                  before saving.
-                </p>
-                <textarea
-                  rows={4}
-                  value={notesDraft}
-                  onChange={(e) => setNotesDraft(e.target.value)}
-                  className="w-full rounded-2xl border border-[#E6D6CC] bg-[#FAF6F2] p-4 text-sm text-[#231915] leading-relaxed focus:border-[#C86442] focus:outline-none"
-                />
-              </div>
-
-              {/* Right: Post-Class Checklist + Mark Complete Button */}
-              <div className="lg:col-span-6 space-y-3">
-                <h3 className="font-serif text-lg font-bold text-[#231915]">
-                  Post-Class Checklist
-                </h3>
-
-                <div className="space-y-2">
-                  {upcomingConfirmedSession.postClassChecklist.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => handleToggleChecklistItem(item.id)}
-                      className={`w-full text-left rounded-xl px-3.5 py-2.5 border flex items-start gap-2.5 transition-colors ${
-                        item.done
-                          ? "bg-[#DCE3D6]/45 border-[#BFD0B4]"
-                          : "bg-[#FAF6F2] border-[#EFE4DD] hover:border-[#DFC7BA]"
-                      }`}
-                    >
-                      <span className="mt-0.5 shrink-0">
-                        {item.done ? (
-                          <CheckCircle2 className="w-4 h-4 text-[#4D5E46]" />
-                        ) : (
-                          <Circle className="w-4 h-4 text-[#B8A59B]" />
-                        )}
-                      </span>
-                      <span
-                        className={`text-xs sm:text-sm leading-snug ${
-                          item.done
-                            ? "text-[#4D5E46] line-through"
-                            : "text-[#231915]"
-                        }`}
-                      >
-                        {item.label}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-
-                <div className="pt-2 flex justify-end">
-                  <button
-                    type="button"
-                    disabled={savingChecklist}
-                    onClick={handleMarkSessionComplete}
-                    className="rounded-full bg-[#9E4427] hover:bg-[#B25434] disabled:opacity-60 text-white font-semibold text-sm px-5 py-2.5 transition-colors"
-                  >
-                    {savingChecklist
-                      ? "Saving Notes..."
-                      : "Mark Session Complete & Save Notes"}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        </section>
       ) : (
-        <div className="bg-white border border-[#EFE4DD] rounded-2xl p-8 text-center space-y-3">
-          <h2 className="font-serif text-xl font-bold text-[#231915]">
-            No Active Confirmed Live Classroom Yet
-          </h2>
-          <p className="text-sm text-[#5E504A] max-w-md mx-auto">
-            {pendingVerificationSessions.length > 0
-              ? "Your new session is currently awaiting payment verification above. Click Simulate Admin Approval to preview your unlocked Google Meet/Zoom classroom."
-              : "Book a 45-minute 1-on-1 call with Mimsy to review tricky decreases, stitch gauge, or garment shaping."}
-          </p>
-          <button
-            type="button"
-            onClick={() => setShowBookModal(true)}
-            className="inline-flex items-center gap-2 rounded-full bg-[#9E4427] hover:bg-[#B25434] text-white font-semibold text-sm px-5 py-2.5 transition-colors"
-          >
-            <Plus className="w-4 h-4" />
-            Book New 1-on-1 Slot
-          </button>
+        <section className="rounded-[10px] bg-[#F8CDB5] p-[clamp(24px,3vw,40px)] flex flex-wrap items-center justify-between gap-5 outline-2 outline-dashed outline-[#B54E30] -outline-offset-[10px]">
+          <div className="flex flex-col gap-2 max-w-[620px]">
+            <h2 className="m-h3">Bring the row you are stuck on</h2>
+            <p className="m-0 text-base leading-[1.55]">Pick a time and Mimsy will watch your hands and mark the row on a shared chart.</p>
+          </div>
+          <button type="button" onClick={openBooking} className="m-btn m-btn-cocoa m-btn-lg"><Calendar className="w-4 h-4" aria-hidden="true" />Book a session</button>
+        </section>
+      )}
+
+      {pendingVerificationSessions.length > (next ? 0 : 1) && (
+        <ul className="m-0 p-0 list-none flex flex-col gap-2">
+          {pendingVerificationSessions.slice(next ? 0 : 1).map((pv) => (
+            <li key={pv.id} className="flex items-center gap-3 rounded-lg bg-[#FBF4EE] px-5 py-4 text-[15px]"><Clock className="w-5 h-5 text-[#B54E30] shrink-0" aria-hidden="true" /><span><strong>{pv.topic}</strong>, {pv.dateStr} {pv.timeSlotStudentLocal}. Waiting for the receipt check.</span></li>
+          ))}
+        </ul>
+      )}
+
+      {next && (
+        <div className="flex flex-wrap gap-6 items-start">
+          <div className="flex-[1.4_1_480px] min-w-0 flex flex-col gap-6">
+            <section className="flex flex-col gap-4">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="m-h3">Shared material</h2>
+                <div className="flex items-center gap-2">
+                  <button type="button" aria-label="Zoom out" onClick={() => setDiagramZoom((z) => Math.max(0.6, +(z - 0.2).toFixed(1)))} className="w-11 h-11 rounded bg-white border border-[#EADCD2] flex items-center justify-center"><ZoomOut className="w-5 h-5" aria-hidden="true" /></button>
+                  <span className="w-14 text-center text-[15px] font-semibold">{Math.round(diagramZoom * 100)}%</span>
+                  <button type="button" aria-label="Zoom in" onClick={() => setDiagramZoom((z) => Math.min(2, +(z + 0.2).toFixed(1)))} className="w-11 h-11 rounded bg-white border border-[#EADCD2] flex items-center justify-center"><ZoomIn className="w-5 h-5" aria-hidden="true" /></button>
+                </div>
+              </div>
+              <div className="bg-[#FBF4EE] rounded-[10px] overflow-auto max-h-[440px] p-6 flex items-center justify-center">
+                <img src="/design/chart-dark.svg" alt={sharedMaterial.diagramLabel} className="block max-w-none transition-[width] duration-300" style={{ width: `${diagramZoom * 70}%` }} />
+              </div>
+              {rows.length > 0 && (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-[#F8CDB5] px-5 py-4">
+                  <div className="min-w-0">
+                    <p className="m-0 text-[16px] font-semibold">Mimsy is on {rows[activeRowIndex]?.code}</p>
+                    <p className="m-0 text-[15px]">{rows[activeRowIndex]?.detail}</p>
+                  </div>
+                  <div className="flex gap-2">
+                    <button type="button" disabled={activeRowIndex <= 0} onClick={() => setActiveRowIndex((i) => i - 1)} className="m-btn m-btn-sm bg-white border-white disabled:opacity-50">Row down</button>
+                    <button type="button" disabled={activeRowIndex >= rows.length - 1} onClick={() => setActiveRowIndex((i) => i + 1)} className="m-btn m-btn-sm bg-white border-white disabled:opacity-50">Row up</button>
+                  </div>
+                </div>
+              )}
+            </section>
+
+            <section className="flex flex-col gap-3">
+              <h2 className="m-h3">Notes from Mimsy</h2>
+              <p className="m-0 text-[17px] leading-[1.65] text-[#6E5B53] whitespace-pre-line">{next.instructorNotes || "Mimsy adds notes here before and after your session."}</p>
+            </section>
+
+            {next.postClassChecklist.length > 0 && (
+              <section className="flex flex-col gap-3">
+                <h2 className="m-h3">After the class</h2>
+                <ul className="m-0 p-0 list-none flex flex-col gap-2">
+                  {next.postClassChecklist.map((item) => (
+                    <li key={item.id}>
+                      <label className="flex items-center gap-3 min-h-[44px] text-[16px] cursor-pointer">
+                        <input type="checkbox" checked={item.done} onChange={() => void handleToggleChecklistItem(item.id)} className="w-5 h-5 accent-[#B54E30]" />
+                        <span className={item.done ? "line-through text-[#6E5B53]" : ""}>{item.label}</span>
+                      </label>
+                    </li>
+                  ))}
+                </ul>
+                <div><button type="button" disabled={savingChecklist} onClick={() => void handleMarkSessionComplete()} className="m-btn m-btn-outline disabled:opacity-60"><CheckCircle2 className="w-4 h-4" aria-hidden="true" />{savingChecklist ? "Saving..." : "Mark session complete"}</button></div>
+              </section>
+            )}
+          </div>
+
+          <aside className="flex-[1_1_320px] min-w-0 flex flex-col gap-5">
+            <section className="bg-[#FBF4EE] rounded-[10px] p-6 flex flex-col gap-1">
+              <h2 className="m-h3 mb-2">Meeting</h2>
+              {copyRows.map((r) => (
+                <div key={r.key} className="flex items-center justify-between gap-3 py-3 border-b-2 border-dashed border-[#EADCD2] last:border-b-0">
+                  <div className="min-w-0"><p className="m-0 text-[14px] text-[#6E5B53]">{r.label}</p><p className="m-0 text-[16px] font-semibold break-all">{r.value || "Shared before the session"}</p></div>
+                  {r.value && r.key !== "link" && (
+                    <button type="button" onClick={() => handleCopy(r.key as "id" | "passcode", r.value)} aria-label={`Copy ${r.label}`} className="w-11 h-11 flex-none rounded-full bg-white border border-[#EADCD2] flex items-center justify-center text-[#B54E30]">{copiedField === r.key ? <Check className="w-5 h-5" aria-hidden="true" /> : <Copy className="w-5 h-5" aria-hidden="true" />}</button>
+                  )}
+                  {r.value && r.key === "link" && <a href={r.value} target="_blank" rel="noopener noreferrer" aria-label="Open meeting link" className="w-11 h-11 flex-none rounded-full bg-white border border-[#EADCD2] flex items-center justify-center text-[#B54E30]"><ExternalLink className="w-5 h-5" aria-hidden="true" /></a>}
+                </div>
+              ))}
+            </section>
+
+            <section className="bg-white border border-[#EADCD2] rounded-[10px] p-6 flex flex-col gap-3">
+              <h2 className="m-h3">Camera and mic check</h2>
+              {[
+                { on: cameraReady, set: setCameraReady, Icon: Camera, label: "Camera" },
+                { on: micReady, set: setMicReady, Icon: Mic, label: "Mic" },
+                { on: networkStrong, set: setNetworkStrong, Icon: Wifi, label: "Internet" },
+              ].map(({ on, set, Icon, label }) => (
+                <button key={label} type="button" aria-pressed={on} onClick={() => set(!on)} className="flex items-center justify-between gap-3 min-h-[48px] px-4 rounded-md bg-[#FBF4EE] text-left">
+                  <span className="flex items-center gap-3 text-[16px]"><Icon className="w-5 h-5 text-[#B54E30]" aria-hidden="true" />{label}</span>
+                  <span className={`text-[14px] font-semibold ${on ? "text-[#4E6248]" : "text-[#6E5B53]"}`}>{on ? "Ready" : "Not checked"}</span>
+                </button>
+              ))}
+            </section>
+
+            <button type="button" onClick={() => handleDownloadNotes(next)} className="m-btn bg-[#FBF4EE] border-[#FBF4EE] w-full"><Download className="w-4 h-4" aria-hidden="true" />Download session notes</button>
+          </aside>
         </div>
       )}
 
-      {/* 4. Past & Completed 1-on-1 Sessions History */}
-      <div className="bg-white border border-[#EFE4DD] rounded-2xl p-6 mt-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="font-serif text-xl font-bold text-[#231915]">
-              Past &amp; Completed 1-on-1 Sessions
-            </h2>
-            <p className="text-xs sm:text-sm text-[#5E504A] mt-0.5">
-              Review Mimsy&apos;s saved feedback notes and download your study summaries anytime.
-            </p>
-          </div>
-          <span className="rounded-full bg-[#F4E7E0] px-3 py-1 text-xs font-semibold text-[#9A4B30]">
-            {completedHistorySessions.length} Completed
-          </span>
-        </div>
-
-        {completedHistorySessions.length === 0 ? (
-          <p className="text-sm text-[#7D6C63] py-4">
-            Completed sessions and instructor feedback notes will appear here after
-            your live calls finish.
-          </p>
-        ) : (
-          <div className="space-y-3">
-            {completedHistorySessions.map((past) => (
-              <div
-                key={past.id}
-                className="rounded-2xl bg-[#FAF6F2] border border-[#EFE4DD] p-4 flex flex-col md:flex-row md:items-center justify-between gap-4"
-              >
-                <div className="space-y-1.5 max-w-3xl">
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-[#5E504A]">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#DCE3D6] px-2.5 py-0.5 font-semibold text-[#4D5E46]">
-                      Completed
-                    </span>
-                    <span className="inline-flex items-center gap-1 font-medium text-[#231915]">
-                      <Calendar className="w-3.5 h-3.5 text-[#9E4427]" />
-                      {past.dateStr}
-                    </span>
-                    <span>•</span>
-                    <span>{past.platform}</span>
-                  </div>
-
-                  <h3 className="font-serif text-lg font-bold text-[#231915]">
-                    {past.topic}
-                  </h3>
-
-                  <p className="text-xs sm:text-sm text-[#5E504A] leading-relaxed">
-                    {past.instructorNotes}
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => handleDownloadNotes(past)}
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-[#DFC7BA] bg-white hover:border-[#C86442] px-4 py-2 text-xs font-semibold text-[#231915] transition-colors shrink-0 self-start md:self-center"
-                >
-                  <Download className="w-3.5 h-3.5 text-[#9E4427]" />
-                  Download Notes PDF
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
+      <div id="book-session" className="scroll-mt-24">
+        <BookLiveClassModal key={bookingKey} inline availability={availability} isSubmitting={isSubmittingBooking} onClose={() => undefined} onSubmit={handleCreateBookingReceipt} />
       </div>
 
-      {showBookModal && (
-        <BookLiveClassModal
-          availability={availability}
-          isSubmitting={isSubmittingBooking}
-          onClose={() => setShowBookModal(false)}
-          onSubmit={handleCreateBookingReceipt}
-        />
-      )}
+      <section className="flex flex-col gap-4">
+        <h2 className="m-h3">Past sessions</h2>
+        {completedHistorySessions.length === 0 ? (
+          <p className="m-0 text-base text-[#6E5B53]">Your finished sessions and their notes will show up here.</p>
+        ) : (
+          <ul className="m-0 p-0 list-none bg-[#FBF4EE] rounded-lg px-5">
+            {completedHistorySessions.map((ps) => (
+              <li key={ps.id} className="flex flex-wrap items-center justify-between gap-4 py-4 border-b-2 border-dashed border-[#EADCD2] last:border-b-0">
+                <div className="flex items-center gap-3 min-w-0">
+                  <CheckCircle2 className="w-6 h-6 text-[#4E6248] shrink-0" aria-hidden="true" />
+                  <div className="min-w-0"><p className="m-0 text-[16px] font-semibold">{ps.topic}</p><p className="m-0 text-[14px] text-[#6E5B53]">{ps.dateStr}, {ps.platform}</p></div>
+                </div>
+                <button type="button" onClick={() => handleDownloadNotes(ps)} className="m-btn m-btn-outline m-btn-sm bg-white"><FileText className="w-4 h-4" aria-hidden="true" />Notes</button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
     </div>
   );
 }

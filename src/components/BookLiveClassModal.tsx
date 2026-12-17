@@ -1,16 +1,13 @@
 "use client";
+/* eslint-disable @next/next/no-img-element */
 
 import React, { useEffect, useMemo, useState } from "react";
 import {
-  Calendar,
+  ChevronLeft,
+  ChevronRight,
   Check,
-  Clock,
   Copy,
-  Image as ImageIcon,
-  Landmark,
-  ShieldCheck,
   Upload,
-  Video,
   X,
 } from "lucide-react";
 import type { LiveAvailabilityResponse } from "@/data/liveMentorship";
@@ -28,12 +25,14 @@ import {
 } from "@/lib/paymentChannels";
 import { useDialogA11y } from "@/lib/useDialogA11y";
 import { ModalPortal } from "@/components/ModalPortal";
-import { upcomingBookableDates } from "@/lib/liveSlots";
+import { bookableSlotsForDate, formatSlotDate } from "@/lib/liveSlots";
 import { useAuth } from "@/context/AuthContext";
 
 interface BookLiveClassModalProps {
   availability: LiveAvailabilityResponse;
   isSubmitting?: boolean;
+  /** Render as a page section (the design) instead of a popup. */
+  inline?: boolean;
   onClose: () => void;
   onSubmit: (payload: {
     topic: string;
@@ -52,13 +51,14 @@ interface BookLiveClassModalProps {
 export default function BookLiveClassModal({
   availability,
   isSubmitting = false,
+  inline = false,
   onClose,
   onSubmit,
 }: BookLiveClassModalProps) {
   const [receivingData, setReceivingData] =
     useState<PublicReceivingAccountsData>(getCachedReceivingAccounts);
   const [channelsLoaded, setChannelsLoaded] = useState(false);
-  const dialogRef = useDialogA11y<HTMLDivElement>(true, onClose);
+  const dialogRef = useDialogA11y<HTMLDivElement>(!inline, onClose);
 
   useEffect(() => {
     let active = true;
@@ -107,17 +107,41 @@ export default function BookLiveClassModal({
   const visiblePaymentChannels = paymentChannels.filter((c) =>
     enabledChannelIds.includes(c.id)
   );
-  // Real upcoming dates from the studio schedule (past and taken slots removed).
-  const dateChoices = useMemo(
-    () => upcomingBookableDates(availability, 8),
-    [availability]
-  );
-  const [selectedDateIdx, setSelectedDateIdx] = useState(0);
-  const selectedDateChoice = dateChoices[selectedDateIdx] ?? dateChoices[0] ?? null;
+  // Month calendar in the studio's GMT+8 dates; past and taken slots removed.
+  const todayG8 = useMemo(() => new Date(Date.now() + 8 * 3600 * 1000), []);
+  const firstOpen = useMemo(() => {
+    for (let o = 0; o <= 60; o++) {
+      const d = new Date(Date.UTC(todayG8.getUTCFullYear(), todayG8.getUTCMonth(), todayG8.getUTCDate() + o));
+      if (bookableSlotsForDate(availability, d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()).length) return d;
+    }
+    return null;
+  }, [availability, todayG8]);
+  const [viewMonth, setViewMonth] = useState(() => ({ y: todayG8.getUTCFullYear(), m: todayG8.getUTCMonth() }));
+  const [pickedDay, setPickedDay] = useState<{ y: number; m: number; d: number } | null>(null);
+  useEffect(() => {
+    if (!pickedDay && firstOpen) {
+      setPickedDay({ y: firstOpen.getUTCFullYear(), m: firstOpen.getUTCMonth(), d: firstOpen.getUTCDate() });
+      setViewMonth({ y: firstOpen.getUTCFullYear(), m: firstOpen.getUTCMonth() });
+    }
+  }, [firstOpen, pickedDay]);
+  const monthDays = useMemo(() => {
+    const count = new Date(Date.UTC(viewMonth.y, viewMonth.m + 1, 0)).getUTCDate();
+    const lead = (new Date(Date.UTC(viewMonth.y, viewMonth.m, 1)).getUTCDay() + 6) % 7;
+    return {
+      lead,
+      days: Array.from({ length: count }, (_, i) => ({ d: i + 1, open: bookableSlotsForDate(availability, viewMonth.y, viewMonth.m, i + 1).length > 0 })),
+    };
+  }, [availability, viewMonth]);
+  const selectedDateChoice = pickedDay
+    ? { dateStr: formatSlotDate(pickedDay.y, pickedDay.m, pickedDay.d), slots: bookableSlotsForDate(availability, pickedDay.y, pickedDay.m, pickedDay.d) }
+    : null;
   const availableSlots = selectedDateChoice?.slots ?? [];
-
   const [selectedSlotIndex, setSelectedSlotIndex] = useState(0);
   const activeSlot = availableSlots[selectedSlotIndex] || availableSlots[0];
+  const [step, setStep] = useState<1 | 2>(1);
+  const monthLabel = new Date(Date.UTC(viewMonth.y, viewMonth.m, 1)).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+  const pickedLabel = pickedDay ? new Date(Date.UTC(pickedDay.y, pickedDay.m, pickedDay.d)).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }) : "";
+  const shiftMonth = (delta: number) => setViewMonth((v) => { const d = new Date(Date.UTC(v.y, v.m + delta, 1)); return { y: d.getUTCFullYear(), m: d.getUTCMonth() }; });
 
   const [platform, setPlatform] = useState<"Google Meet" | "Zoom">("Google Meet");
   const [topic, setTopic] = useState("");
@@ -209,365 +233,158 @@ export default function BookLiveClassModal({
     });
   };
 
-  return (
-    <ModalPortal>
-      <div
-        className="fixed inset-0 z-50 flex items-center justify-center bg-[#231915]/55 backdrop-blur-xs p-3 sm:p-4"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="book-live-modal-title"
-      >
-        <div
-          ref={dialogRef}
-          tabIndex={-1}
-          className="relative flex flex-col w-full max-w-2xl max-h-full rounded-3xl bg-[#FAF6F2] border border-[#E6D6CC] shadow-2xl overflow-clip outline-none"
-        >
-          <div className="shrink-0 flex items-start justify-between gap-4 px-6 py-5 bg-[#F4E7E0] border-b border-[#E6D6CC]">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#9A4B30]">
-                Private Mentorship • {availability.sessionDurationMins} Minutes
-              </p>
-              <h2
-                id="book-live-modal-title"
-                className="font-serif text-2xl font-bold text-[#231915] mt-0.5"
-              >
-                Book New 1-on-1 Live Class with Mimsy
-              </h2>
-              <p className="text-sm text-[#5E504A] mt-1">
-                Times automatically display in both China (GMT+8) and Pakistan (PKT GMT+5).
-              </p>
+  const field = "w-full min-h-[48px] rounded border border-[#CDB8AC] bg-white px-4 text-base focus:border-[#B54E30] focus-visible:outline-none";
+  const label = "block text-[13px] font-semibold mb-[7px]";
+  const goToPayment = () => {
+    if (!selectedDateChoice || !activeSlot) { setErrorMsg("Please choose an open date and time."); return; }
+    if (!topic.trim()) { setErrorMsg("Tell Mimsy what you need help with."); return; }
+    setErrorMsg("");
+    setStep(2);
+  };
+
+  const content = (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+      {step === 1 ? (
+        <div className="flex flex-wrap gap-6 items-start">
+          <div className="flex-[1_1_320px] min-w-0 bg-white border border-[#EADCD2] rounded-[10px] p-5 flex flex-col gap-3">
+            <div className="flex items-center justify-between gap-3">
+              <button type="button" onClick={() => shiftMonth(-1)} aria-label="Previous month" className="w-11 h-11 rounded-full border border-[#EADCD2] flex items-center justify-center"><ChevronLeft className="w-5 h-5" /></button>
+              <span className="text-[17px] font-semibold">{monthLabel}</span>
+              <button type="button" onClick={() => shiftMonth(1)} aria-label="Next month" className="w-11 h-11 rounded-full border border-[#EADCD2] flex items-center justify-center"><ChevronRight className="w-5 h-5" /></button>
             </div>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close booking modal"
-              className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full text-[#5E504A] hover:bg-[#E6D6CC]/60 hover:text-[#231915] transition-colors"
-            >
-              <X className="w-5 h-5" />
-            </button>
+            <div className="grid grid-cols-7 gap-1 text-center text-[13px] font-semibold text-[#6E5B53]">{["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((d) => <span key={d}>{d}</span>)}</div>
+            <div className="grid grid-cols-7 gap-1">
+              {Array.from({ length: monthDays.lead }).map((_, i) => <span key={`l${i}`} />)}
+              {monthDays.days.map(({ d, open }) => {
+                const on = pickedDay?.y === viewMonth.y && pickedDay?.m === viewMonth.m && pickedDay?.d === d;
+                const dLabel = new Date(Date.UTC(viewMonth.y, viewMonth.m, d)).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
+                return (
+                  <button key={d} type="button" disabled={!open} aria-label={dLabel} aria-pressed={on}
+                    onClick={() => { setPickedDay({ y: viewMonth.y, m: viewMonth.m, d }); setSelectedSlotIndex(0); }}
+                    className={`aspect-square min-h-[40px] rounded-md text-[15px] font-semibold transition-colors ${on ? "bg-[#B54E30] text-white" : open ? "bg-[#F8CDB5] hover:bg-[#F3B999]" : "text-[#CDB8AC] cursor-not-allowed"}`}>{d}</button>
+                );
+              })}
+            </div>
+            {!firstOpen && <p className="m-0 text-[14px] text-[#6E5B53]">No open times right now. Please check back soon.</p>}
           </div>
 
-          <form
-            onSubmit={handleSubmit}
-            className="flex flex-col flex-1 min-h-0"
-          >
-            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-6 space-y-6">
-            {/* Step 1: Date, Dual-Timezone Slot, Platform & Topic */}
-            <div className="space-y-4">
-              <div className="flex items-center gap-2">
-                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#9E4427] text-xs font-bold text-white">
-                  1
-                </span>
-                <h3 className="font-serif text-lg font-semibold text-[#231915]">
-                  Pick Date, Time Slot &amp; Session Focus
-                </h3>
-              </div>
-
-              {/* Date Pills */}
+          <div className="flex-[1_1_320px] min-w-0 flex flex-col gap-4">
+            <div>
+              <p className="m-0 text-[17px] font-semibold">{pickedLabel || "Pick a date"}</p>
+              <p className="m-0 text-[14px] text-[#6E5B53]">Times in Pakistan (PKT). China time in brackets.</p>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              {availableSlots.map((slot, idx) => {
+                const on = activeSlot?.gmt8Start === slot.gmt8Start;
+                return (
+                  <button key={slot.gmt8Start} type="button" aria-pressed={on} onClick={() => setSelectedSlotIndex(idx)}
+                    className={`min-h-[52px] rounded-md px-2 text-[15px] font-semibold border ${on ? "bg-[#B54E30] text-white border-[#B54E30]" : "bg-white border-[#EADCD2]"}`}>
+                    {slot.pktStart}<span className={`block text-[12px] font-normal ${on ? "text-white/80" : "text-[#6E5B53]"}`}>({slot.gmt8Start})</span>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,180px),1fr))" }}>
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wide text-[#5E504A] mb-2">
-                  Select Date
-                </label>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  {dateChoices.length === 0 && (
-                    <p className="col-span-full rounded-xl border border-[#E6D6CC] bg-white px-3 py-2.5 text-xs text-[#5E504A]">
-                      No open slots right now. Please check back soon.
-                    </p>
-                  )}
-                  {dateChoices.map((choice, idx) => (
-                    <button
-                      key={choice.dateStr}
-                      type="button"
-                      onClick={() => {
-                        setSelectedDateIdx(idx);
-                        setSelectedSlotIndex(0);
-                      }}
-                      className={`min-h-[44px] rounded-xl px-3 py-2.5 text-left border transition-all ${
-                        selectedDateIdx === idx
-                          ? "border-[#9E4427] bg-white text-[#231915] shadow-xs"
-                          : "border-[#E6D6CC] bg-[#FAF6F2] text-[#5E504A] hover:border-[#9E4427]/60"
-                      }`}
-                    >
-                      <div className="flex items-center gap-1.5 text-xs font-bold text-[#9E4427]">
-                        <Calendar className="w-3.5 h-3.5" />
-                        {choice.shortDay}
-                      </div>
-                      <p className="text-xs font-medium mt-0.5 text-[#231915]">
-                        {choice.dateStr.replace(/^[^,]+,\s*/, "")}
-                      </p>
-                    </button>
-                  ))}
-                </div>
+                <label htmlFor="bk-platform" className={label}>Platform</label>
+                <select id="bk-platform" value={platform} onChange={(e) => setPlatform(e.target.value as "Google Meet" | "Zoom")} className={field}><option>Google Meet</option><option>Zoom</option></select>
               </div>
-
-              {/* Time Slots */}
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wide text-[#5E504A] mb-2">
-                  Select Time Slot (China GMT+8 • PKT GMT+5)
-                </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {availableSlots.map((slot, idx) => (
-                    <button
-                      key={slot.gmt8Start}
-                      type="button"
-                      onClick={() => setSelectedSlotIndex(idx)}
-                      className={`min-h-[44px] rounded-xl p-3 text-left border transition-all ${
-                        selectedSlotIndex === idx
-                          ? "border-[#9E4427] bg-white shadow-xs"
-                          : "border-[#E6D6CC] bg-[#FAF6F2] hover:border-[#9E4427]/60"
-                      }`}
-                    >
-                      <div className="flex items-center gap-1.5 text-xs font-semibold text-[#231915]">
-                        <Clock className="w-3.5 h-3.5 text-[#9E4427]" />
-                        {slot.gmt8Range}
-                      </div>
-                      <p className="text-xs text-[#5E504A] mt-0.5 pl-5">
-                        Local Pakistan: {slot.pktRange}
-                      </p>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Platform Selector & Pattern */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wide text-[#5E504A] mb-2">
-                    Video Platform
-                  </label>
-                  <div className="grid grid-cols-2 gap-2">
-                    {(["Google Meet", "Zoom"] as const).map((plat) => (
-                      <button
-                        key={plat}
-                        type="button"
-                        onClick={() => setPlatform(plat)}
-                        className={`min-h-[44px] rounded-xl px-3 py-2.5 border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${
-                          platform === plat
-                            ? "border-[#9E4427] bg-white text-[#231915]"
-                            : "border-[#E6D6CC] bg-[#FAF6F2] text-[#5E504A]"
-                        }`}
-                      >
-                        <Video className="w-3.5 h-3.5 text-[#9E4427]" />
-                        {plat}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="live-pattern-select"
-                    className="block text-xs font-semibold uppercase tracking-wide text-[#5E504A] mb-2"
-                  >
-                    Pattern to Review Together (Optional)
-                  </label>
-                  <select
-                    id="live-pattern-select"
-                    value={patternSlug}
-                    onChange={(e) => setPatternSlug(e.target.value)}
-                    className="w-full min-h-[44px] rounded-xl border border-[#E6D6CC] bg-white px-3 py-2.5 text-xs text-[#231915] focus:border-[#9E4427] focus-visible:ring-2 focus-visible:ring-[#9E4427] focus-visible:ring-offset-1"
-                  >
-                    {patternOptions.map((opt) => (
-                      <option key={opt.slug || "general"} value={opt.slug}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="live-topic-input"
-                  className="block text-xs font-semibold uppercase tracking-wide text-[#5E504A] mb-1.5"
-                >
-                  What would you like Mimsy to help with?
-                </label>
-                <input
-                  id="live-topic-input"
-                  type="text"
-                  value={topic}
-                  onChange={(e) => setTopic(e.target.value)}
-                  placeholder="e.g., Amigurumi bunny shaping & even decrease tension"
-                  className="w-full min-h-[44px] rounded-xl border border-[#E6D6CC] bg-white px-4 py-2.5 text-sm text-[#231915] placeholder:text-[#6E5E57] focus:border-[#9E4427] focus-visible:ring-2 focus-visible:ring-[#9E4427] focus-visible:ring-offset-1"
-                />
+                <label htmlFor="bk-pattern" className={label}>Pattern</label>
+                <select id="bk-pattern" value={patternSlug} onChange={(e) => setPatternSlug(e.target.value)} className={field}>{patternOptions.map((o) => <option key={o.slug || "none"} value={o.slug}>{o.label}</option>)}</select>
               </div>
             </div>
-
-            {/* Step 2: Payment & Receipt Upload */}
-            <div className="space-y-4 pt-2 border-t border-[#E6D6CC]">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#9E4427] text-xs font-bold text-white">
-                    2
-                  </span>
-                  <h3 className="font-serif text-lg font-semibold text-[#231915]">
-                    Session Fee &amp; Payment Screenshot
-                  </h3>
-                </div>
-                <span className="rounded-full bg-[#F4E7E0] border border-[#E6D6CC] px-3 py-1 text-xs font-bold text-[#9E4427]">
-                  ${availability.sessionPriceUSD} / PKR{" "}
-                  {availability.sessionPricePKR.toLocaleString()}
-                </span>
-              </div>
-
-              {!channelsLoaded && (
-                <p className="rounded-xl border border-[#EBD7CC] bg-white p-3 text-sm text-[#5E504A]" role="status">
-                  Loading payment details…
-                </p>
-              )}
-              {channelsLoaded && visiblePaymentChannels.length === 0 && (
-                <p className="rounded-xl border border-[#EBD7CC] bg-[#F4E7E0] p-3 text-sm text-[#231915]" role="alert">
-                  {PAYMENTS_UNAVAILABLE_MESSAGE}{" "}
-                  <a href="/contact" className="font-bold text-[#9E4427] underline">
-                    Contact the studio
-                  </a>
-                </p>
-              )}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                {visiblePaymentChannels.map((channel) => (
-                  <button
-                    key={channel.id}
-                    type="button"
-                    onClick={() => setPaymentMethod(channel.id)}
-                    className={`min-h-[44px] rounded-xl px-3 py-2 text-xs font-semibold border flex items-center justify-center gap-1.5 transition-all ${
-                      activeMethod === channel.id
-                        ? "border-[#9E4427] bg-white text-[#231915]"
-                        : "border-[#E6D6CC] bg-[#FAF6F2] text-[#5E504A]"
-                    }`}
-                  >
-                    <Landmark className="w-3.5 h-3.5 text-[#9E4427]" />
-                    {channel.shortLabel}
-                  </button>
+            <div>
+              <label htmlFor="bk-topic" className={label}>What do you need help with?</label>
+              <textarea id="bk-topic" rows={3} value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="Pattern name and row, or the stitch" className={`${field} py-3`} />
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-[#FBF4EE] px-5 py-4">
+              <span className="text-[15px]">{availability.sessionDurationMins} minutes</span>
+              <span className="text-[17px] font-semibold">Rs {availability.sessionPricePKR.toLocaleString()} / ${availability.sessionPriceUSD}</span>
+            </div>
+            {errorMsg && <p role="alert" className="m-0 rounded-md bg-[#FBE9E4] px-4 py-3 text-[15px] font-semibold text-[#8A2E17]">{errorMsg}</p>}
+            <div><button type="button" onClick={goToPayment} disabled={!activeSlot} className="m-btn m-btn-clay m-btn-lg disabled:opacity-60">Request this time</button></div>
+            <p className="m-0 text-[14px] text-[#6E5B53]">It stays pending until your payment is approved.</p>
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-wrap gap-6 items-start">
+          <div className="flex-[1.3_1_380px] min-w-0 flex flex-col gap-5">
+            <button type="button" onClick={() => setStep(1)} className="self-start inline-flex items-center gap-1 text-[15px] font-semibold text-[#B54E30]"><ChevronLeft className="w-4 h-4" />Change the time</button>
+            <div>
+              <p className="m-0 text-[15px] font-semibold">1. Choose how you pay</p>
+              {!channelsLoaded && <p role="status" className="m-0 mt-2 text-[15px] text-[#6E5B53]">Loading payment details...</p>}
+              {channelsLoaded && visiblePaymentChannels.length === 0 && <p role="alert" className="m-0 mt-2 rounded-md bg-[#FBF4EE] px-4 py-3 text-[15px]">{PAYMENTS_UNAVAILABLE_MESSAGE} <a href="/contact" className="font-semibold text-[#B54E30] underline">Contact the studio</a></p>}
+              <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                {visiblePaymentChannels.map((c) => (
+                  <button key={c.id} type="button" aria-pressed={activeMethod === c.id} onClick={() => setPaymentMethod(c.id)} className={`min-h-[52px] rounded-md px-3 text-[15px] font-semibold border ${activeMethod === c.id ? "border-[#B54E30] bg-[#FBF4EE]" : "border-[#EADCD2] bg-white"}`}>{c.shortLabel}</button>
                 ))}
               </div>
-
-              {visiblePaymentChannels.filter((c) => c.id === activeMethod).map((active) => (
-                <div
-                  key={active.id}
-                  className="rounded-2xl bg-white border border-[#E6D6CC] p-4 flex items-center justify-between gap-3"
-                >
-                  <div>
-                    <p className="text-xs text-[#5E504A]">
-                      {active.label} • Account Title:{" "}
-                      <strong className="text-[#231915]">{active.accountTitle}</strong>
-                    </p>
-                    <p className="font-mono text-sm font-bold text-[#231915] mt-1">
-                      {active.accountDetail}
-                    </p>
-                    <p className="text-xs text-[#5E504A] mt-0.5">{active.helper}</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => handleCopy(active.id, active.accountDetail)}
-                    className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-[#E6D6CC] bg-[#FAF6F2] px-3 py-1.5 text-xs font-medium text-[#231915] hover:border-[#9E4427] shrink-0"
-                  >
-                    {copiedKey === active.id ? (
-                      <>
-                        <Check className="w-3.5 h-3.5 text-[#4D5E46]" />
-                        Copied
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3.5 h-3.5 text-[#9E4427]" />
-                        Copy
-                      </>
-                    )}
-                  </button>
+            </div>
+            {visiblePaymentChannels.filter((c) => c.id === activeMethod).map((c) => (
+              <div key={c.id} className="rounded-lg bg-[#F8CDB5] p-5 flex flex-col gap-2 outline-2 outline-dashed outline-[#B54E30] -outline-offset-[8px]">
+                <p className="m-0 text-[15px] font-semibold">2. Send Rs {availability.sessionPricePKR.toLocaleString()} to</p>
+                <p className="m-0 text-[16px]">{c.accountTitle}</p>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="m-serif text-[22px] break-all">{c.accountDetail}</span>
+                  <button type="button" onClick={() => handleCopy(c.id, c.accountDetail)} aria-label="Copy account" className="w-11 h-11 flex-none rounded-full bg-white flex items-center justify-center text-[#B54E30]">{copiedKey === c.id ? <Check className="w-5 h-5" /> : <Copy className="w-5 h-5" />}</button>
                 </div>
-              ))}
-
-              <div>
-                <label
-                  htmlFor="live-trx-id"
-                  className="block text-sm font-medium text-[#231915] mb-1.5"
-                >
-                  Transaction / Reference ID
-                </label>
-                <input
-                  id="live-trx-id"
-                  type="text"
-                  value={transactionId}
-                  onChange={(e) => setTransactionId(e.target.value)}
-                  placeholder="e.g., RAAST-782314 or JazzCash TID #9931"
-                  className="w-full min-h-[44px] rounded-xl border border-[#E6D6CC] bg-white px-4 py-2.5 text-sm text-[#231915] placeholder:text-[#6E5E57] focus:border-[#9E4427] focus-visible:ring-2 focus-visible:ring-[#9E4427] focus-visible:ring-offset-1"
-                />
+                <p className="m-0 text-[14px]">{c.helper}</p>
+                {receivingData.paymentInstructionsNote && <p className="m-0 text-[14px]">{receivingData.paymentInstructionsNote}</p>}
               </div>
-
-              <div>
-                <label className="block text-sm font-medium text-[#231915] mb-1.5">
-                  Upload Payment Receipt Screenshot
-                </label>
-                <label className="relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#DFC7BA] bg-white px-4 py-5 cursor-pointer hover:border-[#9E4427] transition-colors">
-                  <input
-                    type="file"
-                    accept={RECEIPT_ACCEPT}
-                    onChange={handleFileChange}
-                    className="sr-only"
-                  />
-                  {receiptPreview ? (
-                    <div className="flex flex-col items-center gap-2.5">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={receiptPreview}
-                        alt="Uploaded payment receipt preview"
-                        className="max-h-40 rounded-xl border border-[#E6D6CC] object-contain"
-                      />
-                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4D5E46]">
-                        <ImageIcon className="w-3.5 h-3.5" />
-                        {fileName || "Receipt uploaded"} — Click to change
-                      </span>
-                    </div>
-                  ) : (
-                    <div className="text-center space-y-1">
-                      <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-[#F4E7E0] text-[#9E4427]">
-                        <Upload className="w-5 h-5" />
-                      </div>
-                      <p className="text-sm font-medium text-[#231915]">
-                        Click to upload transfer screenshot
-                      </p>
-                      <p className="text-xs text-[#5E504A]">
-                        PNG, JPG, or WEBP up to 6 MB
-                      </p>
-                    </div>
-                  )}
-                </label>
-              </div>
+            ))}
+            <div>
+              <label htmlFor="bk-txn" className={label}>3. Transaction ID</label>
+              <input id="bk-txn" value={transactionId} onChange={(e) => setTransactionId(e.target.value)} placeholder="From your bank or wallet app" className={field} />
             </div>
-
-            {errorMsg && (
-              <div className="rounded-xl bg-[#FEF3C7] border border-[#F59E0B]/40 px-4 py-2.5 text-xs font-medium text-[#92400E]">
-                {errorMsg}
-              </div>
-            )}
-
+            <div>
+              <span className={label}>4. Receipt screenshot</span>
+              <label className="flex items-center gap-3 min-h-[64px] rounded-md bg-[#FBF4EE] px-4 py-3 cursor-pointer border-2 border-dashed border-[#CDB8AC]">
+                {receiptPreview ? <img src={receiptPreview} alt="" className="w-12 h-12 rounded object-cover" /> : <Upload className="w-6 h-6 text-[#B54E30]" aria-hidden="true" />}
+                <span className="text-[15px]">{fileName || "Choose a screenshot"}</span>
+                <input type="file" accept={RECEIPT_ACCEPT} className="sr-only" onChange={handleFileChange} />
+              </label>
             </div>
+            {errorMsg && <p role="alert" className="m-0 rounded-md bg-[#FBE9E4] px-4 py-3 text-[15px] font-semibold text-[#8A2E17]">{errorMsg}</p>}
+            <div><button type="submit" disabled={isSubmitting || !activeMethod} className="m-btn m-btn-clay m-btn-lg disabled:opacity-60">{isSubmitting ? "Sending..." : "Send for approval"}</button></div>
+          </div>
+          <aside className="flex-[1_1_280px] min-w-0 bg-[#3A241D] text-white rounded-[10px] p-6 flex flex-col gap-3 relative overflow-hidden">
+            <img src="/design/doily-peach.svg" alt="" aria-hidden="true" className="m-spin absolute max-w-none pointer-events-none w-[380px] right-[-170px] bottom-[-190px] opacity-[.16]" />
+            <span className="relative text-[15px] font-semibold text-[#F8CDB5]">Your request</span>
+            <p className="relative m-0 m-serif text-[24px] leading-[1.2]">{pickedLabel}</p>
+            <p className="relative m-0 text-[16px]">{activeSlot?.pktRange} PKT<span className="block text-[14px] text-[#EADCD2]">{activeSlot?.gmt8Range} China</span></p>
+            <p className="relative m-0 text-[15px] text-[#EADCD2]">{platform}, {availability.sessionDurationMins} minutes</p>
+            <p className="relative m-0 text-[15px] text-[#EADCD2] line-clamp-3">{topic}</p>
+          </aside>
+        </div>
+      )}
+    </form>
+  );
 
-            <div className="shrink-0 flex flex-col-reverse sm:flex-row items-center justify-between gap-3 px-6 py-4 border-t border-[#E6D6CC] bg-[#FAF6F2]">
-              <p className="inline-flex items-center gap-1.5 text-xs text-[#5E504A]">
-                <ShieldCheck className="w-4 h-4 text-[#4D5E46]" />
-                Your Google Meet or Zoom link unlocks automatically once verified.
-              </p>
-              <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="min-h-[44px] rounded-full border border-[#DFC7BA] px-5 py-2.5 text-sm font-medium text-[#5E504A] hover:bg-[#F4E7E0] transition-colors"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmitting || !activeMethod}
-                  className="min-h-[44px] rounded-full bg-[#9E4427] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#85381F] disabled:opacity-60 transition-colors"
-                >
-                  {isSubmitting
-                    ? "Submitting Proof..."
-                    : "Submit Booking & Payment Proof"}
-                </button>
-              </div>
+  if (inline) {
+    return (
+      <section aria-labelledby="book-live-title" className="flex flex-col gap-4">
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="book-live-title" className="m-h3">{step === 1 ? "Book a new session" : "Pay for your session"}</h2>
+          {step === 2 && <span className="m-tag bg-[#FBF4EE]">Step 2 of 2</span>}
+        </div>
+        {content}
+      </section>
+    );
+  }
+
+  return (
+    <ModalPortal>
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#261A17]/55 p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="book-live-modal-title">
+        <div ref={dialogRef} tabIndex={-1} className="m-reveal relative flex flex-col w-full max-w-4xl max-h-full rounded-[10px] bg-white shadow-2xl overflow-clip outline-none">
+          <div className="shrink-0 flex items-start justify-between gap-4 px-6 py-5 bg-[#F8CDB5] border-b-2 border-dashed border-[#B54E30]">
+            <div>
+              <p className="m-0 text-[14px] font-semibold text-[#7E3118]">Live 1-on-1, {availability.sessionDurationMins} minutes</p>
+              <h2 id="book-live-modal-title" className="m-h3">{step === 1 ? "Book a new session" : "Pay for your session"}</h2>
             </div>
-          </form>
+            <button type="button" onClick={onClose} aria-label="Close" className="w-11 h-11 rounded-full bg-white flex items-center justify-center"><X className="w-5 h-5" /></button>
+          </div>
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-6">{content}</div>
         </div>
       </div>
     </ModalPortal>

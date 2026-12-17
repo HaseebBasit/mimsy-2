@@ -1,21 +1,12 @@
 "use client";
+/* eslint-disable @next/next/no-img-element */
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import {
-  Bookmark,
-  CheckCircle2,
-  ChevronRight,
-  Download,
-  FileText,
-  Scissors,
-  Search,
-  Video,
-  X,
-} from "lucide-react";
+import { Bookmark, CheckCircle2, Download, FileText, Play, Scissors, Search, Video, X } from "lucide-react";
+import { Scallop } from "@/components/Scallop";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
-import { MediaPlaceholder } from "@/components/MediaPlaceholder";
 import { StitchVideoModal } from "@/components/StitchVideoModal";
 import {
   type StitchVideoLesson,
@@ -120,140 +111,63 @@ export default function FreeResourcesPage() {
     return "";
   };
 
+  const FALLBACK = ["/design/coasters.jpg", "/design/hooks.jpg", "/design/doily.jpg", "/design/shell.jpg"];
+  const VID = ["/design/hands.jpg", "/design/doily.jpg", "/design/shell.jpg"];
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF6F2] text-[#231915]">
+    <div className="min-h-screen flex flex-col bg-white text-[#261A17]">
       <Navbar />
-
       <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
-        {/* A. Header & Breadcrumbs */}
-        <section className="w-full bg-[#FAF6F2] border-b border-[#EFE4DD]">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-10 md:pt-10 md:pb-12">
-            <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm">
-              <Link
-                href="/"
-                className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] px-1 font-medium text-[#9E4427] hover:text-[#85381F] transition-colors"
-              >
-                Home
-              </Link>
-              <ChevronRight className="w-4 h-4 text-[#6E5E57]" aria-hidden="true" />
-              <span className="text-[#5E504A] font-medium">
-                Free Resources &amp; Tutorials
-              </span>
-            </nav>
-
-            <h1 className="mt-4 font-serif font-bold text-3xl sm:text-4xl md:text-5xl text-[#231915] leading-tight max-w-4xl">
-              Free Crochet Resources, Stitch Library &amp; Beginner Guides
-            </h1>
-            <p className="mt-3 text-base md:text-lg text-[#5E504A] leading-relaxed max-w-2xl">
-              Grab free printable PDF patterns, short step-by-step video lessons, and handy yarn
-              charts to start your first project with confidence.
-            </p>
+        <section className="relative overflow-hidden bg-[#F8CDB5]">
+          <img src="/design/doily-dark.svg" alt="" aria-hidden="true" className="m-spin absolute max-w-none pointer-events-none w-[900px] left-[-420px] top-[-300px] opacity-10" />
+          <div className="m-wrap relative pt-16 pb-20 flex flex-wrap items-center gap-x-16 gap-y-12">
+            <div className="m-reveal flex flex-col gap-6 flex-[1_1_460px] min-w-0">
+              <h1 className="m-h1">Take these. Print them. Use them up.</h1>
+              <p className="m-lead max-w-[520px]">Free patterns, stitch videos and the size chart you will look up every single time.</p>
+              <div className="flex flex-wrap gap-x-6 gap-y-3 text-[15px] font-semibold">
+                <span className="inline-flex items-center gap-2"><FileText className="w-[18px] h-[18px] text-[#B54E30]" aria-hidden="true" />{starterPdfs.length > 0 ? `${starterPdfs.length} free ${starterPdfs.length === 1 ? "PDF" : "PDFs"}` : "Free PDFs"}</span>
+                <span className="inline-flex items-center gap-2"><Video className="w-[18px] h-[18px] text-[#B54E30]" aria-hidden="true" />Stitch video library</span>
+                <span className="inline-flex items-center gap-2"><Scissors className="w-[18px] h-[18px] text-[#B54E30]" aria-hidden="true" />Hook and yarn chart</span>
+              </div>
+            </div>
+            <div className="flex-[1_1_400px] min-w-0">
+              <img src="/design/hooks.jpg" alt="Crochet hooks" className="block w-full aspect-[4/3] object-cover rounded-[10px] border-8 border-white" />
+            </div>
           </div>
         </section>
+        <Scallop top="#F8CDB5" bottom="#FFFFFF" />
 
-        {/* B. Section 1: Downloadable Starter PDF Patterns (3-Column Grid) */}
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
-          <div className="max-w-2xl">
-            <h2 className="font-serif font-bold text-2xl sm:text-3xl text-[#231915]">
-              Downloadable Starter PDF Patterns
-            </h2>
-            <p className="mt-2 text-sm sm:text-base text-[#5E504A]">
-              Printable step-by-step pattern guides with clear stitch counts and photo
-              walkthroughs.
-            </p>
-          </div>
-
+        <section className="m-wrap pt-14 pb-20">
+          <h2 className="m-h2 mb-8">Free PDF patterns</h2>
           {isLoading ? (
-            <div
-              className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch"
-              aria-busy="true"
-              aria-label="Loading free starter PDF patterns"
-            >
-              {[1, 2, 3].map((idx) => (
-                <div
-                  key={idx}
-                  className="flex flex-col h-full min-h-[460px] bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-[0_4px_20px_rgba(35,25,21,0.04)] animate-pulse"
-                >
-                  <div className="aspect-[4/3] w-full rounded-xl bg-[#F4E7E0]" />
-                  <div className="mt-4 h-6 w-36 rounded-full bg-[#DCE3D6]/70" />
-                  <div className="mt-3 h-6 w-3/4 rounded-lg bg-[#EFE4DD]" />
-                  <div className="mt-2 h-4 w-5/6 rounded-lg bg-[#F4E7E0]" />
-                  <div className="mt-auto pt-4">
-                    <div className="h-11 w-full rounded-xl bg-[#EFE4DD]" />
-                  </div>
-                </div>
-              ))}
+            <div className="grid gap-5" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(min(100%,260px),1fr))" }} aria-busy="true">
+              {[1, 2, 3, 4].map((n) => (<div key={n} className="h-[320px] rounded-lg bg-[#FBF4EE] animate-pulse" />))}
             </div>
           ) : starterPdfs.length === 0 ? (
-            <div className="mt-8 bg-white border border-dashed border-[#D5C2B7] rounded-2xl p-10 text-center shadow-card">
-              <FileText className="w-8 h-8 text-[#9E4427] mx-auto mb-2" aria-hidden="true" />
-              <h3 className="font-serif font-bold text-xl text-[#231915]">
-                No free PDF patterns published yet
-              </h3>
-              <p className="mt-1.5 text-sm text-[#5E504A] max-w-md mx-auto">
-                Free starter crochet patterns published by Mimsy will appear right here for instant download.
-              </p>
+            <div className="bg-[#FBF4EE] rounded-[10px] p-12 text-center">
+              <h3 className="m-h3">No free PDFs yet</h3>
+              <p className="mt-3 mb-0 text-[17px] text-[#6E5B53]">Free patterns Mimsy publishes will appear here for instant download.</p>
             </div>
           ) : (
-            <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
-              {starterPdfs.map((pattern) => {
-                const downloadHref = getSafeDownloadHref(pattern.pdfUrl);
-                const coverSrc = resolvePatternCoverUrl(
-                  pattern.coverImage || pattern.thumbnailUrl,
-                  ""
-                );
-
+            <div className="grid gap-5" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(min(100%,260px),1fr))" }}>
+              {starterPdfs.map((pdf, i) => {
+                const href = getSafeDownloadHref(pdf.pdfUrl);
+                const cover = resolvePatternCoverUrl(pdf.coverImage || pdf.thumbnailUrl, "") || FALLBACK[i % FALLBACK.length];
                 return (
-                  <article
-                    key={pattern.id}
-                    className="flex flex-col h-full bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-[0_4px_20px_rgba(35,25,21,0.04)] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_10px_28px_rgba(200,100,66,0.10)]"
-                  >
-                    <div className="flex-1">
-                      <MediaPlaceholder
-                        type="pdf"
-                        src={coverSrc || undefined}
-                        aspectClassName="aspect-[4/3]"
-                        label={pattern.title}
-                        className="rounded-xl"
-                      />
-
-                      <span className="inline-block mt-4 px-2.5 py-1 rounded-full text-xs font-bold bg-[#DCE3D6] text-[#4D5E46]">
-                        Free Starter • {getStarterPdfSizeLabel(pattern)}
-                      </span>
-
-                      <h3 className="mt-2.5 font-serif font-bold text-xl text-[#231915] leading-snug">
-                        {pattern.title}
-                      </h3>
-                      <p className="mt-1.5 text-sm text-[#5E504A] leading-relaxed">
-                        {pattern.subtitle}
-                      </p>
-                    </div>
-
-                    <div className="mt-auto pt-4">
-                      {downloadHref ? (
-                        <a
-                          href={downloadHref}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          download={pattern.pdfFileName || `${pattern.slug}.pdf`}
-                          onClick={() => {
-                            trackResourceDownloadApi(pattern.id);
-                            setDownloadToastFile(pattern.pdfFileName || pattern.title);
-                          }}
-                          className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#4D5E46] hover:bg-[#3E4C38] text-white font-bold text-sm px-4 py-3 shadow-sm transition-all duration-200 active:scale-[0.98]"
-                        >
-                          <Download className="w-4 h-4" aria-hidden="true" />
-                          Download Free PDF
-                        </a>
-                      ) : (
-                        <Link
-                          href={getStarterPdfDetailHref(pattern)}
-                          className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#4D5E46] hover:bg-[#3E4C38] text-white font-bold text-sm px-4 py-3 shadow-sm transition-all duration-200 active:scale-[0.98]"
-                        >
-                          <Download className="w-4 h-4" aria-hidden="true" />
-                          Open Free Guide
-                        </Link>
-                      )}
+                  <article key={pdf.id} className="m-lift flex flex-col bg-[#FBF4EE] rounded-lg overflow-hidden">
+                    <img src={cover} alt="" className="block w-full aspect-[4/3] object-cover" />
+                    <div className="flex flex-col gap-2 p-5 flex-1">
+                      <h3 className="m-serif m-0 text-[22px] leading-[1.25]">{pdf.title}</h3>
+                      <p className="m-0 text-[15px] text-[#6E5B53]">{pdf.subtitle || getStarterPdfSizeLabel(pdf)}</p>
+                      <div className="mt-auto pt-3">
+                        {href ? (
+                          <a href={href} target="_blank" rel="noopener noreferrer" download={pdf.pdfFileName || `${pdf.slug}.pdf`}
+                            onClick={() => { trackResourceDownloadApi(pdf.id); setDownloadToastFile(pdf.pdfFileName || pdf.title); }}
+                            className="m-btn m-btn-peach w-full"><Download className="w-4 h-4" aria-hidden="true" />Download PDF</a>
+                        ) : (
+                          <Link href={getStarterPdfDetailHref(pdf)} className="m-btn m-btn-peach w-full"><Download className="w-4 h-4" aria-hidden="true" />Open free guide</Link>
+                        )}
+                      </div>
                     </div>
                   </article>
                 );
@@ -262,169 +176,79 @@ export default function FreeResourcesPage() {
           )}
         </section>
 
-        {/* C. Section 2: Essential Stitch Video Library (4-Column Grid) */}
-        <section className="w-full bg-[#F4E7E0]/55 border-y border-[#EBD7CC]">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
-            <div className="max-w-2xl">
-              <h2 className="font-serif font-bold text-2xl sm:text-3xl text-[#231915]">
-                Essential Stitch Video Library
-              </h2>
-              <p className="mt-2 text-sm sm:text-base text-[#5E504A]">
-                Watch close-up, bite-sized video lessons covering foundation stitches and
-                amigurumi basics.
-              </p>
-            </div>
-
-            {stitchVideos.length === 0 ? (
-              <div className="mt-8 bg-white border border-dashed border-[#D5C2B7] rounded-2xl p-10 text-center shadow-card">
-                <Video className="w-8 h-8 text-[#9E4427] mx-auto mb-2" aria-hidden="true" />
-                <h3 className="font-serif font-bold text-xl text-[#231915]">
-                  New stitch video guides are coming soon!
-                </h3>
-                <p className="mt-1.5 text-sm text-[#5E504A] max-w-md mx-auto">
-                  Video tutorials uploaded by Mimsy will show up cleanly in this library.
-                </p>
+        <Scallop top="#FFFFFF" bottom="#3A241D" />
+        <section id="conversion-chart" className="bg-[#3A241D]">
+          <div className="m-wrap pt-16 pb-20">
+            <div className="flex flex-wrap items-end justify-between gap-6 mb-8">
+              <div className="flex flex-col gap-3">
+                <h2 className="m-h2 !text-white">Hook and yarn conversion</h2>
+                <p className="m-lead text-[#EADCD2]">US, metric and Craft Yarn Council weights</p>
               </div>
+              <label className="relative flex-[0_1_320px]">
+                <span className="sr-only">Filter the chart</span>
+                <Search className="w-5 h-5 text-[#6E5B53] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+                <input type="search" value={chartFilter} onChange={(e) => setChartFilter(e.target.value)} placeholder="Try 5 mm or bulky" className="w-full min-h-[52px] rounded bg-white pl-12 pr-4 text-base focus-visible:outline-none" />
+              </label>
+            </div>
+            <div className="overflow-x-auto rounded-[10px]">
+              <table className="w-full min-w-[640px] border-collapse text-left text-[16px]">
+                <thead>
+                  <tr className="bg-[#FBF4EE] text-[#261A17]">
+                    {["Metric", "US hook", "Yarn weight (CYC)", "Good for"].map((h) => (<th key={h} scope="col" className="px-5 py-4 font-semibold">{h}</th>))}
+                  </tr>
+                </thead>
+                <tbody className="text-white">
+                  {filteredRows.map((r) => (
+                    <tr key={`${r.metricHook}-${r.usHook}`} className="border-b border-dashed border-white/20">
+                      <td className="px-5 py-4 font-semibold text-[#F8CDB5]">{r.metricHook}</td>
+                      <td className="px-5 py-4">{r.usHook}</td>
+                      <td className="px-5 py-4">{r.cycCategory}</td>
+                      <td className="px-5 py-4 text-[#EADCD2]">{r.bestUsedFor}</td>
+                    </tr>
+                  ))}
+                  {filteredRows.length === 0 && (<tr><td colSpan={4} className="px-5 py-6 text-[#EADCD2]">No sizes match that search.</td></tr>)}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <Scallop top="#3A241D" bottom="#FBF4EE" />
+        <section className="bg-[#FBF4EE]">
+          <div className="m-wrap pt-14 pb-20">
+            <div className="flex flex-wrap items-end justify-between gap-6 mb-8">
+              <h2 className="m-h2">Stitch video library</h2>
+              <Link href="/tutorials" className="m-btn m-btn-outline bg-white">See all tutorials</Link>
+            </div>
+            {stitchVideos.length === 0 ? (
+              <p className="m-0 text-[17px] text-[#6E5B53]">{isLoading ? "Loading lessons..." : "New stitch videos are being filmed."}</p>
             ) : (
-              <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
-                {stitchVideos.map((lesson, index) => (
-                  <div
-                    key={lesson.id}
-                    className="flex flex-col h-full bg-white border border-[#EFE4DD] rounded-2xl p-4 shadow-[0_4px_20px_rgba(35,25,21,0.04)] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_10px_28px_rgba(200,100,66,0.10)] group"
-                  >
-                    <div className="w-full flex-1">
-                      <MediaPlaceholder
-                        type="video"
-                        youtubeId={lesson.youtubeId || undefined}
-                        videoUrl={lesson.videoUrl || undefined}
-                        aspectClassName="aspect-[16/10]"
-                        showPlayButton
-                        playButtonVariant="dark"
-                        compact
-                        label={lesson.title}
-                        className="rounded-xl"
-                      />
-
-                      <span className="inline-block mt-3.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#DCE3D6] text-[#4D5E46]">
-                        {lesson.durationLabel}
-                      </span>
-
-                      <h3 className="mt-2 font-serif font-bold text-base text-[#231915] group-hover:text-[#9E4427] leading-snug transition-colors">
-                        {lesson.title}
-                      </h3>
-
-                      <p className="mt-1.5 text-xs text-[#5E504A] leading-relaxed">
-                        {lesson.description}
-                      </p>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => setActiveVideoIndex(index)}
-                      className="mt-auto pt-4 min-h-[44px] text-left text-xs font-bold text-[#9E4427] hover:underline underline-offset-4"
-                    >
-                      Open Lesson Notes →
-                    </button>
-                  </div>
+              <div className="grid gap-6" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(min(100%,300px),1fr))" }}>
+                {stitchVideos.slice(0, 3).map((v, i) => (
+                  <button key={v.id} type="button" onClick={() => setActiveVideoIndex(i)} className="m-lift text-left flex flex-col bg-white rounded-lg overflow-hidden border border-[#EADCD2]">
+                    <span className="relative block">
+                      <img src={v.youtubeId ? `https://img.youtube.com/vi/${v.youtubeId}/hqdefault.jpg` : VID[i % VID.length]} alt="" className="block w-full aspect-video object-cover" />
+                      <span className="absolute inset-0 m-auto w-16 h-16 rounded-full bg-white/90 flex items-center justify-center"><Play className="w-6 h-6 text-[#B54E30] ml-1" aria-hidden="true" /></span>
+                      {v.durationLabel && <span className="m-tag bg-white absolute left-3 bottom-3">{v.durationLabel}</span>}
+                    </span>
+                    <span className="p-5 flex flex-col gap-1">
+                      <span className="m-serif text-[22px] leading-[1.25]">{v.title}</span>
+                      <span className="text-[15px] text-[#6E5B53]">{v.skillLevel}</span>
+                    </span>
+                  </button>
                 ))}
               </div>
             )}
           </div>
         </section>
 
-        {/* D. Section 3: Crochet Hook & Yarn Weight Conversion Chart */}
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
-          <div className="bg-white border border-[#EFE4DD] rounded-2xl p-5 sm:p-6 md:p-8 shadow-sm">
-            {/* Header Row */}
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 pb-6 border-b border-[#EFE4DD]">
-              <div className="flex items-start gap-4">
-                <div
-                  className="w-12 h-12 rounded-xl bg-[#F4E7E0] border border-[#EBD7CC] flex items-center justify-center text-[#9E4427] shrink-0"
-                  aria-hidden="true"
-                >
-                  <Scissors className="w-5 h-5" />
-                </div>
-
-                <div>
-                  <h2 className="font-serif font-bold text-xl sm:text-2xl text-[#231915]">
-                    Crochet Hook &amp; Yarn Weight Conversion Chart
-                  </h2>
-                  <p className="mt-1 text-sm text-[#5E504A]">
-                    Quick reference guide for matching standard CYC yarn weights with metric and
-                    US hook sizes.
-                  </p>
-                </div>
-              </div>
-
-              <div className="relative w-full lg:w-72 shrink-0">
-                <Search
-                  className="w-4 h-4 text-[#5E504A] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                  aria-hidden="true"
-                />
-                <input
-                  type="search"
-                  value={chartFilter}
-                  onChange={(e) => setChartFilter(e.target.value)}
-                  placeholder="Filter by yarn weight or project..."
-                  aria-label="Filter by yarn weight or project"
-                  className="w-full min-h-[44px] bg-[#FAF6F2] border border-[#E5D8D0] focus:border-[#9E4427] focus:bg-white rounded-lg pl-10 pr-4 py-2.5 text-sm text-[#231915] placeholder:text-[#6E5E57] transition-colors"
-                />
-              </div>
-            </div>
-
-            {/* Responsive Reference Table */}
-            <div className="mt-6 overflow-x-auto rounded-xl border border-[#EFE4DD]">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="bg-[#F4E7E0] text-[#231915] text-xs font-bold uppercase tracking-wider">
-                    <th scope="col" className="px-4 py-3.5">
-                      CYC Weight Category
-                    </th>
-                    <th scope="col" className="px-4 py-3.5">
-                      Metric Hook Size
-                    </th>
-                    <th scope="col" className="px-4 py-3.5">
-                      US Hook Letter
-                    </th>
-                    <th scope="col" className="px-4 py-3.5">
-                      Best Used For
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#EFE4DD] text-sm">
-                  {filteredRows.length === 0 ? (
-                    <tr>
-                      <td
-                        colSpan={4}
-                        className="px-4 py-8 text-center text-[#5E504A]"
-                      >
-                        No yarn weights match &ldquo;{chartFilter}&rdquo;.
-                      </td>
-                    </tr>
-                  ) : (
-                    filteredRows.map((row) => (
-                      <tr
-                        key={row.cycCategory}
-                        className="hover:bg-[#FAF6F2]/80 transition-colors"
-                      >
-                        <td className="px-4 py-3.5 font-bold text-[#231915]">
-                          {row.cycCategory}
-                        </td>
-                        <td className="px-4 py-3.5 font-semibold text-[#9E4427]">
-                          {row.metricHook}
-                        </td>
-                        <td className="px-4 py-3.5 text-[#231915]">
-                          {row.usHook}
-                        </td>
-                        <td className="px-4 py-3.5 text-[#5E504A]">
-                          {row.bestUsedFor}
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
+        <section className="relative overflow-hidden">
+          <img src="/design/shell.jpg" alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover" />
+          <div className="absolute inset-0 bg-[#261A17]/55" aria-hidden="true" />
+          <div className="m-wrap relative py-24 flex flex-col items-center text-center gap-5">
+            <h2 className="m-h2 !text-white">Keep them all in one place</h2>
+            <p className="m-lead text-white max-w-[520px]">A free account saves your PDFs, bookmarks and notes.</p>
+            <Link href="/signup" className="m-btn m-btn-clay m-btn-lg">Create a free account</Link>
           </div>
         </section>
       </main>
@@ -446,7 +270,7 @@ export default function FreeResourcesPage() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 w-[calc(100%-2.5rem)] max-w-md bg-white border border-[#DCE3D6] rounded-2xl p-4 shadow-xl"
+          className="fixed bottom-5 right-5 z-50 w-[calc(100%-2.5rem)] max-w-md bg-white border border-[#EADCD2] rounded-[10px] p-4 shadow-[0_20px_40px_rgba(58,36,29,.2)] m-reveal"
         >
           <div className="flex items-start gap-3">
             <div className="w-9 h-9 rounded-full bg-[#DCE3D6] text-[#4D5E46] flex items-center justify-center shrink-0">

@@ -1,12 +1,11 @@
 "use client";
+/* eslint-disable @next/next/no-img-element */
 
 import React, { useEffect, useState } from "react";
 import {
   CheckCircle2,
-  CreditCard,
   Eye,
   EyeOff,
-  KeyRound,
   Landmark,
   RefreshCw,
   ShieldCheck,
@@ -15,13 +14,13 @@ import {
   Video,
   X,
 } from "lucide-react";
-import { MediaPlaceholder } from "@/components/MediaPlaceholder";
 import { AdminTotpCard } from "@/components/AdminTotpCard";
 import { extractYoutubeIdClient } from "@/data/adminCatalog";
 import {
   type AdminStudioSettings,
   EMPTY_ADMIN_STUDIO_SETTINGS,
   type LmsTutorialVideoConfig,
+  type ReceivingAccountsConfig,
 } from "@/data/adminSettings";
 import {
   fetchAdminStudioSettingsApi,
@@ -234,651 +233,101 @@ export default function AdminStudioSettingsPage() {
 
   const previewPKR = Math.round(10 * (Number(settings.usdToPkrRate) || 278));
 
-  return (
-    <div className="space-y-6">
-      {/* Page Header */}
-      <div>
-        <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#231915]">
-          Studio Settings, Payment Accounts &amp; Security
-        </h1>
-        <p className="text-sm text-[#5E504A] mt-1">
-          Manage your receiving Bank / JazzCash / EasyPaisa accounts,
-          dual-currency rate, and administrator security.
-        </p>
+  const field = "w-full min-h-[48px] rounded border border-[#CDB8AC] bg-white px-4 text-base focus:border-[#B54E30] focus-visible:outline-none";
+  const label = "block text-[13px] font-semibold mb-[7px]";
+  const card = "bg-white border border-[#EADCD2] rounded-[10px] p-[clamp(20px,2.4vw,28px)] flex flex-col gap-5";
+  const acc = settings.receivingAccounts;
+  const setAcc = <K extends keyof ReceivingAccountsConfig>(key: K, patch: Partial<ReceivingAccountsConfig[K]>) =>
+    setSettings((prev) => ({ ...prev, receivingAccounts: { ...prev.receivingAccounts, [key]: { ...prev.receivingAccounts[key], ...patch } } }));
+  const Shown = ({ on, onToggle, name }: { on: boolean; onToggle: () => void; name: string }) => (
+    <button type="button" role="switch" aria-checked={on} aria-label={`Show ${name} at checkout`} onClick={onToggle} className="flex items-center gap-2 text-[14px] font-semibold">
+      <span className={`relative w-[44px] h-[26px] rounded-full transition-colors ${on ? "bg-[#4E6248]" : "bg-[#CDB8AC]"}`}><span className={`absolute top-[3px] w-5 h-5 rounded-full bg-white transition-[left] ${on ? "left-[21px]" : "left-[3px]"}`} /></span>
+      <span className={on ? "text-[#4E6248]" : "text-[#6E5B53]"}>{on ? "Shown at checkout" : "Hidden"}</span>
+    </button>
+  );
+  const pw = (id: string, lbl: string, val: string, set: (v: string) => void, show: boolean, toggle: (v: boolean) => void, ph: string) => (
+    <div>
+      <label htmlFor={id} className={label}>{lbl}</label>
+      <div className="relative">
+        <input id={id} type={show ? "text" : "password"} value={val} onChange={(e) => set(e.target.value)} placeholder={ph} className={`${field} pr-12`} autoComplete={id === "adm-cur" ? "current-password" : "new-password"} />
+        <button type="button" onClick={() => toggle(!show)} aria-label={show ? "Hide password" : "Show password"} className="absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center text-[#6E5B53]">{show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}</button>
       </div>
+    </div>
+  );
 
-      {/* 2-Column Settings Workspace */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        {/* Left 7 Columns — Local & International Receiving Accounts */}
-        <form
-          onSubmit={handleSavePayments}
-          className="xl:col-span-7 bg-white border border-[#EFE4DD] rounded-2xl p-6 shadow-xs space-y-5"
-        >
+  return (
+    <div className="flex flex-col gap-8">
+      <h1 className="m-h2">Settings</h1>
+
+      <div className="flex flex-wrap gap-6 items-start">
+        <form onSubmit={handleSavePayments} className={`${card} flex-[1.4_1_520px] min-w-0`}>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="m-h3">Payment accounts</h2>
+              <p className="m-0 mt-1 text-[15px] text-[#6E5B53]">Change them here and the checkout page updates by itself.</p>
+            </div>
+            <button type="submit" disabled={isSavingPayments} className="m-btn m-btn-clay disabled:opacity-60">{isSavingPayments ? "Saving..." : "Save changes"}</button>
+          </div>
+
+          <div className="rounded-lg bg-[#FBF4EE] p-5 flex flex-col gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-3"><h3 className="m-0 flex items-center gap-2 text-[17px] font-semibold"><Landmark className="w-5 h-5 text-[#B54E30]" aria-hidden="true" />Bank</h3><Shown name="bank" on={acc.bankTransfer.enabled} onToggle={() => setAcc("bankTransfer", { enabled: !acc.bankTransfer.enabled })} /></div>
+            <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,220px),1fr))" }}>
+              <div><label htmlFor="b-name" className={label}>Bank name</label><input id="b-name" value={acc.bankTransfer.bankName} onChange={(e) => setAcc("bankTransfer", { bankName: e.target.value })} className={field} /></div>
+              <div><label htmlFor="b-title" className={label}>Account name</label><input id="b-title" value={acc.bankTransfer.accountTitle} onChange={(e) => setAcc("bankTransfer", { accountTitle: e.target.value })} className={field} /></div>
+              <div><label htmlFor="b-num" className={label}>Account number</label><input id="b-num" value={acc.bankTransfer.accountNumber} onChange={(e) => setAcc("bankTransfer", { accountNumber: e.target.value })} className={field} /></div>
+              <div><label htmlFor="b-iban" className={label}>IBAN</label><input id="b-iban" value={acc.bankTransfer.iban} onChange={(e) => setAcc("bankTransfer", { iban: e.target.value })} className={field} /></div>
+            </div>
+          </div>
+
+          {([["jazzCash", "JazzCash"], ["easyPaisa", "EasyPaisa"]] as const).map(([key, name]) => (
+            <div key={key} className="rounded-lg bg-[#FBF4EE] p-5 flex flex-col gap-4">
+              <div className="flex flex-wrap items-center justify-between gap-3"><h3 className="m-0 flex items-center gap-2 text-[17px] font-semibold"><Smartphone className="w-5 h-5 text-[#B54E30]" aria-hidden="true" />{name}</h3><Shown name={name} on={acc[key].enabled} onToggle={() => setAcc(key, { enabled: !acc[key].enabled })} /></div>
+              <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,220px),1fr))" }}>
+                <div><label htmlFor={`${key}-t`} className={label}>Account name</label><input id={`${key}-t`} value={acc[key].accountTitle} onChange={(e) => setAcc(key, { accountTitle: e.target.value })} className={field} /></div>
+                <div><label htmlFor={`${key}-m`} className={label}>Mobile number</label><input id={`${key}-m`} value={acc[key].mobileNumber} onChange={(e) => setAcc(key, { mobileNumber: e.target.value })} className={field} /></div>
+              </div>
+            </div>
+          ))}
+
+          <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,220px),1fr))" }}>
+            <div>
+              <label htmlFor="rate" className={label}>Rupees per US dollar</label>
+              <input id="rate" type="number" min={1} value={settings.usdToPkrRate} onChange={(e) => setSettings((p) => ({ ...p, usdToPkrRate: Number(e.target.value) }))} className={field} />
+              <p className="m-0 mt-2 text-[14px] text-[#6E5B53]">So $10 shows as Rs {previewPKR.toLocaleString()}.</p>
+            </div>
+          </div>
           <div>
-            <h2 className="font-serif text-xl font-bold text-[#231915]">
-              Payment Receiving Accounts (Student Checkout Sync)
-            </h2>
-            <p className="text-xs sm:text-sm text-[#5E504A] mt-0.5">
-              Changes saved here automatically update the payment details shown
-              to students during receipt checkout.
-            </p>
+            <label htmlFor="pay-note" className={label}>Transfer instructions for students</label>
+            <textarea id="pay-note" rows={3} value={settings.paymentInstructionsNote} onChange={(e) => setSettings((p) => ({ ...p, paymentInstructionsNote: e.target.value }))} placeholder="For example, send the exact amount and keep the Transaction ID" className={`${field} py-3`} />
           </div>
-
-          {/* Dual Currency Rate Strip */}
-          <div className="bg-[#F4E7E0]/75 border border-[#EBD7CC] rounded-xl p-4 my-4 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <label
-                htmlFor="usd-pkr-rate"
-                className="text-xs sm:text-sm font-bold text-[#231915]"
-              >
-                Base Exchange Rate (USD → PKR):
-              </label>
-              <input
-                id="usd-pkr-rate"
-                type="number"
-                min={1}
-                value={settings.usdToPkrRate}
-                onChange={(e) =>
-                  setSettings((prev) => ({
-                    ...prev,
-                    usdToPkrRate: Number(e.target.value) || 278,
-                  }))
-                }
-                className="w-24 rounded-lg border border-[#E5D8D0] bg-white px-3 py-1.5 text-sm font-bold text-[#231915] focus:border-[#C86442] focus:outline-none"
-              />
-            </div>
-
-            <span className="rounded-full bg-white border border-[#EBD7CC] px-3.5 py-1 text-xs font-semibold text-[#9E4427]">
-              $10.00 USD = PKR {previewPKR.toLocaleString()}
-            </span>
-          </div>
-
-          {/* 3 Clean Account Cards */}
-          <div className="space-y-4">
-            {/* 1. Local Bank Transfer */}
-            <div className="rounded-2xl bg-[#FAF6F2] border border-[#EFE4DD] p-4 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-2 font-serif font-bold text-base text-[#231915]">
-                  <Landmark className="w-4 h-4 text-[#9E4427]" />
-                  Local Bank Transfer ({settings.receivingAccounts.bankTransfer.bankName})
-                </span>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={settings.receivingAccounts.bankTransfer.enabled}
-                  onClick={() =>
-                    setSettings((prev) => ({
-                      ...prev,
-                      receivingAccounts: {
-                        ...prev.receivingAccounts,
-                        bankTransfer: {
-                          ...prev.receivingAccounts.bankTransfer,
-                          enabled: !prev.receivingAccounts.bankTransfer.enabled,
-                        },
-                      },
-                    }))
-                  }
-                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                    settings.receivingAccounts.bankTransfer.enabled
-                      ? "bg-[#4D5E46]"
-                      : "bg-[#D5C2B7]"
-                  }`}
-                >
-                  <span
-                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                      settings.receivingAccounts.bankTransfer.enabled
-                        ? "translate-x-6"
-                        : "translate-x-1"
-                    }`}
-                  />
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div>
-                  <label className="block font-semibold text-[#5E504A] mb-1">
-                    Bank Name
-                  </label>
-                  <input
-                    type="text"
-                    value={settings.receivingAccounts.bankTransfer.bankName}
-                    onChange={(e) =>
-                      setSettings((prev) => ({
-                        ...prev,
-                        receivingAccounts: {
-                          ...prev.receivingAccounts,
-                          bankTransfer: {
-                            ...prev.receivingAccounts.bankTransfer,
-                            bankName: e.target.value,
-                          },
-                        },
-                      }))
-                    }
-                    className="w-full rounded-xl border border-[#E5D8D0] bg-white px-3 py-2 text-sm text-[#231915]"
-                  />
-                </div>
-                <div>
-                  <label className="block font-semibold text-[#5E504A] mb-1">
-                    Account Title
-                  </label>
-                  <input
-                    type="text"
-                    value={settings.receivingAccounts.bankTransfer.accountTitle}
-                    onChange={(e) =>
-                      setSettings((prev) => ({
-                        ...prev,
-                        receivingAccounts: {
-                          ...prev.receivingAccounts,
-                          bankTransfer: {
-                            ...prev.receivingAccounts.bankTransfer,
-                            accountTitle: e.target.value,
-                          },
-                        },
-                      }))
-                    }
-                    className="w-full rounded-xl border border-[#E5D8D0] bg-white px-3 py-2 text-sm text-[#231915]"
-                  />
-                </div>
-                <div>
-                  <label className="block font-semibold text-[#5E504A] mb-1">
-                    Account Number
-                  </label>
-                  <input
-                    type="text"
-                    value={settings.receivingAccounts.bankTransfer.accountNumber}
-                    onChange={(e) =>
-                      setSettings((prev) => ({
-                        ...prev,
-                        receivingAccounts: {
-                          ...prev.receivingAccounts,
-                          bankTransfer: {
-                            ...prev.receivingAccounts.bankTransfer,
-                            accountNumber: e.target.value,
-                          },
-                        },
-                      }))
-                    }
-                    className="w-full rounded-xl border border-[#E5D8D0] bg-white px-3 py-2 font-mono text-xs sm:text-sm text-[#231915]"
-                  />
-                </div>
-                <div>
-                  <label className="block font-semibold text-[#5E504A] mb-1">
-                    IBAN
-                  </label>
-                  <input
-                    type="text"
-                    value={settings.receivingAccounts.bankTransfer.iban}
-                    onChange={(e) =>
-                      setSettings((prev) => ({
-                        ...prev,
-                        receivingAccounts: {
-                          ...prev.receivingAccounts,
-                          bankTransfer: {
-                            ...prev.receivingAccounts.bankTransfer,
-                            iban: e.target.value,
-                          },
-                        },
-                      }))
-                    }
-                    className="w-full rounded-xl border border-[#E5D8D0] bg-white px-3 py-2 font-mono text-xs sm:text-sm text-[#231915]"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* 2. JazzCash Mobile Wallet */}
-            <div className="rounded-2xl bg-[#FAF6F2] border border-[#EFE4DD] p-4 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-2 font-serif font-bold text-base text-[#231915]">
-                  <Smartphone className="w-4 h-4 text-[#9E4427]" />
-                  JazzCash Mobile Wallet
-                </span>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={settings.receivingAccounts.jazzCash.enabled}
-                  onClick={() =>
-                    setSettings((prev) => ({
-                      ...prev,
-                      receivingAccounts: {
-                        ...prev.receivingAccounts,
-                        jazzCash: {
-                          ...prev.receivingAccounts.jazzCash,
-                          enabled: !prev.receivingAccounts.jazzCash.enabled,
-                        },
-                      },
-                    }))
-                  }
-                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                    settings.receivingAccounts.jazzCash.enabled
-                      ? "bg-[#4D5E46]"
-                      : "bg-[#D5C2B7]"
-                  }`}
-                >
-                  <span
-                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                      settings.receivingAccounts.jazzCash.enabled
-                        ? "translate-x-6"
-                        : "translate-x-1"
-                    }`}
-                  />
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div>
-                  <label className="block font-semibold text-[#5E504A] mb-1">
-                    Account Title
-                  </label>
-                  <input
-                    type="text"
-                    value={settings.receivingAccounts.jazzCash.accountTitle}
-                    onChange={(e) =>
-                      setSettings((prev) => ({
-                        ...prev,
-                        receivingAccounts: {
-                          ...prev.receivingAccounts,
-                          jazzCash: {
-                            ...prev.receivingAccounts.jazzCash,
-                            accountTitle: e.target.value,
-                          },
-                        },
-                      }))
-                    }
-                    className="w-full rounded-xl border border-[#E5D8D0] bg-white px-3 py-2 text-sm text-[#231915]"
-                  />
-                </div>
-                <div>
-                  <label className="block font-semibold text-[#5E504A] mb-1">
-                    JazzCash Mobile Number
-                  </label>
-                  <input
-                    type="text"
-                    value={settings.receivingAccounts.jazzCash.mobileNumber}
-                    onChange={(e) =>
-                      setSettings((prev) => ({
-                        ...prev,
-                        receivingAccounts: {
-                          ...prev.receivingAccounts,
-                          jazzCash: {
-                            ...prev.receivingAccounts.jazzCash,
-                            mobileNumber: e.target.value,
-                          },
-                        },
-                      }))
-                    }
-                    className="w-full rounded-xl border border-[#E5D8D0] bg-white px-3 py-2 font-mono text-sm text-[#231915]"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* 3. EasyPaisa Mobile Wallet */}
-            <div className="rounded-2xl bg-[#FAF6F2] border border-[#EFE4DD] p-4 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-2 font-serif font-bold text-base text-[#231915]">
-                  <CreditCard className="w-4 h-4 text-[#9E4427]" />
-                  EasyPaisa Mobile Wallet
-                </span>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={settings.receivingAccounts.easyPaisa.enabled}
-                  onClick={() =>
-                    setSettings((prev) => ({
-                      ...prev,
-                      receivingAccounts: {
-                        ...prev.receivingAccounts,
-                        easyPaisa: {
-                          ...prev.receivingAccounts.easyPaisa,
-                          enabled: !prev.receivingAccounts.easyPaisa.enabled,
-                        },
-                      },
-                    }))
-                  }
-                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                    settings.receivingAccounts.easyPaisa.enabled
-                      ? "bg-[#4D5E46]"
-                      : "bg-[#D5C2B7]"
-                  }`}
-                >
-                  <span
-                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                      settings.receivingAccounts.easyPaisa.enabled
-                        ? "translate-x-6"
-                        : "translate-x-1"
-                    }`}
-                  />
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div>
-                  <label className="block font-semibold text-[#5E504A] mb-1">
-                    Account Title
-                  </label>
-                  <input
-                    type="text"
-                    value={settings.receivingAccounts.easyPaisa.accountTitle}
-                    onChange={(e) =>
-                      setSettings((prev) => ({
-                        ...prev,
-                        receivingAccounts: {
-                          ...prev.receivingAccounts,
-                          easyPaisa: {
-                            ...prev.receivingAccounts.easyPaisa,
-                            accountTitle: e.target.value,
-                          },
-                        },
-                      }))
-                    }
-                    className="w-full rounded-xl border border-[#E5D8D0] bg-white px-3 py-2 text-sm text-[#231915]"
-                  />
-                </div>
-                <div>
-                  <label className="block font-semibold text-[#5E504A] mb-1">
-                    EasyPaisa Mobile Number
-                  </label>
-                  <input
-                    type="text"
-                    value={settings.receivingAccounts.easyPaisa.mobileNumber}
-                    onChange={(e) =>
-                      setSettings((prev) => ({
-                        ...prev,
-                        receivingAccounts: {
-                          ...prev.receivingAccounts,
-                          easyPaisa: {
-                            ...prev.receivingAccounts.easyPaisa,
-                            mobileNumber: e.target.value,
-                          },
-                        },
-                      }))
-                    }
-                    className="w-full rounded-xl border border-[#E5D8D0] bg-white px-3 py-2 font-mono text-sm text-[#231915]"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Checkout Transfer Note */}
-          <div>
-            <label
-              htmlFor="transfer-instructions-note"
-              className="block text-xs font-semibold uppercase tracking-wide text-[#5E504A] mb-1.5"
-            >
-              Student Transfer Instructions
-            </label>
-            <textarea
-              id="transfer-instructions-note"
-              rows={2}
-              value={settings.paymentInstructionsNote}
-              onChange={(e) =>
-                setSettings((prev) => ({
-                  ...prev,
-                  paymentInstructionsNote: e.target.value,
-                }))
-              }
-              className="w-full rounded-xl border border-[#E5D8D0] bg-[#FAF6F2] p-3 text-sm text-[#231915] focus:border-[#C86442] focus:outline-none"
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={isSavingPayments}
-            className="rounded-xl bg-[#9E4427] hover:bg-[#85381F] disabled:opacity-60 text-white px-6 py-2.5 text-sm font-semibold shadow-xs transition-colors"
-          >
-            {isSavingPayments
-              ? "Saving Accounts..."
-              : "Save Payment & Currency Settings"}
-          </button>
         </form>
 
-        {/* Right 5 Columns — Studio Profile + Security */}
-        <div className="xl:col-span-5 space-y-6">
-          {/* Top Card — Instructor Studio Profile & China Sync */}
-          <form
-            onSubmit={handleSaveStudioProfile}
-            className="bg-white border border-[#EFE4DD] rounded-2xl p-6 mb-6 shadow-xs space-y-4"
-          >
-            <h2 className="font-serif text-xl font-bold text-[#231915]">
-              Instructor Studio Profile &amp; China Sync
-            </h2>
-
-            <div className="flex items-center gap-4 pb-3 border-b border-[#F4E7E0]">
-              <div className="h-14 w-14 shrink-0">
-                <MediaPlaceholder
-                  type="portrait"
-                  aspectClassName="aspect-square"
-                  compact
-                  label="Mimsy"
-                  className="rounded-full h-full w-full"
-                />
-              </div>
-              <div>
-                <p className="font-serif font-bold text-base text-[#231915]">
-                  {settings.instructorName}
-                </p>
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#DCE3D6] px-2.5 py-0.5 text-[11px] font-semibold text-[#4D5E46]">
-                  Founder • Host Admin
-                </span>
-              </div>
+        <div className="flex-[1_1_380px] min-w-0 flex flex-col gap-6">
+          <form onSubmit={handleSaveStudioProfile} className={card}>
+            <div><h2 className="m-h3">Instructor</h2><p className="m-0 mt-1 text-[15px] text-[#6E5B53]">Shown to students on live sessions.</p></div>
+            <div><label htmlFor="i-name" className={label}>Name</label><input id="i-name" value={settings.instructorName} onChange={(e) => setSettings((p) => ({ ...p, instructorName: e.target.value }))} className={field} /></div>
+            <div><label htmlFor="i-email" className={label}>Email</label><input id="i-email" type="email" value={settings.contactEmail} onChange={(e) => setSettings((p) => ({ ...p, contactEmail: e.target.value }))} className={field} /></div>
+            <div>
+              <label htmlFor="i-tz" className={label}>Timezone</label>
+              <select id="i-tz" value={settings.studioLocation} onChange={(e) => setSettings((p) => ({ ...p, studioLocation: e.target.value }))} className={field}>
+                {(TIMEZONE_LOCATIONS.includes(settings.studioLocation) || !settings.studioLocation ? TIMEZONE_LOCATIONS : [settings.studioLocation, ...TIMEZONE_LOCATIONS]).map((tz) => (<option key={tz} value={tz}>{tz}</option>))}
+              </select>
             </div>
-
-            <div className="space-y-3">
-              <div>
-                <label
-                  htmlFor="studio-instructor-name"
-                  className="block text-xs font-semibold uppercase tracking-wide text-[#5E504A] mb-1"
-                >
-                  Instructor Name
-                </label>
-                <input
-                  id="studio-instructor-name"
-                  type="text"
-                  value={settings.instructorName}
-                  onChange={(e) =>
-                    setSettings((prev) => ({
-                      ...prev,
-                      instructorName: e.target.value,
-                    }))
-                  }
-                  className="w-full rounded-xl border border-[#E5D8D0] bg-white px-3.5 py-2 text-sm text-[#231915]"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="studio-admin-email"
-                  className="block text-xs font-semibold uppercase tracking-wide text-[#5E504A] mb-1"
-                >
-                  Admin Login Email
-                </label>
-                <input
-                  id="studio-admin-email"
-                  type="email"
-                  value={settings.contactEmail}
-                  onChange={(e) =>
-                    setSettings((prev) => ({
-                      ...prev,
-                      contactEmail: e.target.value,
-                    }))
-                  }
-                  className="w-full rounded-xl border border-[#E5D8D0] bg-white px-3.5 py-2 text-sm text-[#231915]"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="studio-location-select"
-                  className="block text-xs font-semibold uppercase tracking-wide text-[#5E504A] mb-1"
-                >
-                  Primary Studio Timezone
-                </label>
-                <select
-                  id="studio-location-select"
-                  value={settings.studioLocation}
-                  onChange={(e) =>
-                    setSettings((prev) => ({
-                      ...prev,
-                      studioLocation: e.target.value,
-                    }))
-                  }
-                  className="w-full rounded-xl border border-[#E5D8D0] bg-white px-3.5 py-2 text-sm text-[#231915]"
-                >
-                  {TIMEZONE_LOCATIONS.map((loc) => (
-                    <option key={loc} value={loc}>
-                      {loc}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={isSavingProfile}
-              className="rounded-xl border border-[#DFC7BA] bg-[#FAF6F2] hover:border-[#C86442] text-[#231915] font-semibold text-sm px-5 py-2.5 transition-colors"
-            >
-              {isSavingProfile ? "Updating..." : "Update Studio Profile"}
-            </button>
+            <div><button type="submit" disabled={isSavingProfile} className="m-btn m-btn-outline disabled:opacity-60">{isSavingProfile ? "Saving..." : "Save instructor"}</button></div>
           </form>
 
-          {/* Bottom Card — Administrator Security & 2FA Access Key */}
-          <form
-            onSubmit={handleSaveSecurity}
-            className="bg-white border border-[#EFE4DD] rounded-2xl p-6 shadow-xs space-y-4"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="font-serif text-xl font-bold text-[#231915]">
-                Security &amp; 6-Digit Access Key
-              </h2>
-              <ShieldCheck className="w-5 h-5 text-[#4D5E46]" />
-            </div>
-
-            {/* 2FA Secret Key Box */}
-            <div className="bg-[#F9EFEA] border border-[#EBD7CC] rounded-xl p-4 my-3 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#231915]">
-                  <KeyRound className="w-3.5 h-3.5 text-[#9E4427]" />
-                  Secret Admin 2FA Access Key
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setShowAccessKey((prev) => !prev)}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#9E4427] hover:underline"
-                >
-                  {showAccessKey ? (
-                    <>
-                      <EyeOff className="w-3.5 h-3.5" /> Hide
-                    </>
-                  ) : (
-                    <>
-                      <Eye className="w-3.5 h-3.5" /> Reveal
-                    </>
-                  )}
-                </button>
+          <form onSubmit={handleSaveSecurity} className={card}>
+            <div><h2 className="m-h3">Login security</h2><p className="m-0 mt-1 text-[15px] text-[#6E5B53]">A new key signs you out everywhere.</p></div>
+            {!settings.adminTotpEnabled && (
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="m-serif text-[26px] tracking-[0.2em] min-w-[140px]">{settings.adminAccessKey ? (showAccessKey ? settings.adminAccessKey : "••••••") : "Not set"}</span>
+                {settings.adminAccessKey && <button type="button" onClick={() => setShowAccessKey(!showAccessKey)} aria-label={showAccessKey ? "Hide key" : "Show key"} className="w-11 h-11 rounded border border-[#EADCD2] flex items-center justify-center">{showAccessKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}</button>}
+                <button type="button" onClick={handleGenerateNewKey} className="m-btn m-btn-outline"><RefreshCw className="w-4 h-4" aria-hidden="true" />Create a new 2FA key</button>
               </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <input
-                  type={showAccessKey ? "text" : "password"}
-                  maxLength={6}
-                  value={settings.adminAccessKey || ""}
-                  onChange={(e) =>
-                    setSettings((prev) => ({
-                      ...prev,
-                      adminAccessKey: e.target.value.replace(/\D/g, "").slice(0, 6),
-                    }))
-                  }
-                  aria-label="6-digit admin access key"
-                  className="w-32 rounded-lg border border-[#DFC7BA] bg-white px-3 py-2 font-mono text-base font-bold tracking-widest text-[#231915] text-center"
-                />
-
-                <button
-                  type="button"
-                  onClick={handleGenerateNewKey}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#C86442] bg-white hover:bg-[#FAF6F2] px-3 py-2 text-xs font-semibold text-[#9E4427] transition-colors"
-                >
-                  <RefreshCw className="w-3.5 h-3.5" />
-                  Generate New 6-Digit Key
-                </button>
-              </div>
-            </div>
-
-            <div className="space-y-3">
-              <div>
-                <label
-                  htmlFor="admin-current-password"
-                  className="block text-xs font-semibold uppercase tracking-wide text-[#5E504A] mb-1"
-                >
-                  Current Admin Password
-                </label>
-                <div className="relative">
-                  <input
-                    id="admin-current-password"
-                    type={showCurrentPwd ? "text" : "password"}
-                    value={currentPassword}
-                    onChange={(e) => setCurrentPassword(e.target.value)}
-                    placeholder="Enter current password to rotate"
-                    className="w-full rounded-xl border border-[#E5D8D0] bg-white pl-3.5 pr-10 py-2 text-sm text-[#231915]"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowCurrentPwd((prev) => !prev)}
-                    aria-label="Toggle current admin password visibility"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#7D6C63]"
-                  >
-                    {showCurrentPwd ? (
-                      <EyeOff className="w-4 h-4" />
-                    ) : (
-                      <Eye className="w-4 h-4" />
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="admin-new-password"
-                  className="block text-xs font-semibold uppercase tracking-wide text-[#5E504A] mb-1"
-                >
-                  New Admin Password
-                </label>
-                <div className="relative">
-                  <input
-                    id="admin-new-password"
-                    type={showNewPwd ? "text" : "password"}
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="Minimum 10 characters (optional)"
-                    className="w-full rounded-xl border border-[#E5D8D0] bg-white pl-3.5 pr-10 py-2 text-sm text-[#231915]"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowNewPwd((prev) => !prev)}
-                    aria-label="Toggle new admin password visibility"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#7D6C63]"
-                  >
-                    {showNewPwd ? (
-                      <EyeOff className="w-4 h-4" />
-                    ) : (
-                      <Eye className="w-4 h-4" />
-                    )}
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={isSavingSecurity}
-              className="w-full rounded-xl bg-[#9E4427] hover:bg-[#85381F] disabled:opacity-60 text-white py-2.5 text-sm font-semibold shadow-xs transition-colors"
-            >
-              {isSavingSecurity
-                ? "Updating Security..."
-                : "Update Security Credentials"}
-            </button>
+            )}
+            {pw("adm-cur", "Current password", currentPassword, setCurrentPassword, showCurrentPwd, setShowCurrentPwd, "Enter current password")}
+            {pw("adm-new", "New password", newPassword, setNewPassword, showNewPwd, setShowNewPwd, "At least 10 characters")}
+            <div><button type="submit" disabled={isSavingSecurity} className="m-btn m-btn-outline disabled:opacity-60"><ShieldCheck className="w-4 h-4" aria-hidden="true" />{isSavingSecurity ? "Saving..." : "Save login security"}</button></div>
           </form>
 
           <AdminTotpCard
@@ -895,131 +344,29 @@ export default function AdminStudioSettingsPage() {
         </div>
       </div>
 
-      {/* LMS Platform Tutorial Video Configuration Card */}
-      <form
-        onSubmit={handleSaveTutorialVideo}
-        className="bg-white border border-[#EFE4DD] rounded-2xl p-6 shadow-xs space-y-5"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="font-serif text-xl font-bold text-[#231915]">
-              LMS Platform Tutorial Video (Admin Walkthrough)
-            </h2>
-            <p className="text-xs sm:text-sm text-[#5E504A] mt-0.5">
-              Displayed inside Student Dashboard and the public Tutorials page to
-              help students navigate MIMSY.
-            </p>
+      <form onSubmit={handleSaveTutorialVideo} className={card}>
+        <div><h2 className="m-h3">Walkthrough video</h2><p className="m-0 mt-1 text-[15px] text-[#6E5B53]">Plays on the student dashboard and the Tutorials page.</p></div>
+        <div className="flex flex-wrap gap-6 items-start">
+          <div className="flex-[1_1_320px] min-w-0 aspect-video rounded-lg overflow-hidden bg-[#3A241D] relative">
+            {tutorialVideo.youtubeId ? (
+              <iframe src={`https://www.youtube-nocookie.com/embed/${tutorialVideo.youtubeId}`} title={tutorialVideo.title || "Walkthrough video"} className="absolute inset-0 w-full h-full" allow="accelerometer; encrypted-media; picture-in-picture" allowFullScreen />
+            ) : (
+              <>
+                <img src="/design/studio.jpg" alt="" className="absolute inset-0 w-full h-full object-cover opacity-60" />
+                <span className="absolute inset-0 flex items-center justify-center text-white text-[15px] font-semibold"><Video className="w-5 h-5 mr-2" aria-hidden="true" />No video yet</span>
+              </>
+            )}
           </div>
-          {tutorialVideo.youtubeId && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DCE3D6] px-3 py-1 text-xs font-semibold text-[#4D5E46]">
-              <Video className="w-3.5 h-3.5" />✓ Active Unlisted Walkthrough
-            </span>
-          )}
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-7 space-y-4">
-            <div>
-              <label
-                htmlFor="lms-tutorial-title"
-                className="block text-xs font-semibold uppercase tracking-wide text-[#5E504A] mb-1.5"
-              >
-                Walkthrough Video Title
+          <div className="flex-[1.2_1_360px] min-w-0 flex flex-col gap-4">
+            <div><label htmlFor="v-title" className={label}>Title</label><input id="v-title" value={tutorialVideo.title} onChange={(e) => setTutorialVideo((p) => ({ ...p, title: e.target.value }))} className={field} /></div>
+            <div><label htmlFor="v-url" className={label}>Video link</label><input id="v-url" value={tutorialVideo.youtubeUrl} onChange={(e) => handleTutorialVideoUrlChange(e.target.value)} placeholder="Paste a YouTube link" className={field} /></div>
+            <div><label htmlFor="v-desc" className={label}>Description</label><textarea id="v-desc" rows={3} value={tutorialVideo.description} onChange={(e) => setTutorialVideo((p) => ({ ...p, description: e.target.value }))} className={`${field} py-3`} /></div>
+            <div className="flex flex-wrap gap-3">
+              <button type="submit" disabled={isSavingTutorialVideo} className="m-btn m-btn-clay disabled:opacity-60">{isSavingTutorialVideo ? "Saving..." : "Save video"}</button>
+              <label className={`m-btn m-btn-outline cursor-pointer ${isUploadingTutorialVideo ? "opacity-60 pointer-events-none" : ""}`}>
+                <UploadCloud className="w-4 h-4" aria-hidden="true" />{isUploadingTutorialVideo ? "Uploading..." : "Upload a video instead"}
+                <input type="file" accept="video/*" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) void handleUploadTutorialMp4(f); e.target.value = ""; }} />
               </label>
-              <input
-                id="lms-tutorial-title"
-                type="text"
-                value={tutorialVideo.title}
-                onChange={(e) =>
-                  setTutorialVideo((prev) => ({
-                    ...prev,
-                    title: e.target.value,
-                  }))
-                }
-                placeholder="How to Use MIMSY Crochet Portal"
-                className="w-full rounded-xl border border-[#E5D8D0] bg-white px-3.5 py-2.5 text-sm text-[#231915] focus:border-[#C86442] focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="lms-tutorial-url"
-                className="block text-xs font-semibold uppercase tracking-wide text-[#5E504A] mb-1.5"
-              >
-                YouTube URL or Video ID
-              </label>
-              <input
-                id="lms-tutorial-url"
-                type="text"
-                value={tutorialVideo.youtubeUrl}
-                onChange={(e) => handleTutorialVideoUrlChange(e.target.value)}
-                placeholder="https://youtube.com/watch?v=..."
-                className="w-full rounded-xl border border-[#E5D8D0] bg-white px-3.5 py-2.5 text-sm text-[#231915] focus:border-[#C86442] focus:outline-none"
-              />
-              <label className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#9E4427] hover:underline cursor-pointer">
-                <UploadCloud className="w-3.5 h-3.5" />
-                <span>
-                  {isUploadingTutorialVideo
-                    ? "Uploading .mp4 to YouTube as Unlisted..."
-                    : "Or upload .mp4 directly as Unlisted YouTube Video"}
-                </span>
-                <input
-                  type="file"
-                  accept="video/mp4,video/quicktime,video/webm,video/*"
-                  disabled={isUploadingTutorialVideo}
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) void handleUploadTutorialMp4(file);
-                    e.target.value = "";
-                  }}
-                  className="sr-only"
-                />
-              </label>
-            </div>
-
-            <div>
-              <label
-                htmlFor="lms-tutorial-description"
-                className="block text-xs font-semibold uppercase tracking-wide text-[#5E504A] mb-1.5"
-              >
-                Short Description
-              </label>
-              <textarea
-                id="lms-tutorial-description"
-                rows={2}
-                value={tutorialVideo.description}
-                onChange={(e) =>
-                  setTutorialVideo((prev) => ({
-                    ...prev,
-                    description: e.target.value,
-                  }))
-                }
-                className="w-full rounded-xl border border-[#E5D8D0] bg-[#FAF6F2] p-3 text-sm text-[#231915] focus:border-[#C86442] focus:outline-none"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={isSavingTutorialVideo}
-              className="rounded-xl bg-[#9E4427] hover:bg-[#85381F] disabled:opacity-60 text-white px-6 py-2.5 text-sm font-semibold shadow-xs transition-colors"
-            >
-              {isSavingTutorialVideo
-                ? "Saving Walkthrough..."
-                : "Save LMS Tutorial Video"}
-            </button>
-          </div>
-
-          <div className="lg:col-span-5">
-            <div className="bg-[#FAF6F2] border border-[#EFE4DD] rounded-2xl p-3">
-              <MediaPlaceholder
-                type="video"
-                youtubeId={tutorialVideo.youtubeId || undefined}
-                aspectClassName="aspect-video"
-                showPlayButton
-                playButtonVariant="terracotta"
-                label="LMS Platform Tutorial Preview (16:9)"
-                className="rounded-xl"
-              />
             </div>
           </div>
         </div>
@@ -1030,20 +377,20 @@ export default function AdminStudioSettingsPage() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 bg-white border border-[#DCE3D6] rounded-2xl px-4 py-3 shadow-xl flex items-center gap-3 max-w-sm"
+          className="fixed bottom-5 right-5 z-50 bg-white border border-[#E5EDE1] rounded-[10px] px-4 py-3 shadow-xl flex items-center gap-3 max-w-sm"
         >
           <CheckCircle2
-            className="w-5 h-5 text-[#4D5E46] shrink-0"
+            className="w-5 h-5 text-[#4E6248] shrink-0"
             aria-hidden="true"
           />
-          <p className="text-xs sm:text-sm font-semibold text-[#231915]">
+          <p className="text-xs sm:text-sm font-semibold text-[#261A17]">
             {toastMessage}
           </p>
           <button
             type="button"
             onClick={() => setToastMessage(null)}
             aria-label="Close notification"
-            className="p-1 text-[#5E504A] hover:text-[#231915]"
+            className="p-1 text-[#6E5B53] hover:text-[#261A17]"
           >
             <X className="w-4 h-4" />
           </button>

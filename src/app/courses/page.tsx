@@ -1,17 +1,17 @@
 "use client";
+/* eslint-disable @next/next/no-img-element */
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, PlayCircle, Star } from "lucide-react";
+import { Bookmark, Check, FileText, MessageSquare, PlayCircle, Sparkles } from "lucide-react";
+import { Scallop } from "@/components/Scallop";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
-import { MediaPlaceholder } from "@/components/MediaPlaceholder";
 import { LiveSlotBooking } from "@/components/LiveSlotBooking";
 import {
   COURSE_FILTER_TABS,
   CourseFilterCategory,
-  CourseLevelTone,
 } from "@/data/courses";
 import {
   claimFreeItemApi,
@@ -21,23 +21,11 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import { safeJsonLd, SITE_URL } from "@/lib/seo";
 
-function getLevelPillClasses(tone: CourseLevelTone): string {
-  switch (tone) {
-    case "beginner":
-      return "bg-[#DCE3D6] text-[#4D5E46]";
-    case "intermediate":
-      return "bg-[#E6EFE0] text-[#4D5E46]";
-    case "advanced":
-      return "bg-[#F7E3DC] text-[#9E472A]";
-  }
-}
 
-function getToneForLevel(level: string): CourseLevelTone {
-  const lower = level.toLowerCase();
-  if (lower.includes("advanced")) return "advanced";
-  if (lower.includes("intermediate")) return "intermediate";
-  return "beginner";
-}
+const FALLBACK_IMGS = ["/design/coasters.jpg", "/design/tote.jpg", "/design/rabbit.jpg", "/design/shawl.jpg", "/design/shell.jpg", "/design/hooks.jpg"];
+const isFreeCourse = (c: PublicCourseRecord) => Boolean(c.isFree || Number(c.priceUSD) === 0);
+const priceLabel = (c: PublicCourseRecord) =>
+  isFreeCourse(c) ? "Free" : Number(c.pricePKR) > 0 ? `Rs ${Number(c.pricePKR).toLocaleString()} / ${c.priceUSD}` : `${c.priceUSD}`;
 
 export default function CoursesPage() {
   const router = useRouter();
@@ -75,6 +63,32 @@ export default function CoursesPage() {
     );
   }, [courses, activeCategory]);
 
+  const [sort, setSort] = useState<"new" | "low" | "high">("new");
+  const sortedCourses = useMemo(() => {
+    const list = [...filteredCourses];
+    if (sort === "low") list.sort((x, y) => Number(x.priceUSD) - Number(y.priceUSD));
+    if (sort === "high") list.sort((x, y) => Number(y.priceUSD) - Number(x.priceUSD));
+    return list;
+  }, [filteredCourses, sort]);
+  const featured = courses[0];
+
+  const renderAction = (course: PublicCourseRecord, cls: string) => {
+    const enrolled = unlockedCourses.some((c) => c.slug === course.slug || c.id === course.id);
+    if (enrolled) {
+      return (
+        <Link href={`/dashboard/courses/${encodeURIComponent(course.slug)}`} className="m-btn bg-[#E5EDE1] text-[#4E6248] border-[#E5EDE1]">
+          <Check className="w-4 h-4" aria-hidden="true" />
+          {isFreeCourse(course) ? "Start lesson" : "In your library"}
+        </Link>
+      );
+    }
+    return (
+      <button type="button" disabled={claimingSlug === course.slug} onClick={() => void handleEnroll(course)} className={`${cls} disabled:opacity-60`}>
+        {isFreeCourse(course) ? (<><PlayCircle className="w-4 h-4" aria-hidden="true" />{claimingSlug === course.slug ? "Opening..." : "Start free"}</>) : "Enroll now"}
+      </button>
+    );
+  };
+
   const handleEnroll = async (course: PublicCourseRecord) => {
     const isCourseFree = Boolean(course.isFree || Number(course.priceUSD) === 0);
     if (isCourseFree) {
@@ -103,7 +117,7 @@ export default function CoursesPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF6F2] text-[#231915]">
+    <div className="min-h-screen flex flex-col bg-white text-[#261A17]">
       <Navbar />
 
       <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
@@ -159,225 +173,112 @@ export default function CoursesPage() {
             }),
           }}
         />
-        {/* Top Section: Structured Crochet Courses (#FAF6F2 Background) */}
-        <section className="w-full bg-[#FAF6F2]">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
-            {/* Header */}
-            <div className="max-w-2xl">
-              <h1 className="font-serif font-bold text-3xl sm:text-4xl md:text-5xl text-[#231915] leading-tight">
-                Explore Crochet Courses
-              </h1>
-              <p className="mt-3 text-base md:text-lg text-[#5E504A] leading-relaxed">
-                Step-by-step video classes with downloadable PDF patterns and direct stitch help.
-              </p>
+        <section className="relative overflow-hidden bg-[#3A241D]">
+          <img src="/design/doily-peach.svg" alt="" aria-hidden="true" className="m-spin absolute max-w-none pointer-events-none w-[900px] left-[-440px] top-[-260px] opacity-[.12]" />
+          <div className="m-wrap relative pt-16 pb-20 flex flex-wrap items-center gap-x-16 gap-y-12">
+            <div className="m-reveal flex flex-col gap-6 flex-[1_1_440px] min-w-0">
+              <h1 className="m-h1 !text-white">Filmed over the shoulder</h1>
+              <p className="m-lead text-[#EADCD2] max-w-[520px]">Video courses you can pause, slow down and ask questions under. Buy once, keep for good.</p>
+              <div className="flex flex-wrap gap-x-6 gap-y-3 text-white text-[15px] font-semibold">
+                {[[Bookmark, "Chapter markers"], [FileText, "Pattern PDFs included"], [MessageSquare, "Ask under any lesson"]].map(([Icon, t]) => { const I = Icon as typeof Bookmark; return (<span key={t as string} className="inline-flex items-center gap-2"><I className="w-[18px] h-[18px] text-[#F8CDB5]" aria-hidden="true" />{t as string}</span>); })}
+              </div>
             </div>
+            <div className="flex-[1_1_420px] min-w-0">
+              <img src="/design/hands.jpg" alt="Hands crocheting" className="block w-full aspect-[4/3] object-cover rounded-[10px]" />
+            </div>
+          </div>
+        </section>
+        <Scallop top="#3A241D" bottom="#FFFFFF" />
 
-            {/* Interactive Category Filter Pills */}
-            <div className="mt-8">
-              <div
-                role="tablist"
-                aria-label="Filter courses by level or topic"
-                className="bg-[#F2E9E3] p-1 rounded-xl inline-flex flex-wrap gap-1"
-              >
+        <section>
+          <div className="m-wrap pt-14 pb-20">
+            {featured && (
+              <div className="flex flex-wrap bg-[#FBF4EE] rounded-[10px] overflow-hidden mb-14">
+                <div className="relative flex-[1.4_1_440px] min-h-[380px]">
+                  <img src={featured.thumbnailUrl || "/design/cardigan.jpg"} alt={featured.title} className="absolute inset-0 w-full h-full object-cover" />
+                </div>
+                <div className="flex-[1_1_340px] min-w-0 p-[clamp(24px,3vw,44px)] flex flex-col gap-4 justify-center">
+                  <span className="m-tag bg-[#F8CDB5] self-start"><Sparkles className="w-4 h-4" aria-hidden="true" />New course</span>
+                  <h2 className="m-h2">{featured.title}</h2>
+                  <p className="m-0 text-[17px] leading-[1.6] text-[#6E5B53] line-clamp-4">{featured.description}</p>
+                  <div className="flex flex-wrap items-center gap-5 pt-2">
+                    {renderAction(featured, "m-btn m-btn-cocoa m-btn-lg")}
+                    <span className="m-serif text-2xl">{priceLabel(featured)}</span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
+              <div role="tablist" aria-label="Filter courses" className="flex flex-wrap gap-2">
                 {COURSE_FILTER_TABS.map((tab) => {
                   const isActive = activeCategory === tab;
                   return (
-                    <button
-                      key={tab}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      onClick={() => setActiveCategory(tab)}
-                      className={`min-h-[44px] px-4 py-2 rounded-lg text-sm transition-all ${
-                        isActive
-                          ? "bg-white text-[#231915] shadow-sm font-bold"
-                          : "text-[#5E504A] hover:text-[#231915] font-medium"
-                      }`}
-                    >
-                      {tab}
+                    <button key={tab} type="button" role="tab" aria-selected={isActive} onClick={() => setActiveCategory(tab)}
+                      className={`min-h-[44px] px-5 rounded-full text-[15px] font-semibold border transition-colors ${isActive ? "bg-[#B54E30] border-[#B54E30] text-white" : "bg-white border-[#CDB8AC] text-[#261A17] hover:border-[#B54E30]"}`}>
+                      {tab === "All Courses" ? "All" : tab}
                     </button>
                   );
                 })}
               </div>
+              <label className="flex items-center gap-3 text-[15px] font-semibold">
+                Sort by
+                <select value={sort} onChange={(e) => setSort(e.target.value as "new" | "low" | "high")} className="min-h-[44px] rounded border border-[#CDB8AC] bg-white px-3 text-[15px]">
+                  <option value="new">Newest first</option>
+                  <option value="low">Price, low to high</option>
+                  <option value="high">Price, high to low</option>
+                </select>
+              </label>
             </div>
 
-            {/* 3-Column Course Cards Grid */}
             {isLoading ? (
-              <div
-                className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch"
-                aria-busy="true"
-                aria-label="Loading crochet courses"
-              >
-                {[1, 2, 3].map((placeholderIdx) => (
-                  <div
-                    key={placeholderIdx}
-                    className="flex flex-col h-full min-h-[460px] bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-[0_4px_20px_rgba(35,25,21,0.04)] animate-pulse"
-                  >
-                    <div className="aspect-[16/10] w-full rounded-xl bg-[#F4E7E0]" />
-                    <div className="mt-4 h-6 w-3/4 rounded-lg bg-[#EFE4DD]" />
-                    <div className="mt-3 h-4 w-full rounded-lg bg-[#F4E7E0]" />
-                    <div className="mt-2 h-4 w-5/6 rounded-lg bg-[#F4E7E0]" />
-                    <div className="mt-auto pt-4 border-t border-[#EFE4DD] flex items-center justify-between">
-                      <div className="h-6 w-16 rounded-lg bg-[#EFE4DD]" />
-                      <div className="h-11 w-32 rounded-xl bg-[#F4E7E0]" />
-                    </div>
-                  </div>
-                ))}
+              <div className="grid gap-6" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(min(100%,300px),1fr))" }} aria-busy="true" aria-label="Loading courses">
+                {[1, 2, 3].map((i) => (<div key={i} className="h-[440px] rounded-lg bg-[#FBF4EE] animate-pulse" />))}
               </div>
-            ) : filteredCourses.length === 0 ? (
-              <div className="mt-8 bg-white border border-dashed border-[#D5C2B7] rounded-2xl p-10 text-center shadow-card">
-                <h2 className="font-serif font-bold text-2xl text-[#231915]">
-                  New crochet courses are being filmed by Mimsy — check back soon!
-                </h2>
-                <p className="mt-2 text-sm text-[#5E504A] max-w-md mx-auto">
-                  Published masterclasses uploaded by Mimsy will appear right here automatically.
-                </p>
+            ) : sortedCourses.length === 0 ? (
+              <div className="bg-[#FBF4EE] rounded-[10px] p-12 text-center">
+                <h2 className="m-h3">New courses are being filmed</h2>
+                <p className="mt-3 mb-0 text-[17px] text-[#6E5B53]">Courses Mimsy publishes will appear here automatically.</p>
               </div>
             ) : (
-              <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
-                {filteredCourses.map((course) => {
-                  const isEnrolled = unlockedCourses.some(
-                    (c) => c.slug === course.slug || c.id === course.id
-                  );
-                  const tone = getToneForLevel(course.level);
-
-                  return (
-                    <article
-                      key={course.id}
-                      className="flex flex-col h-full bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-[0_4px_20px_rgba(35,25,21,0.04)] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_10px_28px_rgba(200,100,66,0.10)]"
-                    >
-                      <div className="flex-1">
-                        <MediaPlaceholder
-                          type="video"
-                          src={course.thumbnailUrl || undefined}
-                          youtubeId={course.previewYoutubeId || undefined}
-                          aspectClassName="aspect-[16/10]"
-                          showPlayButton
-                          playButtonVariant="dark"
-                          label={`${course.title} Course Preview`}
-                          className="rounded-xl"
-                        />
-
-                        <h2 className="mt-4 font-serif font-bold text-xl text-[#231915] leading-snug">
-                          {course.title}
-                        </h2>
-
-                        <p className="mt-2 text-sm text-[#5E504A] leading-relaxed">
-                          {course.description ||
-                            "Step-by-step guided crochet video lessons with printable PDF companion sheets."}
-                        </p>
-
-                        {/* Metadata Pills */}
-                        <div className="mt-4 flex flex-wrap items-center gap-2">
-                          <span
-                            className={`px-2.5 py-1 rounded-full text-xs font-bold ${getLevelPillClasses(
-                              tone
-                            )}`}
-                          >
-                            {course.level}
-                          </span>
-                          <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-[#FAF6F2] border border-[#EFE4DD] text-[#5E504A]">
-                            {course.totalLectures} {course.totalLectures === 1 ? "Lesson" : "Lessons"}
-                            {course.totalHours > 0
-                              ? ` • ${course.totalHours} ${course.totalHours === 1 ? "hr" : "hrs"}`
-                              : ""}
-                          </span>
-                          {course.pdfCount > 0 && (
-                            <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-[#FAF6F2] border border-[#EFE4DD] text-[#5E504A]">
-                              {course.pdfCount} PDF {course.pdfCount === 1 ? "Guide" : "Guides"}
-                            </span>
-                          )}
-                        </div>
-
-                        <p className="mt-4 flex items-center gap-1.5 text-sm text-[#5E504A]">
-                          <Star
-                            className="w-4 h-4 text-[#9E4427] fill-[#C86442]"
-                            aria-hidden="true"
-                          />
-                          <span>
-                            {course.isFree || Number(course.priceUSD) === 0
-                              ? "Studio Guided Track • Instant Portal Access"
-                              : "Studio Guided Track • Portal Access After Payment Verification"}
-                          </span>
-                        </p>
+              <div className="grid gap-6" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(min(100%,300px),1fr))" }}>
+                {sortedCourses.map((course, i) => (
+                  <article key={course.id} className="m-lift flex flex-col bg-white rounded-lg overflow-hidden border border-[#EADCD2]">
+                    <div className="relative">
+                      <img src={course.thumbnailUrl || FALLBACK_IMGS[i % FALLBACK_IMGS.length]} alt={course.title} className="block w-full aspect-[4/3] object-cover" />
+                      <span className="m-tag bg-white absolute left-3 top-3">{course.level}, {course.totalLectures} {course.totalLectures === 1 ? "lesson" : "lessons"}</span>
+                    </div>
+                    <div className="flex flex-col gap-3 p-6 flex-1">
+                      <h3 className="m-serif m-0 text-[26px] leading-[1.25]">{course.title}</h3>
+                      <p className="m-0 text-[15px] leading-[1.55] text-[#6E5B53] line-clamp-3">{course.description}</p>
+                      <div className="mt-auto pt-3 flex items-center justify-between gap-3 border-t-2 border-dashed border-[#EADCD2]">
+                        <span className={`text-[17px] font-semibold ${isFreeCourse(course) ? "text-[#4E6248]" : "text-[#261A17]"}`}>{priceLabel(course)}</span>
+                        {renderAction(course, isFreeCourse(course) ? "m-btn m-btn-peach" : "m-btn m-btn-clay")}
                       </div>
-
-                      {/* Footer Row */}
-                      <div className="mt-auto pt-4 border-t border-[#EFE4DD] flex items-center justify-between gap-3">
-                        <div>
-                          <span className="text-[#9E4427] font-bold text-lg">
-                            {course.isFree || Number(course.priceUSD) === 0
-                              ? "Free"
-                              : `$${course.priceUSD}`}
-                          </span>
-                          {Number(course.pricePKR) > 0 &&
-                            !(course.isFree || Number(course.priceUSD) === 0) && (
-                              <span className="block text-xs text-[#5E504A]">
-                                PKR {course.pricePKR.toLocaleString()}
-                              </span>
-                            )}
-                        </div>
-
-                        {isEnrolled ? (
-                          <Link
-                            href={`/dashboard/courses/${encodeURIComponent(course.slug)}`}
-                            className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl text-sm font-semibold px-4 py-2.5 bg-[#DCE3D6] text-[#4D5E46] hover:bg-[#CFD8C8] transition-colors"
-                          >
-                            <Check className="w-4 h-4" aria-hidden="true" />
-                            {course.isFree || Number(course.priceUSD) === 0
-                              ? "Start Free Lesson"
-                              : "In Your Library"}
-                          </Link>
-                        ) : (
-                          <button
-                            type="button"
-                            disabled={claimingSlug === course.slug}
-                            onClick={() => void handleEnroll(course)}
-                            className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl text-sm font-semibold px-4 py-2.5 transition-all duration-200 active:scale-[0.98] bg-[#9E4427] hover:bg-[#85381F] disabled:opacity-60 text-white shadow-sm"
-                          >
-                            {course.isFree || Number(course.priceUSD) === 0 ? (
-                              <>
-                                <PlayCircle className="w-4 h-4" aria-hidden="true" />
-                                {claimingSlug === course.slug
-                                  ? "Opening Lesson..."
-                                  : "Start Free Lesson"}
-                              </>
-                            ) : (
-                              "Enroll Now"
-                            )}
-                          </button>
-                        )}
-                      </div>
-                    </article>
-                  );
-                })}
+                    </div>
+                  </article>
+                ))}
               </div>
             )}
           </div>
         </section>
 
-        {/* Bottom Section: Live 1-on-1 Mentorship & Troubleshooting (#F4E7E0 Background) */}
-        <section
-          id="live-coaching"
-          className="w-full bg-[#F4E7E0] border-t border-[#EBD7CC] scroll-mt-28 md:scroll-mt-32"
-        >
-          <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 py-14 md:py-20">
-            <div className="max-w-2xl mb-8">
-              <h2 className="font-serif font-bold text-3xl md:text-4xl text-[#231915] leading-tight">
-                Live 1-on-1 Mentorship &amp; Troubleshooting
-              </h2>
-              <p className="mt-3 text-base md:text-lg text-[#5E504A] leading-relaxed">
-                Book a private live video session with Mimsy for pattern help, stitch
-                troubleshooting, or project feedback.
-              </p>
+        <Scallop top="#FFFFFF" bottom="#3A241D" />
+        <section id="live-coaching" className="relative overflow-hidden bg-[#3A241D] scroll-mt-28">
+          <img src="/design/doily-peach.svg" alt="" aria-hidden="true" className="m-spin absolute max-w-none pointer-events-none w-[900px] right-[-440px] top-[-200px] opacity-[.12]" />
+          <div className="m-wrap relative pt-16 pb-20">
+            <div className="flex flex-col gap-5 max-w-[640px] mb-10">
+              <h2 className="m-h2 !text-white">Stuck on a lesson? Go live.</h2>
+              <p className="m-lead text-[#EADCD2]">Add a private session to any course and bring your piece with you. Google Meet or Zoom, in your timezone.</p>
             </div>
-
-            <LiveSlotBooking />
+            <div className="bg-[#FBF4EE] rounded-[10px] p-[clamp(12px,2vw,28px)]">
+              <LiveSlotBooking />
+            </div>
           </div>
         </section>
       </main>
 
-      <Footer />
+      <Footer above="#3A241D" />
     </div>
   );
 }

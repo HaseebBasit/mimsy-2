@@ -1,279 +1,122 @@
-"use client";
-
-import { useEffect, useState } from "react";
-import Image from "next/image";
+/* eslint-disable @next/next/no-img-element */
+import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  ArrowRight,
-  ChevronRight,
-  HeartHandshake,
-  Layers,
-  Scissors,
-} from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
-import { MediaPlaceholder } from "@/components/MediaPlaceholder";
-import { fetchPublicResourcesApi } from "@/lib/api";
-import type { LmsTutorialVideoConfig } from "@/data/adminSettings";
+import { Scallop } from "@/components/Scallop";
+import { buildPageMetadata } from "@/lib/seo";
 
-const STORY_PILLARS = [
-  {
-    title: "From Handcrafted Orders to Online Teaching",
-    body: "After years of making physical crochet pieces and helping students over messages, I built MIMSY so anyone can learn step by step from home.",
-    icon: Scissors,
-  },
-  {
-    title: "Why Beginner & Advanced Tiers Matter",
-    body: "Every maker learns differently. That’s why our projects offer both a Beginner-Friendly version and an Advanced version with complex stitch textures.",
-    icon: Layers,
-  },
-  {
-    title: "Live 1-on-1 Help Anywhere",
-    body: "Stuck on a tricky row or magic ring? Book a private Google Meet or Zoom slot synced to your timezone for real-time stitch troubleshooting.",
-    icon: HeartHandshake,
-  },
+export const metadata: Metadata = buildPageMetadata({
+  title: "About Mimsy",
+  description:
+    "How Mimsy went from handmade crochet orders to teaching makers online with patterns, video courses and live 1-on-1 help.",
+  path: "/about",
+});
+
+const STORY = [
+  { img: "/design/tote.jpg", title: "First, the orders", text: "A tote for a friend, a baby blanket, then a waiting list. Each parcel went out with a note, and the replies asked the same thing. Can you show me how?" },
+  { img: "/design/hands.jpg", title: "Then, the video calls", text: "The first lessons were calls with a phone propped on a stack of books. Students sent photos between sessions, and Mimsy drew arrows on them." },
+  { img: "/design/studio.jpg", title: "Now, a studio online", text: "Written patterns, filmed courses and a live calendar. Mimsy still answers the stitch questions herself." },
 ];
 
-const COMMUNITY_HIGHLIGHTS = [
-  {
-    title: "Amigurumi Plushies",
-    note: "Beginner & sculpted heirloom bunnies with step-by-step shaping",
-  },
-  {
-    title: "Everyday Totes & Wallets",
-    note: "Sturdy cotton stitches with clean borders and button flaps",
-  },
-  {
-    title: "Textured Cardigans",
-    note: "Custom fit swatches, raglan yokes, and cozy ribbing",
-  },
-  {
-    title: "Floral Coasters & Home",
-    note: "Quick weekend projects to master magic rings and picot trims",
-  },
+const WORK = [
+  { img: "/design/rabbit.jpg", label: "Amigurumi" },
+  { img: "/design/tote.jpg", label: "Totes" },
+  { img: "/design/cardigan.jpg", label: "Cardigans" },
+  { img: "/design/coasters.jpg", label: "Coasters" },
 ];
 
 export default function AboutPage() {
-  const [lmsTutorialVideo, setLmsTutorialVideo] =
-    useState<LmsTutorialVideoConfig | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    fetchPublicResourcesApi().then((res) => {
-      if (active && res.lmsTutorialVideo?.youtubeId) {
-        setLmsTutorialVideo(res.lmsTutorialVideo);
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
-
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF6F2] text-[#231915]">
+    <div className="min-h-screen flex flex-col bg-white text-[#261A17]">
       <Navbar />
-
       <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
-        {/* A. Breadcrumb Bar */}
-        <div className="w-full bg-[#FAF6F2] border-b border-[#EFE4DD]">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
-            <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm">
-              <Link
-                href="/"
-                className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] px-1 font-medium text-[#9E4427] hover:text-[#85381F] transition-colors"
-              >
-                Home
-              </Link>
-              <ChevronRight className="w-4 h-4 text-[#6E5E57]" aria-hidden="true" />
-              <span className="text-[#5E504A] font-medium">About Mimsy</span>
-            </nav>
-          </div>
-        </div>
-
-        {/* B. Section 1: Founder Hero Split (#F4E7E0 Full-Bleed Container) */}
-        <section className="w-full bg-[#F4E7E0] border-b border-[#EBD7CC]">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
-            <div className="grid grid-cols-1 lg:grid-cols-[55fr_45fr] items-center gap-10">
-              {/* Left Column (55%) */}
-              <div>
-                <h1 className="font-serif font-bold text-3xl md:text-5xl text-[#231915] leading-tight">
-                  Sharing Handcrafted Crochet with Makers Everywhere.
-                </h1>
-
-                <p className="mt-5 text-[#5E504A] text-base md:text-lg leading-relaxed">
-                  Hi, I’m Mimsy! My goal is to make crochet feel approachable, relaxing, and
-                  rewarding—whether you are holding a hook for the very first time or shaping
-                  detailed garments.
-                </p>
-
-                {/* Founder Pull-Quote Box */}
-                <blockquote className="bg-[#FAF6F2] border-l-4 border-[#C86442] rounded-r-xl p-4 my-6">
-                  <p className="italic text-[#231915] text-sm sm:text-base leading-relaxed">
-                    &ldquo;Crochet isn’t just about following rows—it’s a slow, creative craft you
-                    can carry with you anywhere in the world.&rdquo;
-                  </p>
-                  <footer className="mt-2 text-xs sm:text-sm font-bold text-[#9E4427]">
-                    — Mimsy, Founder
-                  </footer>
-                </blockquote>
-
-                {/* Action Buttons Row */}
-                <div className="flex flex-wrap items-center gap-4">
-                  <Link
-                    href="/courses"
-                    className="inline-flex items-center justify-center min-h-[44px] rounded-lg bg-[#9E4427] hover:bg-[#85381F] text-white font-bold text-sm md:text-base px-6 py-3.5 shadow-sm transition-colors"
-                  >
-                    Explore Courses
-                  </Link>
-                  <Link
-                    href="/patterns"
-                    className="inline-flex items-center justify-center min-h-[44px] rounded-lg bg-[#FAF6F2] border border-[#D9C5B9] hover:border-[#9E4427] text-[#231915] hover:text-[#9E4427] font-bold text-sm md:text-base px-6 py-3.5 transition-colors"
-                  >
-                    Browse Patterns
-                  </Link>
-                </div>
-              </div>
-
-              {/* Right Column (45%) */}
-              <div>
-                <Image
-                  src="/images/hero-crochet.jpg"
-                  alt="Handmade crochet work in the Mimsy studio"
-                  width={1200}
-                  height={675}
-                  sizes="(max-width: 1024px) 100vw, 45vw"
-                  loading="lazy"
-                  className="w-full h-auto rounded-2xl object-cover shadow-card border border-[#EBD7CC]"
-                />
-              </div>
+        <section className="relative overflow-hidden bg-[#F8CDB5]">
+          <img src="/design/doily-dark.svg" alt="" aria-hidden="true" className="m-spin absolute max-w-none pointer-events-none w-[900px] left-[-420px] bottom-[-480px] opacity-10" />
+          <div className="m-wrap relative pt-16 pb-20 flex flex-wrap items-center gap-x-16 gap-y-12">
+            <div className="m-reveal flex flex-col gap-6 flex-[1_1_440px] min-w-0">
+              <h1 className="m-h1">She made things for other people. Then they asked to learn.</h1>
+              <p className="m-lead max-w-[520px]">The story of one hook, a waiting list and a studio full of students.</p>
+            </div>
+            <div className="flex-[1_1_440px] min-w-0">
+              <img src="/design/studio.jpg" alt="The Mimsy studio" className="block w-full aspect-[4/3] object-cover rounded-[10px] border-8 border-white shadow-[0_30px_60px_rgba(58,36,29,.25)]" />
             </div>
           </div>
         </section>
 
-        {/* C. Section 2: Studio Story & Three-Pillar Grid (#FAF6F2 Background) */}
-        <section className="w-full bg-[#FAF6F2]">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-              {/* Left Card: Live Studio Walkthrough (if configured) or Studio Vision */}
-              <div className="lg:col-span-6 bg-white border border-[#EFE4DD] rounded-2xl p-5 sm:p-6 shadow-sm">
-                <h2 className="font-serif font-bold text-xl text-[#231915] mb-3">
-                  Welcome to MIMSY: My Story &amp; Vision
-                </h2>
+        <Scallop top="#F8CDB5" bottom="#FFFFFF" />
 
-                {lmsTutorialVideo?.youtubeId ? (
-                  <MediaPlaceholder
-                    type="video"
-                    youtubeId={lmsTutorialVideo.youtubeId}
-                    aspectClassName="aspect-video"
-                    label={lmsTutorialVideo.title || "Mimsy Studio Tour"}
-                    className="rounded-xl"
-                  />
-                ) : (
-                  <div className="rounded-xl bg-[#F4E7E0] border border-[#EBD7CC] p-5 space-y-3">
-                    <p className="text-xs font-bold uppercase tracking-wider text-[#9E4427]">
-                      Crafted With Care
-                    </p>
-                    <p className="text-sm text-[#231915] leading-relaxed">
-                      Every pattern at MIMSY is written row by row with clear stitch counts,
-                      paired with HD video walkthroughs and optional 1-on-1 live
-                      coaching whenever you want feedback on tension or shaping.
-                    </p>
-                    <div className="pt-1 flex flex-wrap gap-3">
-                      <Link
-                        href="/free-resources"
-                        className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-bold text-[#9E4427] hover:underline"
-                      >
-                        Start with Free Guides
-                        <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                      </Link>
-                      <Link
-                        href="/courses#live-coaching"
-                        className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-bold text-[#4D5E46] hover:underline"
-                      >
-                        Book 1-on-1 Coaching
-                        <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                      </Link>
-                    </div>
-                  </div>
-                )}
-
-                <p className="mt-4 text-sm text-[#5E504A] leading-relaxed">
-                  Take a look inside our studio approach to beginner-to-advanced patterns
-                  and live 1-on-1 sessions.
-                </p>
-              </div>
-
-              {/* Right Column: 3 Stacked Story Cards */}
-              <div className="lg:col-span-6 space-y-4">
-                {STORY_PILLARS.map((pillar) => {
-                  const Icon = pillar.icon;
-                  return (
-                    <article
-                      key={pillar.title}
-                      className="bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-card flex items-start gap-4"
-                    >
-                      <div
-                        className="w-10 h-10 rounded-xl bg-[#F7E3DC] text-[#9E4427] flex items-center justify-center shrink-0 mt-0.5"
-                        aria-hidden="true"
-                      >
-                        <Icon className="w-5 h-5" />
-                      </div>
-                      <div>
-                        <h3 className="font-serif font-bold text-lg text-[#231915] leading-snug">
-                          {pillar.title}
-                        </h3>
-                        <p className="mt-1.5 text-sm text-[#5E504A] leading-relaxed">
-                          {pillar.body}
-                        </p>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* D. Section 3: What Makers Stitch With Mimsy */}
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 text-center">
-          <div className="max-w-2xl mx-auto">
-            <h2 className="font-serif font-bold text-2xl sm:text-3xl text-[#231915]">
-              What Makers Stitch With Mimsy
-            </h2>
-            <p className="mt-2 text-sm sm:text-base text-[#5E504A]">
-              Finished plushies, wallets, and cardigans made by students using Mimsy patterns and
-              classes.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6 text-left">
-            {COMMUNITY_HIGHLIGHTS.map((item) => (
-              <article
-                key={item.title}
-                className="bg-white border border-[#EFE4DD] rounded-2xl p-5 shadow-card flex flex-col justify-between gap-2"
-              >
-                <div className="w-9 h-9 rounded-xl bg-[#F4E7E0] text-[#9E4427] flex items-center justify-center">
-                  <Scissors className="w-4 h-4" aria-hidden="true" />
+        <section>
+          <div className="m-wrap pt-16 pb-20 grid gap-8" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,300px),1fr))" }}>
+            {STORY.map((s, i) => (
+              <div key={s.title} className="m-lift flex flex-col gap-4">
+                <div className="relative">
+                  <img src={s.img} alt={s.title} className="block w-full aspect-[4/3] object-cover rounded-lg" />
+                  <span className="absolute left-4 top-4 w-12 h-12 rounded-full bg-white flex items-center justify-center m-serif text-2xl text-[#B54E30]">{i + 1}</span>
                 </div>
-                <h3 className="font-serif font-bold text-base text-[#231915] mt-1">
-                  {item.title}
-                </h3>
-                <p className="text-xs sm:text-sm text-[#5E504A] leading-relaxed">
-                  {item.note}
-                </p>
-              </article>
+                <h2 className="m-serif m-0 text-[30px] leading-[1.2]">{s.title}</h2>
+                <p className="m-0 text-[17px] leading-[1.6] text-[#6E5B53]">{s.text}</p>
+              </div>
             ))}
           </div>
+        </section>
 
-          <p className="mt-6 text-sm text-[#5E504A]">
-            Share your finished project on Instagram using{" "}
-            <span className="text-[#9E4427] font-bold">#MimsyStitchers</span>
-          </p>
+        <Scallop top="#FFFFFF" bottom="#3A241D" />
+
+        <section className="relative overflow-hidden bg-[#3A241D]">
+          <img src="/design/doily-peach.svg" alt="" aria-hidden="true" className="m-spin absolute max-w-none pointer-events-none w-[900px] right-[-420px] top-[-200px] opacity-[.12]" />
+          <div className="m-wrap relative pt-16 pb-20">
+            <h2 className="m-h2 !text-white mb-10">Why there are two tiers</h2>
+            <div className="flex flex-wrap gap-6">
+              {[
+                { img: "/design/coasters.jpg", title: "Beginner", text: "Full sentences, no abbreviations to decode, a photo for every new stitch and a slower video." },
+                { img: "/design/shawl.jpg", title: "Advanced", text: "Standard abbreviations, the stitch chart, extra sizes and notes on changing the design." },
+              ].map((t) => (
+                <div key={t.title} className="flex-[1_1_380px] min-w-0 flex flex-wrap bg-[#FBF4EE] rounded-[10px] overflow-hidden">
+                  <img src={t.img} alt={t.title} className="block flex-[1_1_200px] min-h-[240px] object-cover" />
+                  <div className="flex-[1.2_1_220px] p-8 flex flex-col gap-3 justify-center">
+                    <h3 className="m-h3">{t.title}</h3>
+                    <p className="m-0 text-[17px] leading-[1.6] text-[#6E5B53]">{t.text}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <Scallop top="#3A241D" bottom="#FBF4EE" />
+
+        <section className="bg-[#FBF4EE]">
+          <div className="m-wrap pt-16 pb-20">
+            <div className="flex flex-wrap items-end justify-between gap-6 mb-10">
+              <h2 className="m-h2">Off the hook</h2>
+              <Link href="/patterns" className="m-btn m-btn-cocoa">Shop the patterns</Link>
+            </div>
+            <div className="grid gap-5" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,240px),1fr))" }}>
+              {WORK.map((w) => (
+                <Link key={w.label} href="/patterns" className="m-lift relative block rounded-lg overflow-hidden no-underline aspect-[4/5]">
+                  <img src={w.img} alt={w.label} className="absolute inset-0 w-full h-full object-cover" />
+                  <span className="absolute left-4 bottom-4 bg-white rounded px-4 py-2 m-serif text-xl text-[#261A17]">{w.label}</span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <Scallop top="#FBF4EE" bottom="#F8CDB5" />
+
+        <section className="bg-[#F8CDB5]">
+          <div className="m-wrap pt-14 pb-16 flex flex-wrap items-center gap-x-14 gap-y-8">
+            <img src="/design/badge.png" alt="Mimsy" className="m-spin w-[220px] h-[220px] rounded-full bg-[#FBF4EE] flex-none" style={{ animationDuration: "60s" }} />
+            <div className="flex-[1_1_420px] flex flex-col gap-5">
+              <h2 className="m-h2">Bring the row you are stuck on</h2>
+              <p className="m-lead max-w-[560px]">Book a live 1-on-1. Mimsy watches your hands and marks the row on a shared chart.</p>
+              <div><Link href="/dashboard/live-class" className="m-btn m-btn-cocoa m-btn-lg">Book a session</Link></div>
+            </div>
+          </div>
         </section>
       </main>
-
-      {/* E. Brand Footer */}
-      <Footer />
+      <Footer above="#F8CDB5" />
     </div>
   );
 }

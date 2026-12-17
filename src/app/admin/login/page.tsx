@@ -1,18 +1,14 @@
 "use client";
+/* eslint-disable @next/next/no-img-element */
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  ArrowLeft,
   Eye,
   EyeOff,
-  HelpCircle,
   KeyRound,
-  Lock,
-  ShieldCheck,
 } from "lucide-react";
-import { MimsyMark } from "@/components/MimsyLogo";
 import { getStoredAdminToken, loginAdminApi } from "@/lib/api";
 
 export default function AdminLoginPage() {
@@ -31,6 +27,15 @@ export default function AdminLoginPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [helperNotice, setHelperNotice] = useState("");
+  const [step, setStep] = useState<"credentials" | "code">("credentials");
+  const adminField = "w-full min-h-[48px] rounded border border-[#CDB8AC] bg-white px-4 text-base focus:border-[#B54E30] focus-visible:outline-none";
+  const goToCode = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email.trim() || !password) { setErrorMsg("Enter your email and password."); return; }
+    setErrorMsg("");
+    setStep("code");
+    setTimeout(() => digitRefs.current[0]?.focus(), 50);
+  };
 
   const digitRefs = useRef<Array<HTMLInputElement | null>>([]);
 
@@ -154,286 +159,67 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF6F2] text-[#231915] flex flex-col justify-between">
-      {/* 1. Top Security Header */}
-      <header className="w-full border-b border-[#EFE4DD] bg-[#FAF6F2]">
-        <div className="max-w-6xl mx-auto py-4 px-6 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <MimsyMark color="#C86442" size={38} />
-            <div>
-              <p className="font-serif font-bold text-base sm:text-lg tracking-wide text-[#231915] leading-tight">
-                MIMSY ADMIN PORTAL
-              </p>
-              <p className="text-xs font-medium text-[#5E504A]">
-                Restricted Instructor Access 🔒
-              </p>
-            </div>
-          </div>
-
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 min-h-[44px] text-xs sm:text-sm font-medium text-[#5E504A] hover:text-[#9E4427] transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            ← Back to Public Storefront &amp; Courses
-          </Link>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-2 rounded-full bg-[#DCE3D6] px-3.5 py-1.5 text-xs font-semibold text-[#4D5E46]">
-              <span className="h-2 w-2 rounded-full bg-[#4D5E46]" />
-              Server Status: Operational (Secure SSL)
-            </span>
-            <button
-              type="button"
-              onClick={() =>
-                setHelperNotice(
-                  "IT Helpdesk: Please contact your studio administrator for account assistance."
-                )
-              }
-              className="inline-flex items-center gap-1 min-h-[44px] px-1 text-xs font-semibold text-[#9E4427] hover:underline"
-            >
-              <HelpCircle className="w-3.5 h-3.5" />
-              Support / IT Helpdesk
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* 2. Main Split-Screen Admin Terminal Card */}
-      <main id="main-content" tabIndex={-1} className="px-4 sm:px-6 flex-1 flex flex-col justify-center focus:outline-none">
-        <div className="w-full max-w-5xl mx-auto my-8 bg-white border border-[#EFE4DD] rounded-2xl shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-          {/* Left Column (5 Columns) — Soft Blush Operational Terminal */}
-          <aside className="lg:col-span-5 bg-[#F4E7E0] p-8 flex flex-col justify-between gap-6">
-            <div className="space-y-5">
-              <p className="font-serif text-2xl sm:text-3xl font-bold text-[#231915] text-center">
-                Mimsy Crafts Admin Terminal
-              </p>
-
-              <div className="flex justify-center py-2">
-                <div className="h-24 w-24 rounded-full bg-white/80 border border-[#EBD7CC] shadow-xs flex items-center justify-center">
-                  <MimsyMark color="#9E4427" size={56} />
-                </div>
-              </div>
-
-              {/* Instructor Identity Card */}
-              <div className="bg-white/90 border border-[#EBD7CC] rounded-xl p-3.5 flex items-center gap-3 my-4">
-                <div className="h-12 w-12 shrink-0 rounded-full bg-[#F4E7E0] border border-[#EBD7CC] flex items-center justify-center">
-                  <MimsyMark color="#9E4427" size={26} />
-                </div>
-                <div className="min-w-0">
-                  <p className="font-serif font-bold text-sm text-[#231915] truncate">
-                    Welcome, Instructor Mimsy
-                  </p>
-                  <p className="text-xs text-[#5E504A] truncate">
-                    System Administrator • Founder
-                  </p>
-                </div>
-              </div>
-
-              {/* Operational Status Card */}
-              <div className="bg-white/80 border border-[#EBD7CC] rounded-xl p-4 space-y-2.5 text-xs">
-                <p className="font-bold uppercase tracking-wider text-xs text-[#9E4427]">
-                  Operational Status
-                </p>
-                <div className="flex items-center justify-between gap-2 text-[#231915]">
-                  <span className="text-[#5E504A]">System Sync Status:</span>
-                  <span className="inline-flex items-center gap-1.5 font-semibold text-[#4D5E46]">
-                    <span className="h-2 w-2 rounded-full bg-[#4D5E46]" />
-                    Active
-                  </span>
-                </div>
-                <div className="flex items-center justify-between gap-2 text-[#231915]">
-                  <span className="text-[#5E504A]">Timezone Sync:</span>
-                  <span className="font-medium text-right">
-                    China (Asia/Shanghai GMT+8) ⇄ Global
-                  </span>
-                </div>
-                <div className="flex items-center justify-between gap-2 text-[#231915]">
-                  <span className="text-[#5E504A]">Connected Platforms:</span>
-                  <span className="font-medium text-right">
-                    Google Meet • Zoom • Manual Receipt Gateway
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <p className="text-xs text-center font-medium text-[#5E504A]">
-              Authorized Personnel Only • IP &amp; Device Logging Active
-            </p>
-          </aside>
-
-          {/* Right Column (7 Columns) — Login Form */}
-          <section className="lg:col-span-7 bg-white p-8 md:p-10 flex flex-col justify-center">
-            <div className="text-center max-w-md mx-auto">
-              <h1 className="font-serif text-2xl md:text-3xl font-bold text-[#231915]">
-                Instructor &amp; Admin Login
-              </h1>
-              <p className="text-sm text-[#5E504A] mt-2">
-                Sign in with your secure administrator credentials to access the
-                back-office dashboard.
-              </p>
-            </div>
-
-            <form
-              onSubmit={handleSubmit}
-              className="space-y-4 mt-6 max-w-md w-full mx-auto"
-            >
+    <div className="min-h-screen bg-[#3A241D] text-[#261A17]">
+      <main id="main-content" tabIndex={-1} className="relative overflow-hidden min-h-screen flex flex-col items-center justify-center gap-8 px-5 py-12 focus:outline-none">
+        <img src="/design/doily-peach.svg" alt="" aria-hidden="true" className="m-spin absolute max-w-none pointer-events-none w-[1100px] left-1/2 top-1/2 -ml-[550px] -mt-[550px] opacity-[.16]" />
+        <img src="/design/wordmark-peach.svg" alt="Mimsy" className="relative block w-[220px] h-auto" />
+          <section className="m-reveal relative w-full max-w-[460px] bg-white rounded-[10px] p-[clamp(26px,4vw,38px)] flex flex-col gap-5">
+            {step === "credentials" ? (
               <div>
-                <label
-                  htmlFor="admin-email"
-                  className="block text-xs font-semibold uppercase tracking-wide text-[#5E504A] mb-1.5"
-                >
-                  Admin Email Address
-                </label>
-                <input
-                  id="admin-email"
-                  name="email" autoComplete="username"
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  className="w-full min-h-[44px] rounded-xl border border-[#E5D8D0] bg-white px-4 py-2.5 text-sm text-[#231915] placeholder:text-[#6E5E57] focus:border-[#9E4427]"
-                />
+                <h1 className="m-0 m-serif text-[clamp(28px,2.6vw,36px)] leading-[1.2]">Studio admin</h1>
+                <p className="m-0 mt-2 text-base leading-[1.55] text-[#6E5B53]">Students log in on the <Link href="/login" className="text-[#B54E30] font-semibold">main site</Link>.</p>
               </div>
-
+            ) : (
               <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label
-                    htmlFor="admin-password"
-                    className="block text-xs font-semibold uppercase tracking-wide text-[#5E504A]"
-                  >
-                    Password
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setHelperNotice(
-                        "Password resets for instructor accounts must be performed by your system administrator."
-                      )
-                    }
-                    className="min-h-[44px] px-1 text-xs font-semibold text-[#9E4427] hover:underline"
-                  >
-                    Forgot Password?
-                  </button>
-                </div>
-                <div className="relative">
-                  <input
-                    id="admin-password"
-                    name="password" autoComplete="current-password"
-                    type={showPassword ? "text" : "password"}
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter administrator password"
-                    className="w-full min-h-[44px] rounded-xl border border-[#E5D8D0] bg-white pl-4 pr-12 py-2.5 text-sm text-[#231915] placeholder:text-[#6E5E57] focus:border-[#9E4427]"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={
-                      showPassword ? "Hide password" : "Show password"
-                    }
-                    className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-[#5E504A] hover:text-[#231915] rounded-lg"
-                  >
-                    {showPassword ? (
-                      <EyeOff className="w-4 h-4" />
-                    ) : (
-                      <Eye className="w-4 h-4" />
-                    )}
-                  </button>
-                </div>
+                <h1 className="m-0 m-serif text-[clamp(28px,2.6vw,36px)] leading-[1.2]">Confirm it is you</h1>
+                <p className="m-0 mt-2 text-base leading-[1.55] text-[#6E5B53]">Enter the 6-digit code from your authenticator app, or your access key.</p>
               </div>
+            )}
 
-              {/* Two-Factor (2FA) & Secret Admin Access Key Box */}
-              <div className="bg-[#F9EFEA] border border-[#EBD7CC] rounded-xl p-4 text-center space-y-3">
+            <form onSubmit={step === "credentials" ? goToCode : handleSubmit} className="flex flex-col gap-4">
+              {step === "credentials" ? (
+                <>
+                  <div>
+                    <label htmlFor="admin-email" className="block text-[13px] font-semibold mb-[7px]">Email</label>
+                    <input id="admin-email" name="email" autoComplete="username" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className={adminField} />
+                  </div>
+                  <div>
+                    <div className="flex items-center justify-between mb-[7px]">
+                      <label htmlFor="admin-password" className="block text-[13px] font-semibold">Password</label>
+                      <button type="button" onClick={() => setHelperNotice("Forgot your password? Contact developer: Haseeb")} className="text-[14px] font-semibold text-[#B54E30] hover:underline">Forgot it?</button>
+                    </div>
+                    <div className="relative">
+                      <input id="admin-password" name="password" autoComplete="current-password" type={showPassword ? "text" : "password"} required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter your password" className={`${adminField} pr-12`} />
+                      <button type="button" onClick={() => setShowPassword((prev) => !prev)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 inline-flex items-center justify-center text-[#6E5B53]">{showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}</button>
+                    </div>
+                  </div>
+                </>
+              ) : (
                 <div>
-                  <p className="text-xs font-bold text-[#231915]">
-                    6-Digit Access Key or Authenticator Code
-                  </p>
-                  <p className="text-xs text-[#5E504A] mt-0.5">
-                    Enter your 6-digit authenticator code or Secret Security Key
-                  </p>
-                </div>
-
-                <div className="flex items-center justify-center gap-2">
-                  {accessDigits.map((digit, idx) => (
-                    <input
-                      key={idx}
-                      ref={(el) => {
-                        digitRefs.current[idx] = el;
-                      }}
-                      type="text"
-                      inputMode="numeric"
-                      maxLength={6}
-                      value={digit}
-                      aria-label={`Security access digit ${idx + 1}`}
-                      onChange={(e) => handleDigitChange(idx, e.target.value)}
-                      onKeyDown={(e) => handleDigitKeyDown(idx, e)}
-                      onPaste={(e) => handleDigitPaste(e, idx)}
-                      className="w-11 h-12 text-center font-mono text-lg font-bold rounded-xl border border-[#DFC7BA] bg-white text-[#231915] focus:border-[#9E4427] shadow-2xs"
-                    />
-                  ))}
-                </div>
-              </div>
-
-              {errorMsg && (
-                <div className="rounded-xl bg-[#FDE8E8] border border-[#F5B5B5] px-4 py-2.5 text-xs font-medium text-[#9B1C1C]">
-                  {errorMsg}
+                  <span className="block text-[13px] font-semibold mb-[7px]">6-digit code</span>
+                  <div className="flex items-center justify-between gap-2">
+                    {accessDigits.map((digit, idx) => (
+                      <input key={idx} ref={(el) => { digitRefs.current[idx] = el; }} type="text" inputMode="numeric" maxLength={6} value={digit} aria-label={`Digit ${idx + 1}`}
+                        onChange={(e) => handleDigitChange(idx, e.target.value)} onKeyDown={(e) => handleDigitKeyDown(idx, e)} onPaste={(e) => handleDigitPaste(e, idx)}
+                        className="w-full max-w-[56px] h-[60px] text-center m-serif text-[26px] rounded border border-[#CDB8AC] bg-white focus:border-[#B54E30] focus-visible:outline-none" />
+                    ))}
+                  </div>
                 </div>
               )}
 
-              {helperNotice && (
-                <div className="rounded-xl bg-[#DCE3D6] border border-[#BFD0B4] px-4 py-2.5 text-xs font-medium text-[#4D5E46]">
-                  {helperNotice}
-                </div>
-              )}
+              {errorMsg && <p role="alert" className="m-0 rounded-md bg-[#FBE9E4] px-4 py-3 text-[15px] font-semibold text-[#8A2E17]">{errorMsg}</p>}
+              {helperNotice && <p role="status" className="m-0 rounded-md bg-[#FBF4EE] px-4 py-3 text-[15px] font-semibold">{helperNotice}</p>}
 
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 bg-[#9E4427] hover:bg-[#85381F] disabled:opacity-60 text-white py-3 rounded-xl font-semibold text-sm shadow-xs transition-colors"
-              >
-                <KeyRound className="w-4 h-4" />
-                {isSubmitting
-                  ? "Verifying Credentials..."
-                  : "🔑 Sign In to Control Portal"}
+              <button type="submit" disabled={isSubmitting} className="m-btn m-btn-clay m-btn-lg w-full disabled:opacity-60">
+                {step === "credentials" ? "Continue" : isSubmitting ? "Checking..." : "Verify and log in"}
               </button>
-
-              <p className="text-xs text-center text-[#5E504A]">
-                Session remains active for 12 hours on this trusted device.
-              </p>
+              {step === "code" && (
+                <button type="button" onClick={() => { setStep("credentials"); setErrorMsg(""); }} className="m-btn m-btn-outline w-full"><KeyRound className="w-4 h-4" aria-hidden="true" />Back to email and password</button>
+              )}
+              <p className="m-0 text-center text-[14px] text-[#6E5B53]">You stay logged in for 12 hours on this device.</p>
             </form>
           </section>
-        </div>
-
-        {/* 3. Bottom Security & Session Audit Footer */}
-        <footer className="w-full max-w-5xl mx-auto mb-10 bg-white border border-[#EFE4DD] rounded-xl px-5 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#5E504A]">
-          <div className="flex items-center gap-2">
-            <Lock className="w-3.5 h-3.5 text-[#4D5E46]" />
-            <span>
-              🔒 HTTPS Gated Admin Session • Role-verified access.
-            </span>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#4D5E46]" />
-              Current Session: Security Gateway Ready • Device: Web Browser
-            </span>
-            <button
-              type="button"
-              onClick={() =>
-                setHelperNotice(
-                  "Lost your key or authenticator? Contact developer: Haseeb"
-                )
-              }
-              className="min-h-[44px] px-1 font-semibold text-[#9E4427] hover:underline"
-            >
-              Forgot Admin Key / Reset 2FA Access?
-            </button>
-          </div>
-        </footer>
+        <button type="button" onClick={() => setHelperNotice("Forgot your key? Contact developer: Haseeb")} className="relative min-h-[44px] text-[15px] font-semibold text-[#F8CDB5] hover:underline">Forgot your key? Contact developer: Haseeb</button>
       </main>
     </div>
   );

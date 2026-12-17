@@ -95,12 +95,12 @@ export function MediaPlaceholder({
 
   const playButtonClasses =
     playButtonVariant === "terracotta"
-      ? "bg-[#9E4427] hover:bg-[#85381F] text-white shadow-md"
-      : "bg-[#231915]/90 hover:bg-[#231915] text-white shadow-sm";
+      ? "bg-[#B54E30] hover:bg-[#7E3118] text-white shadow-md"
+      : "bg-[#261A17]/90 hover:bg-[#261A17] text-white shadow-sm";
 
   return (
     <div
-      className={`relative w-full overflow-hidden bg-[#F4E7E0] border border-[#EBD7CC] flex items-center justify-center ${aspectClassName} ${className}`}
+      className={`relative w-full overflow-hidden bg-[#FBF4EE] border border-[#EADCD2] flex items-center justify-center ${aspectClassName} ${className}`}
       role={hasPlayableMedia ? undefined : "img"}
       aria-label={hasPlayableMedia ? undefined : alt || label}
     >
@@ -155,7 +155,7 @@ export function MediaPlaceholder({
         >
           {!showPlayButton && (
             <div
-              className={`rounded-full bg-[#FAF6F2]/90 border border-[#D5C2B7] flex items-center justify-center text-[#8B7569] ${
+              className={`rounded-full bg-[#FBF4EE]/90 border border-[#CDB8AC] flex items-center justify-center text-[#8B7569] ${
                 iconOnly
                   ? "w-7 h-7"
                   : compact
@@ -182,7 +182,7 @@ export function MediaPlaceholder({
 
           {!iconOnly && (
             <span
-              className={`font-medium text-[#5E504A] leading-snug ${
+              className={`font-medium text-[#6E5B53] leading-snug ${
                 compact ? "text-xs line-clamp-2" : "text-xs sm:text-sm max-w-xs"
               }`}
             >
@@ -193,18 +193,18 @@ export function MediaPlaceholder({
       )}
 
       {topOverlayTitle && !hasPlayableMedia && (
-        <div className="absolute top-0 inset-x-0 bg-[#FAF6F2]/95 backdrop-blur-sm border-b border-[#E5D8D0] px-4 py-2.5 flex items-center justify-between gap-2">
-          <span className="text-xs sm:text-sm font-semibold text-[#231915] truncate">
+        <div className="absolute top-0 inset-x-0 bg-[#FBF4EE]/95 border-b border-[#EADCD2] px-4 py-2.5 flex items-center justify-between gap-2">
+          <span className="text-xs sm:text-sm font-semibold text-[#261A17] truncate">
             {topOverlayTitle}
           </span>
-          <span className="shrink-0 inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-[#EFE4DD] text-[#5E504A]">
+          <span className="shrink-0 inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-[#EADCD2] text-[#6E5B53]">
             HD Tour
           </span>
         </div>
       )}
 
       {src && showPlayButton && !hasPlayableMedia && (
-        <div className="absolute inset-0 flex items-center justify-center bg-[#231915]/20">
+        <div className="absolute inset-0 flex items-center justify-center bg-[#261A17]/20">
           <div
             className={`rounded-full flex items-center justify-center transition-transform duration-200 ${playButtonClasses} ${
               compact ? "w-9 h-9" : "w-14 h-14"
@@ -219,7 +219,7 @@ export function MediaPlaceholder({
       )}
 
       {durationBadge && !youtubeId && (
-        <span className="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-md bg-[#231915]/90 text-white text-xs font-bold tracking-wide shadow-sm">
+        <span className="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-md bg-[#261A17]/90 text-white text-xs font-semibold tracking-wide shadow-sm">
           {durationBadge}
         </span>
       )}

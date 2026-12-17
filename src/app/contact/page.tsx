@@ -1,8 +1,10 @@
+/* eslint-disable @next/next/no-img-element */
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Calendar, Clock, Mail, MessageSquareHeart, ShieldCheck } from "lucide-react";
+import { CalendarDays, ChevronDown, Clock, Hash, Mail, Timer, User, ShoppingBag } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { Scallop } from "@/components/Scallop";
 import { ContactForm } from "@/components/ContactForm";
 import { buildPageMetadata } from "@/lib/seo";
 import { SUPPORT_EMAIL, SUPPORT_HREF } from "@/lib/contact";
@@ -14,122 +16,89 @@ export const metadata: Metadata = buildPageMetadata({
   path: "/contact",
 });
 
+const FAQ = [
+  { q: "How long does payment approval take?", a: "Receipts are checked by hand, usually the same day. Your portal shows “Verification pending” until then." },
+  { q: "Do I need to know how to read charts?", a: "No. Beginner tiers are written out in full, and the free tutorials teach the symbols." },
+  { q: "What if my timezone is different?", a: "Set it once in your portal settings. Every session time follows it." },
+  { q: "Can I sell what I make?", a: "Yes, in small batches with credit to Mimsy. The PDFs and videos stay personal to you." },
+];
+
 export default function ContactPage() {
+  const cards = [
+    { Icon: Mail, title: "Email support", body: SUPPORT_EMAIL ? <a href={SUPPORT_HREF} className="text-[#B54E30] font-semibold">{SUPPORT_EMAIL}</a> : <span>Use the form on this page</span> },
+    { Icon: Clock, title: "Studio hours", body: <span>Monday to Saturday, 10:00 am to 6:00 pm PKT</span> },
+    { Icon: Timer, title: "Response time", body: <span>Within one working day</span> },
+    { Icon: CalendarDays, title: "Live 1-on-1", body: <span>For help while you work. <Link href="/dashboard/live-class" className="text-[#B54E30] font-semibold">Book a session</Link></span> },
+  ];
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF6F2] text-[#231915]">
+    <div className="min-h-screen flex flex-col bg-white text-[#261A17]">
       <Navbar />
+      <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
+        <section className="relative overflow-hidden bg-[#3A241D]">
+          <img src="/design/doily-peach.svg" alt="" aria-hidden="true" className="m-spin absolute max-w-none pointer-events-none w-[900px] left-[-440px] top-[-240px] opacity-[.12]" />
+          <div className="m-wrap relative pt-16 pb-20 flex flex-wrap items-center gap-x-16 gap-y-12">
+            <div className="m-reveal flex flex-col gap-6 flex-[1_1_440px] min-w-0">
+              <h1 className="m-h1 !text-white">Tell us which row you are on</h1>
+              <p className="m-lead text-[#EADCD2] max-w-[520px]">Questions about a stitch, a payment or a session all come to the same small studio.</p>
+            </div>
+            <div className="flex-[1_1_420px] min-w-0">
+              <img src="/design/studio.jpg" alt="The studio" className="block w-full aspect-[4/3] object-cover rounded-[10px]" />
+            </div>
+          </div>
+        </section>
+        <Scallop top="#3A241D" bottom="#FFFFFF" />
 
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-12 md:py-16"
-      >
-        <div className="max-w-2xl">
-          <span className="inline-block px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#F4E7E0] text-[#9E4427]">
-            Studio Support &amp; Inquiries
-          </span>
-          <h1 className="mt-4 font-serif font-bold text-3xl sm:text-4xl text-[#231915] leading-tight">
-            We&apos;d Love to Hear From You
-          </h1>
-          <p className="mt-3 text-base text-[#5E504A] leading-relaxed">
-            Whether you need help reading a pattern row, verifying a Local Bank,
-            JazzCash, or EasyPaisa receipt, or scheduling a 1-on-1 stitch review,
-            our studio team is ready to help.
-          </p>
-        </div>
-
-        <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-white border border-[#EFE4DD] rounded-2xl p-6 sm:p-7 shadow-card flex flex-col justify-between">
-            <div>
-              <div className="w-11 h-11 rounded-xl bg-[#F4E7E0] text-[#9E4427] flex items-center justify-center">
-                <Mail className="w-5 h-5" aria-hidden="true" />
+        <section>
+          <div className="m-wrap pt-14 pb-16 grid gap-5" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,240px),1fr))" }}>
+            {cards.map(({ Icon, title, body }) => (
+              <div key={title} className="m-lift bg-[#FBF4EE] rounded-lg p-6 flex flex-col gap-3">
+                <div className="w-12 h-12 rounded-full bg-[#F8CDB5] flex items-center justify-center text-[#B54E30]"><Icon className="w-[22px] h-[22px]" aria-hidden="true" /></div>
+                <span className="text-[17px] font-semibold">{title}</span>
+                <div className="text-base leading-[1.55] text-[#6E5B53]">{body}</div>
               </div>
-              <h2 className="mt-4 font-serif font-bold text-xl text-[#231915]">
-                Email Studio Support
-              </h2>
-              <p className="mt-2 text-sm text-[#5E504A] leading-relaxed">
-                For order verification updates, account recovery, or general crochet
-                pattern questions, send us an email with your account address or
-                receipt reference.
-              </p>
-            </div>
+            ))}
+          </div>
+          <div className="m-wrap pb-20 flex flex-wrap gap-x-14 gap-y-10 items-start">
+            <div className="flex-[1.4_1_480px] min-w-0"><ContactForm /></div>
+            <aside className="flex-[1_1_340px] min-w-0 relative overflow-hidden bg-[#B54E30] text-white rounded-[10px] p-8 flex flex-col gap-4">
+              <img src="/design/doily-peach.svg" alt="" aria-hidden="true" className="m-spin absolute max-w-none pointer-events-none w-[520px] right-[-260px] bottom-[-260px] opacity-30" />
+              <h2 className="m-h3 !text-white relative">Paid, but still locked?</h2>
+              <p className="m-0 relative text-[17px] leading-[1.6]">Receipts are checked by hand, usually the same day. If it has been longer, send us:</p>
+              {[[Hash, "Your Transaction ID"], [User, "The name on the sending account"], [ShoppingBag, "What you bought"]].map(([Icon, t]) => {
+                const I = Icon as typeof Hash;
+                return (
+                  <div key={t as string} className="relative flex items-center gap-3 bg-white/10 rounded-md px-4 py-3">
+                    <I className="w-5 h-5 text-[#F8CDB5]" aria-hidden="true" />
+                    <span className="text-base font-semibold">{t as string}</span>
+                  </div>
+                );
+              })}
+            </aside>
+          </div>
+        </section>
 
-            <div className="mt-6">
-              <a
-                href={
-                  SUPPORT_EMAIL
-                    ? `${SUPPORT_HREF}?subject=MIMSY%20Crochet%20Support%20Inquiry`
-                    : "#contact-form-heading"
-                }
-                className="inline-flex items-center justify-center gap-2 min-h-[44px] rounded-xl bg-[#9E4427] hover:bg-[#85381F] text-white font-bold text-sm px-5 py-2.5 transition-colors break-all"
-              >
-                <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
-                {SUPPORT_EMAIL || "Use the message form below"}
-              </a>
+        <Scallop top="#FFFFFF" bottom="#FBF4EE" />
+        <section className="bg-[#FBF4EE]">
+          <div className="m-wrap pt-14 pb-20 flex flex-wrap gap-x-14 gap-y-8">
+            <div className="flex-[1_1_300px] flex flex-col gap-3">
+              <h2 className="m-h2">Before you ask</h2>
+              <p className="m-lead text-[#6E5B53]">The four questions we answer most.</p>
+            </div>
+            <div className="flex-[2_1_520px] min-w-0 flex flex-col gap-3">
+              {FAQ.map((f, i) => (
+                <details key={f.q} open={i === 0} className="group bg-white rounded-lg px-6">
+                  <summary className="flex items-center justify-between gap-4 min-h-[64px] cursor-pointer list-none text-[18px] font-semibold [&::-webkit-details-marker]:hidden">
+                    {f.q}
+                    <ChevronDown className="w-5 h-5 text-[#B54E30] transition-transform group-open:rotate-180" aria-hidden="true" />
+                  </summary>
+                  <p className="m-0 pb-5 text-base leading-[1.6] text-[#6E5B53]">{f.a}</p>
+                </details>
+              ))}
             </div>
           </div>
-
-          <div className="bg-white border border-[#EFE4DD] rounded-2xl p-6 sm:p-7 shadow-card flex flex-col justify-between">
-            <div>
-              <div className="w-11 h-11 rounded-xl bg-[#DCE3D6] text-[#4D5E46] flex items-center justify-center">
-                <Calendar className="w-5 h-5" aria-hidden="true" />
-              </div>
-              <h2 className="mt-4 font-serif font-bold text-xl text-[#231915]">
-                Book Live 1-on-1 Stitch Help
-              </h2>
-              <p className="mt-2 text-sm text-[#5E504A] leading-relaxed">
-                Stuck on amigurumi shaping, tension, or pattern reading? Book a
-                private 45-minute video call via Google Meet or Zoom directly with
-                Mimsy.
-              </p>
-            </div>
-
-            <div className="mt-6">
-              <Link
-                href="/courses#live-coaching"
-                className="inline-flex items-center justify-center gap-2 min-h-[44px] rounded-xl border border-[#D9C5B9] bg-[#FAF6F2] hover:border-[#9E4427] text-[#231915] hover:text-[#9E4427] font-bold text-sm px-5 py-2.5 transition-colors"
-              >
-                <MessageSquareHeart className="w-4 h-4" aria-hidden="true" />
-                View Live Slot Calendar
-              </Link>
-            </div>
-          </div>
-        </div>
-
-        <ContactForm />
-
-        <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-[#F9EFEA] border border-[#EBD7CC] rounded-2xl p-6">
-            <div className="flex items-center gap-2.5 text-[#231915]">
-              <Clock className="w-5 h-5 text-[#9E4427]" aria-hidden="true" />
-              <h2 className="font-serif font-bold text-lg">
-                Studio Hours &amp; Response Time
-              </h2>
-            </div>
-            <ul className="mt-3 space-y-2 text-sm text-[#5E504A]">
-              <li>Typical email reply window: within 24 hours (Monday–Saturday)</li>
-              <li>Instructor primary timezone: Asia/Shanghai (GMT+8)</li>
-              <li>Pakistan maker support hours: 10:00 AM – 8:00 PM PKT (GMT+5)</li>
-            </ul>
-          </div>
-
-          <div className="bg-[#F9EFEA] border border-[#EBD7CC] rounded-2xl p-6">
-            <div className="flex items-center gap-2.5 text-[#231915]">
-              <ShieldCheck className="w-5 h-5 text-[#4D5E46]" aria-hidden="true" />
-              <h2 className="font-serif font-bold text-lg">
-                Payment Verification Help
-              </h2>
-            </div>
-            <p className="mt-3 text-sm text-[#5E504A] leading-relaxed">
-              Orders paid via Local Bank Transfer, JazzCash, or EasyPaisa are
-              verified manually against your receipt reference and uploaded proof.
-              Include your Transaction ID when emailing for fastest review.
-            </p>
-          </div>
-        </div>
+        </section>
       </main>
-
-      <Footer />
+      <Footer above="#FBF4EE" />
     </div>
   );
 }

@@ -1,17 +1,11 @@
 "use client";
+/* eslint-disable @next/next/no-img-element */
 
 import { announcePaymentSubmitted } from "@/lib/paymentSubmitted";
+import Link from "next/link";
 import React, { useEffect, useMemo, useState } from "react";
-import {
-  Award,
-  CheckCircle2,
-  Clock,
-  Lock,
-  Search,
-  Tag,
-} from "lucide-react";
+import { CheckCircle2, Clock, Download, Lock, Search } from "lucide-react";
 import InteractivePatternReader from "@/components/InteractivePatternReader";
-import { MediaPlaceholder } from "@/components/MediaPlaceholder";
 import PatternReceiptModal from "@/components/PatternReceiptModal";
 import {
   type PatternAccessStatus,
@@ -20,6 +14,7 @@ import {
 import {
   fetchStudentPatternsLibrary,
   submitPatternReceipt,
+  resolveApiAssetUrl,
   togglePatternRowApi,
 } from "@/lib/api";
 import { resolvePatternCoverUrl } from "@/lib/patternMedia";
@@ -196,7 +191,7 @@ export default function StudentPatternsLibraryPage() {
 
   if (activeReaderPattern) {
     return (
-      <div className="space-y-6">
+      <div className="flex flex-col gap-6">
         <InteractivePatternReader
           pattern={activeReaderPattern}
           togglingRow={togglingRow}
@@ -207,272 +202,110 @@ export default function StudentPatternsLibraryPage() {
     );
   }
 
-  return (
-    <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#9E4427]">
-            Student Stitch Library
-          </p>
-          <h1 className="font-serif text-3xl font-bold text-[#231915] mt-1">
-            Patterns Library &amp; Stitch Tracker
-          </h1>
-          <p className="text-sm text-[#5E504A] mt-1 max-w-2xl">
-            Open your unlocked crochet guides, pick up right at the last row you
-            finished, or unlock a new pattern with your payment receipt.
-          </p>
-        </div>
+  const owned = (pt: StudentPatternItem) => pt.accessStatus === "unlocked" || pt.accessStatus === "free";
+  const tierOf = (pt: StudentPatternItem) => (pt.unlockedTier === "advanced" ? pt.advancedTier : pt.beginnerTier);
+  const tierName = (pt: StudentPatternItem) => (pt.isFree || pt.unlockedTier === "free" ? "Free pattern" : pt.unlockedTier === "advanced" ? "Advanced tier" : "Beginner tier");
+  const pdfFor = (pt: StudentPatternItem) => tierOf(pt).pdfUrl || (pt.unlockedTier === "advanced" ? pt.advancedPdfUrl : pt.beginnerPdfUrl) || "";
+  const cover = (pt: StudentPatternItem) => resolvePatternCoverUrl(pt.coverImage || pt.thumbnailUrl) || "/design/shell.jpg";
+  const recent = patterns.filter((pt) => owned(pt) && pt.progress.currentRow > 0 && pt.progress.percentComplete < 100)[0] ?? null;
+  const recentStep = recent ? tierOf(recent).steps.find((st) => st.rowNumber === Math.min(recent.progress.totalRows, recent.progress.currentRow + 1)) : null;
+  const TABS: { id: FilterTab; label: string }[] = [
+    { id: "all", label: `All, ${counts.all}` },
+    { id: "unlocked", label: `Unlocked, ${counts.unlocked}` },
+    { id: "pending", label: `Pending, ${counts.pending}` },
+    { id: "locked", label: `Available, ${counts.locked}` },
+  ];
 
-        {/* Search Input */}
-        <div className="relative w-full md:w-72">
-          <Search className="w-4 h-4 text-[#7D6C63] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search patterns or hook size..."
-            className="w-full rounded-full border border-[#E6D6CC] bg-white pl-10 pr-4 py-2.5 text-sm text-[#231915] placeholder:text-[#9C8B82] focus:border-[#C86442] focus:outline-none"
-          />
-        </div>
+  return (
+    <div className="flex flex-col gap-8">
+      <div>
+        <h1 className="m-h2">My patterns</h1>
+        <p className="m-0 mt-1 text-base text-[#6E5B53]">Everything you have unlocked, with your place saved.</p>
       </div>
 
       {bannerNotice && (
-        <div className="rounded-2xl bg-[#DCE3D6] border border-[#BFD0B4] px-4 py-3 flex items-center justify-between gap-3 text-sm font-medium text-[#4D5E46]">
-          <span>{bannerNotice}</span>
-          <button
-            type="button"
-            onClick={() => setBannerNotice("")}
-            className="text-xs underline hover:no-underline"
-          >
-            Dismiss
-          </button>
+        <div role="status" className="m-reveal flex items-start gap-3 rounded-lg bg-[#E5EDE1] px-5 py-4 text-[15px] font-semibold text-[#4E6248]">
+          <CheckCircle2 className="w-5 h-5 shrink-0" aria-hidden="true" /><span>{bannerNotice}</span>
         </div>
       )}
 
-      {/* Filter Tabs */}
-      <div className="flex flex-wrap items-center gap-2">
-        {(
-          [
-            { id: "all", label: `All Patterns (${counts.all})` },
-            { id: "unlocked", label: `Unlocked & Free (${counts.unlocked})` },
-            {
-              id: "pending",
-              label: `Pending Verification (${counts.pending})`,
-            },
-            { id: "locked", label: `Available to Unlock (${counts.locked})` },
-          ] as { id: FilterTab; label: string }[]
-        ).map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => setActiveTab(tab.id)}
-            className={`rounded-full px-4 py-2 text-xs sm:text-sm font-medium transition-colors ${
-              activeTab === tab.id
-                ? "bg-[#9E4427] text-white"
-                : "bg-[#F4E7E0] text-[#5E504A] hover:bg-[#EBD7CC] hover:text-[#231915]"
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
+      {recent && (
+        <section aria-label="Continue your pattern" className="relative overflow-hidden rounded-[10px] bg-[#3A241D] flex flex-wrap">
+          <div className="relative flex-[1_1_320px] min-h-[280px] bg-[#FBF4EE] flex items-center justify-center p-6">
+            <img src="/design/chart-dark.svg" alt="Stitch chart" className="block w-full max-w-[340px]" />
+          </div>
+          <div className="relative overflow-hidden flex-[1.3_1_380px] min-w-0 p-[clamp(24px,3vw,40px)] flex flex-col gap-4 justify-center">
+            <img src="/design/doily-peach.svg" alt="" aria-hidden="true" className="m-spin absolute max-w-none pointer-events-none w-[520px] right-[-220px] bottom-[-260px] opacity-[.16]" />
+            <span className="relative text-[15px] font-semibold text-[#F8CDB5]">Pick up your row</span>
+            <h2 className="relative m-0 m-serif text-[clamp(30px,3vw,42px)] leading-[1.15] text-white">{recent.title}</h2>
+            <p className="relative m-0 text-base text-[#EADCD2]">You are on row {Math.min(recent.progress.totalRows, recent.progress.currentRow + 1)} of {recent.progress.totalRows}.{recentStep ? ` ${recentStep.instruction}` : ""}</p>
+            <div className="relative"><button type="button" onClick={() => setActiveReaderSlug(recent.slug)} className="m-btn m-btn-peach m-btn-lg">Continue row {Math.min(recent.progress.totalRows, recent.progress.currentRow + 1)}</button></div>
+          </div>
+        </section>
+      )}
+
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <label className="relative flex-[0_1_420px]">
+          <span className="sr-only">Search my library</span>
+          <Search className="w-5 h-5 text-[#6E5B53] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+          <input type="search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search by name or category" className="w-full min-h-[52px] rounded border border-[#CDB8AC] bg-white pl-12 pr-4 text-base focus:border-[#B54E30] focus-visible:outline-none" />
+        </label>
+        <div role="tablist" aria-label="Filter patterns" className="flex flex-wrap gap-2">
+          {TABS.map((t) => (
+            <button key={t.id} type="button" role="tab" aria-selected={activeTab === t.id} onClick={() => setActiveTab(t.id)}
+              className={`min-h-[44px] px-4 rounded-full text-[15px] font-semibold border transition-colors ${activeTab === t.id ? "bg-[#B54E30] border-[#B54E30] text-white" : "bg-white border-[#CDB8AC] hover:border-[#B54E30]"}`}>{t.label}</button>
+          ))}
+        </div>
       </div>
 
-      {/* Patterns 3-Column Grid */}
       {isLoading ? (
-        <div className="rounded-3xl bg-white border border-[#EFE4DD] p-10 text-center text-sm text-[#5E504A]">
-          Loading your stitch &amp; pattern library...
-        </div>
+        <div className="flex flex-col gap-3" aria-busy="true">{[1, 2, 3].map((n) => (<div key={n} className="h-[112px] rounded-lg bg-[#FBF4EE] animate-pulse" />))}</div>
       ) : filteredPatterns.length === 0 ? (
-        <div className="rounded-3xl bg-white border border-dashed border-[#D5C2B7] p-10 text-center space-y-2">
-          <h2 className="font-serif text-xl font-bold text-[#231915]">
-            {patterns.length === 0
-              ? "New patterns are being stitched by Mimsy — check back soon!"
-              : "No patterns match this filter"}
-          </h2>
-          <p className="text-sm text-[#5E504A]">
-            {patterns.length === 0
-              ? "Once Mimsy publishes free starter guides or dual-tier patterns, they will appear right here."
-              : "Try clearing your search or switching filter tabs."}
-          </p>
+        <div className="bg-[#FBF4EE] rounded-[10px] p-12 text-center flex flex-col items-center gap-4">
+          <h2 className="m-h3">{patterns.length === 0 ? "No patterns yet" : "Nothing matches"}</h2>
+          <Link href="/patterns" className="m-btn m-btn-clay">Browse patterns</Link>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
-          {filteredPatterns.map((pattern) => {
-            const isUnlockedOrFree =
-              pattern.accessStatus === "unlocked" ||
-              pattern.accessStatus === "free";
-            const isPending = pattern.accessStatus === "pending";
-            const isLocked = pattern.accessStatus === "locked";
-
+        <ul className="m-0 p-0 list-none flex flex-col gap-3">
+          {filteredPatterns.map((pt) => {
+            const pdf = pdfFor(pt);
             return (
-              <div
-                key={pattern.slug}
-                className="flex flex-col h-full rounded-3xl bg-white border border-[#EFE4DD] overflow-hidden shadow-xs hover:shadow-md transition-shadow"
-              >
-                <div className="aspect-[4/3] w-full shrink-0 overflow-hidden bg-[#F4E7E0]">
-                  <MediaPlaceholder
-                    type="image"
-                    src={resolvePatternCoverUrl(
-                      pattern.coverImage || pattern.thumbnailUrl
-                    )}
-                    aspectClassName="h-full w-full"
-                    compact
-                    label={pattern.title}
-                  />
+              <li key={pt.slug} className="m-lift flex flex-wrap items-center gap-5 bg-white border border-[#EADCD2] rounded-lg p-4">
+                <img src={cover(pt)} alt="" className="w-[88px] h-[88px] rounded-md object-cover flex-none" />
+                <div className="flex-[1_1_260px] min-w-0 flex flex-col gap-1">
+                  <p className="m-0 m-serif text-[22px] leading-[1.25]">{pt.title}</p>
+                  {pt.accessStatus === "pending" ? (
+                    <p className="m-0 text-[15px] text-[#6E5B53]">{pt.pendingOrder?.tier === "advanced" ? "Advanced" : "Beginner"} tier{pt.pendingOrder ? `, sent ${new Date(pt.pendingOrder.submittedAt).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}, transaction ${pt.pendingOrder.transactionId}` : ""}</p>
+                  ) : pt.accessStatus === "locked" ? (
+                    <p className="m-0 text-[15px] text-[#6E5B53]">{pt.category}, from Rs {pt.beginnerTier.pricePKR.toLocaleString()}</p>
+                  ) : (
+                    <>
+                      <p className="m-0 text-[15px] text-[#6E5B53]">{tierName(pt)}, {pt.category}</p>
+                      {pt.progress.totalRows > 0 && (
+                        <div className="flex items-center gap-3 max-w-[360px]">
+                          <div className="flex-1 h-2 rounded bg-[#EADCD2]"><div className="h-2 rounded bg-[#B54E30] transition-all duration-500" style={{ width: `${pt.progress.percentComplete}%` }} /></div>
+                          <span className="text-[14px] font-semibold whitespace-nowrap">Row {pt.progress.currentRow} of {pt.progress.totalRows}</span>
+                        </div>
+                      )}
+                    </>
+                  )}
                 </div>
-
-                <div className="flex flex-col flex-1 p-5">
-                  {/* Status Badge Row */}
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    {pattern.accessStatus === "free" && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#DCE3D6] px-2.5 py-0.5 text-xs font-semibold text-[#4D5E46]">
-                        <Tag className="w-3 h-3" />
-                        Free Pattern
-                      </span>
-                    )}
-                    {pattern.accessStatus === "unlocked" && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#DCE3D6] px-2.5 py-0.5 text-xs font-semibold text-[#4D5E46]">
-                        <CheckCircle2 className="w-3 h-3" />
-                        Unlocked •{" "}
-                        {pattern.unlockedTier === "advanced"
-                          ? "Advanced"
-                          : "Beginner"}
-                      </span>
-                    )}
-                    {isPending && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#FEF3C7] px-2.5 py-0.5 text-xs font-semibold text-[#92400E]">
-                        <Clock className="w-3 h-3" />
-                        Pending Verification
-                      </span>
-                    )}
-                    {isLocked && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#F4E7E0] px-2.5 py-0.5 text-xs font-semibold text-[#9A4B30]">
-                        <Lock className="w-3 h-3" />
-                        From ${pattern.beginnerTier.priceUSD} / PKR{" "}
-                        {pattern.beginnerTier.pricePKR.toLocaleString()}
-                      </span>
-                    )}
-
-                    <span className="text-xs font-medium text-[#7D6C63]">
-                      {pattern.category}
-                    </span>
-                  </div>
-
-                  {/* Title & Specs */}
-                  <h2 className="font-serif text-xl font-bold text-[#231915] mt-3">
-                    {pattern.title}
-                  </h2>
-
-                  <div className="flex flex-wrap items-center gap-2 mt-2 text-xs text-[#5E504A]">
-                    <span className="rounded-lg bg-[#FAF6F2] border border-[#EFE4DD] px-2.5 py-1">
-                      {pattern.hookSize}
-                    </span>
-                    <span className="rounded-lg bg-[#FAF6F2] border border-[#EFE4DD] px-2.5 py-1">
-                      {pattern.yarnWeight}
-                    </span>
-                    <span className="rounded-lg bg-[#FAF6F2] border border-[#EFE4DD] px-2.5 py-1">
-                      {pattern.estimatedTime}
-                    </span>
-                  </div>
-
-                  {/* State-Specific Body */}
-                  {isUnlockedOrFree && (
-                    <div className="mt-4 space-y-1.5">
-                      <div className="flex items-center justify-between text-xs font-medium text-[#5E504A]">
-                        <span>
-                          Row {pattern.progress.currentRow} of{" "}
-                          {pattern.progress.totalRows}
-                        </span>
-                        <span className="text-[#4D5E46] font-semibold">
-                          {pattern.progress.percentComplete}%
-                        </span>
-                      </div>
-                      <div className="h-2 w-full rounded-full bg-[#F4E7E0] overflow-hidden">
-                        <div
-                          className="h-full rounded-full bg-[#9E4427] transition-all duration-300"
-                          style={{
-                            width: `${pattern.progress.percentComplete}%`,
-                          }}
-                        />
-                      </div>
-                    </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  {owned(pt) ? (
+                    <>
+                      <button type="button" onClick={() => setActiveReaderSlug(pt.slug)} className="m-btn m-btn-clay">Continue</button>
+                      {pdf && <a href={pdf.startsWith("/") ? resolveApiAssetUrl(pdf) : pdf} target="_blank" rel="noopener noreferrer" className="m-btn bg-[#FBF4EE] border-[#FBF4EE]"><Download className="w-4 h-4" aria-hidden="true" />PDF</a>}
+                    </>
+                  ) : pt.accessStatus === "pending" ? (
+                    <span className="m-tag bg-[#FBF4EE]"><Clock className="w-4 h-4" aria-hidden="true" />Receipt being verified</span>
+                  ) : (
+                    <button type="button" onClick={() => setPurchaseTarget(pt)} className="m-btn m-btn-outline"><Lock className="w-4 h-4" aria-hidden="true" />Unlock</button>
                   )}
-
-                  {isPending && pattern.pendingOrder && (
-                    <div className="mt-4 rounded-2xl bg-[#FEF3C7]/60 border border-[#F59E0B]/30 p-3 text-xs text-[#92400E] space-y-1">
-                      <p className="font-semibold">
-                        Tier: {pattern.pendingOrder.tier === "advanced" ? "Advanced" : "Beginner-Friendly"}
-                      </p>
-                      <p>Ref ID: {pattern.pendingOrder.transactionId}</p>
-                      <p>Waiting for receipt approval.</p>
-                    </div>
-                  )}
-
-                  {isLocked && (
-                    <div className="mt-4 rounded-2xl bg-[#FAF6F2] border border-[#EFE4DD] p-3 text-xs text-[#5E504A] space-y-1">
-                      <div className="flex items-center justify-between">
-                        <span className="inline-flex items-center gap-1 font-medium text-[#231915]">
-                          <Tag className="w-3 h-3 text-[#9E4427]" />
-                          Beginner ({pattern.beginnerTier.totalRows} rows)
-                        </span>
-                        <span>
-                          ${pattern.beginnerTier.priceUSD} / PKR{" "}
-                          {pattern.beginnerTier.pricePKR.toLocaleString()}
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="inline-flex items-center gap-1 font-medium text-[#231915]">
-                          <Award className="w-3 h-3 text-[#9E4427]" />
-                          Advanced ({pattern.advancedTier.totalRows} rows)
-                        </span>
-                        <span>
-                          ${pattern.advancedTier.priceUSD} / PKR{" "}
-                          {pattern.advancedTier.pricePKR.toLocaleString()}
-                        </span>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Footer CTA */}
-                  <div className="mt-auto pt-4 border-t border-[#F4E7E0] flex flex-col gap-2">
-                    {isUnlockedOrFree && (
-                      <button
-                        type="button"
-                        onClick={() => setActiveReaderSlug(pattern.slug)}
-                        className="w-full rounded-full bg-[#9E4427] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#B25434] transition-colors"
-                      >
-                        {pattern.progress.currentRow > 0
-                          ? `Continue Row ${pattern.progress.currentRow}`
-                          : "Open Interactive Pattern"}
-                      </button>
-                    )}
-
-                    {isPending && pattern.pendingOrder && (
-                      <button
-                        type="button"
-                        disabled
-                        className="w-full rounded-full bg-[#F4E7E0] px-4 py-2.5 text-sm font-medium text-[#92400E] cursor-not-allowed"
-                      >
-                        Awaiting Receipt Verification
-                      </button>
-                    )}
-
-                    {isLocked && (
-                      <button
-                        type="button"
-                        onClick={() => setPurchaseTarget(pattern)}
-                        className="w-full rounded-full bg-[#9E4427] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#B25434] transition-colors"
-                      >
-                        Unlock Pattern
-                      </button>
-                    )}
-                  </div>
                 </div>
-              </div>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
 
       {purchaseTarget && (

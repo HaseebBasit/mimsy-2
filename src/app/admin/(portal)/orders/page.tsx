@@ -1,4 +1,5 @@
 "use client";
+/* eslint-disable @next/next/no-img-element */
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -255,440 +256,156 @@ export default function AdminOrdersLedgerPage() {
     showToast("Exported Orders Ledger CSV!");
   };
 
+  const pendingTotal = pendingOrders.reduce((sum, o) => sum + (Number(o.amountPKR) || 0), 0);
+  const initials = (n: string) => n.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+  const statusCls = (st: AdminOrderLedgerItem["status"]) =>
+    st === "approved" ? "bg-[#E5EDE1] text-[#4E6248]" : st === "pending" ? "bg-[#FBF4EE] text-[#7E3118]" : "bg-[#FBE9E4] text-[#8A2E17]";
+  const field = "min-h-[48px] rounded border border-[#CDB8AC] bg-white px-4 text-base focus:border-[#B54E30] focus-visible:outline-none";
+  const tiles = [
+    { label: "Waiting for you", n: counts.pending, sub: `Rs ${pendingTotal.toLocaleString()} in total`, Icon: Eye, dark: true, tab: "pending" as OrderTab },
+    { label: "Approved", n: counts.approved, sub: dateRange === "30d" ? "Last 30 days" : "All time", Icon: CheckCircle2, dark: false, tab: "approved" as OrderTab },
+    { label: "Rejected", n: counts.rejected, sub: dateRange === "30d" ? "Last 30 days" : "All time", Icon: X, dark: false, tab: "rejected" as OrderTab },
+  ];
+
   return (
-    <div className="space-y-6">
-      {/* 4.1 Header & Filter Tabs Bar */}
-      <div className="space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#231915]">
-              Order &amp; Payment Verification Ledger
-            </h1>
-            <p className="text-sm text-[#5E504A] mt-1">
-              Audit local manual transfers, verify receipt images, and manage
-              gateway settlements.
-            </p>
-          </div>
+    <div className="flex flex-col gap-8">
+      <div>
+        <h1 className="m-h2">Orders</h1>
+        <p className="m-0 mt-1 text-base text-[#6E5B53]">{counts.pending === 0 ? "No receipts are waiting." : `${counts.pending} ${counts.pending === 1 ? "receipt is" : "receipts are"} waiting for you.`}</p>
+      </div>
 
-          <button
-            type="button"
-            onClick={() => void handleExportCsv()}
-            className="inline-flex items-center justify-center gap-2 rounded-full border border-[#DFC7BA] bg-white hover:border-[#C86442] px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#231915] transition-colors shrink-0 self-start sm:self-auto"
-          >
-            <Download className="w-4 h-4 text-[#9E4427]" />↓ Export CSV
+      <div className="flex flex-wrap gap-4" aria-busy={isLoading}>
+        {tiles.map((t) => (
+          <button key={t.label} type="button" onClick={() => setActiveTab(t.tab)} aria-pressed={activeTab === t.tab}
+            className={`m-lift relative overflow-hidden flex-[1_1_200px] min-w-0 rounded-lg p-[22px] flex flex-col gap-1.5 text-left ${t.dark ? "bg-[#3A241D] text-white" : "bg-white border border-[#EADCD2]"} ${activeTab === t.tab ? "ring-2 ring-[#B54E30] ring-offset-2" : ""}`}>
+            {t.dark && <img src="/design/doily-peach.svg" alt="" aria-hidden="true" className="m-spin absolute max-w-none pointer-events-none w-[260px] right-[-110px] bottom-[-130px] opacity-30" />}
+            <span className="relative flex items-center justify-between gap-3 text-[15px] font-semibold">{t.label}<t.Icon className={`w-5 h-5 ${t.dark ? "text-[#F8CDB5]" : "text-[#B54E30]"}`} aria-hidden="true" /></span>
+            <span className="relative m-serif text-[38px] leading-[1.25]">{isLoading ? "…" : t.n}</span>
+            <span className={`relative text-[14px] ${t.dark ? "text-[#EADCD2]" : "text-[#6E5B53]"}`}>{t.sub}</span>
           </button>
-        </div>
-
-        {/* Filter Tabs + Search + Date Range Pill */}
-        <div className="flex flex-wrap items-center justify-between gap-4 my-5">
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setActiveTab("all")}
-              className={`rounded-full px-4 py-2 text-xs sm:text-sm font-semibold transition-colors ${
-                activeTab === "all"
-                  ? "bg-[#9E4427] text-white"
-                  : "bg-[#F4E7E0] text-[#5E504A] hover:bg-[#EBD7CC]"
-              }`}
-            >
-              All Orders ({counts.all})
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab("pending")}
-              className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs sm:text-sm font-semibold transition-colors ${
-                activeTab === "pending"
-                  ? "bg-[#9E4427] text-white"
-                  : "bg-[#F4E7E0] text-[#5E504A] hover:bg-[#EBD7CC]"
-              }`}
-            >
-              <span>Pending Manual Receipts</span>
-              <span
-                className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
-                  activeTab === "pending"
-                    ? "bg-white text-[#9E4427]"
-                    : "bg-[#9E4427] text-white"
-                }`}
-              >
-                {counts.pending}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab("approved")}
-              className={`rounded-full px-4 py-2 text-xs sm:text-sm font-semibold transition-colors ${
-                activeTab === "approved"
-                  ? "bg-[#9E4427] text-white"
-                  : "bg-[#F4E7E0] text-[#5E504A] hover:bg-[#EBD7CC]"
-              }`}
-            >
-              Approved (Unlocked) ({counts.approved})
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab("rejected")}
-              className={`rounded-full px-4 py-2 text-xs sm:text-sm font-semibold transition-colors ${
-                activeTab === "rejected"
-                  ? "bg-[#9E4427] text-white"
-                  : "bg-[#F4E7E0] text-[#5E504A] hover:bg-[#EBD7CC]"
-              }`}
-            >
-              Rejected ({counts.rejected})
-            </button>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3 w-full xl:w-auto">
-            <div className="relative flex-1 sm:w-56">
-              <Search className="w-4 h-4 text-[#7D6C63] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search order ID or Ref..."
-                className="w-full rounded-full border border-[#E6D6CC] bg-white pl-10 pr-4 py-2 text-xs sm:text-sm text-[#231915] focus:border-[#C86442] focus:outline-none"
-              />
-            </div>
-
-            <select
-              value={dateRange}
-              onChange={(e) =>
-                setDateRange(e.target.value === "all" ? "all" : "30d")
-              }
-              aria-label="Filter ledger by date range"
-              className="rounded-full border border-[#E6D6CC] bg-white px-4 py-2 text-xs sm:text-sm font-medium text-[#231915] focus:border-[#C86442] focus:outline-none"
-            >
-              <option value="30d">Date Range: Last 30 Days</option>
-              <option value="all">Date Range: All Time</option>
-            </select>
-          </div>
-        </div>
+        ))}
       </div>
 
-      {/* 4.2 Interactive Local Receipt Inspection Card */}
-      <div
-        ref={inspectorRef}
-        className="bg-white border border-[#EFE4DD] rounded-2xl p-6 mb-6 shadow-xs"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-serif text-xl font-bold text-[#231915]">
-            Interactive Local Receipt Inspection (Pending Verification)
-          </h2>
-          {inspectedOrder && (
-            <span className="rounded-full bg-[#FEF3C7] px-3 py-1 text-xs font-semibold text-[#92400E]">
-              {inspectedOrder.orderCode} • {pendingOrders.length} Pending in Queue
-            </span>
-          )}
-        </div>
+      {pendingOrders.length > 0 && inspectedOrder && (
+        <div ref={inspectorRef} className="flex flex-wrap gap-6 items-start scroll-mt-24">
+          <section className="flex-[0_1_300px] min-w-[260px] flex flex-col gap-3">
+            <h2 className="m-h3">To verify</h2>
+            {pendingOrders.map((o) => {
+              const on = o.id === inspectedOrder.id;
+              return (
+                <button key={o.id} type="button" aria-pressed={on} onClick={() => handleSelectForInspection(o)}
+                  className={`flex items-center gap-3 rounded-lg p-4 text-left border ${on ? "bg-[#FBF4EE] border-[#B54E30]" : "bg-white border-[#EADCD2]"}`}>
+                  <span className="w-10 h-10 rounded-full bg-[#3A241D] text-white text-[13px] font-semibold flex items-center justify-center flex-none">{initials(o.studentName)}</span>
+                  <span className="min-w-0">
+                    <span className="block text-[16px] font-semibold truncate">{o.studentName}</span>
+                    <span className="block text-[14px] text-[#6E5B53] truncate">{o.itemTitle}</span>
+                    <span className="block text-[14px] text-[#6E5B53]">{o.paymentMethod}, Rs {o.amountPKR.toLocaleString()}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </section>
 
-        {!inspectedOrder ? (
-          <div className="mt-4 rounded-xl bg-[#FAF6F2] border border-[#EFE4DD] p-8 text-center space-y-1">
-            <p className="font-serif text-lg font-semibold text-[#231915]">
-              {isLoading
-                ? "Loading pending payment receipts..."
-                : "No payment receipts awaiting verification"}
-            </p>
-            <p className="text-xs sm:text-sm text-[#5E504A]">
-              New JazzCash, EasyPaisa, and Bank Transfer uploads will appear here
-              automatically.
-            </p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-4">
-            {/* Left 5 Columns — Uploaded Receipt Image */}
-            <div className="lg:col-span-5 bg-[#FAF6F2] border border-[#EFE4DD] rounded-xl p-4 flex flex-col sm:flex-row lg:flex-col xl:flex-row items-center gap-4">
-              <button
-                type="button"
-                onClick={() => setZoomedReceipt(inspectedOrder)}
-                className="relative group w-full sm:w-44 lg:w-full xl:w-44 shrink-0 rounded-xl overflow-hidden border border-[#E6D6CC] text-left"
-              >
-                {inspectedOrder.receiptImageUrl ? (
-                  /* eslint-disable-next-line @next/next/no-img-element */
-                  <img
-                    src={inspectedOrder.receiptImageUrl}
-                    alt={`Receipt screenshot from ${inspectedOrder.studentName}`}
-                    className="w-full h-36 object-cover"
-                  />
-                ) : (
-                  <MediaPlaceholder
-                    type="image"
-                    aspectClassName="aspect-[4/3]"
-                    compact
-                    label="JazzCash / Bank Receipt Screenshot"
-                  />
-                )}
-                <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-[#231915]/80 text-white px-2.5 py-1 text-[10px] font-semibold">
-                  <ZoomIn className="w-3 h-3" />
-                  Enlarge
-                </span>
-              </button>
-
-              <div className="space-y-1.5 text-xs min-w-0 w-full">
-                <span className="inline-flex rounded-full bg-[#FEF3C7] px-2.5 py-0.5 font-semibold text-[#92400E]">
-                  {inspectedOrder.paymentMethod}
-                </span>
-                <p className="font-mono font-bold text-[#231915] truncate">
-                  Transaction ID: {inspectedOrder.transactionId}
-                </p>
-                <p className="font-semibold text-[#9E4427]">
-                  PKR {inspectedOrder.amountPKR.toLocaleString()} / $
-                  {inspectedOrder.amountUSD} USD
-                </p>
-                <p className="text-[#7D6C63]">
-                  Submitted:{" "}
-                  {new Date(inspectedOrder.createdAt).toLocaleDateString(
-                    "en-US",
-                    {
-                      month: "short",
-                      day: "numeric",
-                      year: "numeric",
-                    }
-                  )}
-                </p>
-              </div>
+          <section className="flex-[1_1_340px] min-w-0 flex flex-col gap-3">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="m-h3">Receipt</h2>
+              <button type="button" onClick={() => setZoomedReceipt(inspectedOrder)} aria-label="Zoom in" className="w-11 h-11 rounded bg-white border border-[#EADCD2] flex items-center justify-center"><ZoomIn className="w-5 h-5" aria-hidden="true" /></button>
             </div>
-
-            {/* Right 7 Columns — Transaction Verification Details */}
-            <div className="lg:col-span-7 bg-[#FAF6F2] border border-[#EFE4DD] rounded-xl p-4 flex flex-col justify-between gap-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-xs sm:text-sm">
-                <div>
-                  <span className="text-[#7D6C63]">Student:</span>{" "}
-                  <strong className="text-[#231915]">
-                    {inspectedOrder.studentName}
-                  </strong>{" "}
-                  {inspectedOrder.studentEmail && (
-                    <span className="text-xs text-[#5E504A]">
-                      ({inspectedOrder.studentEmail})
-                    </span>
-                  )}
-                </div>
-
-                <div>
-                  <span className="text-[#7D6C63]">Claimed Method:</span>{" "}
-                  <strong className="text-[#231915]">
-                    {inspectedOrder.paymentMethod} Receipt
-                  </strong>
-                </div>
-
-                <div className="sm:col-span-2">
-                  <span className="text-[#7D6C63]">Purchased:</span>{" "}
-                  <strong className="text-[#231915]">
-                    {inspectedOrder.itemTitle} ({inspectedOrder.tier})
-                  </strong>
-                </div>
-
-                <div>
-                  <span className="text-[#7D6C63]">Submitted Amount:</span>{" "}
-                  <strong className="text-[#9E4427]">
-                    PKR {inspectedOrder.amountPKR.toLocaleString()} (~$
-                    {inspectedOrder.amountUSD.toFixed(2)} USD)
-                  </strong>
-                </div>
-
-                <div>
-                  <span className="text-[#7D6C63]">Transaction ID:</span>{" "}
-                  <strong className="font-mono text-[#231915]">
-                    {inspectedOrder.transactionId}
-                  </strong>
-                </div>
-              </div>
-
-              <div className="space-y-3 pt-2 border-t border-[#EFE4DD]">
-                <input
-                  type="text"
-                  value={adminNoteDraft}
-                  onChange={(e) => setAdminNoteDraft(e.target.value)}
-                  placeholder="Optional note for student (required if rejecting)..."
-                  className="w-full rounded-xl border border-[#E5D8D0] bg-white px-3.5 py-2 text-xs sm:text-sm text-[#231915] focus:border-[#C86442] focus:outline-none"
-                />
-
-                <div className="flex flex-wrap items-center gap-3">
-                  <button
-                    type="button"
-                    disabled={isVerifying}
-                    onClick={() => void handleVerifyAction("approve")}
-                    className="inline-flex items-center gap-1.5 bg-[#6B8063] hover:bg-[#586B51] disabled:opacity-60 text-white px-4 py-2 rounded-xl font-medium text-xs sm:text-sm transition-colors"
-                  >
-                    <Check className="w-4 h-4" />✓ Approve &amp; Unlock Content
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={isVerifying}
-                    onClick={() => void handleVerifyAction("reject")}
-                    className="inline-flex items-center gap-1.5 border border-[#C86442] text-[#9E4427] hover:bg-[#FDF7F4] disabled:opacity-60 px-4 py-2 rounded-xl font-medium text-xs sm:text-sm transition-colors"
-                  >
-                    ✕ Reject with Note
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* 4.3 Complete Transactions Audit Table */}
-      <div className="bg-white border border-[#EFE4DD] rounded-2xl p-6 shadow-xs space-y-4">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="font-serif text-xl font-bold text-[#231915]">
-            Transactions Audit Table
-          </h2>
-          <span className="text-xs font-medium text-[#7D6C63]">
-            {filteredOrders.length} transactions shown
-          </span>
-        </div>
-
-        <div className="overflow-x-auto rounded-xl border border-[#EFE4DD]">
-          <table className="w-full text-left border-collapse min-w-[880px]">
-            <thead>
-              <tr className="bg-[#F4E7E0] text-[#231915] text-[11px] font-bold uppercase tracking-wider">
-                <th className="px-4 py-3">Order ID</th>
-                <th className="px-4 py-3">Date &amp; Time</th>
-                <th className="px-4 py-3">Student Name</th>
-                <th className="px-4 py-3">Purchased Item &amp; Tier</th>
-                <th className="px-4 py-3">Method</th>
-                <th className="px-4 py-3">Amount</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#EFE4DD] text-xs sm:text-sm">
-              {filteredOrders.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={8}
-                    className="px-4 py-8 text-center text-sm text-[#5E504A]"
-                  >
-                    {isLoading
-                      ? "Loading payment ledger from MongoDB..."
-                      : orders.length === 0
-                        ? "No student orders or manual transfer receipts recorded yet."
-                        : "No orders match your current filter or search."}
-                  </td>
-                </tr>
+            <button type="button" onClick={() => setZoomedReceipt(inspectedOrder)} className="block w-full aspect-[3/4] max-h-[520px] rounded-[10px] bg-[#FBF4EE] overflow-hidden border border-[#EADCD2]">
+              {inspectedOrder.receiptImageUrl ? (
+                <img src={inspectedOrder.receiptImageUrl} alt={`Receipt from ${inspectedOrder.studentName}`} className="w-full h-full object-contain" />
               ) : (
-                filteredOrders.map((item) => {
-                  const formattedDate = new Date(
-                    item.createdAt
-                  ).toLocaleString("en-US", {
-                    month: "short",
-                    day: "numeric",
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  });
-
-                  const isPending = item.status === "pending";
-                  const isRejected = item.status === "rejected";
-                  const statusLabel = isPending
-                    ? "Pending Review"
-                    : isRejected
-                      ? "Rejected"
-                      : "Approved (Unlocked)";
-
-                  return (
-                    <tr key={item.id} className="hover:bg-[#FAF6F2]/75">
-                      <td className="px-4 py-3 font-mono font-bold text-[#231915] whitespace-nowrap">
-                        {item.orderCode}
-                      </td>
-
-                      <td className="px-4 py-3 text-[#5E504A] whitespace-nowrap">
-                        {formattedDate}
-                      </td>
-
-                      <td className="px-4 py-3">
-                        <p className="font-semibold text-[#231915]">
-                          {item.studentName}
-                        </p>
-                        {item.studentEmail && (
-                          <p className="text-[11px] text-[#7D6C63]">
-                            {item.studentEmail}
-                          </p>
-                        )}
-                      </td>
-
-                      <td className="px-4 py-3">
-                        <p className="font-medium text-[#231915]">
-                          {item.itemTitle}
-                        </p>
-                        <p className="text-[11px] text-[#7D6C63] capitalize">
-                          {item.tier}
-                        </p>
-                      </td>
-
-                      <td className="px-4 py-3 whitespace-nowrap font-medium text-[#231915]">
-                        {item.paymentMethod}
-                      </td>
-
-                      <td className="px-4 py-3 whitespace-nowrap">
-                        <p className="font-semibold text-[#231915]">
-                          ${item.amountUSD.toFixed(2)}
-                        </p>
-                        <p className="text-[11px] text-[#7D6C63]">
-                          PKR {item.amountPKR.toLocaleString()}
-                        </p>
-                      </td>
-
-                      <td className="px-4 py-3 whitespace-nowrap">
-                        <span
-                          className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                            isPending
-                              ? "bg-[#FEF3C7] text-[#92400E]"
-                              : isRejected
-                                ? "bg-[#FEE2E2] text-[#991B1B]"
-                                : "bg-[#DCE3D6] text-[#4D5E46]"
-                          }`}
-                        >
-                          {statusLabel}
-                        </span>
-                      </td>
-
-                      <td className="px-4 py-3 text-right whitespace-nowrap">
-                        {isPending ? (
-                          <button
-                            type="button"
-                            onClick={() => handleSelectForInspection(item)}
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-[#9E4427] hover:bg-[#85381F] text-white px-3 py-1.5 text-xs font-semibold transition-colors"
-                          >
-                            <Eye className="w-3.5 h-3.5" />
-                            Inspect Receipt
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => setDetailModalItem(item)}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-[#DFC7BA] bg-white hover:border-[#C86442] text-[#231915] px-3 py-1.5 text-xs font-semibold transition-colors"
-                          >
-                            View Details
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })
+                <span className="flex h-full flex-col items-center justify-center gap-2 p-6 text-center text-[15px] text-[#6E5B53]"><Eye className="w-8 h-8 text-[#B54E30]" aria-hidden="true" />No screenshot was uploaded. Match the Transaction ID instead.</span>
               )}
+            </button>
+          </section>
+
+          <section className="flex-[1_1_340px] min-w-0 bg-white border border-[#EADCD2] rounded-[10px] p-6 flex flex-col gap-4">
+            <h2 className="m-h3">Match the details</h2>
+            <dl className="m-0 flex flex-col">
+              {[
+                ["Student", inspectedOrder.studentName],
+                ["Email", inspectedOrder.studentEmail],
+                ["Item", `${inspectedOrder.itemTitle}${inspectedOrder.tier ? `, ${inspectedOrder.tier}` : ""}`],
+                ["Amount due", `Rs ${inspectedOrder.amountPKR.toLocaleString()} / $${inspectedOrder.amountUSD.toFixed(2)}`],
+                ["Method", inspectedOrder.paymentMethod],
+                ["Transaction ID", inspectedOrder.transactionId || "Not given"],
+                ["Sent", new Date(inspectedOrder.createdAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })],
+              ].map(([k, v]) => (
+                <div key={k} className="flex justify-between gap-4 py-2.5 border-b-2 border-dashed border-[#EADCD2] last:border-b-0">
+                  <dt className="text-[15px] text-[#6E5B53]">{k}</dt><dd className="m-0 text-[15px] font-semibold text-right break-all">{v}</dd>
+                </div>
+              ))}
+            </dl>
+            <label htmlFor="order-note" className="text-[15px] font-semibold">Note to the student</label>
+            <textarea id="order-note" rows={3} value={adminNoteDraft} onChange={(e) => setAdminNoteDraft(e.target.value)} placeholder="Needed if you reject the receipt" className={`${field} py-3`} />
+            <div className="flex flex-wrap gap-3">
+              <button type="button" disabled={isVerifying} onClick={() => void handleVerifyAction("approve")} className="m-btn m-btn-clay disabled:opacity-60"><Check className="w-4 h-4" aria-hidden="true" />Approve and unlock</button>
+              <button type="button" disabled={isVerifying} onClick={() => void handleVerifyAction("reject")} className="m-btn m-btn-outline disabled:opacity-60">Reject receipt</button>
+            </div>
+            <p className="m-0 text-[14px] text-[#6E5B53]">The student is told either way. If you reject it, add a reason.</p>
+          </section>
+        </div>
+      )}
+
+      <section className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h2 className="m-h3">Transactions</h2>
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex gap-1 rounded-full bg-[#FBF4EE] p-1">
+              {(["all", "pending", "approved", "rejected"] as OrderTab[]).map((t) => (
+                <button key={t} type="button" aria-pressed={activeTab === t} onClick={() => setActiveTab(t)} className={`min-h-[40px] px-4 rounded-full text-[14px] font-semibold capitalize ${activeTab === t ? "bg-[#B54E30] text-white" : "text-[#261A17]"}`}>{t} ({counts[t]})</button>
+              ))}
+            </div>
+            <select value={dateRange} onChange={(e) => setDateRange(e.target.value as "30d" | "all")} aria-label="Date range" className={field}>
+              <option value="30d">Last 30 days</option>
+              <option value="all">All time</option>
+            </select>
+            <label className="relative">
+              <span className="sr-only">Search orders</span>
+              <Search className="w-5 h-5 text-[#6E5B53] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+              <input type="search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Name, item or ID" className={`${field} pl-10 w-[220px]`} />
+            </label>
+            <button type="button" onClick={() => void handleExportCsv()} className="m-btn m-btn-outline"><Download className="w-4 h-4" aria-hidden="true" />Export</button>
+          </div>
+        </div>
+        <div className="overflow-x-auto rounded-lg border border-[#EADCD2] bg-white">
+          <table className="w-full min-w-[720px] border-collapse text-left text-[15px]">
+            <thead><tr className="bg-[#FBF4EE]">{["Date", "Student", "Method", "Amount", "Status", ""].map((h, i) => (<th key={i} scope="col" className="px-4 py-3 font-semibold">{h}</th>))}</tr></thead>
+            <tbody>
+              {filteredOrders.length === 0 ? (
+                <tr><td colSpan={6} className="px-4 py-8 text-center text-[#6E5B53]">{isLoading ? "Loading orders..." : "No orders match."}</td></tr>
+              ) : filteredOrders.map((o) => (
+                <tr key={o.id} className="border-t border-dashed border-[#EADCD2]">
+                  <td className="px-4 py-3 whitespace-nowrap">{new Date(o.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</td>
+                  <td className="px-4 py-3"><span className="block font-semibold">{o.studentName}</span><span className="block text-[14px] text-[#6E5B53]">{o.itemTitle}</span></td>
+                  <td className="px-4 py-3">{o.paymentMethod}</td>
+                  <td className="px-4 py-3 whitespace-nowrap">Rs {o.amountPKR.toLocaleString()}</td>
+                  <td className="px-4 py-3"><span className={`m-tag ${statusCls(o.status)}`}>{o.status.charAt(0).toUpperCase() + o.status.slice(1)}</span></td>
+                  <td className="px-4 py-3 text-right"><button type="button" onClick={() => (o.status === "pending" ? handleSelectForInspection(o) : setDetailModalItem(o))} className="font-semibold text-[#B54E30] underline underline-offset-4">{o.status === "pending" ? "Review" : "Details"}</button></td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
-      </div>
+      </section>
 
       {/* Enlarged Receipt Image Lightbox */}
       {zoomedReceipt && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#231915]/65 backdrop-blur-xs p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#261A17]/65 p-4"
           role="dialog"
           aria-modal="true"
         >
-          <div ref={zoomedReceiptDialogRef} tabIndex={-1} className="outline-none w-full max-w-2xl rounded-3xl bg-[#FAF6F2] border border-[#E6D6CC] shadow-2xl overflow-hidden">
-            <div className="flex items-center justify-between px-6 py-4 bg-[#F4E7E0] border-b border-[#E6D6CC]">
-              <h3 className="font-serif text-lg font-bold text-[#231915]">
+          <div ref={zoomedReceiptDialogRef} tabIndex={-1} className="m-reveal outline-none w-full max-w-2xl rounded-[10px] bg-white shadow-[0_30px_80px_rgba(38,26,23,.35)] overflow-hidden">
+            <div className="flex items-center justify-between px-6 py-4 bg-[#FBF4EE] border-b border-[#E6D6CC]">
+              <h3 className="m-serif text-[22px] leading-[1.25] text-[#261A17]">
                 {zoomedReceipt.orderCode} — Uploaded Transfer Screenshot
               </h3>
               <button
                 type="button"
                 onClick={() => setZoomedReceipt(null)}
-                className="p-1.5 rounded-full text-[#5E504A] hover:bg-[#E6D6CC]/60"
+                className="p-1.5 rounded-full text-[#6E5B53] hover:bg-[#E6D6CC]/60"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -699,14 +416,14 @@ export default function AdminOrdersLedgerPage() {
                 <img
                   src={zoomedReceipt.receiptImageUrl}
                   alt={`Enlarged receipt from ${zoomedReceipt.studentName}`}
-                  className="max-h-[70vh] mx-auto rounded-2xl border border-[#E6D6CC] object-contain"
+                  className="max-h-[70vh] mx-auto rounded-[10px] border border-[#E6D6CC] object-contain"
                 />
               ) : (
                 <MediaPlaceholder
                   type="image"
                   aspectClassName="aspect-[16/10]"
                   label={`Transfer Screenshot • ${zoomedReceipt.paymentMethod} • Ref ${zoomedReceipt.transactionId}`}
-                  className="rounded-2xl"
+                  className="rounded-[10px]"
                 />
               )}
             </div>
@@ -717,24 +434,24 @@ export default function AdminOrdersLedgerPage() {
       {/* Order Details Modal */}
       {detailModalItem && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#231915]/55 backdrop-blur-xs p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#261A17]/55 p-4"
           role="dialog"
           aria-modal="true"
         >
-          <div ref={detailModalItemDialogRef} tabIndex={-1} className="outline-none w-full max-w-md rounded-3xl bg-[#FAF6F2] border border-[#E6D6CC] shadow-2xl overflow-hidden">
-            <div className="flex items-center justify-between px-6 py-4 bg-[#F4E7E0] border-b border-[#E6D6CC]">
+          <div ref={detailModalItemDialogRef} tabIndex={-1} className="m-reveal outline-none w-full max-w-md rounded-[10px] bg-white shadow-[0_30px_80px_rgba(38,26,23,.35)] overflow-hidden">
+            <div className="flex items-center justify-between px-6 py-4 bg-[#FBF4EE] border-b border-[#E6D6CC]">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#9A4B30]">
+                <p className="text-[11px] font-semibold text-[#9A4B30]">
                   {detailModalItem.orderCode}
                 </p>
-                <h3 className="font-serif text-lg font-bold text-[#231915]">
+                <h3 className="m-serif text-[22px] leading-[1.25] text-[#261A17]">
                   {detailModalItem.itemTitle}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setDetailModalItem(null)}
-                className="p-1.5 rounded-full text-[#5E504A] hover:bg-[#E6D6CC]/60"
+                className="p-1.5 rounded-full text-[#6E5B53] hover:bg-[#E6D6CC]/60"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -756,14 +473,14 @@ export default function AdminOrdersLedgerPage() {
               </p>
               <p>
                 <span className="text-[#7D6C63]">Amount:</span>{" "}
-                <strong className="text-[#9E4427]">
+                <strong className="text-[#B54E30]">
                   ${detailModalItem.amountUSD.toFixed(2)} USD (PKR{" "}
                   {detailModalItem.amountPKR.toLocaleString()})
                 </strong>
               </p>
               {detailModalItem.adminNote && (
-                <p className="rounded-xl bg-white border border-[#EFE4DD] p-3 text-xs text-[#5E504A]">
-                  <strong className="text-[#231915]">Admin Note:</strong>{" "}
+                <p className="rounded-md bg-white border border-[#EADCD2] p-3 text-xs text-[#6E5B53]">
+                  <strong className="text-[#261A17]">Admin Note:</strong>{" "}
                   {detailModalItem.adminNote}
                 </p>
               )}
@@ -771,7 +488,7 @@ export default function AdminOrdersLedgerPage() {
                 <button
                   type="button"
                   onClick={() => setDetailModalItem(null)}
-                  className="rounded-full bg-[#9E4427] text-white px-5 py-2 text-xs font-semibold"
+                  className="rounded-full bg-[#B54E30] text-white px-5 py-2 text-xs font-semibold"
                 >
                   Close
                 </button>
@@ -786,20 +503,20 @@ export default function AdminOrdersLedgerPage() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 bg-white border border-[#DCE3D6] rounded-2xl px-4 py-3 shadow-xl flex items-center gap-3 max-w-sm"
+          className="fixed bottom-5 right-5 z-50 bg-white border border-[#E5EDE1] rounded-[10px] px-4 py-3 shadow-xl flex items-center gap-3 max-w-sm"
         >
           <CheckCircle2
-            className="w-5 h-5 text-[#4D5E46] shrink-0"
+            className="w-5 h-5 text-[#4E6248] shrink-0"
             aria-hidden="true"
           />
-          <p className="text-xs sm:text-sm font-semibold text-[#231915]">
+          <p className="text-xs sm:text-sm font-semibold text-[#261A17]">
             {toastMessage}
           </p>
           <button
             type="button"
             onClick={() => setToastMessage(null)}
             aria-label="Close notification"
-            className="p-1 text-[#5E504A] hover:text-[#231915]"
+            className="p-1 text-[#6E5B53] hover:text-[#261A17]"
           >
             <X className="w-4 h-4" />
           </button>

@@ -1,54 +1,19 @@
 "use client";
+/* eslint-disable @next/next/no-img-element */
 
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import {
-  ArrowLeft,
-  Bell,
-  BookOpen,
-  Calendar,
-  FileText,
-  FolderOpen,
-  HelpCircle,
-  LayoutDashboard,
-  LogOut,
-  Menu,
-  Search,
-  Settings,
-  X,
-} from "lucide-react";
-import { MimsyLogo } from "@/components/MimsyLogo";
-import { MediaPlaceholder } from "@/components/MediaPlaceholder";
+import { Bell, BookOpen, Calendar, FileText, FolderOpen, LayoutDashboard, LogOut, Menu, Search, Settings, X } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
 const SIDEBAR_LINKS = [
-  { label: "My Dashboard", href: "/dashboard", icon: LayoutDashboard, exact: true },
-  { label: "My Courses", href: "/dashboard/courses", icon: BookOpen, exact: false },
-  {
-    label: "Purchased Patterns",
-    href: "/dashboard/patterns",
-    icon: FileText,
-    exact: false,
-  },
-  {
-    label: "Live 1-on-1 Classes",
-    href: "/dashboard/live-class",
-    icon: Calendar,
-    exact: false,
-  },
-  {
-    label: "Resource Library",
-    href: "/dashboard/resources",
-    icon: FolderOpen,
-    exact: false,
-  },
-  {
-    label: "Profile & Settings",
-    href: "/dashboard/settings",
-    icon: Settings,
-    exact: false,
-  },
+  { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard, exact: true },
+  { label: "My courses", href: "/dashboard/courses", icon: BookOpen, exact: false },
+  { label: "My patterns", href: "/dashboard/patterns", icon: FileText, exact: false },
+  { label: "Resources", href: "/dashboard/resources", icon: FolderOpen, exact: false },
+  { label: "Live classes", href: "/dashboard/live-class", icon: Calendar, exact: false },
+  { label: "Settings", href: "/dashboard/settings", icon: Settings, exact: false },
 ];
 
 export function StudentDashboardShell({
@@ -81,253 +46,109 @@ export function StudentDashboardShell({
 
   if (!isHydrated) {
     return (
-      <main id="main-content" tabIndex={-1} aria-busy="true" className="min-h-screen bg-[#FAF6F2] flex items-center justify-center text-sm text-[#5E504A] focus:outline-none">
-        Loading your learning studio...
+      <main id="main-content" tabIndex={-1} aria-busy="true" className="min-h-screen bg-white flex items-center justify-center text-base text-[#6E5B53] focus:outline-none">
+        Loading your studio...
       </main>
     );
   }
 
   if (!user) {
     return (
-      <main id="main-content" tabIndex={-1} className="min-h-screen bg-[#FAF6F2] flex flex-col items-center justify-center p-4 focus:outline-none">
-        <div className="mb-6">
-          <MimsyLogo variant="brand" />
-        </div>
-        <div className="w-full max-w-md bg-white border border-[#EFE4DD] rounded-2xl p-8 text-center shadow-card">
-          <h1 className="font-serif font-bold text-3xl text-[#231915]">
-            Sign In to Your Portal
-          </h1>
-          <p className="mt-3 text-sm sm:text-base text-[#5E504A]">
-            Access your unlocked crochet PDF patterns, resume video lessons, and
-            join your live 1-on-1 calls with Mimsy.
-          </p>
-          <div className="mt-6 flex flex-col gap-3">
-            <Link
-              href="/login?redirect=/dashboard"
-              className="w-full min-h-[44px] inline-flex items-center justify-center rounded-xl bg-[#9E4427] hover:bg-[#85381F] text-white font-bold text-sm px-6 py-3 shadow-sm transition-colors"
-            >
-              Sign In to Account
-            </Link>
-            <Link
-              href="/signup?redirect=/dashboard"
-              className="w-full min-h-[44px] inline-flex items-center justify-center rounded-xl border border-[#D9C5B9] bg-[#FAF6F2] hover:border-[#9E4427] text-[#231915] hover:text-[#9E4427] font-bold text-sm px-6 py-3 transition-colors"
-            >
-              Create Free Account
-            </Link>
-            <Link
-              href="/"
-              className="mt-1 min-h-[44px] inline-flex items-center justify-center text-xs font-bold text-[#9E4427] hover:text-[#85381F] hover:underline"
-            >
-              ← Back to Storefront
-            </Link>
-          </div>
+      <main id="main-content" tabIndex={-1} className="min-h-screen bg-[#F8CDB5] relative overflow-hidden flex items-center justify-center p-4 focus:outline-none">
+        <img src="/design/doily-dark.svg" alt="" aria-hidden="true" className="m-spin absolute max-w-none w-[900px] opacity-10" />
+        <div className="m-reveal relative w-full max-w-[460px] bg-white rounded-[10px] p-8 flex flex-col gap-5">
+          <img src="/design/logo.png" alt="Mimsy" className="w-[150px] h-auto" />
+          <h1 className="m-h2">Log in to your portal</h1>
+          <p className="m-0 text-base leading-[1.55] text-[#6E5B53]">Your patterns, courses and place in the row are waiting.</p>
+          <Link href="/login?redirect=/dashboard" className="m-btn m-btn-clay w-full">Log in</Link>
+          <Link href="/signup?redirect=/dashboard" className="m-btn m-btn-outline w-full">Create an account</Link>
+          <Link href="/" className="text-[15px] font-semibold text-[#B54E30]">Back to the website</Link>
         </div>
       </main>
     );
   }
 
+  const initials = (user.name || "M").split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+  const current = SIDEBAR_LINKS.find((l) => isRouteActive(l.href, l.exact));
+  const hour = new Date().getHours();
+  const greeting = `${hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening"}, ${(user.name || "").split(" ")[0]}`;
+
   const sidebarContent = (
     <>
-      <div className="space-y-4">
-        {/* Top MIMSY Logo */}
-        <div>
-          <MimsyLogo variant="brand" />
-        </div>
-
-        {/* Student Profile Card */}
-        <div className="bg-white/90 border border-[#EBD7CC] rounded-2xl p-3 flex items-center gap-3 shadow-sm">
-          <div className="w-10 h-10 shrink-0">
-            <MediaPlaceholder
-              type="portrait"
-              src={user.avatarUrl || undefined}
-              aspectClassName="aspect-square"
-              compact
-              iconOnly
-              label="Avatar"
-              className="rounded-full h-full"
-            />
-          </div>
-          <div className="min-w-0">
-            <p className="font-serif font-bold text-sm text-[#231915] truncate">
-              {user.name}
-            </p>
-            <p className="text-xs font-medium text-[#5E504A] truncate">
-              Student • Level: {user.skillLevel}
-            </p>
-            <p className="text-xs font-bold text-[#9E4427]">
-              Active Days: {user.activeDays ?? 1}
-            </p>
+      <Link href="/" aria-label="Mimsy home" className="block px-2"><img src="/design/logo.png" alt="Mimsy" className="block w-[152px] h-auto" /></Link>
+      <nav aria-label="Student portal" className="flex flex-col gap-[2px] flex-1">
+        {SIDEBAR_LINKS.map((item) => {
+          const Icon = item.icon;
+          const active = isRouteActive(item.href, item.exact);
+          return (
+            <Link key={item.href} href={item.href} onClick={() => setMobileMenuOpen(false)} aria-current={active ? "page" : undefined}
+              className={`flex items-center gap-3 min-h-[44px] px-3 rounded text-[15px] font-semibold no-underline transition-colors ${active ? "bg-[#FBF4EE] text-[#B54E30]" : "text-[#261A17] hover:bg-[#FBF4EE]"}`}>
+              <Icon className="w-[18px] h-[18px] shrink-0" aria-hidden="true" />{item.label}
+            </Link>
+          );
+        })}
+        <div className="mt-auto relative overflow-hidden rounded-md bg-[#3A241D]">
+          <img src="/design/hands.jpg" alt="" className="block w-full h-[110px] object-cover" />
+          <div className="flex flex-col gap-2 p-4">
+            <p className="m-0 text-[17px] font-semibold text-white">Stuck on a row?</p>
+            <p className="m-0 text-sm text-[#EADCD2]">Book a live session with Mimsy.</p>
+            <Link href="/dashboard/live-class" onClick={() => setMobileMenuOpen(false)} className="m-btn m-btn-peach m-btn-sm w-full">Book a session</Link>
           </div>
         </div>
-
-        {/* 6 Portal Navigation Links */}
-        <nav aria-label="Student Portal Navigation" className="space-y-1">
-          {SIDEBAR_LINKS.map((item) => {
-            const Icon = item.icon;
-            const active = isRouteActive(item.href, item.exact);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className={`min-h-[44px] flex items-center gap-3 px-3.5 py-2 rounded-xl text-sm transition-all ${
-                  active
-                    ? "bg-[#9E4427] text-white font-medium shadow-sm"
-                    : "text-[#5E504A] hover:bg-white/75 hover:text-[#231915] font-medium"
-                }`}
-              >
-                <Icon
-                  className={`w-4 h-4 shrink-0 ${
-                    active ? "text-white" : "text-[#5E504A]"
-                  }`}
-                  aria-hidden="true"
-                />
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
-      </div>
-
-      {/* Bottom Storefront & Support Links */}
-      <div className="pt-4 mt-4 border-t border-[#EBD7CC] space-y-1">
-        <Link
-          href="/"
-          className="min-h-[44px] flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-bold text-[#9E4427] hover:bg-white/75 transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
-          <span>← Back to Storefront</span>
-        </Link>
-
-        <Link
-          href="/courses#live-coaching"
-          className="min-h-[44px] flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-bold text-[#5E504A] hover:bg-white/75 hover:text-[#231915] transition-colors"
-        >
-          <HelpCircle className="w-4 h-4 text-[#9E4427] shrink-0" aria-hidden="true" />
-          <span>Need Help? Contact Support</span>
-        </Link>
-
-        <button
-          type="button"
-          onClick={logout}
-          className="w-full min-h-[44px] flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-bold text-[#5E504A] hover:bg-white/75 hover:text-[#9E4427] transition-colors"
-        >
-          <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
-          <span>Sign Out</span>
+        <button type="button" onClick={logout} className="flex items-center gap-3 min-h-[44px] px-3 text-[15px] font-semibold text-[#6E5B53] hover:text-[#B54E30]">
+          <LogOut className="w-[18px] h-[18px]" aria-hidden="true" />Log out
         </button>
-      </div>
+      </nav>
     </>
   );
 
   return (
-    <div className="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row bg-[#FAF6F2] text-[#231915]">
-      {/* Desktop Viewport-Fixed Full-Height Left Sidebar */}
-      <aside
-        aria-label="Desktop Student Sidebar"
-        className="hidden lg:flex lg:flex-col lg:justify-between lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:w-64 lg:shrink-0 lg:h-screen lg:overflow-y-auto border-r border-[#EBD7CC] bg-[#F4E7E0] p-4"
-      >
+    <div className="min-h-screen bg-white text-[#261A17]">
+      <aside aria-label="Student sidebar" className="hidden lg:flex fixed inset-y-0 left-0 z-30 w-[240px] flex-col gap-[30px] overflow-y-auto bg-white border-r border-[#EADCD2] px-4 py-[26px]">
         {sidebarContent}
       </aside>
 
-      {/* Mobile Slide-Over Sidebar Drawer */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
-          <div
-            className="fixed inset-0 bg-[#231915]/45 backdrop-blur-[1px]"
-            onClick={() => setMobileMenuOpen(false)}
-          />
-          <aside className="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-[#F4E7E0] border-r border-[#EBD7CC] flex flex-col justify-between p-5 overflow-y-auto shadow-2xl">
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(false)}
-              aria-label="Close portal menu"
-              className="absolute top-3 right-3 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full text-[#5E504A] hover:bg-white/70"
-            >
-              <X className="w-5 h-5" />
-            </button>
+          <div className="fixed inset-0 bg-[#261A17]/45" onClick={() => setMobileMenuOpen(false)} />
+          <aside className="fixed inset-y-0 left-0 z-50 w-[280px] max-w-[85vw] bg-white flex flex-col gap-[30px] px-4 py-[26px] overflow-y-auto">
+            <button type="button" onClick={() => setMobileMenuOpen(false)} aria-label="Close menu" className="absolute top-3 right-3 w-11 h-11 rounded-full flex items-center justify-center hover:bg-[#FBF4EE]"><X className="w-5 h-5" /></button>
             {sidebarContent}
           </aside>
         </div>
       )}
 
-      {/* Right-Side Independently Scrollable Workspace */}
-      <div className="flex-1 min-w-0 lg:pl-64 lg:h-screen lg:overflow-y-auto flex flex-col">
-        {/* Top Sticky Utility Bar */}
-        <header className="sticky top-0 z-20 shrink-0 bg-[#FAF6F2]/95 backdrop-blur-md border-b border-[#EFE4DD] px-4 sm:px-6 lg:px-8 py-3">
-          <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
-            {/* Mobile Drawer Toggle */}
-            <div className="flex items-center gap-3 lg:hidden shrink-0">
-              <button
-                type="button"
-                onClick={() => setMobileMenuOpen(true)}
-                aria-label="Open portal menu"
-                aria-expanded={mobileMenuOpen}
-                className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl border border-[#E5D8D0] bg-white text-[#231915] hover:border-[#9E4427]"
-              >
-                <Menu className="w-5 h-5" />
-              </button>
-              <span className="font-serif font-bold text-lg text-[#9E4427]">
-                MIMSY
-              </span>
+      <div className="lg:pl-[240px] min-w-0 flex flex-col">
+        <header className="relative overflow-hidden bg-[#F8CDB5] border-b-2 border-dashed border-[#B54E30] px-[clamp(20px,3.4vw,48px)] py-[26px]">
+          <img src="/design/doily-dark.svg" alt="" aria-hidden="true" className="m-spin absolute max-w-none pointer-events-none right-[9%] top-[-190px] w-[420px] opacity-20" />
+          <div className="relative flex flex-wrap items-center justify-between gap-5">
+            <div className="flex items-center gap-3 min-w-0">
+              <button type="button" onClick={() => setMobileMenuOpen(true)} aria-label="Open menu" aria-expanded={mobileMenuOpen} className="lg:hidden w-11 h-11 flex-none rounded border border-[#EADCD2] bg-white flex items-center justify-center"><Menu className="w-5 h-5" /></button>
+              <div className="min-w-0">
+                <p className="m-0 text-[28px] leading-[1.25] font-semibold tracking-[-0.01em]">{pathname === "/dashboard" ? greeting : current?.label ?? "Your studio"}</p>
+                {pathname === "/dashboard" && <p className="m-0 text-base leading-[1.55]">Level: {user.skillLevel}</p>}
+              </div>
             </div>
-
-            {/* Quick Search Bar */}
-            <form
-              onSubmit={handlePortalSearch}
-              className="relative flex-1 max-w-md hidden sm:block"
-            >
-              <Search
-                className="w-4 h-4 text-[#5E504A] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                aria-hidden="true"
-              />
-              <input
-                type="search"
-                value={portalSearch}
-                onChange={(e) => setPortalSearch(e.target.value)}
-                placeholder="Search your courses, patterns, or lessons..."
-                aria-label="Search your portal library"
-                className="w-full min-h-[44px] bg-white border border-[#E5D8D0] focus:border-[#9E4427] focus-visible:ring-2 focus-visible:ring-[#9E4427] focus-visible:ring-offset-1 rounded-xl pl-10 pr-4 py-2 text-sm text-[#231915] placeholder:text-[#6E5E57]"
-              />
-            </form>
-
-            {/* Right Utility Controls */}
-            <div className="flex items-center gap-2.5 ml-auto relative">
-              <Link
-                href="/courses#live-coaching"
-                className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-[#E5D8D0] bg-white hover:border-[#9E4427] px-3 py-2 text-xs font-bold text-[#5E504A] hover:text-[#9E4427] transition-colors"
-              >
-                <HelpCircle className="w-3.5 h-3.5 text-[#9E4427]" aria-hidden="true" />
-                Help
-              </Link>
-
-              <button
-                type="button"
-                onClick={() => setBellOpen((prev) => !prev)}
-                aria-label="Notifications"
-                className="relative min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl border border-[#E5D8D0] bg-white text-[#231915] hover:border-[#9E4427] transition-colors"
-              >
-                <Bell className="w-4 h-4" aria-hidden="true" />
-              </button>
-
+            <div className="flex items-center gap-[10px] relative">
+              <form onSubmit={handlePortalSearch} className="relative hidden md:block">
+                <Search className="w-4 h-4 text-[#6E5B53] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+                <input type="search" value={portalSearch} onChange={(e) => setPortalSearch(e.target.value)} placeholder="Search your library" aria-label="Search your library" className="w-[240px] min-h-[44px] rounded border border-[#EADCD2] bg-white pl-9 pr-3 text-[15px] focus-visible:outline-none focus:border-[#B54E30]" />
+              </form>
+              <button type="button" onClick={() => setBellOpen((v) => !v)} aria-label="Notifications" aria-expanded={bellOpen} className="w-11 h-11 flex-none rounded border border-[#EADCD2] bg-white flex items-center justify-center"><Bell className="w-5 h-5" aria-hidden="true" /></button>
               {bellOpen && (
-                <div className="absolute right-0 top-12 w-72 bg-white border border-[#EFE4DD] rounded-2xl p-4 shadow-xl z-50 text-xs space-y-2 animate-modal-pop">
-                  <p className="font-bold text-[#231915]">Studio Notifications</p>
-                  <p className="text-[#5E504A]">
-                    Your verified pattern unlocks, course updates, and live 1-on-1 call links appear here automatically.
-                  </p>
+                <div className="m-reveal absolute right-0 top-14 w-72 bg-white border border-[#EADCD2] rounded-md p-4 z-50 text-[15px] flex flex-col gap-2 shadow-[0_20px_40px_rgba(58,36,29,.18)]">
+                  <p className="m-0 font-semibold">Notifications</p>
+                  <p className="m-0 text-[#6E5B53]">Pattern unlocks, course updates and live session links appear here.</p>
                 </div>
               )}
+              <Link href="/dashboard/settings" aria-label={`${user.name}, profile`} className="w-11 h-11 rounded-full overflow-hidden bg-[#3A241D] text-white text-[13px] font-semibold flex items-center justify-center no-underline">
+                {user.avatarUrl ? <img src={user.avatarUrl} alt="" className="w-full h-full object-cover" /> : initials}
+              </Link>
             </div>
           </div>
         </header>
-
-        {/* Scrollable Page Content */}
-        <main
-          id="main-content"
-          tabIndex={-1}
-          className="w-full px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-8 focus:outline-none"
-        >
-          <div className="max-w-6xl w-full mx-auto">{children}</div>
+        <main id="main-content" tabIndex={-1} className="w-full px-[clamp(20px,3.4vw,48px)] pt-8 pb-14 focus:outline-none">
+          <div className="max-w-[1280px] w-full">{children}</div>
         </main>
       </div>
     </div>

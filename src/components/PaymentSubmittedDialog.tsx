@@ -1,4 +1,5 @@
 "use client";
+/* eslint-disable @next/next/no-img-element */
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
@@ -58,94 +59,31 @@ export function PaymentSubmittedDialog() {
 
   return (
     <ModalPortal>
-      <div
-        className="fixed inset-0 z-[60] flex items-center justify-center bg-[#231915]/55 backdrop-blur-xs p-3 sm:p-4"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="payment-submitted-title"
-        onClick={(e) => {
-          if (e.target === e.currentTarget) close();
-        }}
-      >
-        <div
-          ref={dialogRef}
-          tabIndex={-1}
-          className="relative flex flex-col w-full max-w-md max-h-full overflow-clip rounded-3xl bg-[#FAF6F2] border border-[#E6D6CC] shadow-2xl outline-none animate-modal-pop"
-        >
-          <button
-            type="button"
-            onClick={close}
-            aria-label="Close"
-            className="absolute top-3 right-3 z-10 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full text-[#5E504A] hover:bg-[#E6D6CC]/60"
-          >
-            <X className="w-5 h-5" />
-          </button>
-
-          <div className="overflow-y-auto overscroll-contain">
-            <div className="px-6 pt-8 pb-6 text-center bg-[#F4E7E0] border-b border-[#E6D6CC]">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#DCE3D6] ring-8 ring-[#DCE3D6]/40">
-                <CheckCircle2 className="h-9 w-9 text-[#4D5E46]" aria-hidden="true" />
-              </div>
-              <h2
-                id="payment-submitted-title"
-                className="font-serif text-2xl font-bold text-[#231915]"
-              >
-                Thank you for your payment!
-              </h2>
-              <p className="mt-2 text-sm text-[#5E504A]">
-                We&apos;ve received your receipt for{" "}
-                <strong className="text-[#231915]">{submitted.title}</strong>
-                {submitted.detail ? <> · {submitted.detail}</> : null}.
-              </p>
-            </div>
-
-            <ol className="px-6 py-5 space-y-4 text-sm text-[#5E504A]">
-              <li className="flex gap-3">
-                <Clock className="mt-0.5 h-5 w-5 shrink-0 text-[#9E4427]" aria-hidden="true" />
-                <span>
-                  <strong className="block text-[#231915]">Under review</strong>
-                  Mimsy checks every payment by hand, usually within 24 hours.
-                </span>
-              </li>
-              <li className="flex gap-3">
-                <Mail className="mt-0.5 h-5 w-5 shrink-0 text-[#9E4427]" aria-hidden="true" />
-                <span>
-                  <strong className="block text-[#231915]">We&apos;ll email you</strong>
-                  {email ? (
-                    <>
-                      A confirmation will be sent to{" "}
-                      <strong className="text-[#231915] break-all">{email}</strong> as soon
-                      as your {copy.what} is approved.
-                    </>
-                  ) : (
-                    <>You&apos;ll get a confirmation email as soon as your {copy.what} is approved.</>
-                  )}
-                </span>
-              </li>
-              <li className="flex gap-3">
-                <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-[#9E4427]" aria-hidden="true" />
-                <span>
-                  <strong className="block text-[#231915]">Then you&apos;re in</strong>
-                  {copy.unlock}
-                </span>
-              </li>
+      <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[#261A17]/60 p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="payment-submitted-title" onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
+        <div ref={dialogRef} tabIndex={-1} className="m-reveal relative w-full max-w-md max-h-full overflow-y-auto rounded-[10px] bg-white outline-none shadow-[0_30px_80px_rgba(38,26,23,.35)]">
+          <div className="relative overflow-hidden bg-[#F8CDB5] px-7 pt-8 pb-6">
+            <img src="/design/doily-dark.svg" alt="" aria-hidden="true" className="m-spin absolute max-w-none pointer-events-none w-[380px] right-[-150px] top-[-170px] opacity-10" />
+            <button type="button" onClick={close} aria-label="Close" className="absolute top-3 right-3 w-11 h-11 rounded-full bg-white/70 hover:bg-white flex items-center justify-center"><X className="w-5 h-5" /></button>
+            <span className="relative w-14 h-14 rounded-full bg-white flex items-center justify-center"><CheckCircle2 className="w-7 h-7 text-[#4E6248]" aria-hidden="true" /></span>
+            <h2 id="payment-submitted-title" className="relative m-h3 mt-4">Receipt sent</h2>
+            <p className="relative m-0 mt-1 text-[16px]"><strong>{submitted.title}</strong>{submitted.detail ? <>, {submitted.detail}</> : null}.</p>
+          </div>
+          <div className="px-7 py-6 flex flex-col gap-4">
+            <ol className="m-0 p-0 list-none flex flex-col">
+              {[
+                { Icon: Clock, head: "Under review", body: "Mimsy checks the amount and Transaction ID, usually within a few hours." },
+                { Icon: Mail, head: "We will email you", body: email ? <>At <strong className="break-all">{email}</strong> as soon as your {copy.what} is approved.</> : <>As soon as your {copy.what} is approved.</> },
+                { Icon: Sparkles, head: "Then you are in", body: copy.unlock },
+              ].map(({ Icon, head, body }) => (
+                <li key={head} className="flex gap-3 py-3 border-b-2 border-dashed border-[#EADCD2] last:border-b-0">
+                  <Icon className="w-5 h-5 text-[#B54E30] flex-none mt-0.5" aria-hidden="true" />
+                  <span className="text-[15px] leading-[1.5]"><strong className="block text-[16px]">{head}</strong><span className="text-[#6E5B53]">{body}</span></span>
+                </li>
+              ))}
             </ol>
-
-            <div className="px-6 pb-6 flex flex-col sm:flex-row gap-3">
-              <Link
-                href={copy.portalHref}
-                onClick={close}
-                className="flex-1 min-h-[44px] inline-flex items-center justify-center rounded-full bg-[#9E4427] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#85381F] transition-colors"
-              >
-                {copy.portalLabel}
-              </Link>
-              <button
-                type="button"
-                onClick={close}
-                className="min-h-[44px] rounded-full border border-[#DFC7BA] px-5 py-2.5 text-sm font-medium text-[#5E504A] hover:bg-[#F4E7E0] transition-colors"
-              >
-                Close
-              </button>
+            <div className="flex flex-wrap gap-3">
+              <Link href={copy.portalHref} onClick={close} className="m-btn m-btn-clay flex-1">{copy.portalLabel}</Link>
+              <button type="button" onClick={close} className="m-btn m-btn-outline">Close</button>
             </div>
           </div>
         </div>
