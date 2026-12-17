@@ -170,7 +170,7 @@ export default function StudentDashboardPage() {
             <Link href="/patterns" className="m-btn m-btn-clay">Browse patterns<ArrowRight className="w-4 h-4" aria-hidden="true" /></Link>
           </div>
         ) : (
-          <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(min(100%,220px),1fr))" }}>
+          <div className="grid gap-4 m-car" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(min(100%,220px),1fr))" }}>
             {unlockedPatterns.slice(0, 4).map((pattern, i) => {
               const pending = pattern.status === "Pending Verification";
               return (

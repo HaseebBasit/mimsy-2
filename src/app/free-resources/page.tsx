@@ -223,7 +223,7 @@ export default function FreeResourcesPage() {
             {stitchVideos.length === 0 ? (
               <p className="m-0 text-[17px] text-[#6E5B53]">{isLoading ? "Loading lessons..." : "New stitch videos are being filmed."}</p>
             ) : (
-              <div className="grid gap-6" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(min(100%,300px),1fr))" }}>
+              <div className="grid gap-6 m-car" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(min(100%,300px),1fr))" }}>
                 {stitchVideos.slice(0, 3).map((v, i) => (
                   <button key={v.id} type="button" onClick={() => setActiveVideoIndex(i)} className="m-lift text-left flex flex-col bg-white rounded-lg overflow-hidden border border-[#EADCD2]">
                     <span className="relative block">

@@ -92,7 +92,7 @@ export default function AboutPage() {
               <h2 className="m-h2">Off the hook</h2>
               <Link href="/patterns" className="m-btn m-btn-cocoa">Shop the patterns</Link>
             </div>
-            <div className="grid gap-5" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,240px),1fr))" }}>
+            <div className="grid gap-5 m-g2" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,240px),1fr))" }}>
               {WORK.map((w) => (
                 <Link key={w.label} href="/patterns" className="m-lift relative block rounded-lg overflow-hidden no-underline aspect-[4/5]">
                   <img src={w.img} alt={w.label} className="absolute inset-0 w-full h-full object-cover" />

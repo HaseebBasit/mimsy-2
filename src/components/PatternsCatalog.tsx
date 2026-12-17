@@ -276,7 +276,7 @@ export function PatternsCatalog({ initialPatterns, initialQuery }: PatternsCatal
                   <button type="button" onClick={resetFilters} className="m-btn m-btn-clay">Clear filters</button>
                 </div>
               ) : (
-                <div className="grid gap-6" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(min(100%,260px),1fr))" }}>
+                <div className="grid gap-6 m-g2" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(min(100%,260px),1fr))" }}>
                   {paginatedPatterns.map((pattern) => {
                     const first = pattern.tiers[0];
                     const free = pattern.isFree || (first?.priceUsd ?? pattern.priceUsd) === 0;

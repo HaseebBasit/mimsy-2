@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { YarnThread } from "@/components/YarnThread";
 import {
   Bookmark,
   ChevronRight,
@@ -136,10 +137,7 @@ export default function HomePage() {
         {/* Hero */}
         <section className="relative overflow-hidden bg-[#F8CDB5]">
           <img src="/design/doily-dark.svg" alt="" aria-hidden="true" className="absolute max-w-none pointer-events-none w-[900px] left-[-420px] bottom-[-520px] opacity-10" />
-          <svg aria-hidden="true" viewBox="0 0 1000 190" preserveAspectRatio="none" className="absolute pointer-events-none left-0 bottom-6 w-[62%] h-[170px]">
-            <path d="M-10 120C140 20 260 170 400 110S620 20 720 90C800 146 720 190 680 130S800 20 1000 60" fill="none" stroke="#B54E30" strokeWidth="7" strokeLinecap="round" />
-            <path d="M-10 120C140 20 260 170 400 110S620 20 720 90C800 146 720 190 680 130S800 20 1000 60" fill="none" stroke="#F0B79C" strokeWidth="2" strokeDasharray="9 11" strokeLinecap="round" />
-          </svg>
+          <YarnThread className="absolute pointer-events-none left-0 bottom-6 w-[62%] h-[170px]" />
           <div className="m-wrap relative flex flex-wrap items-center gap-x-10 gap-y-14 pt-[60px] pb-[84px]">
             <div className="m-reveal flex flex-col gap-7 flex-[1_1_440px] min-w-0">
               <h1 className="m-h1" style={{ fontSize: "clamp(46px,6.3vw,92px)", lineHeight: 1.02 }}>Learn crochet at your own pace</h1>
@@ -207,7 +205,7 @@ export default function HomePage() {
               </div>
               <Link href="/signup" className="m-btn m-btn-cocoa">Create a free account</Link>
             </div>
-            <div className="flex flex-wrap gap-5">
+            <div className="flex flex-wrap gap-5 m-car m-car-lessons">
               {[0, 1, 2].map((i) => {
                 const v = lessons[i];
                 const big = i === 0;
@@ -228,7 +226,7 @@ export default function HomePage() {
                 return big ? (
                   <div key={i} className="flex-[1.6_1_460px] min-w-0">{card}</div>
                 ) : i === 1 ? (
-                  <div key={i} className="flex flex-col gap-5 flex-[1_1_280px] min-w-0">
+                  <div key={i} className="m-car-group flex flex-col gap-5 flex-[1_1_280px] min-w-0">
                     {card}
                     {(() => {
                       const v2 = lessons[2];
@@ -292,7 +290,7 @@ export default function HomePage() {
               </div>
               <div className="flex-[1.5_1_440px] min-w-0 flex flex-wrap bg-[#FBF4EE] rounded-[10px] overflow-hidden">
                 <div className="flex-[1_1_260px] relative bg-[#F8CDB5] min-h-[440px] flex items-center justify-center overflow-hidden">
-                  <img src="/design/doily-dark.svg" alt="" aria-hidden="true" className="absolute max-w-none pointer-events-none w-[760px] left-[-170px] top-[-160px] opacity-[.13]" />
+                  <img src="/design/doily-dark.svg" alt="" aria-hidden="true" className="m-spin absolute max-w-none pointer-events-none w-[760px] left-[-170px] top-[-160px] opacity-[.13]" />
                   <svg role="img" aria-label={`${s.name} chart symbol`} viewBox="0 0 200 200" className="relative w-[74%] max-w-[300px]">
                     <path key={s.name} d={s.path} fill="none" stroke="#B54E30" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" className="m-reveal" />
                   </svg>
@@ -327,7 +325,7 @@ export default function HomePage() {
               </div>
               <Link href="/patterns" className="m-btn m-btn-outline">Browse all patterns</Link>
             </div>
-            <div className="flex flex-wrap gap-6">
+            <div className="flex flex-wrap gap-6 m-car m-car-wide">
               <TierCard title="Beginner-friendly" blurb="A photo for every new stitch, and a slower video." image="/design/coasters.jpg" bg="#FBF4EE" dots={2} items={beginner} tier="beginner" />
               <TierCard title="Advanced" blurb="Standard abbreviations, full charts and extra sizes." image="/design/shawl.jpg" bg="#F8CDB5" dots={4} items={advanced} tier="advanced" />
             </div>
@@ -527,7 +525,7 @@ export default function HomePage() {
                 <h2 className="m-h2">Buying takes three small steps</h2>
                 <Link href="/signup" className="m-btn m-btn-clay">Start learning free</Link>
               </div>
-              <div className="grid gap-5" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,260px),1fr))" }}>
+              <div className="grid gap-5 m-stp" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,260px),1fr))" }}>
                 {[
                   [LayoutGrid, "Choose a tier", "Beginner or Advanced. Free items download straight away."],
                   [MessageSquare, "Send the payment", "JazzCash, EasyPaisa or bank transfer, in rupees or dollars."],

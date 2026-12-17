@@ -14,7 +14,7 @@ export function MoreToMake({ patterns }: { patterns: PatternItem[] }) {
           <h2 className="m-h2">More to make</h2>
           <Link href="/patterns" className="text-[16px] font-semibold">See every pattern</Link>
         </div>
-        <div className="grid gap-6" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(min(100%,260px),1fr))" }}>
+        <div className="grid gap-6 m-car" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(min(100%,260px),1fr))" }}>
           {patterns.map((p) => {
             const free = p.isFree || p.priceUsd <= 0;
             const hasVideo = Boolean(p.hasVideoWalkthrough || p.videoUrl || p.beginnerVideoUrl || p.advancedVideoUrl);

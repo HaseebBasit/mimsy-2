@@ -9,6 +9,8 @@ import {
   Bell,
   BookOpen,
   Calendar,
+  ChevronRight,
+  Home,
   Clock,
   LayoutDashboard,
   LogOut,
@@ -34,6 +36,14 @@ const ADMIN_NAV_LINKS = [
   { label: "Live slots", href: "/admin/live-slots", icon: Calendar, exact: false },
   { label: "Student progress", href: "/admin/student-progress", icon: Users, exact: false },
   { label: "Settings", href: "/admin/settings", icon: Settings, exact: false },
+];
+
+const ADMIN_BOTTOM_LINKS = [
+  { label: "Home", href: "/admin", icon: Home, exact: true },
+  { label: "Catalog", href: "/admin/catalog", icon: BookOpen, exact: false },
+  { label: "Orders", href: "/admin/orders", icon: Receipt, exact: false },
+  { label: "Slots", href: "/admin/live-slots", icon: Calendar, exact: false },
+  { label: "Students", href: "/admin/student-progress", icon: Users, exact: false },
 ];
 
 function formatChinaTime(): string {
@@ -167,28 +177,43 @@ export default function AdminPortalGuardLayout({
       <aside aria-label="Admin sidebar" className="hidden lg:flex fixed inset-y-0 left-0 z-30 w-[240px] flex-col gap-[30px] overflow-y-auto bg-[#3A241D] px-4 py-[26px]">
         {sidebarContent}
       </aside>
-      {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="fixed inset-0 bg-[#261A17]/45" onClick={() => setMobileMenuOpen(false)} />
-          <aside className="fixed inset-y-0 left-0 z-50 w-[280px] max-w-[85vw] bg-[#3A241D] flex flex-col gap-[30px] px-4 py-[26px] overflow-y-auto">
-            <button type="button" onClick={() => setMobileMenuOpen(false)} aria-label="Close menu" className="absolute top-3 right-3 w-11 h-11 rounded-full text-white flex items-center justify-center hover:bg-white/10"><X className="w-5 h-5" /></button>
-            {sidebarContent}
-          </aside>
+      <div className="lg:hidden sticky top-0 z-40 bg-[#3A241D]">
+        <div className="relative h-[62px] pl-5 pr-[10px] flex items-center justify-between">
+          <Link href="/admin" aria-label="Mimsy admin" className="block"><img src="/design/wordmark-peach.svg" alt="Mimsy" className="block w-[130px] h-auto" /></Link>
+          <button type="button" onClick={() => setMobileMenuOpen((v) => !v)} aria-label={mobileMenuOpen ? "Close menu" : "Open menu"} aria-expanded={mobileMenuOpen} className="flex w-11 h-11 items-center justify-center text-white">{mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}</button>
+          {mobileMenuOpen && (
+            <nav aria-label="Admin portal menu" className="m-reveal absolute left-0 right-0 top-full z-30 bg-white px-5 pt-2 pb-6 shadow-[0_30px_40px_rgba(38,26,23,.28)]">
+              {ADMIN_NAV_LINKS.map((item) => {
+                const Icon = item.icon;
+                const active = isRouteActive(item.href, item.exact);
+                return (
+                  <Link key={item.href} href={item.href} onClick={() => setMobileMenuOpen(false)} aria-current={active ? "page" : undefined}
+                    className={`flex items-center gap-3.5 min-h-[54px] border-b border-[#EADCD2] text-lg font-semibold no-underline ${active ? "text-[#B54E30]" : "text-[#261A17]"}`}>
+                    <Icon className="w-5 h-5" aria-hidden="true" />{item.label}
+                    {item.hasBadge && pendingCount > 0 && <span className="rounded-full bg-[#B54E30] text-white px-2 py-0.5 text-[12px] font-semibold">{pendingCount}</span>}
+                    <ChevronRight className="ml-auto w-5 h-5" aria-hidden="true" />
+                  </Link>
+                );
+              })}
+              <button type="button" onClick={handleSignOut} className="w-full flex items-center gap-3.5 min-h-[54px] border-b border-[#EADCD2] text-lg font-semibold text-[#261A17]">
+                <LogOut className="w-5 h-5" aria-hidden="true" />Log out<ChevronRight className="ml-auto w-5 h-5" aria-hidden="true" />
+              </button>
+            </nav>
+          )}
         </div>
-      )}
+      </div>
 
       <div className="lg:pl-[240px] min-w-0 flex flex-col">
-        <header className="relative overflow-hidden bg-[#FBF4EE] border-b-2 border-dashed border-[#DDBFAE] px-[clamp(20px,3.4vw,48px)] py-[26px]">
-          <img src="/design/doily-clay.svg" alt="" aria-hidden="true" className="m-spin absolute max-w-none pointer-events-none right-[9%] top-[-190px] w-[420px] opacity-[.28]" />
+        <header className="relative overflow-hidden bg-[#FBF4EE] border-b-2 border-dashed border-[#DDBFAE] px-5 py-[22px] lg:px-[clamp(20px,3.4vw,48px)] lg:py-[26px]">
+          <img src="/design/doily-clay.svg" alt="" aria-hidden="true" className="m-spin absolute max-w-none pointer-events-none right-[-130px] top-[-120px] w-[330px] lg:right-[9%] lg:top-[-190px] lg:w-[420px] opacity-[.28]" />
           <div className="relative flex flex-wrap items-center justify-between gap-5">
             <div className="flex items-center gap-3 min-w-0">
-              <button type="button" onClick={() => setMobileMenuOpen(true)} aria-label="Open menu" aria-expanded={mobileMenuOpen} className="lg:hidden w-11 h-11 flex-none rounded border border-[#EADCD2] bg-white flex items-center justify-center"><Menu className="w-5 h-5" /></button>
-              <div className="min-w-0">
-                <p className="m-0 text-[28px] leading-[1.25] font-semibold tracking-[-0.01em]">{current?.label ?? "Admin"}</p>
+                            <div className="min-w-0">
+                <p className="m-0 text-[25px] lg:text-[28px] leading-[1.25] font-semibold tracking-[-0.01em]">{current?.label ?? "Admin"}</p>
                 <p className="m-0 text-base leading-[1.55] text-[#6E5B53]">{today}.{pendingCount > 0 ? ` ${pendingCount} ${pendingCount === 1 ? "receipt needs" : "receipts need"} you first.` : ""}</p>
               </div>
             </div>
-            <div className="flex items-center gap-[10px] relative">
+            <div className="hidden lg:flex items-center gap-[10px] relative">
               <form onSubmit={handleSearchSubmit} className="relative hidden md:block">
                 <Search className="w-4 h-4 text-[#6E5B53] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                 <input type="search" value={searchInput} onChange={(e) => setSearchInput(e.target.value)} placeholder="Search orders" aria-label="Search orders" className="w-[220px] min-h-[44px] rounded border border-[#EADCD2] bg-white pl-9 pr-3 text-[15px] focus-visible:outline-none focus:border-[#B54E30]" />
@@ -210,10 +235,23 @@ export default function AdminPortalGuardLayout({
               </span>
             </div>
           </div>
+          {pathname === "/admin" && pendingCount > 0 && <Link href="/admin/orders" className="lg:hidden relative m-btn m-btn-clay w-full mt-3.5">Verify receipts</Link>}
         </header>
-        <main id="main-content" tabIndex={-1} className="w-full px-[clamp(20px,3.4vw,48px)] pt-8 pb-14 focus:outline-none">
+        <main id="main-content" tabIndex={-1} className="w-full px-5 pt-5 pb-9 lg:px-[clamp(20px,3.4vw,48px)] lg:pt-8 lg:pb-14 focus:outline-none">
           <div className="max-w-[1320px] w-full">{children}</div>
         </main>
+        <nav aria-label="Main" className="lg:hidden sticky bottom-0 z-[15] flex bg-[#3A241D] border-t border-[#3A241D] px-1.5 pt-1.5 pb-3.5">
+          {ADMIN_BOTTOM_LINKS.map((item) => {
+            const Icon = item.icon;
+            const active = isRouteActive(item.href, item.exact);
+            return (
+              <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined}
+                className={`flex-1 flex flex-col items-center gap-[3px] py-1.5 text-xs font-semibold no-underline ${active ? "text-[#F8CDB5]" : "text-[#D9C3B8]"}`}>
+                <span className={`flex px-3.5 py-1 rounded-[14px] ${active ? "bg-[rgba(248,205,181,.16)]" : ""}`}><Icon className="w-5 h-5" aria-hidden="true" /></span>{item.label}
+              </Link>
+            );
+          })}
+        </nav>
       </div>
     </div>
   );

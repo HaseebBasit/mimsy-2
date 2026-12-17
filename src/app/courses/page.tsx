@@ -241,7 +241,7 @@ export default function CoursesPage() {
                 <p className="mt-3 mb-0 text-[17px] text-[#6E5B53]">Courses Mimsy publishes will appear here automatically.</p>
               </div>
             ) : (
-              <div className="grid gap-6" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(min(100%,300px),1fr))" }}>
+              <div className="grid gap-6 m-g2" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(min(100%,300px),1fr))" }}>
                 {sortedCourses.map((course, i) => (
                   <article key={course.id} className="m-lift flex flex-col bg-white rounded-lg overflow-hidden border border-[#EADCD2]">
                     <div className="relative">
