@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Instrument_Sans, Young_Serif } from "next/font/google";
+import { Dela_Gothic_One, Instrument_Sans } from "next/font/google";
 import { AuthProvider } from "@/context/AuthContext";
 import { CheckoutModal } from "@/components/CheckoutModal";
 import { PaymentSubmittedDialog } from "@/components/PaymentSubmittedDialog";
@@ -7,17 +7,17 @@ import { safeJsonLd, SITE_URL } from "@/lib/seo";
 import { SUPPORT_EMAIL } from "@/lib/contact";
 import "./globals.css";
 
-const dmSans = Instrument_Sans({
+const body = Instrument_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-dm-sans",
+  variable: "--font-body",
   display: "swap",
 });
 
-const fraunces = Young_Serif({
+const display = Dela_Gothic_One({
   subsets: ["latin"],
   weight: ["400"],
-  variable: "--font-fraunces",
+  variable: "--font-display",
   display: "swap",
 });
 
@@ -68,9 +68,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${dmSans.variable} ${fraunces.variable} scroll-smooth overflow-x-clip`}
+      className={`${body.variable} ${display.variable} scroll-smooth overflow-x-clip`}
     >
-      <body className="min-h-screen bg-white text-[#261A17] font-sans antialiased overflow-x-clip">
+      <body className="min-h-screen bg-white text-[#240A12] font-sans antialiased overflow-x-clip">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -100,7 +100,7 @@ export default function RootLayout({
         />
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-xl focus:bg-[#9E4427] focus:text-white focus:px-4 focus:py-3 focus:text-sm focus:font-bold focus:shadow-lg"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-[26px] focus:bg-[#B5132F] focus:text-white focus:px-4 focus:py-3 focus:text-sm focus:font-bold focus:shadow-lg"
         >
           Skip to main content
         </a>

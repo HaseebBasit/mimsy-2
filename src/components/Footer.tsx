@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Scallop } from "./Scallop";
 
 const COLUMNS = [
   {
@@ -34,48 +33,33 @@ const COLUMNS = [
   },
 ];
 
-/** `above` is the background colour of the section right before the footer. */
-export function Footer({ above = "#FFFFFF" }: { above?: string }) {
+export function Footer() {
   return (
-    <>
-      <Scallop top={above} bottom="#3A241D" />
-      <footer className="relative overflow-hidden bg-[#3A241D]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/design/doily-peach.svg" alt="" aria-hidden="true" className="absolute right-[-220px] top-[-60px] w-[680px] opacity-[.16] pointer-events-none" />
-        <div className="m-wrap relative pt-[52px] flex flex-col gap-10">
-          <div className="flex flex-wrap justify-between gap-10">
-            <div className="flex flex-col gap-5 max-w-[360px]">
-              <p className="m-h3 !text-white">Make something this week.</p>
-              <p className="m-0 text-base leading-[1.55] text-[#EADCD2]">
-                Crochet patterns, video lessons and live 1-on-1 help from Mimsy.
-              </p>
-              <div>
-                <Link href="/signup" className="m-btn m-btn-peach">
-                  Start learning free
-                </Link>
-              </div>
-            </div>
+    <footer className="bg-[#B5132F] overflow-hidden">
+      <div className="px-[clamp(16px,3.4vw,48px)] pt-[clamp(52px,5.3vw,76px)] flex flex-col gap-[clamp(36px,4.4vw,64px)]">
+        <div className="flex flex-wrap justify-between gap-11">
+          <div className="flex flex-col items-start gap-[22px] max-w-[800px]">
+            <p className="m-h2 !text-[#F8CDB5]">Go on. One more row.</p>
+            <Link href="/signup" className="m-btn m-btn-butter !min-h-[54px] !px-7">Start learning free</Link>
+          </div>
+          <div className="grid grid-cols-2 sm:flex gap-x-[clamp(32px,5vw,76px)] gap-y-8">
             {COLUMNS.map((col) => (
-              <div key={col.title} className="flex flex-col gap-1 min-w-[120px]">
-                <p className="m-0 mb-1.5 text-[15px] font-semibold text-[#F8CDB5]">{col.title}</p>
+              <div key={col.title} className="flex flex-col gap-1">
+                <p className="m-0 mb-1 text-[16px] font-bold text-[#FFE48A]">{col.title}</p>
                 {col.links.map((l) => (
-                  <Link key={l.label} href={l.href} className="text-base leading-[1.55] text-white no-underline py-1.5 hover:text-[#F8CDB5]">
+                  <Link key={l.label} href={l.href} className="py-1.5 text-[17px] leading-[1.4] font-medium text-white no-underline hover:underline underline-offset-4">
                     {l.label}
                   </Link>
                 ))}
               </div>
             ))}
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-5 border-t-2 border-dashed border-[rgba(248,205,181,.35)] pt-5">
-            <p className="m-0 text-sm text-[#EADCD2]">© 2026 Mimsy</p>
-            <p className="m-0 text-sm text-[#EADCD2]">Prices in PKR and USD</p>
-          </div>
-          <div className="overflow-hidden" style={{ height: "clamp(60px,14vw,200px)" }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/design/wordmark-peach.svg" alt="Mimsy" className="block w-full h-auto" />
-          </div>
         </div>
-      </footer>
-    </>
+        <div className="overflow-hidden" style={{ height: "18vw" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/design/wordmark-peach.svg" alt="Mimsy" className="block w-full h-auto" />
+        </div>
+      </div>
+    </footer>
   );
 }

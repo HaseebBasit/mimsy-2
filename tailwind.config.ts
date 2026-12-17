@@ -15,21 +15,21 @@ const config: Config = {
         card: "var(--bg-card)",
         terracotta: {
           DEFAULT: "var(--accent-terracotta)",
-          hover: "#B25333",
+          hover: "#7C0C1F",
         },
         sage: {
           DEFAULT: "var(--accent-sage)",
-          text: "#4D5E46",
+          text: "#1D5B3F",
         },
         espresso: "var(--text-espresso)",
         muted: "var(--text-muted)",
       },
       fontFamily: {
-        serif: ["var(--font-fraunces)", "Fraunces", "Georgia", "serif"],
-        sans: ["var(--font-dm-sans)", "DM Sans", "system-ui", "sans-serif"],
+        serif: ["var(--font-display)", "Dela Gothic One", "Arial Black", "sans-serif"],
+        sans: ["var(--font-body)", "Instrument Sans", "system-ui", "sans-serif"],
       },
       boxShadow: {
-        card: "0 4px 20px rgba(35, 25, 21, 0.04)",
+        card: "0 4px 20px rgba(36, 10, 18, 0.04)",
       },
     },
   },

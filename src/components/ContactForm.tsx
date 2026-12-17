@@ -65,18 +65,18 @@ export function ContactForm() {
     setMessage("");
   };
 
-  const field = "w-full min-h-[52px] rounded border border-[#CDB8AC] bg-white px-4 text-base text-[#261A17] focus:border-[#B54E30] focus-visible:outline-none";
-  const label = "block text-[15px] font-semibold text-[#261A17] mb-2";
+  const field = "w-full min-h-[52px] rounded-[20px] border border-[#D9B5A5] bg-white px-4 text-base text-[#240A12] focus:border-[#B5132F] focus-visible:outline-none";
+  const label = "block text-[15px] font-semibold text-[#240A12] mb-2";
 
   return (
     <section aria-labelledby="contact-form-heading" className="flex flex-col gap-6">
       <h2 id="contact-form-heading" className="m-h2">Write to the studio</h2>
       <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
         {errorMsg && (
-          <div role="alert" className="rounded-md bg-[#FBE9E4] border border-[#E8B6A6] px-4 py-3 text-[15px] font-semibold text-[#8A2E17]">{errorMsg}</div>
+          <div role="alert" className="rounded-[20px] bg-[#FBDADD] border border-[#FBDADD] px-4 py-3 text-[15px] font-semibold text-[#7C0C1F]">{errorMsg}</div>
         )}
         {successMsg && (
-          <div role="status" aria-live="polite" className="rounded-md bg-[#E5EDE1] border border-[#BFD0B4] px-4 py-3 flex items-center gap-2.5 text-[15px] font-semibold text-[#4E6248]">
+          <div role="status" aria-live="polite" className="rounded-[20px] bg-[#D5EEDC] border border-[#D5EEDC] px-4 py-3 flex items-center gap-2.5 text-[15px] font-semibold text-[#1D5B3F]">
             <CheckCircle2 className="w-5 h-5 shrink-0" aria-hidden="true" />
             <span>{successMsg}</span>
           </div>
@@ -99,7 +99,7 @@ export function ContactForm() {
             </select>
           </div>
           <div>
-            <label htmlFor="contact-receipt" className={label}>Transaction ID <span className="font-normal text-[#6E5B53]">(optional)</span></label>
+            <label htmlFor="contact-receipt" className={label}>Transaction ID <span className="font-normal text-[#6B474F]">(optional)</span></label>
             <input id="contact-receipt" name="receiptRef" type="text" value={receiptRef} onChange={(e) => setReceiptRef(e.target.value)} placeholder="As shown on your receipt" className={field} />
           </div>
         </div>

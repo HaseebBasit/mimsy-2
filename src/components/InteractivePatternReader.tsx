@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
+import { PortalTitle } from "@/components/PortalTitle";
 import React, { useState } from "react";
 import { ArrowLeft, CheckCircle2, Circle, Download, ZoomIn, ZoomOut } from "lucide-react";
 import { MediaPlaceholder } from "@/components/MediaPlaceholder";
@@ -164,44 +165,41 @@ export default function InteractivePatternReader({
   };
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="m-h2">{pattern.title}</h1>
-          <p className="m-0 mt-1 text-base text-[#6E5B53]">{tierLabel}, {effectiveTotalRows} rows. Your place is saved as you go.</p>
-        </div>
+    <div>
+      <PortalTitle title={pattern.title} sub={`${tierLabel}, ${effectiveTotalRows} rows. Your place is saved as you go.`}>
         <button type="button" onClick={onClose} className="m-btn m-btn-outline"><ArrowLeft className="w-4 h-4" aria-hidden="true" />Back to my patterns</button>
-      </div>
+      </PortalTitle>
+      <div className="m-panel flex flex-col gap-8">
 
       <div className="flex flex-wrap gap-6 items-start">
         <div className="flex-[1.3_1_460px] min-w-0 flex flex-col gap-4">
-          <div className="relative bg-[#FBF4EE] rounded-[10px] overflow-hidden">
+          <div className="relative bg-[#FDEDE2] rounded-[30px] overflow-hidden">
             <div className="overflow-auto max-h-[560px] p-6 flex items-center justify-center">
               <img src="/design/chart-dark.svg" alt="Stitch chart" className="block max-w-none transition-[width] duration-300" style={{ width: `${zoom * 100}%` }} />
             </div>
             <div className="absolute right-3 top-3 flex gap-2">
-              <button type="button" aria-label="Zoom out" onClick={() => setZoom((z) => Math.max(0.6, z - 0.2))} className="w-11 h-11 rounded bg-white border border-[#EADCD2] flex items-center justify-center"><ZoomOut className="w-5 h-5" aria-hidden="true" /></button>
-              <button type="button" aria-label="Zoom in" onClick={() => setZoom((z) => Math.min(2, z + 0.2))} className="w-11 h-11 rounded bg-white border border-[#EADCD2] flex items-center justify-center"><ZoomIn className="w-5 h-5" aria-hidden="true" /></button>
+              <button type="button" aria-label="Zoom out" onClick={() => setZoom((z) => Math.max(0.6, z - 0.2))} className="w-11 h-11 rounded-[20px] bg-white border border-[#F2DACD] flex items-center justify-center"><ZoomOut className="w-5 h-5" aria-hidden="true" /></button>
+              <button type="button" aria-label="Zoom in" onClick={() => setZoom((z) => Math.min(2, z + 0.2))} className="w-11 h-11 rounded-[20px] bg-white border border-[#F2DACD] flex items-center justify-center"><ZoomIn className="w-5 h-5" aria-hidden="true" /></button>
             </div>
           </div>
           {(activeYoutubeId || isMp4Video) && (
-            <MediaPlaceholder type="video" src={coverFallbackUrl} youtubeId={activeYoutubeId} videoUrl={activeVideoUrl} playButtonVariant="terracotta" aspectClassName="aspect-video w-full" label={`${pattern.title} companion video`} className="rounded-[10px] overflow-hidden" />
+            <MediaPlaceholder type="video" src={coverFallbackUrl} youtubeId={activeYoutubeId} videoUrl={activeVideoUrl} playButtonVariant="terracotta" aspectClassName="aspect-video w-full" label={`${pattern.title} companion video`} className="rounded-[30px] overflow-hidden" />
           )}
         </div>
 
         <div className="flex-[1_1_360px] min-w-0 flex flex-col gap-4">
           <div className="flex items-center gap-3">
-            <div className="flex-1 h-2 rounded bg-[#EADCD2]" role="progressbar" aria-valuenow={completedSet.size} aria-valuemin={0} aria-valuemax={effectiveTotalRows} aria-label="Rows done">
-              <div className="h-2 rounded bg-[#B54E30] transition-all duration-500" style={{ width: `${Math.round((completedSet.size / Math.max(1, effectiveTotalRows)) * 100)}%` }} />
+            <div className="flex-1 h-3 rounded-full bg-[#F2DACD]" role="progressbar" aria-valuenow={completedSet.size} aria-valuemin={0} aria-valuemax={effectiveTotalRows} aria-label="Rows done">
+              <div className="h-3 rounded-full bg-[#B5132F] transition-all duration-500" style={{ width: `${Math.round((completedSet.size / Math.max(1, effectiveTotalRows)) * 100)}%` }} />
             </div>
             <span className="text-[15px] font-semibold whitespace-nowrap">{allRowsDone ? "All rows done" : `Row ${focusStep?.rowNumber ?? 1} of ${effectiveTotalRows}`}</span>
           </div>
 
           {focusStep && (
-            <section key={focusStep.rowNumber} className="m-reveal rounded-[10px] bg-[#F8CDB5] p-7 flex flex-col gap-4 outline-2 outline-dashed outline-[#B54E30] -outline-offset-[10px]">
+            <section key={focusStep.rowNumber} className="m-reveal rounded-[30px] bg-[#F8CDB5] p-7 flex flex-col gap-4 ">
               <div className="flex items-center justify-between gap-3">
-                <h2 className="m-0 m-serif text-[36px] leading-[1.15]">{focusStep.title || `Row ${focusStep.rowNumber}`}</h2>
-                {focusDone && <span className="m-tag bg-[#E5EDE1] text-[#4E6248]"><CheckCircle2 className="w-4 h-4" aria-hidden="true" />Done</span>}
+                <h2 className="m-0 m-serif text-[28px] leading-[1.15]">{focusStep.title || `Row ${focusStep.rowNumber}`}</h2>
+                {focusDone && <span className="m-tag bg-[#D5EEDC] text-[#1D5B3F]"><CheckCircle2 className="w-4 h-4" aria-hidden="true" />Done</span>}
               </div>
               <p className="m-0 text-[18px] leading-[1.6]">{focusStep.instruction}</p>
               {focusStep.stitchCount && <p className="m-0 text-[15px] font-semibold">Stitch count: {focusStep.stitchCount}</p>}
@@ -212,21 +210,21 @@ export default function InteractivePatternReader({
             </section>
           )}
 
-          <div className="rounded-lg bg-[#FBF4EE] px-5 py-4">
+          <div className="rounded-[26px] bg-[#FDEDE2] px-5 py-4">
             <p className="m-0 text-[15px] font-semibold">Next: {upStep ? upStep.title || `Row ${upStep.rowNumber}` : "nothing left"}</p>
-            <p className="m-0 mt-1 text-[15px] text-[#6E5B53]">{upStep ? upStep.instruction : "That was the last row of this pattern."}</p>
+            <p className="m-0 mt-1 text-[15px] text-[#6B474F]">{upStep ? upStep.instruction : "That was the last row of this pattern."}</p>
           </div>
 
           <div>
             <label htmlFor="row-note" className="block text-[15px] font-semibold mb-2">Note for this row</label>
             <textarea id="row-note" key={noteKey} rows={3} defaultValue={typeof window !== "undefined" ? window.localStorage.getItem(noteKey) || "" : ""}
               onChange={(e) => window.localStorage.setItem(noteKey, e.target.value)} placeholder="For example, I used a 4.5 mm hook here"
-              className="w-full rounded border border-[#CDB8AC] bg-white px-4 py-3 text-base focus:border-[#B54E30] focus-visible:outline-none" />
-            <p className="m-0 mt-1 text-[13px] text-[#6E5B53]">Saved on this device.</p>
+              className="w-full rounded-[20px] border border-[#D9B5A5] bg-white px-4 py-3 text-base focus:border-[#B5132F] focus-visible:outline-none" />
+            <p className="m-0 mt-1 text-[14px] text-[#6B474F]">Saved on this device.</p>
           </div>
 
           <button type="button" onClick={handleDownloadPrintableGuide} className="m-btn m-btn-outline self-start"><Download className="w-4 h-4" aria-hidden="true" />Download PDF</button>
-          {downloadFeedback && <p className="m-0 text-[15px] font-semibold text-[#4E6248]" role="status">{downloadFeedback}</p>}
+          {downloadFeedback && <p className="m-0 text-[15px] font-semibold text-[#1D5B3F]" role="status">{downloadFeedback}</p>}
         </div>
       </div>
 
@@ -239,15 +237,16 @@ export default function InteractivePatternReader({
             return (
               <li key={st.rowNumber}>
                 <button type="button" onClick={() => setFocusRow(st.rowNumber)} aria-current={on ? "step" : undefined}
-                  className={`w-full min-h-[56px] text-left rounded-md px-4 py-3 flex items-start gap-3 border transition-colors ${on ? "bg-[#F8CDB5] border-[#B54E30]" : done ? "bg-[#E5EDE1]/60 border-transparent" : "bg-[#FBF4EE] border-transparent hover:border-[#CDB8AC]"}`}>
-                  {done ? <CheckCircle2 className="w-5 h-5 mt-0.5 text-[#4E6248] shrink-0" aria-hidden="true" /> : <Circle className="w-5 h-5 mt-0.5 text-[#6E5B53] shrink-0" aria-hidden="true" />}
-                  <span className="min-w-0"><span className="block text-[14px] font-semibold">{st.title || `Row ${st.rowNumber}`}</span><span className="block text-[14px] text-[#6E5B53] line-clamp-2">{st.instruction}</span></span>
+                  className={`w-full min-h-[56px] text-left rounded-[20px] px-4 py-3 flex items-start gap-3 border transition-colors ${on ? "bg-[#F8CDB5] border-[#B5132F]" : done ? "bg-[#D5EEDC]/60 border-transparent" : "bg-[#FDEDE2] border-transparent hover:border-[#D9B5A5]"}`}>
+                  {done ? <CheckCircle2 className="w-5 h-5 mt-0.5 text-[#1D5B3F] shrink-0" aria-hidden="true" /> : <Circle className="w-5 h-5 mt-0.5 text-[#6B474F] shrink-0" aria-hidden="true" />}
+                  <span className="min-w-0"><span className="block text-[14px] font-semibold">{st.title || `Row ${st.rowNumber}`}</span><span className="block text-[14px] text-[#6B474F] line-clamp-2">{st.instruction}</span></span>
                 </button>
               </li>
             );
           })}
         </ol>
       </section>
+      </div>
     </div>
   );
 }

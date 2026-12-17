@@ -1,9 +1,8 @@
 /* eslint-disable @next/next/no-img-element */
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Navbar } from "@/components/Navbar";
+import { PageHero } from "@/components/PageHero";
 import { Footer } from "@/components/Footer";
-import { Scallop } from "@/components/Scallop";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -28,55 +27,41 @@ const WORK = [
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#261A17]">
-      <Navbar />
+    <div className="min-h-screen flex flex-col bg-white text-[#240A12]">
       <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
-        <section className="relative overflow-hidden bg-[#F8CDB5]">
-          <img src="/design/doily-dark.svg" alt="" aria-hidden="true" className="m-spin absolute max-w-none pointer-events-none w-[900px] left-[-420px] bottom-[-480px] opacity-10" />
-          <div className="m-wrap relative pt-16 pb-20 flex flex-wrap items-center gap-x-16 gap-y-12">
-            <div className="m-reveal flex flex-col gap-6 flex-[1_1_440px] min-w-0">
-              <h1 className="m-h1">She made things for other people. Then they asked to learn.</h1>
-              <p className="m-lead max-w-[520px]">The story of one hook, a waiting list and a studio full of students.</p>
-            </div>
-            <div className="flex-[1_1_440px] min-w-0">
-              <img src="/design/studio.jpg" alt="The Mimsy studio" className="block w-full aspect-[4/3] object-cover rounded-[10px] border-8 border-white shadow-[0_30px_60px_rgba(58,36,29,.25)]" />
-            </div>
-          </div>
-        </section>
+        <PageHero title="She made things for other people. Then they asked to learn." lead="The story of one hook, a waiting list and a studio full of students." sticker="tote" />
 
-        <Scallop top="#F8CDB5" bottom="#FFFFFF" />
-
-        <section>
-          <div className="m-wrap pt-16 pb-20 grid gap-8" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,300px),1fr))" }}>
-            {STORY.map((s, i) => (
-              <div key={s.title} className="m-lift flex flex-col gap-4">
-                <div className="relative">
-                  <img src={s.img} alt={s.title} className="block w-full aspect-[4/3] object-cover rounded-lg" />
-                  <span className="absolute left-4 top-4 w-12 h-12 rounded-full bg-white flex items-center justify-center m-serif text-2xl text-[#B54E30]">{i + 1}</span>
-                </div>
-                <h2 className="m-serif m-0 text-[30px] leading-[1.2]">{s.title}</h2>
-                <p className="m-0 text-[17px] leading-[1.6] text-[#6E5B53]">{s.text}</p>
+        <section className="m-wrap pt-[clamp(36px,5vw,72px)] pb-[clamp(60px,7vw,100px)]">
+          {STORY.map((s, i) => (
+            <div key={s.title} className={`flex flex-wrap items-center gap-x-20 gap-y-8 py-9 ${i % 2 ? "flex-row-reverse" : ""}`}>
+              <div className="relative flex-[1_1_400px] max-sm:basis-full min-w-0 pr-[22px] pb-[22px]">
+                <div className="absolute left-[22px] top-[22px] right-0 bottom-0 rounded-[30px]" style={{ background: i % 2 ? "#B5132F" : "#F8CDB5" }} />
+                <img src={s.img} alt="" className="relative block w-full aspect-[4/3] object-cover rounded-[30px]" />
               </div>
-            ))}
-          </div>
+              <div className="flex-[1_1_380px] max-sm:basis-full min-w-0 flex flex-col gap-4">
+                <h2 className="m-h2">{s.title}</h2>
+                <p className="m-lead text-[#6B474F]">{s.text}</p>
+              </div>
+            </div>
+          ))}
         </section>
 
-        <Scallop top="#FFFFFF" bottom="#3A241D" />
-
-        <section className="relative overflow-hidden bg-[#3A241D]">
-          <img src="/design/doily-peach.svg" alt="" aria-hidden="true" className="m-spin absolute max-w-none pointer-events-none w-[900px] right-[-420px] top-[-200px] opacity-[.12]" />
-          <div className="m-wrap relative pt-16 pb-20">
-            <h2 className="m-h2 !text-white mb-10">Why there are two tiers</h2>
-            <div className="flex flex-wrap gap-6">
+        <section className="bg-[#240A12]">
+          <div className="m-wrap pt-[clamp(56px,6vw,84px)] pb-[clamp(64px,7.2vw,104px)]">
+            <h2 className="m-h2 !text-white max-w-[640px] mb-9">Why there are two tiers</h2>
+            <div className="grid lg:grid-cols-2 gap-6">
               {[
-                { img: "/design/coasters.jpg", title: "Beginner", text: "Full sentences, no abbreviations to decode, a photo for every new stitch and a slower video." },
-                { img: "/design/shawl.jpg", title: "Advanced", text: "Standard abbreviations, the stitch chart, extra sizes and notes on changing the design." },
+                { img: "/design/coasters.jpg", title: "Beginner", dots: 2, text: "Full sentences, no abbreviations to decode, a photo for every new stitch and a slower video." },
+                { img: "/design/shawl.jpg", title: "Advanced", dots: 4, text: "Standard abbreviations, the stitch chart, extra sizes and notes on changing the design." },
               ].map((t) => (
-                <div key={t.title} className="flex-[1_1_380px] min-w-0 flex flex-wrap bg-[#FBF4EE] rounded-[10px] overflow-hidden">
-                  <img src={t.img} alt={t.title} className="block flex-[1_1_200px] min-h-[240px] object-cover" />
-                  <div className="flex-[1.2_1_220px] p-8 flex flex-col gap-3 justify-center">
+                <div key={t.title} className="flex flex-wrap bg-white rounded-[30px] overflow-hidden">
+                  <img src={t.img} alt="" className="block flex-[1_1_160px] min-w-0 w-full h-[240px] sm:h-auto sm:min-h-[300px] object-cover max-sm:basis-full" />
+                  <div className="flex-[1.5_1_240px] p-[30px] flex flex-col gap-3 justify-center">
                     <h3 className="m-h3">{t.title}</h3>
-                    <p className="m-0 text-[17px] leading-[1.6] text-[#6E5B53]">{t.text}</p>
+                    <span role="img" aria-label={`Difficulty ${t.dots} of 5`} className="inline-flex gap-1">
+                      {[0, 1, 2, 3, 4].map((d) => (<span key={d} className={`w-2.5 h-2.5 rounded-full border border-[#B5132F] ${d < t.dots ? "bg-[#B5132F]" : ""}`} />))}
+                    </span>
+                    <p className="m-0 text-[17px] font-medium leading-[1.5] text-[#6B474F]">{t.text}</p>
                   </div>
                 </div>
               ))}
@@ -84,39 +69,35 @@ export default function AboutPage() {
           </div>
         </section>
 
-        <Scallop top="#3A241D" bottom="#FBF4EE" />
-
-        <section className="bg-[#FBF4EE]">
-          <div className="m-wrap pt-16 pb-20">
-            <div className="flex flex-wrap items-end justify-between gap-6 mb-10">
+        <section className="bg-[#FDEDE2]">
+          <div className="m-wrap pt-[clamp(56px,6vw,84px)] pb-[clamp(64px,7.2vw,104px)]">
+            <div className="flex flex-wrap items-end justify-between gap-5 mb-9">
               <h2 className="m-h2">Off the hook</h2>
               <Link href="/patterns" className="m-btn m-btn-cocoa">Shop the patterns</Link>
             </div>
-            <div className="grid gap-5 m-g2" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,240px),1fr))" }}>
-              {WORK.map((w) => (
-                <Link key={w.label} href="/patterns" className="m-lift relative block rounded-lg overflow-hidden no-underline aspect-[4/5]">
-                  <img src={w.img} alt={w.label} className="absolute inset-0 w-full h-full object-cover" />
-                  <span className="absolute left-4 bottom-4 bg-white rounded px-4 py-2 m-serif text-xl text-[#261A17]">{w.label}</span>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 lg:gap-5 items-start">
+              {WORK.map((w, i) => (
+                <Link key={w.label} href="/patterns" className={`m-lift relative block rounded-[30px] overflow-hidden no-underline ${i % 2 ? "mt-6 lg:mt-11" : ""}`}>
+                  <img src={w.img} alt="" className="block w-full h-[clamp(230px,29vw,420px)] object-cover" />
+                  <span className="absolute left-3.5 bottom-3.5 bg-white rounded-full px-[18px] py-2.5 m-serif text-[17px] lg:text-[21px] leading-[1.2] text-[#240A12]">{w.label}</span>
                 </Link>
               ))}
             </div>
           </div>
         </section>
 
-        <Scallop top="#FBF4EE" bottom="#F8CDB5" />
-
         <section className="bg-[#F8CDB5]">
-          <div className="m-wrap pt-14 pb-16 flex flex-wrap items-center gap-x-14 gap-y-8">
-            <img src="/design/badge.png" alt="Mimsy" className="m-spin w-[220px] h-[220px] rounded-full bg-[#FBF4EE] flex-none" style={{ animationDuration: "60s" }} />
-            <div className="flex-[1_1_420px] flex flex-col gap-5">
+          <div className="m-wrap py-[clamp(56px,5.6vw,80px)] flex flex-wrap items-center gap-x-16 gap-y-8">
+            <img src="/design/badge.png" alt="" className="w-[200px] h-[200px] lg:w-[260px] lg:h-[260px] rounded-full bg-[#FDEDE2] flex-none" />
+            <div className="flex-[1_1_380px] max-sm:basis-full flex flex-col items-start gap-[18px]">
               <h2 className="m-h2">Bring the row you are stuck on</h2>
-              <p className="m-lead max-w-[560px]">Book a live 1-on-1. Mimsy watches your hands and marks the row on a shared chart.</p>
-              <div><Link href="/dashboard/live-class" className="m-btn m-btn-cocoa m-btn-lg">Book a session</Link></div>
+              <p className="m-lead">Book a live 1-on-1. Mimsy watches your hands and marks the row on a shared chart.</p>
+              <Link href="/dashboard/live-class" className="m-btn m-btn-cocoa">Book a session</Link>
             </div>
           </div>
         </section>
       </main>
-      <Footer above="#F8CDB5" />
+      <Footer />
     </div>
   );
 }

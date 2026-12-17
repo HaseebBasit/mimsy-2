@@ -160,34 +160,33 @@ export function CheckoutModal() {
             ]
           : [];
   const amount = `Rs ${activeCheckout.pricePkr.toLocaleString()}`;
-  const step = "m-serif m-0 text-[24px] leading-[1.25]";
+  const step = "m-serif m-0 text-[21px] leading-[1.2]";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#261A17]/60 p-4" role="dialog" aria-modal="true" aria-labelledby="checkout-modal-title" onClick={closeCheckout}>
-      <div ref={dialogRef} tabIndex={-1} className="m-reveal relative w-full max-w-[640px] max-h-[92vh] overflow-y-auto bg-white rounded-[10px] outline-none shadow-[0_30px_80px_rgba(38,26,23,.35)]" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#240A12]/60 p-4" role="dialog" aria-modal="true" aria-labelledby="checkout-modal-title" onClick={closeCheckout}>
+      <div ref={dialogRef} tabIndex={-1} className="m-reveal relative w-full max-w-[640px] max-h-[92vh] overflow-y-auto bg-white rounded-[30px] outline-none shadow-[0_30px_80px_rgba(36,10,18,.35)]" onClick={(e) => e.stopPropagation()}>
         <div className="relative overflow-hidden bg-[#F8CDB5] px-[clamp(20px,4vw,36px)] pt-7 pb-6">
-          <img src="/design/doily-dark.svg" alt="" aria-hidden="true" className="m-spin absolute max-w-none pointer-events-none w-[420px] right-[-160px] top-[-180px] opacity-10" />
           <button type="button" onClick={closeCheckout} aria-label="Close checkout" className="absolute top-3 right-3 w-11 h-11 rounded-full bg-white/70 hover:bg-white flex items-center justify-center"><X className="w-5 h-5" /></button>
           <span className="relative inline-flex items-center gap-2 text-[14px] font-semibold"><Lock className="w-4 h-4" aria-hidden="true" />{user ? `Checking out as ${user.name}` : "Checkout"}</span>
           <h2 id="checkout-modal-title" className="relative m-h2 mt-2 pr-10">Checkout</h2>
-          <div className="relative mt-4 bg-white rounded-lg p-4 flex items-start justify-between gap-4">
+          <div className="relative mt-4 bg-white rounded-[26px] p-4 flex items-start justify-between gap-4">
             <div>
-              <p className="m-0 m-serif text-[20px] leading-[1.25]">{activeCheckout.title}</p>
-              {activeCheckout.tierLabel && <p className="m-0 mt-1 text-[14px] text-[#6E5B53]">{activeCheckout.tierLabel}</p>}
-              {activeCheckout.slot && <p className="m-0 mt-1 text-[14px] text-[#6E5B53]">{activeCheckout.slot}{activeCheckout.platform ? `, ${activeCheckout.platform}` : ""}</p>}
+              <p className="m-0 m-serif text-[19px] leading-[1.2]">{activeCheckout.title}</p>
+              {activeCheckout.tierLabel && <p className="m-0 mt-1 text-[14px] text-[#6B474F]">{activeCheckout.tierLabel}</p>}
+              {activeCheckout.slot && <p className="m-0 mt-1 text-[14px] text-[#6B474F]">{activeCheckout.slot}{activeCheckout.platform ? `, ${activeCheckout.platform}` : ""}</p>}
             </div>
             <div className="text-right shrink-0">
               <p className="m-0 text-[18px] font-semibold">{amount}</p>
-              <p className="m-0 text-[14px] text-[#6E5B53]">${activeCheckout.priceUsd.toFixed(2)}</p>
+              <p className="m-0 text-[14px] text-[#6B474F]">${activeCheckout.priceUsd.toFixed(2)}</p>
             </div>
           </div>
         </div>
 
         <div className="px-[clamp(20px,4vw,36px)] py-7 flex flex-col gap-7">
           {!channelsLoaded ? (
-            <p className="m-0 rounded-lg bg-[#FBF4EE] p-4 text-[15px] text-[#6E5B53]" role="status">Loading payment details…</p>
+            <p className="m-0 rounded-[26px] bg-[#FDEDE2] p-4 text-[15px] text-[#6B474F]" role="status">Loading payment details…</p>
           ) : enabledChannels.length === 0 ? (
-            <p className="m-0 rounded-lg bg-[#FBF4EE] p-4 text-[15px]" role="alert">{PAYMENTS_UNAVAILABLE_MESSAGE} <a href="/contact" className="font-semibold text-[#B54E30]">Contact the studio</a></p>
+            <p className="m-0 rounded-[26px] bg-[#FDEDE2] p-4 text-[15px]" role="alert">{PAYMENTS_UNAVAILABLE_MESSAGE} <a href="/contact" className="font-semibold text-[#B5132F]">Contact the studio</a></p>
           ) : (
             <form onSubmit={handleLocalSubmit} className="flex flex-col gap-7">
               <section className="flex flex-col gap-4">
@@ -197,42 +196,42 @@ export function CheckoutModal() {
                     const on = activeChannel === c.id;
                     return (
                       <button key={c.id} type="button" onClick={() => setChannel(c.id)} aria-pressed={on}
-                        className={`flex-[1_1_140px] min-h-[52px] px-4 rounded-lg border-2 text-[16px] font-semibold transition-colors ${on ? "border-[#B54E30] bg-[#FBF4EE]" : "border-[#EADCD2] bg-white hover:border-[#CDB8AC]"}`}>{c.label}</button>
+                        className={`flex-[1_1_140px] min-h-[52px] px-4 rounded-[26px] border-2 text-[16px] font-semibold transition-colors ${on ? "border-[#B5132F] bg-[#FDEDE2]" : "border-[#F2DACD] bg-white hover:border-[#D9B5A5]"}`}>{c.label}</button>
                     );
                   })}
                 </div>
-                <div className="bg-[#FBF4EE] rounded-lg px-5 py-2">
+                <div className="bg-[#FDEDE2] rounded-[26px] px-5 py-2">
                   {[...rows, { key: "amount", label: "Amount", value: amount, copy: String(activeCheckout.pricePkr) }].map((r) => (
-                    <div key={r.key} className="flex items-center justify-between gap-4 py-3 border-b-2 border-dashed border-[#EADCD2] last:border-b-0">
+                    <div key={r.key} className="flex items-center justify-between gap-4 py-3 border-b border-[#F2DACD] last:border-b-0">
                       <div className="min-w-0">
-                        <p className="m-0 text-[14px] text-[#6E5B53]">{r.label}</p>
+                        <p className="m-0 text-[14px] text-[#6B474F]">{r.label}</p>
                         <p className="m-0 text-[17px] font-semibold break-all">{r.value || "Not set"}</p>
                       </div>
                       {r.copy && (
-                        <button type="button" onClick={() => void handleCopy(r.key, r.copy!)} aria-label={`Copy ${r.label}`} className="flex-none w-11 h-11 rounded-full bg-white border border-[#EADCD2] flex items-center justify-center text-[#B54E30]">
+                        <button type="button" onClick={() => void handleCopy(r.key, r.copy!)} aria-label={`Copy ${r.label}`} className="flex-none w-11 h-11 rounded-full bg-white border border-[#F2DACD] flex items-center justify-center text-[#B5132F]">
                           {copiedKey === r.key ? <Check className="w-5 h-5" aria-hidden="true" /> : <Copy className="w-5 h-5" aria-hidden="true" />}
                         </button>
                       )}
                     </div>
                   ))}
                 </div>
-                {receivingData.paymentInstructionsNote && <p className="m-0 text-[15px] leading-[1.55] text-[#6E5B53]">{receivingData.paymentInstructionsNote}</p>}
+                {receivingData.paymentInstructionsNote && <p className="m-0 text-[15px] leading-[1.55] text-[#6B474F]">{receivingData.paymentInstructionsNote}</p>}
               </section>
 
               <section className="flex flex-col gap-4">
                 <h3 className={step}>2. Upload your receipt</h3>
-                <label htmlFor="receipt-upload" className="flex flex-col items-center justify-center gap-2 text-center rounded-lg border-2 border-dashed border-[#CDB8AC] hover:border-[#B54E30] bg-[#FBF4EE] px-5 py-7 cursor-pointer transition-colors">
+                <label htmlFor="receipt-upload" className="flex flex-col items-center justify-center gap-2 text-center rounded-[26px] border-2 border-dashed border-[#D9B5A5] hover:border-[#B5132F] bg-[#FDEDE2] px-5 py-7 cursor-pointer transition-colors">
                   {receiptPreviewUrl ? (
                     <>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={receiptPreviewUrl} alt="Your receipt" className="max-h-36 rounded object-contain" />
-                      <span className="text-[15px] font-semibold text-[#4E6248]">{receiptFileName}. Click to replace</span>
+                      <img src={receiptPreviewUrl} alt="Your receipt" className="max-h-36 rounded-[20px] object-contain" />
+                      <span className="text-[15px] font-semibold text-[#1D5B3F]">{receiptFileName}. Click to replace</span>
                     </>
                   ) : (
                     <>
-                      <Upload className="w-7 h-7 text-[#B54E30]" aria-hidden="true" />
+                      <Upload className="w-7 h-7 text-[#B5132F]" aria-hidden="true" />
                       <span className="text-[17px] font-semibold">Choose a screenshot of your receipt</span>
-                      <span className="text-[14px] text-[#6E5B53]">JPG, PNG or PDF, up to 5 MB</span>
+                      <span className="text-[14px] text-[#6B474F]">JPG, PNG or PDF, up to 5 MB</span>
                     </>
                   )}
                   <input id="receipt-upload" type="file" accept={RECEIPT_ACCEPT} className="sr-only" onChange={handleFileChange} />
@@ -240,18 +239,18 @@ export function CheckoutModal() {
                 <div>
                   <label htmlFor="local-tx-id" className="block text-[15px] font-semibold mb-2">Transaction ID</label>
                   <input id="local-tx-id" type="text" required value={transactionId} onChange={(e) => { setTransactionId(e.target.value); setLocalError(""); }} placeholder="As shown on your receipt"
-                    className="w-full min-h-[52px] rounded border border-[#CDB8AC] bg-white px-4 text-base focus:border-[#B54E30] focus-visible:outline-none" />
-                  <p className="m-0 mt-2 text-[14px] text-[#6E5B53]">This helps us match your payment faster.</p>
+                    className="w-full min-h-[52px] rounded-[20px] border border-[#D9B5A5] bg-white px-4 text-base focus:border-[#B5132F] focus-visible:outline-none" />
+                  <p className="m-0 mt-2 text-[14px] text-[#6B474F]">This helps us match your payment faster.</p>
                 </div>
               </section>
 
-              {localError && <p className="m-0 rounded-md bg-[#FBE9E4] px-4 py-3 text-[15px] font-semibold text-[#8A2E17]" role="alert">{localError}</p>}
+              {localError && <p className="m-0 rounded-[20px] bg-[#FBDADD] px-4 py-3 text-[15px] font-semibold text-[#7C0C1F]" role="alert">{localError}</p>}
               <button type="submit" disabled={isSubmitting} className="m-btn m-btn-clay m-btn-lg w-full disabled:opacity-60">{isSubmitting ? "Submitting..." : "Submit for verification"}</button>
             </form>
           )}
-          <div className="flex flex-col gap-2 text-[15px] text-[#6E5B53]">
-            <p className="m-0 flex items-start gap-2"><ShieldCheck className="w-5 h-5 text-[#4E6248] shrink-0" aria-hidden="true" />Your item unlocks as soon as Mimsy approves the receipt.</p>
-            <p className="m-0 flex items-start gap-2"><Landmark className="w-5 h-5 text-[#4E6248] shrink-0" aria-hidden="true" />It saves itself to your student portal.</p>
+          <div className="flex flex-col gap-2 text-[15px] text-[#6B474F]">
+            <p className="m-0 flex items-start gap-2"><ShieldCheck className="w-5 h-5 text-[#1D5B3F] shrink-0" aria-hidden="true" />Your item unlocks as soon as Mimsy approves the receipt.</p>
+            <p className="m-0 flex items-start gap-2"><Landmark className="w-5 h-5 text-[#1D5B3F] shrink-0" aria-hidden="true" />It saves itself to your student portal.</p>
           </div>
         </div>
       </div>

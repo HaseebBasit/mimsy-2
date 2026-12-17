@@ -1,5 +1,6 @@
 "use client";
 
+import { PortalTitle } from "@/components/PortalTitle";
 import React, { useEffect, useState } from "react";
 import {
   CheckCircle2,
@@ -206,19 +207,19 @@ export default function AdminLiveSlotsPage() {
 
   const isBookingActive = settings.acceptingBookings && !settings.vacationMode;
 
-  const field = "w-full min-h-[48px] rounded border border-[#CDB8AC] bg-white px-4 text-base focus:border-[#B54E30] focus-visible:outline-none";
-  const label = "block text-[13px] font-semibold mb-[7px]";
-  const card = "bg-white border border-[#EADCD2] rounded-[10px] p-[clamp(20px,2.4vw,28px)] flex flex-col gap-5";
+  const field = "w-full min-h-[48px] rounded-[20px] border border-[#D9B5A5] bg-white px-4 text-base focus:border-[#B5132F] focus-visible:outline-none";
+  const label = "block text-[14px] font-semibold mb-[7px]";
+  const card = "bg-white border border-[#F2DACD] rounded-[30px] p-[clamp(20px,2.4vw,28px)] flex flex-col gap-5";
   const periods = [
     { key: "morning" as const, name: "Morning", options: settings.morningOptionsGMT8, picked: settings.morningSlotsGMT8 },
     { key: "afternoon" as const, name: "Afternoon", options: settings.afternoonOptionsGMT8, picked: settings.afternoonSlotsGMT8 },
     { key: "evening" as const, name: "Evening", options: settings.eveningOptionsGMT8, picked: settings.eveningSlotsGMT8 },
   ];
   const statusCls: Record<AdminLiveBookedSession["status"], [string, string]> = {
-    confirmed: ["bg-[#E5EDE1] text-[#4E6248]", "Confirmed"],
-    pending_verification: ["bg-[#FBF4EE] text-[#7E3118]", "Pending"],
-    completed: ["bg-[#EADCD2] text-[#261A17]", "Done"],
-    rejected: ["bg-[#FBE9E4] text-[#8A2E17]", "Rejected"],
+    confirmed: ["bg-[#D5EEDC] text-[#1D5B3F]", "Confirmed"],
+    pending_verification: ["bg-[#FFE48A] text-[#6B4700]", "Pending"],
+    completed: ["bg-[#F2DACD] text-[#240A12]", "Done"],
+    rejected: ["bg-[#FBDADD] text-[#7C0C1F]", "Rejected"],
   };
   const g8Now = new Date(Date.now() + 8 * 3600 * 1000);
   const mondayOffset = (g8Now.getUTCDay() + 6) % 7;
@@ -243,45 +244,42 @@ export default function AdminLiveSlotsPage() {
   const fmtShort = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
   const weekLabel = `${fmtShort(weekStart).split(" ")[0]} to ${fmtShort(new Date(weekStart.getTime() + 6 * 86400000))}`;
   const Switch = ({ id, on, onToggle, title, sub }: { id: string; on: boolean; onToggle: () => void; title: string; sub: string }) => (
-    <div className="flex items-center justify-between gap-4 py-3 border-b-2 border-dashed border-[#EADCD2] last:border-b-0">
-      <div><label htmlFor={id} className="text-[16px] font-semibold cursor-pointer">{title}</label><p className="m-0 text-[14px] text-[#6E5B53]">{sub}</p></div>
-      <button id={id} type="button" role="switch" aria-checked={on} onClick={onToggle} className={`relative w-[52px] h-[30px] rounded-full flex-none transition-colors ${on ? "bg-[#B54E30]" : "bg-[#CDB8AC]"}`}>
+    <div className="flex items-center justify-between gap-4 py-3 border-b border-[#F2DACD] last:border-b-0">
+      <div><label htmlFor={id} className="text-[16px] font-semibold cursor-pointer">{title}</label><p className="m-0 text-[14px] text-[#6B474F]">{sub}</p></div>
+      <button id={id} type="button" role="switch" aria-checked={on} onClick={onToggle} className={`relative w-[52px] h-[30px] rounded-full flex-none transition-colors ${on ? "bg-[#B5132F]" : "bg-[#D9B5A5]"}`}>
         <span className={`absolute top-[3px] w-6 h-6 rounded-full bg-white transition-[left] ${on ? "left-[25px]" : "left-[3px]"}`} />
       </button>
     </div>
   );
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="m-h2">Live slots</h1>
-          <p className="m-0 mt-1 text-base text-[#6E5B53]">All times in China time (GMT+8). Students see their own.</p>
-        </div>
+    <div>
+      <PortalTitle title={"Live slots"} sub={"All times in China time (GMT+8). Students see their own."}>
         <button type="button" onClick={() => setShowCustomSlotForm(true)} className="m-btn m-btn-clay"><Plus className="w-4 h-4" aria-hidden="true" />Add slot</button>
-      </div>
+      </PortalTitle>
+      <div className="m-panel flex flex-col gap-8">
 
       {!isBookingActive && (
-        <p role="status" className="m-0 rounded-lg bg-[#F8CDB5] px-5 py-4 text-[15px] font-semibold">{settings.vacationMode ? "Vacation pause is on. Students cannot see any open times." : "Bookings are off. Students cannot request new times."}</p>
+        <p role="status" className="m-0 rounded-[26px] bg-[#F8CDB5] px-5 py-4 text-[15px] font-semibold">{settings.vacationMode ? "Vacation pause is on. Students cannot see any open times." : "Bookings are off. Students cannot request new times."}</p>
       )}
 
       <section className={card} aria-label="This week">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="m-h3">{weekLabel}</h2>
           <div className="flex gap-2">
-            <button type="button" onClick={() => setWeekOffset((w) => w - 1)} className="m-btn m-btn-sm bg-[#FBF4EE] border-[#FBF4EE]">Previous</button>
-            <button type="button" onClick={() => setWeekOffset(0)} disabled={weekOffset === 0} className="m-btn m-btn-sm bg-[#FBF4EE] border-[#FBF4EE] disabled:opacity-50">This week</button>
-            <button type="button" onClick={() => setWeekOffset((w) => w + 1)} className="m-btn m-btn-sm bg-[#FBF4EE] border-[#FBF4EE]">Next</button>
+            <button type="button" onClick={() => setWeekOffset((w) => w - 1)} className="m-btn m-btn-sm bg-[#FDEDE2] border-[#FDEDE2]">Previous</button>
+            <button type="button" onClick={() => setWeekOffset(0)} disabled={weekOffset === 0} className="m-btn m-btn-sm bg-[#FDEDE2] border-[#FDEDE2] disabled:opacity-50">This week</button>
+            <button type="button" onClick={() => setWeekOffset((w) => w + 1)} className="m-btn m-btn-sm bg-[#FDEDE2] border-[#FDEDE2]">Next</button>
           </div>
         </div>
         <div className="overflow-x-auto">
           <div className="grid grid-cols-7 gap-2 min-w-[760px]">
             {weekDays.map((day) => (
               <div key={day.key} className="flex flex-col gap-2">
-                <div className={`rounded-md py-2 text-center text-[14px] font-semibold ${day.isToday ? "bg-[#3A241D] text-white" : "bg-[#FBF4EE]"}`}>{day.short}<span className="block text-[18px] m-serif font-normal">{day.date}</span></div>
-                {day.cells.length === 0 && <span className="rounded-md border-2 border-dashed border-[#EADCD2] py-3 text-center text-[13px] text-[#6E5B53]">Closed</span>}
+                <div className={`rounded-[20px] py-2 text-center text-[14px] font-semibold ${day.isToday ? "bg-[#240A12] text-white" : "bg-[#FDEDE2]"}`}>{day.short}<span className="block text-[18px] m-serif font-normal">{day.date}</span></div>
+                {day.cells.length === 0 && <span className="rounded-[20px] border-2 border-dashed border-[#F2DACD] py-3 text-center text-[14px] text-[#6B474F]">Closed</span>}
                 {day.cells.map((c) => (
-                  <div key={c.slot} className={`rounded-md px-2 py-2 text-[13px] leading-[1.35] ${c.state === "booked" ? "bg-[#B54E30] text-white" : c.state === "done" ? "bg-[#EADCD2] text-[#6E5B53]" : "bg-[#F8CDB5]"}`}>
+                  <div key={c.slot} className={`rounded-[20px] px-2 py-2 text-[14px] leading-[1.35] ${c.state === "booked" ? "bg-[#B5132F] text-white" : c.state === "done" ? "bg-[#F2DACD] text-[#6B474F]" : "bg-[#F8CDB5]"}`}>
                     <span className="block font-semibold">{c.slot.split(" - ")[0]}</span>
                     {c.state === "booked" ? c.student : c.state === "done" ? (c.student ? `Done, ${c.student}` : "Finished") : "Open"}
                   </div>
@@ -290,10 +288,10 @@ export default function AdminLiveSlotsPage() {
             ))}
           </div>
         </div>
-        <div className="flex flex-wrap gap-4 text-[14px] text-[#6E5B53]">
-          <span className="flex items-center gap-2"><span className="w-3 h-3 rounded bg-[#F8CDB5]" />Open</span>
-          <span className="flex items-center gap-2"><span className="w-3 h-3 rounded bg-[#B54E30]" />Booked</span>
-          <span className="flex items-center gap-2"><span className="w-3 h-3 rounded bg-[#EADCD2]" />Finished</span>
+        <div className="flex flex-wrap gap-4 text-[14px] text-[#6B474F]">
+          <span className="flex items-center gap-2"><span className="w-3 h-3 rounded-[20px] bg-[#F8CDB5]" />Open</span>
+          <span className="flex items-center gap-2"><span className="w-3 h-3 rounded-[20px] bg-[#B5132F]" />Booked</span>
+          <span className="flex items-center gap-2"><span className="w-3 h-3 rounded-[20px] bg-[#F2DACD]" />Finished</span>
           <span>Times in China (GMT+8)</span>
         </div>
       </section>
@@ -302,14 +300,14 @@ export default function AdminLiveSlotsPage() {
         <section className={`${card} flex-[1.6_1_560px] min-w-0`} aria-busy={isLoading}>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="m-h3">Weekly times</h2>
-            <span className="text-[14px] text-[#6E5B53]">Tap a day to open or close it, then pick its times.</span>
+            <span className="text-[14px] text-[#6B474F]">Tap a day to open or close it, then pick its times.</span>
           </div>
           <div className="grid grid-cols-7 gap-2">
             {ALL_WEEKDAYS.map((d) => {
               const on = settings.activeDays.includes(d);
               return (
-                <button key={d} type="button" aria-pressed={on} onClick={() => toggleDay(d)} className={`min-h-[56px] rounded-md text-[15px] font-semibold border ${on ? "bg-[#3A241D] text-white border-[#3A241D]" : "bg-[#FBF4EE] text-[#6E5B53] border-[#EADCD2]"}`}>
-                  {d}<span className="block text-[12px] font-normal">{on ? "Open" : "Closed"}</span>
+                <button key={d} type="button" aria-pressed={on} onClick={() => toggleDay(d)} className={`min-h-[56px] rounded-[20px] text-[15px] font-semibold border ${on ? "bg-[#240A12] text-white border-[#240A12]" : "bg-[#FDEDE2] text-[#6B474F] border-[#F2DACD]"}`}>
+                  {d}<span className="block text-[13px] font-normal">{on ? "Open" : "Closed"}</span>
                 </button>
               );
             })}
@@ -318,12 +316,12 @@ export default function AdminLiveSlotsPage() {
             <div key={per.key} className="flex flex-col gap-2">
               <h3 className="m-0 text-[15px] font-semibold">{per.name}</h3>
               <div className="flex flex-wrap gap-2">
-                {per.options.length === 0 && <span className="text-[14px] text-[#6E5B53]">No times yet.</span>}
+                {per.options.length === 0 && <span className="text-[14px] text-[#6B474F]">No times yet.</span>}
                 {per.options.map((opt) => {
                   const on = per.picked.includes(opt);
                   return (
-                    <button key={opt} type="button" aria-pressed={on} onClick={() => toggleTimeSlot(per.key, opt)} className={`min-h-[44px] px-4 rounded-full text-[14px] font-semibold border ${on ? "bg-[#F8CDB5] border-[#B54E30] text-[#261A17]" : "bg-white border-[#EADCD2] text-[#6E5B53]"}`}>
-                      {on && <CheckCircle2 className="inline w-4 h-4 mr-1 -mt-0.5 text-[#B54E30]" aria-hidden="true" />}{opt}
+                    <button key={opt} type="button" aria-pressed={on} onClick={() => toggleTimeSlot(per.key, opt)} className={`min-h-[44px] px-4 rounded-full text-[14px] font-semibold border ${on ? "bg-[#F8CDB5] border-[#B5132F] text-[#240A12]" : "bg-white border-[#F2DACD] text-[#6B474F]"}`}>
+                      {on && <CheckCircle2 className="inline w-4 h-4 mr-1 -mt-0.5 text-[#B5132F]" aria-hidden="true" />}{opt}
                     </button>
                   );
                 })}
@@ -332,8 +330,8 @@ export default function AdminLiveSlotsPage() {
           ))}
           <div className="flex flex-wrap items-center gap-4 pt-2">
             <button type="button" disabled={isSaving} onClick={() => void handleSaveAvailability()} className="m-btn m-btn-clay disabled:opacity-60"><Save className="w-4 h-4" aria-hidden="true" />{isSaving ? "Saving..." : "Save weekly times"}</button>
-            <span className="flex items-center gap-2 text-[14px] text-[#6E5B53]"><span className="w-3 h-3 rounded-full bg-[#F8CDB5] border border-[#B54E30]" />Open</span>
-            <span className="flex items-center gap-2 text-[14px] text-[#6E5B53]"><span className="w-3 h-3 rounded-full bg-white border border-[#EADCD2]" />Not offered</span>
+            <span className="flex items-center gap-2 text-[14px] text-[#6B474F]"><span className="w-3 h-3 rounded-full bg-[#F8CDB5] border border-[#B5132F]" />Open</span>
+            <span className="flex items-center gap-2 text-[14px] text-[#6B474F]"><span className="w-3 h-3 rounded-full bg-white border border-[#F2DACD]" />Not offered</span>
           </div>
         </section>
 
@@ -350,7 +348,7 @@ export default function AdminLiveSlotsPage() {
             <form onSubmit={handleAddCustomSlot} className={`${card} m-reveal`}>
               <div className="flex items-center justify-between gap-3">
                 <h2 className="m-h3">Add a slot</h2>
-                <button type="button" onClick={() => setShowCustomSlotForm(false)} aria-label="Close" className="w-10 h-10 rounded-full flex items-center justify-center text-[#6E5B53]"><X className="w-5 h-5" aria-hidden="true" /></button>
+                <button type="button" onClick={() => setShowCustomSlotForm(false)} aria-label="Close" className="w-10 h-10 rounded-full flex items-center justify-center text-[#6B474F]"><X className="w-5 h-5" aria-hidden="true" /></button>
               </div>
               <div>
                 <label htmlFor="slot-period" className={label}>Part of the day</label>
@@ -370,20 +368,20 @@ export default function AdminLiveSlotsPage() {
 
       <section className="flex flex-col gap-4">
         <h2 className="m-h3">Booked sessions</h2>
-        <div className="overflow-x-auto rounded-lg border border-[#EADCD2] bg-white">
+        <div className="overflow-x-auto rounded-[26px] border border-[#F2DACD] bg-white">
           <table className="w-full min-w-[820px] border-collapse text-left text-[15px]">
-            <thead><tr className="bg-[#FBF4EE]">{["When", "Student and their local time", "Platform", "Link", "Status", ""].map((h, i) => (<th key={i} scope="col" className="px-4 py-3 font-semibold">{h}</th>))}</tr></thead>
+            <thead><tr className="bg-[#FDEDE2]">{["When", "Student and their local time", "Platform", "Link", "Status", ""].map((h, i) => (<th key={i} scope="col" className="px-4 py-3 font-semibold">{h}</th>))}</tr></thead>
             <tbody>
               {queue.length === 0 ? (
-                <tr><td colSpan={6} className="px-4 py-8 text-center text-[#6E5B53]">{isLoading ? "Loading sessions..." : "No sessions booked yet."}</td></tr>
+                <tr><td colSpan={6} className="px-4 py-8 text-center text-[#6B474F]">{isLoading ? "Loading sessions..." : "No sessions booked yet."}</td></tr>
               ) : queue.map((q) => (
-                <tr key={q.id} className="border-t border-dashed border-[#EADCD2]">
-                  <td className="px-4 py-3"><span className="block font-semibold">{q.dateStr}</span><span className="block text-[14px] text-[#6E5B53]">{q.timeSlotGMT8}</span></td>
-                  <td className="px-4 py-3"><span className="block font-semibold">{q.studentName}</span><span className="block text-[14px] text-[#6E5B53]">{q.timeSlotStudentLocal}</span></td>
-                  <td className="px-4 py-3"><span className="inline-flex items-center gap-1.5"><Video className="w-4 h-4 text-[#B54E30]" aria-hidden="true" />{q.platform}</span></td>
-                  <td className="px-4 py-3 max-w-[220px]">{q.meetingLink ? <a href={q.meetingLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-[#B54E30] truncate max-w-full">Open<ExternalLink className="w-3.5 h-3.5" aria-hidden="true" /></a> : <span className="text-[#6E5B53]">Not set</span>}{q.meetingPasscode && <span className="block text-[13px] text-[#6E5B53]">Passcode {q.meetingPasscode}</span>}</td>
+                <tr key={q.id} className="border-t border-[#F2DACD]">
+                  <td className="px-4 py-3"><span className="block font-semibold">{q.dateStr}</span><span className="block text-[14px] text-[#6B474F]">{q.timeSlotGMT8}</span></td>
+                  <td className="px-4 py-3"><span className="block font-semibold">{q.studentName}</span><span className="block text-[14px] text-[#6B474F]">{q.timeSlotStudentLocal}</span></td>
+                  <td className="px-4 py-3"><span className="inline-flex items-center gap-1.5"><Video className="w-4 h-4 text-[#B5132F]" aria-hidden="true" />{q.platform}</span></td>
+                  <td className="px-4 py-3 max-w-[220px]">{q.meetingLink ? <a href={q.meetingLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-[#B5132F] truncate max-w-full">Open<ExternalLink className="w-3.5 h-3.5" aria-hidden="true" /></a> : <span className="text-[#6B474F]">Not set</span>}{q.meetingPasscode && <span className="block text-[14px] text-[#6B474F]">Passcode {q.meetingPasscode}</span>}</td>
                   <td className="px-4 py-3"><span className={`m-tag ${statusCls[q.status][0]}`}>{statusCls[q.status][1]}</span></td>
-                  <td className="px-4 py-3 text-right"><button type="button" onClick={() => openEditLinkModal(q)} aria-label={`Edit link for ${q.studentName}`} className="w-10 h-10 rounded border border-[#EADCD2] inline-flex items-center justify-center text-[#B54E30]"><Edit3 className="w-4 h-4" aria-hidden="true" /></button></td>
+                  <td className="px-4 py-3 text-right"><button type="button" onClick={() => openEditLinkModal(q)} aria-label={`Edit link for ${q.studentName}`} className="w-10 h-10 rounded-[20px] border border-[#F2DACD] inline-flex items-center justify-center text-[#B5132F]"><Edit3 className="w-4 h-4" aria-hidden="true" /></button></td>
                 </tr>
               ))}
             </tbody>
@@ -414,23 +412,23 @@ export default function AdminLiveSlotsPage() {
       {/* Edit Custom Link Modal */}
       {editingBooking && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#261A17]/55 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#240A12]/55 p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="edit-live-link-title"
         >
           <form ref={editingBookingDialogRef} tabIndex={-1}
             onSubmit={handleSaveBookingLink}
-            className="m-reveal outline-none w-full max-w-md rounded-[10px] bg-white shadow-[0_30px_80px_rgba(38,26,23,.35)] overflow-hidden"
+            className="m-reveal outline-none w-full max-w-md rounded-[30px] bg-white shadow-[0_30px_80px_rgba(36,10,18,.35)] overflow-hidden"
           >
-            <div className="flex items-center justify-between px-6 py-4 bg-[#FBF4EE] border-b border-[#E6D6CC]">
+            <div className="flex items-center justify-between px-6 py-4 bg-[#FDEDE2] border-b border-[#F2DACD]">
               <div>
-                <p className="text-[11px] font-semibold text-[#9A4B30]">
+                <p className="text-[13px] font-semibold text-[#B5132F]">
                   Custom Session Link Override
                 </p>
                 <h3
                   id="edit-live-link-title"
-                  className="m-serif text-[22px] leading-[1.25] text-[#261A17]"
+                  className="m-serif text-[21px] leading-[1.2] text-[#240A12]"
                 >
                   {editingBooking.studentName}
                 </h3>
@@ -438,7 +436,7 @@ export default function AdminLiveSlotsPage() {
               <button
                 type="button"
                 onClick={() => setEditingBooking(null)}
-                className="p-1.5 rounded-full text-[#6E5B53] hover:bg-[#E6D6CC]/60"
+                className="p-1.5 rounded-full text-[#6B474F] hover:bg-[#F2DACD]/60"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -448,7 +446,7 @@ export default function AdminLiveSlotsPage() {
               <div>
                 <label
                   htmlFor="custom-session-url"
-                  className="block text-xs font-semibold uppercase tracking-wide text-[#6E5B53] mb-1.5"
+                  className="block text-xs font-semibold text-[#240A12] mb-1.5"
                 >
                   Meeting URL ({editingBooking.platform})
                 </label>
@@ -458,14 +456,14 @@ export default function AdminLiveSlotsPage() {
                   required
                   value={customLinkDraft}
                   onChange={(e) => setCustomLinkDraft(e.target.value)}
-                  className="w-full rounded-md border border-[#EADCD2] bg-white px-3.5 py-2.5 font-mono text-xs text-[#261A17]"
+                  className="w-full rounded-[20px] border border-[#F2DACD] bg-white px-3.5 py-2.5 font-mono text-xs text-[#240A12]"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="custom-session-passcode"
-                  className="block text-xs font-semibold uppercase tracking-wide text-[#6E5B53] mb-1.5"
+                  className="block text-xs font-semibold text-[#240A12] mb-1.5"
                 >
                   Passcode
                 </label>
@@ -474,7 +472,7 @@ export default function AdminLiveSlotsPage() {
                   type="text"
                   value={customPasscodeDraft}
                   onChange={(e) => setCustomPasscodeDraft(e.target.value)}
-                  className="w-full rounded-md border border-[#EADCD2] bg-white px-3.5 py-2.5 font-mono text-xs text-[#261A17]"
+                  className="w-full rounded-[20px] border border-[#F2DACD] bg-white px-3.5 py-2.5 font-mono text-xs text-[#240A12]"
                 />
               </div>
 
@@ -482,13 +480,13 @@ export default function AdminLiveSlotsPage() {
                 <button
                   type="button"
                   onClick={() => setEditingBooking(null)}
-                  className="rounded-full border border-[#DFC7BA] px-4 py-2 text-xs font-semibold text-[#6E5B53]"
+                  className="rounded-full border border-[#F2DACD] px-4 py-2 text-xs font-semibold text-[#6B474F]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="rounded-full bg-[#B54E30] hover:bg-[#7E3118] text-white px-5 py-2 text-xs font-semibold"
+                  className="rounded-full bg-[#B5132F] hover:bg-[#7C0C1F] text-white px-5 py-2 text-xs font-semibold"
                 >
                   Save Session Link
                 </button>
@@ -503,25 +501,26 @@ export default function AdminLiveSlotsPage() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 bg-white border border-[#E5EDE1] rounded-[10px] px-4 py-3 shadow-xl flex items-center gap-3 max-w-sm"
+          className="fixed bottom-5 right-5 z-50 bg-white border border-[#D5EEDC] rounded-[30px] px-4 py-3 shadow-xl flex items-center gap-3 max-w-sm"
         >
           <CheckCircle2
-            className="w-5 h-5 text-[#4E6248] shrink-0"
+            className="w-5 h-5 text-[#1D5B3F] shrink-0"
             aria-hidden="true"
           />
-          <p className="text-xs sm:text-sm font-semibold text-[#261A17]">
+          <p className="text-xs sm:text-sm font-semibold text-[#240A12]">
             {toastMessage}
           </p>
           <button
             type="button"
             onClick={() => setToastMessage(null)}
             aria-label="Close notification"
-            className="p-1 text-[#6E5B53] hover:text-[#261A17]"
+            className="p-1 text-[#6B474F] hover:text-[#240A12]"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
       )}
+      </div>
     </div>
   );
 }

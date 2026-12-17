@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
+import { PortalTitle } from "@/components/PortalTitle";
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Calendar,
@@ -247,42 +248,38 @@ export default function DashboardLiveClassesPage() {
     : [];
 
   return (
-    <div className="flex flex-col gap-10">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="m-h2">Live 1-on-1</h1>
-          <p className="m-0 mt-1 text-base text-[#6E5B53]">Private sessions with Mimsy on Google Meet or Zoom.</p>
-        </div>
+    <div>
+      <PortalTitle title={"Live 1-on-1"} sub={"Private sessions with Mimsy on Google Meet or Zoom."}>
         <button type="button" onClick={openBooking} className="m-btn m-btn-clay"><Plus className="w-4 h-4" aria-hidden="true" />Book a session</button>
-      </div>
+      </PortalTitle>
+      <div className="m-panel flex flex-col gap-9">
 
       {bannerNotice && (
-        <div role="status" className="m-reveal flex items-center justify-between gap-3 rounded-lg bg-[#E5EDE1] px-5 py-4 text-[15px] font-semibold text-[#4E6248]">
+        <div role="status" className="m-reveal flex items-center justify-between gap-3 rounded-[26px] bg-[#D5EEDC] px-5 py-4 text-[15px] font-semibold text-[#1D5B3F]">
           <span>{bannerNotice}</span>
           <button type="button" onClick={() => setBannerNotice("")} className="underline">Dismiss</button>
         </div>
       )}
 
       {heroSession ? (
-        <section aria-label="Your next session" className="relative overflow-hidden rounded-[10px] bg-[#3A241D] flex flex-wrap">
+        <section aria-label="Your next session" className="relative overflow-hidden rounded-[30px] bg-[#240A12] flex flex-wrap">
           <div className="relative flex-[1_1_320px] min-h-[300px]">
             <img src="/design/hands.jpg" alt="Hands crocheting" className="absolute inset-0 w-full h-full object-cover" />
-            <span className={`m-tag absolute left-4 top-4 ${next ? "bg-[#E5EDE1] text-[#4E6248]" : "bg-[#FBF4EE]"}`}>{next ? "Confirmed" : "Payment being checked"}</span>
+            <span className={`m-tag absolute left-4 top-4 ${next ? "bg-[#D5EEDC] text-[#1D5B3F]" : "bg-[#FDEDE2]"}`}>{next ? "Confirmed" : "Payment being checked"}</span>
           </div>
           <div className="relative overflow-hidden flex-[1.3_1_380px] min-w-0 p-[clamp(24px,3vw,40px)] flex flex-col gap-4 justify-center">
-            <img src="/design/doily-peach.svg" alt="" aria-hidden="true" className="m-spin absolute max-w-none pointer-events-none w-[520px] right-[-220px] bottom-[-260px] opacity-[.16]" />
             <span className="relative text-[15px] font-semibold text-[#F8CDB5]">Your next session</span>
             <h2 className="relative m-0 m-serif text-[clamp(30px,3vw,42px)] leading-[1.15] text-white">{heroSession.topic}</h2>
-            <p className="relative m-0 text-base text-[#EADCD2]">{heroSession.dateStr}, {heroSession.timeSlotStudentLocal} on {heroSession.platform}, with {heroSession.mentorName}.</p>
-            {!next && <p className="relative m-0 text-[15px] text-[#EADCD2]">Your {heroSession.platform} link appears here once Mimsy approves the receipt.</p>}
+            <p className="relative m-0 text-base text-[#F2DACD]">{heroSession.dateStr}, {heroSession.timeSlotStudentLocal} on {heroSession.platform}, with {heroSession.mentorName}.</p>
+            {!next && <p className="relative m-0 text-[15px] text-[#F2DACD]">Your {heroSession.platform} link appears here once Mimsy approves the receipt.</p>}
             <div className="relative flex flex-wrap gap-3">
               {next && next.meetingLink && <a href={next.meetingLink} target="_blank" rel="noopener noreferrer" className="m-btn m-btn-peach m-btn-lg"><Video className="w-4 h-4" aria-hidden="true" />Join on {next.platform}</a>}
-              <button type="button" onClick={openBooking} className="m-btn m-btn-lg bg-white border-white text-[#261A17]">Book another time</button>
+              <button type="button" onClick={openBooking} className="m-btn m-btn-lg bg-white border-white text-[#240A12]">Book another time</button>
             </div>
           </div>
         </section>
       ) : (
-        <section className="rounded-[10px] bg-[#F8CDB5] p-[clamp(24px,3vw,40px)] flex flex-wrap items-center justify-between gap-5 outline-2 outline-dashed outline-[#B54E30] -outline-offset-[10px]">
+        <section className="rounded-[30px] bg-[#F8CDB5] p-[clamp(24px,3vw,40px)] flex flex-wrap items-center justify-between gap-5 ">
           <div className="flex flex-col gap-2 max-w-[620px]">
             <h2 className="m-h3">Bring the row you are stuck on</h2>
             <p className="m-0 text-base leading-[1.55]">Pick a time and Mimsy will watch your hands and mark the row on a shared chart.</p>
@@ -294,7 +291,7 @@ export default function DashboardLiveClassesPage() {
       {pendingVerificationSessions.length > (next ? 0 : 1) && (
         <ul className="m-0 p-0 list-none flex flex-col gap-2">
           {pendingVerificationSessions.slice(next ? 0 : 1).map((pv) => (
-            <li key={pv.id} className="flex items-center gap-3 rounded-lg bg-[#FBF4EE] px-5 py-4 text-[15px]"><Clock className="w-5 h-5 text-[#B54E30] shrink-0" aria-hidden="true" /><span><strong>{pv.topic}</strong>, {pv.dateStr} {pv.timeSlotStudentLocal}. Waiting for the receipt check.</span></li>
+            <li key={pv.id} className="flex items-center gap-3 rounded-[26px] bg-[#FDEDE2] px-5 py-4 text-[15px]"><Clock className="w-5 h-5 text-[#B5132F] shrink-0" aria-hidden="true" /><span><strong>{pv.topic}</strong>, {pv.dateStr} {pv.timeSlotStudentLocal}. Waiting for the receipt check.</span></li>
           ))}
         </ul>
       )}
@@ -306,16 +303,16 @@ export default function DashboardLiveClassesPage() {
               <div className="flex items-center justify-between gap-3">
                 <h2 className="m-h3">Shared material</h2>
                 <div className="flex items-center gap-2">
-                  <button type="button" aria-label="Zoom out" onClick={() => setDiagramZoom((z) => Math.max(0.6, +(z - 0.2).toFixed(1)))} className="w-11 h-11 rounded bg-white border border-[#EADCD2] flex items-center justify-center"><ZoomOut className="w-5 h-5" aria-hidden="true" /></button>
+                  <button type="button" aria-label="Zoom out" onClick={() => setDiagramZoom((z) => Math.max(0.6, +(z - 0.2).toFixed(1)))} className="w-11 h-11 rounded-[20px] bg-white border border-[#F2DACD] flex items-center justify-center"><ZoomOut className="w-5 h-5" aria-hidden="true" /></button>
                   <span className="w-14 text-center text-[15px] font-semibold">{Math.round(diagramZoom * 100)}%</span>
-                  <button type="button" aria-label="Zoom in" onClick={() => setDiagramZoom((z) => Math.min(2, +(z + 0.2).toFixed(1)))} className="w-11 h-11 rounded bg-white border border-[#EADCD2] flex items-center justify-center"><ZoomIn className="w-5 h-5" aria-hidden="true" /></button>
+                  <button type="button" aria-label="Zoom in" onClick={() => setDiagramZoom((z) => Math.min(2, +(z + 0.2).toFixed(1)))} className="w-11 h-11 rounded-[20px] bg-white border border-[#F2DACD] flex items-center justify-center"><ZoomIn className="w-5 h-5" aria-hidden="true" /></button>
                 </div>
               </div>
-              <div className="bg-[#FBF4EE] rounded-[10px] overflow-auto max-h-[440px] p-6 flex items-center justify-center">
+              <div className="bg-[#FDEDE2] rounded-[30px] overflow-auto max-h-[440px] p-6 flex items-center justify-center">
                 <img src="/design/chart-dark.svg" alt={sharedMaterial.diagramLabel} className="block max-w-none transition-[width] duration-300" style={{ width: `${diagramZoom * 70}%` }} />
               </div>
               {rows.length > 0 && (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-[#F8CDB5] px-5 py-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-[26px] bg-[#F8CDB5] px-5 py-4">
                   <div className="min-w-0">
                     <p className="m-0 text-[16px] font-semibold">Mimsy is on {rows[activeRowIndex]?.code}</p>
                     <p className="m-0 text-[15px]">{rows[activeRowIndex]?.detail}</p>
@@ -330,7 +327,7 @@ export default function DashboardLiveClassesPage() {
 
             <section className="flex flex-col gap-3">
               <h2 className="m-h3">Notes from Mimsy</h2>
-              <p className="m-0 text-[17px] leading-[1.65] text-[#6E5B53] whitespace-pre-line">{next.instructorNotes || "Mimsy adds notes here before and after your session."}</p>
+              <p className="m-0 text-[17px] leading-[1.65] text-[#6B474F] whitespace-pre-line">{next.instructorNotes || "Mimsy adds notes here before and after your session."}</p>
             </section>
 
             {next.postClassChecklist.length > 0 && (
@@ -340,8 +337,8 @@ export default function DashboardLiveClassesPage() {
                   {next.postClassChecklist.map((item) => (
                     <li key={item.id}>
                       <label className="flex items-center gap-3 min-h-[44px] text-[16px] cursor-pointer">
-                        <input type="checkbox" checked={item.done} onChange={() => void handleToggleChecklistItem(item.id)} className="w-5 h-5 accent-[#B54E30]" />
-                        <span className={item.done ? "line-through text-[#6E5B53]" : ""}>{item.label}</span>
+                        <input type="checkbox" checked={item.done} onChange={() => void handleToggleChecklistItem(item.id)} className="w-5 h-5 accent-[#B5132F]" />
+                        <span className={item.done ? "line-through text-[#6B474F]" : ""}>{item.label}</span>
                       </label>
                     </li>
                   ))}
@@ -352,34 +349,34 @@ export default function DashboardLiveClassesPage() {
           </div>
 
           <aside className="flex-[1_1_320px] min-w-0 flex flex-col gap-5">
-            <section className="bg-[#FBF4EE] rounded-[10px] p-6 flex flex-col gap-1">
+            <section className="bg-[#FDEDE2] rounded-[30px] p-6 flex flex-col gap-1">
               <h2 className="m-h3 mb-2">Meeting</h2>
               {copyRows.map((r) => (
-                <div key={r.key} className="flex items-center justify-between gap-3 py-3 border-b-2 border-dashed border-[#EADCD2] last:border-b-0">
-                  <div className="min-w-0"><p className="m-0 text-[14px] text-[#6E5B53]">{r.label}</p><p className="m-0 text-[16px] font-semibold break-all">{r.value || "Shared before the session"}</p></div>
+                <div key={r.key} className="flex items-center justify-between gap-3 py-3 border-b border-[#F2DACD] last:border-b-0">
+                  <div className="min-w-0"><p className="m-0 text-[14px] text-[#6B474F]">{r.label}</p><p className="m-0 text-[16px] font-semibold break-all">{r.value || "Shared before the session"}</p></div>
                   {r.value && r.key !== "link" && (
-                    <button type="button" onClick={() => handleCopy(r.key as "id" | "passcode", r.value)} aria-label={`Copy ${r.label}`} className="w-11 h-11 flex-none rounded-full bg-white border border-[#EADCD2] flex items-center justify-center text-[#B54E30]">{copiedField === r.key ? <Check className="w-5 h-5" aria-hidden="true" /> : <Copy className="w-5 h-5" aria-hidden="true" />}</button>
+                    <button type="button" onClick={() => handleCopy(r.key as "id" | "passcode", r.value)} aria-label={`Copy ${r.label}`} className="w-11 h-11 flex-none rounded-full bg-white border border-[#F2DACD] flex items-center justify-center text-[#B5132F]">{copiedField === r.key ? <Check className="w-5 h-5" aria-hidden="true" /> : <Copy className="w-5 h-5" aria-hidden="true" />}</button>
                   )}
-                  {r.value && r.key === "link" && <a href={r.value} target="_blank" rel="noopener noreferrer" aria-label="Open meeting link" className="w-11 h-11 flex-none rounded-full bg-white border border-[#EADCD2] flex items-center justify-center text-[#B54E30]"><ExternalLink className="w-5 h-5" aria-hidden="true" /></a>}
+                  {r.value && r.key === "link" && <a href={r.value} target="_blank" rel="noopener noreferrer" aria-label="Open meeting link" className="w-11 h-11 flex-none rounded-full bg-white border border-[#F2DACD] flex items-center justify-center text-[#B5132F]"><ExternalLink className="w-5 h-5" aria-hidden="true" /></a>}
                 </div>
               ))}
             </section>
 
-            <section className="bg-white border border-[#EADCD2] rounded-[10px] p-6 flex flex-col gap-3">
+            <section className="bg-white border border-[#F2DACD] rounded-[30px] p-6 flex flex-col gap-3">
               <h2 className="m-h3">Camera and mic check</h2>
               {[
                 { on: cameraReady, set: setCameraReady, Icon: Camera, label: "Camera" },
                 { on: micReady, set: setMicReady, Icon: Mic, label: "Mic" },
                 { on: networkStrong, set: setNetworkStrong, Icon: Wifi, label: "Internet" },
               ].map(({ on, set, Icon, label }) => (
-                <button key={label} type="button" aria-pressed={on} onClick={() => set(!on)} className="flex items-center justify-between gap-3 min-h-[48px] px-4 rounded-md bg-[#FBF4EE] text-left">
-                  <span className="flex items-center gap-3 text-[16px]"><Icon className="w-5 h-5 text-[#B54E30]" aria-hidden="true" />{label}</span>
-                  <span className={`text-[14px] font-semibold ${on ? "text-[#4E6248]" : "text-[#6E5B53]"}`}>{on ? "Ready" : "Not checked"}</span>
+                <button key={label} type="button" aria-pressed={on} onClick={() => set(!on)} className="flex items-center justify-between gap-3 min-h-[48px] px-4 rounded-[20px] bg-[#FDEDE2] text-left">
+                  <span className="flex items-center gap-3 text-[16px]"><Icon className="w-5 h-5 text-[#B5132F]" aria-hidden="true" />{label}</span>
+                  <span className={`text-[14px] font-semibold ${on ? "text-[#1D5B3F]" : "text-[#6B474F]"}`}>{on ? "Ready" : "Not checked"}</span>
                 </button>
               ))}
             </section>
 
-            <button type="button" onClick={() => handleDownloadNotes(next)} className="m-btn bg-[#FBF4EE] border-[#FBF4EE] w-full"><Download className="w-4 h-4" aria-hidden="true" />Download session notes</button>
+            <button type="button" onClick={() => handleDownloadNotes(next)} className="m-btn bg-[#FDEDE2] border-[#FDEDE2] w-full"><Download className="w-4 h-4" aria-hidden="true" />Download session notes</button>
           </aside>
         </div>
       )}
@@ -391,14 +388,14 @@ export default function DashboardLiveClassesPage() {
       <section className="flex flex-col gap-4">
         <h2 className="m-h3">Past sessions</h2>
         {completedHistorySessions.length === 0 ? (
-          <p className="m-0 text-base text-[#6E5B53]">Your finished sessions and their notes will show up here.</p>
+          <p className="m-0 text-base text-[#6B474F]">Your finished sessions and their notes will show up here.</p>
         ) : (
-          <ul className="m-0 p-0 list-none bg-[#FBF4EE] rounded-lg px-5">
+          <ul className="m-0 p-0 list-none bg-[#FDEDE2] rounded-[26px] px-5">
             {completedHistorySessions.map((ps) => (
-              <li key={ps.id} className="flex flex-wrap items-center justify-between gap-4 py-4 border-b-2 border-dashed border-[#EADCD2] last:border-b-0">
+              <li key={ps.id} className="flex flex-wrap items-center justify-between gap-4 py-4 border-b border-[#F2DACD] last:border-b-0">
                 <div className="flex items-center gap-3 min-w-0">
-                  <CheckCircle2 className="w-6 h-6 text-[#4E6248] shrink-0" aria-hidden="true" />
-                  <div className="min-w-0"><p className="m-0 text-[16px] font-semibold">{ps.topic}</p><p className="m-0 text-[14px] text-[#6E5B53]">{ps.dateStr}, {ps.platform}</p></div>
+                  <CheckCircle2 className="w-6 h-6 text-[#1D5B3F] shrink-0" aria-hidden="true" />
+                  <div className="min-w-0"><p className="m-0 text-[16px] font-semibold">{ps.topic}</p><p className="m-0 text-[14px] text-[#6B474F]">{ps.dateStr}, {ps.platform}</p></div>
                 </div>
                 <button type="button" onClick={() => handleDownloadNotes(ps)} className="m-btn m-btn-outline m-btn-sm bg-white"><FileText className="w-4 h-4" aria-hidden="true" />Notes</button>
               </li>
@@ -407,6 +404,7 @@ export default function DashboardLiveClassesPage() {
         )}
       </section>
 
+      </div>
     </div>
   );
 }

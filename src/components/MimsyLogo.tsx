@@ -11,7 +11,7 @@ interface MimsyMarkProps {
  * the header lockup, footer, and auth pages.
  */
 export function MimsyMark({
-  color = "#C86442",
+  color = "#B5132F",
   size = 40,
   className = "",
 }: MimsyMarkProps) {
@@ -78,14 +78,14 @@ interface MimsyLogoProps {
  */
 export function MimsyLogo({ variant = "brand", className = "" }: MimsyLogoProps) {
   const isWhite = variant === "white";
-  const primaryColor = isWhite ? "#FFFFFF" : "#9E4427";
-  const subtitleColor = isWhite ? "text-white/95" : "text-[#5E504A]";
-  const wordmarkColor = isWhite ? "text-white" : "text-[#9E4427]";
+  const primaryColor = isWhite ? "#FFFFFF" : "#B5132F";
+  const subtitleColor = isWhite ? "text-white/95" : "text-[#6B474F]";
+  const wordmarkColor = isWhite ? "text-white" : "text-[#B5132F]";
 
   return (
     <Link
       href="/"
-      className={`inline-flex items-center gap-3 group rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9E4427] focus-visible:ring-offset-2 ${className}`}
+      className={`inline-flex items-center gap-3 group rounded-[26px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5132F] focus-visible:ring-offset-2 ${className}`}
       aria-label="MIMSY Crochet Patterns & Classes, home"
     >
       <MimsyMark

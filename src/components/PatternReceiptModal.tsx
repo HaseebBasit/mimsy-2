@@ -162,9 +162,9 @@ export default function PatternReceiptModal({
         const info = t === "advanced" ? pattern.advancedTier : pattern.beginnerTier;
         const on = selectedTier === t;
         return (
-          <button key={t} type="button" aria-pressed={on} onClick={() => setSelectedTier(t)} className={`rounded-md px-4 py-3 text-left border ${on ? "border-[#B54E30] bg-[#FBF4EE]" : "border-[#EADCD2] bg-white"}`}>
+          <button key={t} type="button" aria-pressed={on} onClick={() => setSelectedTier(t)} className={`rounded-[20px] px-4 py-3 text-left border ${on ? "border-[#B5132F] bg-[#FDEDE2]" : "border-[#F2DACD] bg-white"}`}>
             <span className="block text-[15px] font-semibold">{t === "advanced" ? "Advanced" : "Beginner"}</span>
-            <span className="block text-[14px] text-[#6E5B53]">Rs {info.pricePKR.toLocaleString()}, {info.totalRows} rows</span>
+            <span className="block text-[14px] text-[#6B474F]">Rs {info.pricePKR.toLocaleString()}, {info.totalRows} rows</span>
           </button>
         );
       })}

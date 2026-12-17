@@ -5,7 +5,6 @@ import { Footer } from "@/components/Footer";
 import { PatternDetailClient } from "@/components/PatternDetailClient";
 import { fetchPublicPatternBySlugApi, fetchPublicPatternsApi } from "@/lib/api";
 import { MoreToMake } from "@/components/MoreToMake";
-import { Scallop } from "@/components/Scallop";
 import { mapPublicPatternToPatternItem } from "@/lib/publicCatalog";
 import { buildPageMetadata, safeJsonLd, SITE_URL } from "@/lib/seo";
 
@@ -73,7 +72,7 @@ export default async function PatternDetailPage({
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#261A17]">
+    <div className="min-h-screen flex flex-col bg-white text-[#240A12]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(productSchema) }}
@@ -82,12 +81,11 @@ export default async function PatternDetailPage({
       <PatternDetailClient pattern={pattern} />
       {morePatterns.length > 0 ? (
         <>
-          <Scallop top="#3A241D" bottom="#FFFFFF" />
           <MoreToMake patterns={morePatterns} />
           <Footer />
         </>
       ) : (
-        <Footer above="#3A241D" />
+        <Footer />
       )}
     </div>
   );

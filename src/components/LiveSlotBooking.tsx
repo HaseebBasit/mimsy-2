@@ -212,14 +212,14 @@ export function LiveSlotBooking() {
   };
 
   return (
-    <div className="bg-[#FBF4EE] border border-[#EADCD2] rounded-[10px] px-2 py-4 sm:p-6 md:p-8 shadow-sm">
+    <div className="bg-white text-[#240A12] rounded-[30px] px-3 py-5 sm:p-6 md:p-8">
       {loadState === "error" && (
-        <div role="alert" className="mb-6 rounded-md border border-[#EADCD2] bg-[#FBF4EE] p-4 text-sm text-[#261A17]">
+        <div role="alert" className="mb-6 rounded-[20px] border border-[#F2DACD] bg-[#FDEDE2] p-4 text-sm text-[#240A12]">
           We couldn&apos;t load Mimsy&apos;s live schedule. Please refresh the page in a moment.
         </div>
       )}
       {isPaused && (
-        <div className="mb-6 rounded-md border border-[#EADCD2] bg-[#FBF4EE] p-4 text-sm text-[#261A17]">
+        <div className="mb-6 rounded-[20px] border border-[#F2DACD] bg-[#FDEDE2] p-4 text-sm text-[#240A12]">
           Live 1-on-1 mentorship bookings are temporarily paused while Mimsy updates studio hours. Please check back soon!
         </div>
       )}
@@ -228,8 +228,8 @@ export function LiveSlotBooking() {
         {/* Left Column: Select Date & Platform */}
         <div>
           <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <h3 className="m-serif text-[22px] leading-[1.25] text-[#261A17]">
-              Select Date &amp; Platform
+            <h3 className="m-serif text-[21px] leading-[1.2] text-[#240A12]">
+              Pick a day
             </h3>
             <div className="flex items-center gap-1.5">
               <button
@@ -240,11 +240,11 @@ export function LiveSlotBooking() {
                 }}
                 disabled={monthCursor === 0}
                 aria-label="Previous month"
-                className="w-11 h-11 rounded-lg border border-[#EADCD2] bg-white flex items-center justify-center text-[#261A17] hover:border-[#B54E30] hover:text-[#B54E30] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                className="w-11 h-11 rounded-full border border-[#F2DACD] bg-white flex items-center justify-center text-[#240A12] hover:border-[#B5132F] hover:text-[#B5132F] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               >
                 <ChevronLeft className="w-4 h-4" aria-hidden="true" />
               </button>
-              <span className="px-2 text-sm font-semibold text-[#261A17] min-w-[126px] text-center">
+              <span className="px-2 text-sm font-semibold text-[#240A12] min-w-[126px] text-center">
                 {activeMonth.label}
               </span>
               <button
@@ -257,7 +257,7 @@ export function LiveSlotBooking() {
                 }}
                 disabled={monthCursor === availableMonths.length - 1}
                 aria-label="Next month"
-                className="w-11 h-11 rounded-lg border border-[#EADCD2] bg-white flex items-center justify-center text-[#261A17] hover:border-[#B54E30] hover:text-[#B54E30] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                className="w-11 h-11 rounded-full border border-[#F2DACD] bg-white flex items-center justify-center text-[#240A12] hover:border-[#B5132F] hover:text-[#B5132F] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               >
                 <ChevronRight className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -265,12 +265,12 @@ export function LiveSlotBooking() {
           </div>
 
           {/* 7-Column Calendar Grid */}
-          <div className="bg-white border border-[#EADCD2] rounded-md px-1.5 py-2.5 sm:p-4">
+          <div className="px-0 py-1">
             <div className="grid grid-cols-7 gap-px sm:gap-1.5 text-center mb-2">
               {WEEKDAYS.map((day) => (
                 <span
                   key={day}
-                  className="text-[13px] font-semibold text-[#6E5B53] py-1"
+                  className="text-[14px] font-semibold text-[#6B474F] py-1"
                 >
                   {day}
                 </span>
@@ -298,12 +298,12 @@ export function LiveSlotBooking() {
                       onClick={() => setSelectedDay(day)}
                       aria-pressed={isSelected}
                       aria-label={`${activeMonth.label} ${day}${disabled ? " (Unavailable)" : ""}`}
-                      className={`min-w-[44px] min-h-[44px] w-full rounded-md text-xs sm:text-sm transition-colors ${
+                      className={`min-w-[44px] min-h-[44px] w-full rounded-[18px] text-[15px] transition-colors ${
                         isSelected
-                          ? "bg-[#B54E30] text-white font-semibold shadow-sm"
+                          ? "bg-[#B5132F] text-white font-bold"
                           : disabled
-                            ? "text-[#6A5A53] bg-[#FBF4EE] cursor-not-allowed"
-                            : "text-[#261A17] hover:bg-[#FBF4EE] font-medium"
+                            ? "text-[#6B474F] cursor-not-allowed"
+                            : "bg-[#F8CDB5] text-[#240A12] hover:bg-[#F3B999] font-bold"
                       }`}
                     >
                       {day}
@@ -316,26 +316,26 @@ export function LiveSlotBooking() {
 
           {/* Bottom Platform Segmented Toggle */}
           <div className="mt-5">
-            <p className="text-[13px] font-semibold text-[#6E5B53] mb-2.5">
-              Choose Platform:
+            <p className="text-[14px] font-semibold text-[#6B474F] mb-2.5">
+              Platform
             </p>
             <div
               role="radiogroup"
               aria-label="Video Call Platform"
-              className="bg-[#EADCD2] p-1 rounded-md flex gap-1"
+              className="bg-[#FDEDE2] p-1 rounded-full flex gap-1"
             >
               <button
                 type="button"
                 role="radio"
                 aria-checked={platform === "Google Meet"}
                 onClick={() => setPlatform("Google Meet")}
-                className={`flex-1 min-h-[44px] inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-sm transition-all ${
+                className={`flex-1 min-h-[44px] inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-full text-[15px] transition-colors ${
                   platform === "Google Meet"
-                    ? "bg-white shadow-sm text-[#261A17] font-semibold"
-                    : "text-[#6E5B53] hover:text-[#261A17] font-medium"
+                    ? "bg-[#240A12] text-white font-bold"
+                    : "text-[#240A12] hover:text-[#B5132F] font-semibold"
                 }`}
               >
-                <GoogleMeetIcon className="w-4 h-4 text-[#B54E30]" />
+                <GoogleMeetIcon className="w-4 h-4" />
                 Google Meet
               </button>
 
@@ -344,13 +344,13 @@ export function LiveSlotBooking() {
                 role="radio"
                 aria-checked={platform === "Zoom"}
                 onClick={() => setPlatform("Zoom")}
-                className={`flex-1 min-h-[44px] inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-sm transition-all ${
+                className={`flex-1 min-h-[44px] inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-full text-[15px] transition-colors ${
                   platform === "Zoom"
-                    ? "bg-white shadow-sm text-[#261A17] font-semibold"
-                    : "text-[#6E5B53] hover:text-[#261A17] font-medium"
+                    ? "bg-[#240A12] text-white font-bold"
+                    : "text-[#240A12] hover:text-[#B5132F] font-semibold"
                 }`}
               >
-                <Video className="w-4 h-4 text-[#B54E30]" aria-hidden="true" />
+                <Video className="w-4 h-4" aria-hidden="true" />
                 Zoom
               </button>
             </div>
@@ -360,17 +360,17 @@ export function LiveSlotBooking() {
         {/* Right Column: Available Time Slots */}
         <div className="flex flex-col justify-between h-full">
           <div>
-            <h3 className="m-serif text-[22px] leading-[1.25] text-[#261A17]">
-              Available Time Slots
+            <h3 className="m-serif text-[21px] leading-[1.2] text-[#240A12]">
+              Pick a time
             </h3>
 
             {/* Timezone Sync Indicator + Quick PKT Preview Toggle */}
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-              <p className="inline-flex items-center gap-1.5 text-xs text-[#6E5B53]">
-                <Globe className="w-3.5 h-3.5 text-[#B54E30] shrink-0" aria-hidden="true" />
+              <p className="inline-flex items-center gap-1.5 text-[15px] text-[#6B474F]">
+                <Globe className="w-3.5 h-3.5 text-[#B5132F] shrink-0" aria-hidden="true" />
                 {timezone === "GMT+8"
-                  ? "Timezone: Asia/Shanghai (GMT+8) • Synced to China/Global time"
-                  : "Timezone: Asia/Karachi (PKT / GMT+5) • Synced to Pakistan time"}
+                  ? "Times in China (GMT+8)"
+                  : "Times in Pakistan (PKT, GMT+5)"}
               </p>
 
               <button
@@ -378,11 +378,11 @@ export function LiveSlotBooking() {
                 onClick={() =>
                   setTimezone((prev) => (prev === "GMT+8" ? "PKT" : "GMT+8"))
                 }
-                className="min-h-[44px] text-xs font-semibold px-3.5 py-2 rounded-full bg-white border border-[#EADCD2] text-[#B54E30] hover:border-[#B54E30] transition-colors"
+                className="min-h-[44px] text-[15px] font-bold px-4 py-2 rounded-full bg-white border border-[#F2DACD] text-[#B5132F] hover:border-[#B5132F] transition-colors"
               >
                 {timezone === "GMT+8"
-                  ? "Preview in PKT (GMT+5)"
-                  : "Switch to China (GMT+8)"}
+                  ? "Show Pakistan time"
+                  : "Show China time"}
               </button>
             </div>
 
@@ -403,10 +403,10 @@ export function LiveSlotBooking() {
                     role="radio"
                     aria-checked={isActive}
                     onClick={() => setSelectedSlotStart(slot.gmt8Start)}
-                    className={`min-h-[44px] px-4 py-2.5 rounded-md text-sm transition-colors border ${
+                    className={`min-h-[46px] px-5 py-2.5 rounded-full text-[16px] transition-colors border ${
                       isActive
-                        ? "bg-[#B54E30] border-[#B54E30] text-white font-semibold shadow-sm"
-                        : "bg-white border-[#EADCD2] text-[#261A17] hover:border-[#B54E30] hover:text-[#B54E30] font-medium"
+                        ? "bg-[#B5132F] border-[#B5132F] text-white font-bold"
+                        : "bg-white border-[#F2DACD] text-[#240A12] hover:border-[#B5132F] hover:text-[#B5132F] font-medium"
                     }`}
                   >
                     {displayTime}
@@ -416,14 +416,12 @@ export function LiveSlotBooking() {
             </div>
 
             {/* Dynamic Selection Summary Box */}
-            <div className="bg-[#F2DFD5] border border-[#EADCD2] rounded-md p-4 mt-5">
-              <p className="text-sm font-semibold text-[#261A17]">
-                Selected: {formattedSelectedDate} • {formattedSummaryTime}
+            <div className="bg-[#FDEDE2] rounded-[20px] px-5 py-4 mt-5">
+              <p className="text-[16px] font-bold text-[#240A12]">
+                {formattedSelectedDate}, {formattedSummaryTime}
               </p>
-              <p className="mt-1 text-xs sm:text-sm text-[#6E5B53]">
-                via {platform} • {availability.sessionDurationMins} mins • $
-                {availability.sessionPriceUSD} (PKR{" "}
-                {availability.sessionPricePKR.toLocaleString()})
+              <p className="mt-1 text-[15px] text-[#6B474F]">
+                {platform}, {availability.sessionDurationMins} minutes, Rs {availability.sessionPricePKR.toLocaleString()} / ${availability.sessionPriceUSD}
               </p>
             </div>
           </div>
@@ -433,17 +431,17 @@ export function LiveSlotBooking() {
             <div>
               <label
                 htmlFor="live-topic-note"
-                className="block text-[13px] font-semibold text-[#6E5B53] mb-1.5"
+                className="block text-[14px] font-semibold text-[#6B474F] mb-1.5"
               >
-                Stitch or Pattern Topic (Optional)
+                What do you need help with? (optional)
               </label>
               <input
                 id="live-topic-note"
                 type="text"
                 value={stitchNote}
                 onChange={(e) => setStitchNote(e.target.value)}
-                placeholder="e.g., Reviewing amigurumi decreases or sleeve shaping..."
-                className="w-full min-h-[44px] bg-white border border-[#EADCD2] focus:border-[#B54E30] rounded-md px-3.5 py-2.5 text-sm text-[#261A17] placeholder:text-[#7A6B64]"
+                placeholder="Pattern name and row, or the stitch"
+                className="w-full min-h-[48px] bg-white border border-[#D9B5A5] focus:border-[#B5132F] rounded-[20px] px-3.5 py-2.5 text-[16px] text-[#240A12] placeholder:text-[#6B474F]"
               />
             </div>
 
@@ -451,12 +449,12 @@ export function LiveSlotBooking() {
               type="button"
               disabled={!canConfirm}
               onClick={handleConfirmSlot}
-              className="w-full min-h-[48px] bg-[#B54E30] hover:bg-[#7E3118] disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-3.5 px-6 rounded-md shadow-sm transition-colors"
+              className="m-btn m-btn-clay m-btn-lg w-full disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Confirm Slot &amp; Pay
+              Request this time
             </button>
-            <p className="text-center text-xs text-[#6E5B53]">
-              Free reschedule up to 12 hours before your call • Includes session recording
+            <p className="text-center text-[15px] text-[#6B474F]">
+              Free to reschedule up to 12 hours before your call. The recording is included.
             </p>
           </div>
         </div>

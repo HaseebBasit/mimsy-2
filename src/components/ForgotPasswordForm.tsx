@@ -10,9 +10,9 @@ import { requestPasswordResetApi } from "@/lib/api";
 const MIN_PASSWORD_LENGTH = 8;
 
 const inputClass =
-  "w-full min-h-[48px] bg-white border border-[#CDB9AD] focus:border-[#B54E30] rounded px-[14px] text-base text-[#261A17] focus-visible:outline-none";
+  "w-full min-h-[48px] bg-white border border-[#D9B5A5] focus:border-[#B5132F] rounded-[20px] px-[14px] text-base text-[#240A12] focus-visible:outline-none";
 const labelClass =
-  "block text-[13px] font-semibold text-[#261A17] mb-[7px]";
+  "block text-[14px] font-semibold text-[#240A12] mb-[7px]";
 const primaryButtonClass =
   "m-btn m-btn-clay w-full disabled:opacity-60";
 
@@ -99,10 +99,10 @@ export function ForgotPasswordForm({ initialEmail = "" }: { initialEmail?: strin
 
   return (
     <div className="m-reveal w-full max-w-[430px]">
-      <h1 className="m-0 m-serif text-[clamp(34px,3.6vw,50px)] leading-[1.14] tracking-[-0.015em]">
+      <h1 className="m-h2 !text-[clamp(32px,3.2vw,46px)]">
         Reset your password
       </h1>
-      <p className="mt-4 text-base leading-[1.55] text-[#6E5B53]">
+      <p className="mt-4 text-base leading-[1.55] text-[#6B474F]">
         {step === "email"
           ? "Enter the email you signed up with and we'll send you a 6-digit reset code."
           : `Enter the code sent to ${email} and choose a new password.`}
@@ -111,7 +111,7 @@ export function ForgotPasswordForm({ initialEmail = "" }: { initialEmail?: strin
       {error && (
         <div
           role="alert"
-          className="mt-5 rounded-xl bg-[#F7E3DC] border border-[#E4C7B9] px-4 py-2.5 text-xs sm:text-sm font-bold text-[#9E472A]"
+          className="mt-5 rounded-[26px] bg-[#F8CDB5] border border-[#F2DACD] px-4 py-2.5 text-xs sm:text-sm font-bold text-[#B5132F]"
         >
           {error}
         </div>
@@ -119,7 +119,7 @@ export function ForgotPasswordForm({ initialEmail = "" }: { initialEmail?: strin
       {notice && !error && step === "reset" && (
         <div
           role="status"
-          className="mt-5 rounded-xl bg-[#DCE3D6]/60 border border-[#DCE3D6] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#3F4E39]"
+          className="mt-5 rounded-[26px] bg-[#D5EEDC]/60 border border-[#D5EEDC] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#1D5B3F]"
         >
           {notice}
         </div>
@@ -185,7 +185,7 @@ export function ForgotPasswordForm({ initialEmail = "" }: { initialEmail?: strin
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-[#6E5B53] hover:text-[#261A17] rounded-lg"
+                className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-[#6B474F] hover:text-[#240A12] rounded-[26px]"
               >
                 {showPassword ? (
                   <EyeOff className="w-4 h-4" aria-hidden="true" />
@@ -203,7 +203,7 @@ export function ForgotPasswordForm({ initialEmail = "" }: { initialEmail?: strin
               type="button"
               onClick={() => void sendCode()}
               disabled={resendSeconds > 0 || isSubmitting}
-              className="min-h-[44px] px-1 font-semibold text-[#B54E30] hover:text-[#7E3118] disabled:text-[#8A7B74] disabled:cursor-not-allowed"
+              className="min-h-[44px] px-1 font-semibold text-[#B5132F] hover:text-[#7C0C1F] disabled:text-[#6B474F] disabled:cursor-not-allowed"
             >
               {resendSeconds > 0 ? `Resend code in ${resendSeconds}s` : "Resend code"}
             </button>
@@ -214,7 +214,7 @@ export function ForgotPasswordForm({ initialEmail = "" }: { initialEmail?: strin
                 setCode("");
                 setError("");
               }}
-              className="min-h-[44px] px-1 font-semibold text-[#6E5B53] hover:text-[#261A17]"
+              className="min-h-[44px] px-1 font-semibold text-[#6B474F] hover:text-[#240A12]"
             >
               Use a different email
             </button>
@@ -222,11 +222,11 @@ export function ForgotPasswordForm({ initialEmail = "" }: { initialEmail?: strin
         </form>
       )}
 
-      <p className="mt-6 text-center text-sm text-[#6E5B53]">
+      <p className="mt-6 text-center text-sm text-[#6B474F]">
         Remembered it?{" "}
         <Link
           href="/login"
-          className="inline-flex items-center min-h-[44px] font-bold text-[#B54E30] hover:text-[#7E3118] hover:underline underline-offset-2"
+          className="inline-flex items-center min-h-[44px] font-bold text-[#B5132F] hover:text-[#7C0C1F] hover:underline underline-offset-2"
         >
           Back to Sign In
         </Link>

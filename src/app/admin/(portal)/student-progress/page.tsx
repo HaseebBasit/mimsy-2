@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
+import { PortalTitle } from "@/components/PortalTitle";
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Calendar,
@@ -155,7 +156,7 @@ export default function AdminStudentProgressPage() {
     if (mins < 1440) return `${Math.round(mins / 60)} hours ago`;
     return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
   };
-  const field = "w-full rounded border border-[#CDB8AC] bg-white px-4 text-base focus:border-[#B54E30] focus-visible:outline-none";
+  const field = "w-full rounded-[20px] border border-[#D9B5A5] bg-white px-4 text-base focus:border-[#B5132F] focus-visible:outline-none";
   const activeStudent = activeQ ? data.studentsDirectory.find((st) => st.name === activeQ.studentName) : undefined;
   const addSavedReply = () => {
     const t = (activeQ ? replyDrafts[activeQ.id] ?? "" : "").trim();
@@ -167,15 +168,12 @@ export default function AdminStudentProgressPage() {
   };
 
   return (
-    <div className="flex flex-col gap-8">
-      <div>
-        <h1 className="m-h2">Student progress</h1>
-        <p className="m-0 mt-1 text-base text-[#6E5B53]">{k.totalStudents ?? data.studentsDirectory.length} active students</p>
-      </div>
+    <div>
+      <PortalTitle title={"Student progress"} sub={`${k.totalStudents ?? data.studentsDirectory.length} active students`} />
+      <div className="m-panel flex flex-col gap-8">
 
       <div className="flex flex-wrap gap-4" aria-busy={isLoading}>
-        <section className="relative overflow-hidden flex-[1.4_1_360px] min-w-0 rounded-[10px] bg-[#3A241D] text-white p-6 flex items-center gap-6">
-          <img src="/design/doily-peach.svg" alt="" aria-hidden="true" className="m-spin absolute max-w-none pointer-events-none w-[380px] right-[-160px] top-[-170px] opacity-[.16]" />
+        <section className="relative overflow-hidden flex-[1.4_1_360px] min-w-0 rounded-[30px] bg-[#240A12] text-white p-6 flex items-center gap-6">
           <svg viewBox="0 0 120 120" className="relative w-[120px] h-[120px] flex-none -rotate-90" role="img" aria-label={`${pct}% finished`}>
             <circle cx="60" cy="60" r={R} fill="none" stroke="rgba(255,255,255,.15)" strokeWidth="12" />
             <circle cx="60" cy="60" r={R} fill="none" stroke="#F8CDB5" strokeWidth="12" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - pct / 100)} style={{ transition: "stroke-dashoffset .8s ease" }} />
@@ -183,16 +181,16 @@ export default function AdminStudentProgressPage() {
           <div className="relative flex flex-col gap-1">
             <span className="m-serif text-[40px] leading-none">{pct}%</span>
             <h2 className="m-0 text-[17px] font-semibold">Average completion rate</h2>
-            <p className="m-0 text-[14px] text-[#EADCD2]">{k.trendLabel}</p>
+            <p className="m-0 text-[14px] text-[#F2DACD]">{k.trendLabel}</p>
           </div>
         </section>
-        <section className="flex-[1_1_220px] min-w-0 rounded-[10px] bg-white border border-[#EADCD2] p-6 flex flex-col gap-1">
-          <span className="flex items-center justify-between text-[15px] font-semibold">Active learners this week<TrendingUp className="w-5 h-5 text-[#B54E30]" aria-hidden="true" /></span>
+        <section className="flex-[1_1_220px] min-w-0 rounded-[30px] bg-white border border-[#F2DACD] p-6 flex flex-col gap-1">
+          <span className="flex items-center justify-between text-[15px] font-semibold">Active learners this week<TrendingUp className="w-5 h-5 text-[#B5132F]" aria-hidden="true" /></span>
           <span className="m-serif text-[40px] leading-[1.2]">{k.activeLearnersThisWeek}</span>
-          <span className="text-[14px] text-[#6E5B53]">people</span>
+          <span className="text-[14px] text-[#6B474F]">people</span>
         </section>
-        <section className="flex-[1_1_220px] min-w-0 rounded-[10px] bg-[#F8CDB5] p-6 flex flex-col gap-1 outline-2 outline-dashed outline-[#B54E30] -outline-offset-[8px]">
-          <span className="flex items-center justify-between text-[15px] font-semibold">Questions waiting<MessageSquare className="w-5 h-5 text-[#B54E30]" aria-hidden="true" /></span>
+        <section className="flex-[1_1_220px] min-w-0 rounded-[30px] bg-[#F8CDB5] p-6 flex flex-col gap-1 ">
+          <span className="flex items-center justify-between text-[15px] font-semibold">Questions waiting<MessageSquare className="w-5 h-5 text-[#B5132F]" aria-hidden="true" /></span>
           <span className="m-serif text-[40px] leading-[1.2]">{k.unansweredQuestionsCount}</span>
           <span className="text-[14px]">{oldestPending ? `Oldest from ${when(oldestPending.createdAt)}` : "All answered"}</span>
         </section>
@@ -203,29 +201,29 @@ export default function AdminStudentProgressPage() {
           <h2 className="m-h3">Students</h2>
           <label className="relative">
             <span className="sr-only">Search students</span>
-            <Search className="w-5 h-5 text-[#6E5B53] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+            <Search className="w-5 h-5 text-[#6B474F] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
             <input type="search" value={studentSearch} onChange={(e) => setStudentSearch(e.target.value)} placeholder="Name or course" className={`${field} min-h-[48px] pl-10 w-[260px]`} />
           </label>
         </div>
-        <div className="overflow-x-auto rounded-lg border border-[#EADCD2] bg-white">
+        <div className="overflow-x-auto rounded-[26px] border border-[#F2DACD] bg-white">
           <table className="w-full min-w-[760px] border-collapse text-left text-[15px]">
-            <thead><tr className="bg-[#FBF4EE]">{["Student", "Course", "Progress", "Last watched", "Completed"].map((h) => (<th key={h} scope="col" className="px-4 py-3 font-semibold">{h}</th>))}</tr></thead>
+            <thead><tr className="bg-[#FDEDE2]">{["Student", "Course", "Progress", "Last watched", "Completed"].map((h) => (<th key={h} scope="col" className="px-4 py-3 font-semibold">{h}</th>))}</tr></thead>
             <tbody>
               {filteredStudents.length === 0 ? (
-                <tr><td colSpan={5} className="px-4 py-8 text-center text-[#6E5B53]">{isLoading ? "Loading students..." : "No students match."}</td></tr>
+                <tr><td colSpan={5} className="px-4 py-8 text-center text-[#6B474F]">{isLoading ? "Loading students..." : "No students match."}</td></tr>
               ) : filteredStudents.map((st) => (
-                <tr key={st.id} className="border-t border-dashed border-[#EADCD2]">
+                <tr key={st.id} className="border-t border-[#F2DACD]">
                   <td className="px-4 py-3">
-                    <button type="button" onClick={() => setSelectedStudent(st)} className="flex items-center gap-3 text-left font-semibold hover:text-[#B54E30]">
-                      <span className="w-9 h-9 rounded-full overflow-hidden bg-[#3A241D] text-white text-[12px] flex items-center justify-center flex-none">{st.avatarUrl ? <img src={st.avatarUrl} alt="" className="w-full h-full object-cover" /> : initials(st.name)}</span>
+                    <button type="button" onClick={() => setSelectedStudent(st)} className="flex items-center gap-3 text-left font-semibold hover:text-[#B5132F]">
+                      <span className="w-9 h-9 rounded-full overflow-hidden bg-[#F8CDB5] text-[#240A12] text-[13px] flex items-center justify-center flex-none">{st.avatarUrl ? <img src={st.avatarUrl} alt="" className="w-full h-full object-cover" /> : initials(st.name)}</span>
                       {st.name}
                     </button>
                   </td>
-                  <td className="px-4 py-3">{st.enrolledCourseTitle || "No course yet"}{st.otherCoursesCount ? <span className="text-[#6E5B53]"> +{st.otherCoursesCount}</span> : null}</td>
+                  <td className="px-4 py-3">{st.enrolledCourseTitle || "No course yet"}{st.otherCoursesCount ? <span className="text-[#6B474F]"> +{st.otherCoursesCount}</span> : null}</td>
                   <td className="px-4 py-3 min-w-[160px]">
-                    <div className="flex items-center gap-3"><div className="flex-1 h-2 rounded bg-[#EADCD2] overflow-hidden"><div className="h-full bg-[#B54E30]" style={{ width: `${st.percentComplete}%` }} /></div><span className="text-[14px] font-semibold w-10 text-right">{st.percentComplete}%</span></div>
+                    <div className="flex items-center gap-3"><div className="flex-1 h-3 rounded-full bg-[#F2DACD] overflow-hidden"><div className="h-full bg-[#B5132F]" style={{ width: `${st.percentComplete}%` }} /></div><span className="text-[14px] font-semibold w-10 text-right">{st.percentComplete}%</span></div>
                   </td>
-                  <td className="px-4 py-3 text-[#6E5B53]">{st.lastWatchedLecture || "Not started"}</td>
+                  <td className="px-4 py-3 text-[#6B474F]">{st.lastWatchedLecture || "Not started"}</td>
                   <td className="px-4 py-3">{st.percentComplete >= 100 ? (st.estimatedCompletionDate || "Finished") : "In progress"}</td>
                 </tr>
               ))}
@@ -237,19 +235,19 @@ export default function AdminStudentProgressPage() {
       <section className="flex flex-col gap-4">
         <h2 className="m-h3">Stitch questions</h2>
         {questions.length === 0 ? (
-          <p className="m-0 rounded-lg bg-[#FBF4EE] px-5 py-6 text-[15px] text-[#6E5B53]">{isLoading ? "Loading questions..." : "No stitch questions yet."}</p>
+          <p className="m-0 rounded-[26px] bg-[#FDEDE2] px-5 py-6 text-[15px] text-[#6B474F]">{isLoading ? "Loading questions..." : "No stitch questions yet."}</p>
         ) : (
           <div className="flex flex-wrap gap-6 items-start">
             <div className="flex-[0_1_300px] min-w-[260px] flex flex-col gap-2">
               {questions.map((q) => {
                 const on = activeQ?.id === q.id;
                 return (
-                  <button key={q.id} type="button" aria-pressed={on} onClick={() => setActiveQuestionId(q.id)} className={`flex items-center gap-3 rounded-lg p-4 text-left border ${on ? "bg-[#FBF4EE] border-[#B54E30]" : "bg-white border-[#EADCD2]"}`}>
-                    <span className="w-10 h-10 rounded-full bg-[#3A241D] text-white text-[13px] font-semibold flex items-center justify-center flex-none">{initials(q.studentName)}</span>
+                  <button key={q.id} type="button" aria-pressed={on} onClick={() => setActiveQuestionId(q.id)} className={`flex items-center gap-3 rounded-[26px] p-4 text-left border ${on ? "bg-[#FDEDE2] border-[#B5132F]" : "bg-white border-[#F2DACD]"}`}>
+                    <span className="w-10 h-10 rounded-full bg-[#F8CDB5] text-[#240A12] text-[14px] font-semibold flex items-center justify-center flex-none">{initials(q.studentName)}</span>
                     <span className="min-w-0 flex-1">
-                      <span className="flex items-center justify-between gap-2"><span className="text-[16px] font-semibold truncate">{q.studentName}</span>{q.status === "resolved" && <Check className="w-4 h-4 text-[#4E6248] flex-none" aria-label="Answered" />}</span>
-                      <span className="block text-[14px] text-[#6E5B53] truncate">{q.courseTitle}, {q.lectureTitle}</span>
-                      <span className="block text-[13px] text-[#6E5B53]">{when(q.createdAt)}</span>
+                      <span className="flex items-center justify-between gap-2"><span className="text-[16px] font-semibold truncate">{q.studentName}</span>{q.status === "resolved" && <Check className="w-4 h-4 text-[#1D5B3F] flex-none" aria-label="Answered" />}</span>
+                      <span className="block text-[14px] text-[#6B474F] truncate">{q.courseTitle}, {q.lectureTitle}</span>
+                      <span className="block text-[14px] text-[#6B474F]">{when(q.createdAt)}</span>
                     </span>
                   </button>
                 );
@@ -257,20 +255,20 @@ export default function AdminStudentProgressPage() {
             </div>
 
             {activeQ && (
-              <div className="flex-[1.4_1_380px] min-w-0 bg-white border border-[#EADCD2] rounded-[10px] p-6 flex flex-col gap-4">
+              <div className="flex-[1.4_1_380px] min-w-0 bg-white border border-[#F2DACD] rounded-[30px] p-6 flex flex-col gap-4">
                 <p className="m-0 text-[15px] font-semibold">{activeQ.studentName}, {activeQ.lectureTitle}{activeQ.timestampLabel ? ` at ${activeQ.timestampLabel}` : ""}</p>
-                <p className="m-0 rounded-lg bg-[#FBF4EE] px-4 py-3 text-[16px] leading-[1.55]">{activeQ.questionText}</p>
+                <p className="m-0 rounded-[26px] bg-[#FDEDE2] px-4 py-3 text-[16px] leading-[1.55]">{activeQ.questionText}</p>
                 {activeQ.status === "resolved" && activeQ.instructorReply && (
-                  <p className="m-0 flex gap-2 rounded-lg bg-[#E5EDE1] px-4 py-3 text-[15px] text-[#4E6248]"><CheckCircle2 className="w-5 h-5 flex-none" aria-hidden="true" /><span><strong>Your reply: </strong>{activeQ.instructorReply}</span></p>
+                  <p className="m-0 flex gap-2 rounded-[26px] bg-[#D5EEDC] px-4 py-3 text-[15px] text-[#1D5B3F]"><CheckCircle2 className="w-5 h-5 flex-none" aria-hidden="true" /><span><strong>Your reply: </strong>{activeQ.instructorReply}</span></p>
                 )}
                 <label htmlFor="reply-box" className="text-[15px] font-semibold">Your reply</label>
                 <textarea id="reply-box" rows={4} value={replyDrafts[activeQ.id] ?? ""} onChange={(e) => setReplyDrafts((d) => ({ ...d, [activeQ.id]: e.target.value }))} placeholder="Write a reply" className={`${field} py-3`} />
                 {savedReplies.length > 0 && (
                   <div className="flex flex-col gap-2">
-                    <span className="text-[14px] text-[#6E5B53]">Saved replies</span>
+                    <span className="text-[14px] text-[#6B474F]">Saved replies</span>
                     <div className="flex flex-wrap gap-2">
                       {savedReplies.map((r) => (
-                        <button key={r} type="button" onClick={() => setReplyDrafts((d) => ({ ...d, [activeQ.id]: r }))} className="min-h-[40px] max-w-full truncate px-4 rounded-full bg-[#FBF4EE] text-[14px] font-semibold">{r}</button>
+                        <button key={r} type="button" onClick={() => setReplyDrafts((d) => ({ ...d, [activeQ.id]: r }))} className="min-h-[40px] max-w-full truncate px-4 rounded-full bg-[#FDEDE2] text-[14px] font-semibold">{r}</button>
                       ))}
                     </div>
                   </div>
@@ -283,14 +281,14 @@ export default function AdminStudentProgressPage() {
             )}
 
             {activeStudent && (
-              <aside className="flex-[1_1_240px] min-w-0 bg-[#FBF4EE] rounded-[10px] p-6 flex flex-col gap-4">
+              <aside className="flex-[1_1_240px] min-w-0 bg-[#FDEDE2] rounded-[30px] p-6 flex flex-col gap-4">
                 <div className="flex items-center gap-3">
-                  <span className="w-12 h-12 rounded-full bg-[#3A241D] text-white font-semibold flex items-center justify-center">{initials(activeStudent.name)}</span>
-                  <div><p className="m-0 text-[16px] font-semibold">{activeStudent.name}</p><p className="m-0 text-[14px] text-[#6E5B53]">{activeStudent.skillLevel}</p></div>
+                  <span className="w-12 h-12 rounded-full bg-[#240A12] text-white font-semibold flex items-center justify-center">{initials(activeStudent.name)}</span>
+                  <div><p className="m-0 text-[16px] font-semibold">{activeStudent.name}</p><p className="m-0 text-[14px] text-[#6B474F]">{activeStudent.skillLevel}</p></div>
                 </div>
-                <div><p className="m-0 text-[14px] font-semibold">Courses</p><p className="m-0 text-[15px] text-[#6E5B53]">{activeStudent.enrolledCourses.map((c) => `${c.title}, ${c.percentComplete}%`).join("; ") || "None"}</p></div>
-                <div><p className="m-0 text-[14px] font-semibold">Patterns</p><p className="m-0 text-[15px] text-[#6E5B53]">{activeStudent.unlockedPatterns.map((pt) => pt.title).join(", ") || "None"}</p></div>
-                <div><p className="m-0 text-[14px] font-semibold">Sessions</p><p className="m-0 text-[15px] text-[#6E5B53]">{activeStudent.liveSessionsCount} booked</p></div>
+                <div><p className="m-0 text-[14px] font-semibold">Courses</p><p className="m-0 text-[15px] text-[#6B474F]">{activeStudent.enrolledCourses.map((c) => `${c.title}, ${c.percentComplete}%`).join("; ") || "None"}</p></div>
+                <div><p className="m-0 text-[14px] font-semibold">Patterns</p><p className="m-0 text-[15px] text-[#6B474F]">{activeStudent.unlockedPatterns.map((pt) => pt.title).join(", ") || "None"}</p></div>
+                <div><p className="m-0 text-[14px] font-semibold">Sessions</p><p className="m-0 text-[15px] text-[#6B474F]">{activeStudent.liveSessionsCount} booked</p></div>
                 <button type="button" onClick={() => setSelectedStudent(activeStudent)} className="m-btn m-btn-outline m-btn-sm bg-white">Full profile</button>
               </aside>
             )}
@@ -301,14 +299,14 @@ export default function AdminStudentProgressPage() {
       {/* Student Detail Slide-Over Drawer */}
       {selectedStudent && (
         <div
-          className="fixed inset-0 z-50 flex justify-end bg-[#261A17]/50"
+          className="fixed inset-0 z-50 flex justify-end bg-[#240A12]/50"
           role="dialog"
           aria-modal="true"
           aria-labelledby="student-drawer-title"
         >
-          <div ref={selectedStudentDialogRef} tabIndex={-1} className="m-reveal outline-none w-full max-w-md bg-[#FBF4EE] h-full border-l border-[#E6D6CC] shadow-[0_30px_80px_rgba(38,26,23,.35)] flex flex-col justify-between overflow-y-auto">
+          <div ref={selectedStudentDialogRef} tabIndex={-1} className="m-reveal outline-none w-full max-w-md bg-[#FDEDE2] h-full border-l border-[#F2DACD] shadow-[0_30px_80px_rgba(36,10,18,.35)] flex flex-col justify-between overflow-y-auto">
             <div className="p-6 space-y-6">
-              <div className="flex items-start justify-between gap-3 pb-4 border-b border-[#EADCD2]">
+              <div className="flex items-start justify-between gap-3 pb-4 border-b border-[#F2DACD]">
                 <div className="flex items-center gap-3">
                   <div className="h-12 w-12 shrink-0">
                     <MediaPlaceholder
@@ -323,11 +321,11 @@ export default function AdminStudentProgressPage() {
                   <div>
                     <h3
                       id="student-drawer-title"
-                      className="m-serif text-[22px] leading-[1.25] text-[#261A17]"
+                      className="m-serif text-[21px] leading-[1.2] text-[#240A12]"
                     >
                       {selectedStudent.name}
                     </h3>
-                    <p className="text-xs text-[#6E5B53]">
+                    <p className="text-xs text-[#6B474F]">
                       {selectedStudent.email} • {selectedStudent.skillLevel} Track
                     </p>
                   </div>
@@ -337,7 +335,7 @@ export default function AdminStudentProgressPage() {
                   type="button"
                   onClick={() => setSelectedStudent(null)}
                   aria-label="Close student detail drawer"
-                  className="p-1.5 rounded-full text-[#6E5B53] hover:bg-[#EADCD2]/60"
+                  className="p-1.5 rounded-full text-[#6B474F] hover:bg-[#F2DACD]/60"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -345,32 +343,32 @@ export default function AdminStudentProgressPage() {
 
               {/* Course Progress Breakdown */}
               <div className="space-y-3">
-                <h4 className="m-serif text-[18px] text-[#261A17]">
+                <h4 className="m-serif text-[19px] text-[#240A12]">
                   Course Completion Breakdown
                 </h4>
                 {selectedStudent.enrolledCourses.length === 0 ? (
-                  <p className="text-xs text-[#7D6C63]">
+                  <p className="text-xs text-[#6B474F]">
                     No active course enrollments yet.
                   </p>
                 ) : (
                   selectedStudent.enrolledCourses.map((course) => (
                     <div
                       key={course.slug}
-                      className="rounded-md bg-white border border-[#EADCD2] p-3.5 space-y-2"
+                      className="rounded-[20px] bg-white border border-[#F2DACD] p-3.5 space-y-2"
                     >
                       <div className="flex items-center justify-between text-xs font-semibold">
-                        <span className="text-[#261A17]">{course.title}</span>
-                        <span className="text-[#B54E30]">
+                        <span className="text-[#240A12]">{course.title}</span>
+                        <span className="text-[#B5132F]">
                           {course.percentComplete}%
                         </span>
                       </div>
-                      <div className="h-2 w-full rounded-full bg-[#EADCD2] overflow-hidden">
+                      <div className="h-2 w-full rounded-full bg-[#F2DACD] overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-[#B54E30]"
+                          className="h-full rounded-full bg-[#B5132F]"
                           style={{ width: `${course.percentComplete}%` }}
                         />
                       </div>
-                      <p className="text-[11px] text-[#7D6C63]">
+                      <p className="text-[13px] text-[#6B474F]">
                         {course.completedCount}/{course.totalLectures} lectures
                         completed
                       </p>
@@ -381,12 +379,12 @@ export default function AdminStudentProgressPage() {
 
               {/* Unlocked PDF Patterns */}
               <div className="space-y-3">
-                <h4 className="m-serif text-[18px] text-[#261A17] flex items-center gap-1.5">
-                  <FileText className="w-4 h-4 text-[#B54E30]" />
+                <h4 className="m-serif text-[19px] text-[#240A12] flex items-center gap-1.5">
+                  <FileText className="w-4 h-4 text-[#B5132F]" />
                   Unlocked PDF Patterns ({selectedStudent.unlockedPatternsCount})
                 </h4>
                 {selectedStudent.unlockedPatterns.length === 0 ? (
-                  <p className="text-xs text-[#7D6C63]">
+                  <p className="text-xs text-[#6B474F]">
                     No unlocked patterns on record yet.
                   </p>
                 ) : (
@@ -394,17 +392,17 @@ export default function AdminStudentProgressPage() {
                     {selectedStudent.unlockedPatterns.map((pat) => (
                       <div
                         key={pat.slug}
-                        className="rounded-md bg-white border border-[#EADCD2] px-3.5 py-2.5 flex items-center justify-between text-xs"
+                        className="rounded-[20px] bg-white border border-[#F2DACD] px-3.5 py-2.5 flex items-center justify-between text-xs"
                       >
                         <div>
-                          <p className="font-semibold text-[#261A17]">
+                          <p className="font-semibold text-[#240A12]">
                             {pat.title}
                           </p>
-                          <p className="text-[11px] text-[#7D6C63] capitalize">
+                          <p className="text-[13px] text-[#6B474F] capitalize">
                             {pat.tier} tier
                           </p>
                         </div>
-                        <span className="rounded-full bg-[#E5EDE1] px-2.5 py-0.5 font-semibold text-[#4E6248]">
+                        <span className="rounded-full bg-[#D5EEDC] px-2.5 py-0.5 font-semibold text-[#1D5B3F]">
                           {pat.percentComplete}% rows
                         </span>
                       </div>
@@ -415,12 +413,12 @@ export default function AdminStudentProgressPage() {
 
               {/* 1-on-1 Coaching History */}
               <div className="space-y-3">
-                <h4 className="m-serif text-[18px] text-[#261A17] flex items-center gap-1.5">
-                  <Calendar className="w-4 h-4 text-[#B54E30]" />
+                <h4 className="m-serif text-[19px] text-[#240A12] flex items-center gap-1.5">
+                  <Calendar className="w-4 h-4 text-[#B5132F]" />
                   1-on-1 Coaching History ({selectedStudent.liveSessionsCount})
                 </h4>
                 {selectedStudent.liveSessions.length === 0 ? (
-                  <p className="text-xs text-[#7D6C63]">
+                  <p className="text-xs text-[#6B474F]">
                     No 1-on-1 coaching sessions booked yet.
                   </p>
                 ) : (
@@ -428,17 +426,17 @@ export default function AdminStudentProgressPage() {
                     {selectedStudent.liveSessions.map((sess) => (
                       <div
                         key={sess.id}
-                        className="rounded-md bg-white border border-[#EADCD2] p-3 text-xs space-y-1"
+                        className="rounded-[20px] bg-white border border-[#F2DACD] p-3 text-xs space-y-1"
                       >
                         <div className="flex items-center justify-between">
-                          <span className="font-semibold text-[#261A17]">
+                          <span className="font-semibold text-[#240A12]">
                             {sess.topic}
                           </span>
-                          <span className="rounded-full bg-[#FBF4EE] px-2 py-0.5 text-[10px] font-semibold text-[#9A4B30] capitalize">
+                          <span className="rounded-full bg-[#FDEDE2] px-2 py-0.5 text-[10px] font-semibold text-[#B5132F] capitalize">
                             {sess.status}
                           </span>
                         </div>
-                        <p className="text-[#7D6C63]">
+                        <p className="text-[#6B474F]">
                           {sess.dateStr} • {sess.platform}
                         </p>
                       </div>
@@ -448,11 +446,11 @@ export default function AdminStudentProgressPage() {
               </div>
             </div>
 
-            <div className="p-5 border-t border-[#EADCD2] bg-white">
+            <div className="p-5 border-t border-[#F2DACD] bg-white">
               <button
                 type="button"
                 onClick={() => setSelectedStudent(null)}
-                className="w-full rounded-full bg-[#B54E30] hover:bg-[#7E3118] text-white py-2.5 text-sm font-semibold transition-colors"
+                className="w-full rounded-full bg-[#B5132F] hover:bg-[#7C0C1F] text-white py-2.5 text-sm font-semibold transition-colors"
               >
                 Close Student Profile
               </button>
@@ -466,25 +464,26 @@ export default function AdminStudentProgressPage() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 bg-white border border-[#E5EDE1] rounded-[10px] px-4 py-3 shadow-xl flex items-center gap-3 max-w-sm"
+          className="fixed bottom-5 right-5 z-50 bg-white border border-[#D5EEDC] rounded-[30px] px-4 py-3 shadow-xl flex items-center gap-3 max-w-sm"
         >
           <CheckCircle2
-            className="w-5 h-5 text-[#4E6248] shrink-0"
+            className="w-5 h-5 text-[#1D5B3F] shrink-0"
             aria-hidden="true"
           />
-          <p className="text-xs sm:text-sm font-semibold text-[#261A17]">
+          <p className="text-xs sm:text-sm font-semibold text-[#240A12]">
             {toastMessage}
           </p>
           <button
             type="button"
             onClick={() => setToastMessage(null)}
             aria-label="Close notification"
-            className="p-1 text-[#6E5B53] hover:text-[#261A17]"
+            className="p-1 text-[#6B474F] hover:text-[#240A12]"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
       )}
+      </div>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
+import { PortalTitle } from "@/components/PortalTitle";
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Bookmark,
@@ -221,56 +222,52 @@ export default function DashboardResourcesPage() {
   const otherVideos = filteredVideos.filter((v) => !v.isBookmarked);
   const lastNote = stitchNotes[0] ? new Date(stitchNotes[0].createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "long" }) : null;
   const VID = ["/design/hands.jpg", "/design/shell.jpg", "/design/doily.jpg"];
-  const field = "w-full rounded border border-[#CDB8AC] bg-white px-4 text-base focus:border-[#B54E30] focus-visible:outline-none";
+  const field = "w-full rounded-[20px] border border-[#D9B5A5] bg-white px-4 text-base focus:border-[#B5132F] focus-visible:outline-none";
   const videoRow = (v: StudentResourceItem, i: number) => (
-    <li key={v.id} className="m-lift flex flex-wrap items-center gap-5 bg-white border border-[#EADCD2] rounded-lg p-4">
-      <button type="button" onClick={() => { setActiveVideoGuide(v); setActiveTimestampIdx(0); }} className="relative flex-none w-[180px] aspect-video rounded-md overflow-hidden" aria-label={`Play ${v.title}`}>
+    <li key={v.id} className="m-lift flex flex-wrap items-center gap-5 bg-white border border-[#F2DACD] rounded-[26px] p-4">
+      <button type="button" onClick={() => { setActiveVideoGuide(v); setActiveTimestampIdx(0); }} className="relative flex-none w-[180px] aspect-video rounded-[20px] overflow-hidden" aria-label={`Play ${v.title}`}>
         <img src={v.youtubeId ? `https://img.youtube.com/vi/${v.youtubeId}/hqdefault.jpg` : VID[i % VID.length]} alt="" className="absolute inset-0 w-full h-full object-cover" />
-        <span className="absolute inset-0 m-auto w-11 h-11 rounded-full bg-white/90 flex items-center justify-center"><Play className="w-4 h-4 text-[#B54E30] ml-0.5" aria-hidden="true" /></span>
+        <span className="absolute inset-0 m-auto w-11 h-11 rounded-full bg-white/90 flex items-center justify-center"><Play className="w-4 h-4 text-[#B5132F] ml-0.5" aria-hidden="true" /></span>
       </button>
       <div className="flex-[1_1_240px] min-w-0 flex flex-col gap-2">
-        <p className="m-0 m-serif text-[22px] leading-[1.25]">{v.title}</p>
-        <p className="m-0 text-[15px] text-[#6E5B53]">{v.durationOrPages}</p>
+        <p className="m-0 m-serif text-[21px] leading-[1.2]">{v.title}</p>
+        <p className="m-0 text-[15px] text-[#6B474F]">{v.durationOrPages}</p>
         {v.timestamps.length > 0 && (
           <div className="flex flex-wrap gap-x-4 gap-y-1">
             {v.timestamps.slice(0, 3).map((t, idx) => (
-              <button key={t.time} type="button" onClick={() => { setActiveVideoGuide(v); setActiveTimestampIdx(idx); }} className="text-[14px] font-semibold text-[#B54E30] underline underline-offset-4">{t.time} {t.label}</button>
+              <button key={t.time} type="button" onClick={() => { setActiveVideoGuide(v); setActiveTimestampIdx(idx); }} className="text-[14px] font-semibold text-[#B5132F] underline underline-offset-4">{t.time} {t.label}</button>
             ))}
           </div>
         )}
       </div>
       <button type="button" onClick={() => void handleToggleBookmark(v)} aria-pressed={v.isBookmarked} aria-label={v.isBookmarked ? `Remove bookmark: ${v.title}` : `Bookmark: ${v.title}`}
-        className={`w-11 h-11 rounded-full flex items-center justify-center border ${v.isBookmarked ? "bg-[#F8CDB5] border-[#F8CDB5]" : "bg-white border-[#EADCD2]"}`}>
-        <Bookmark className={`w-5 h-5 text-[#B54E30] ${v.isBookmarked ? "fill-[#B54E30]" : ""}`} aria-hidden="true" />
+        className={`w-11 h-11 rounded-full flex items-center justify-center border ${v.isBookmarked ? "bg-[#F8CDB5] border-[#F8CDB5]" : "bg-white border-[#F2DACD]"}`}>
+        <Bookmark className={`w-5 h-5 text-[#B5132F] ${v.isBookmarked ? "fill-[#B5132F]" : ""}`} aria-hidden="true" />
       </button>
     </li>
   );
 
   return (
-    <div className="flex flex-col gap-10">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="m-h2">Resources</h1>
-          <p className="m-0 mt-1 text-base text-[#6E5B53]">Your bookmarks, free PDFs, notes and size charts.</p>
-        </div>
-        <label className="relative flex-[0_1_360px]">
+    <div>
+      <PortalTitle title={"Saved for later"} sub={"Your bookmarks, free PDFs, notes and size charts."}>
+        <label className="relative w-[min(86vw,340px)]">
           <span className="sr-only">Search resources</span>
-          <Search className="w-5 h-5 text-[#6E5B53] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
-          <input type="search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search videos and PDFs" className={`${field} min-h-[52px] pl-12`} />
+          <Search className="w-5 h-5 text-[#6B474F] absolute left-5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+          <input type="search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search videos and PDFs" className="m-field !min-h-[52px] !pl-[52px] !text-[16px]" />
         </label>
-      </div>
+      </PortalTitle>
+      <div className="m-panel flex flex-col gap-9">
 
-      <section className="relative overflow-hidden rounded-[10px] bg-[#3A241D] p-[clamp(20px,2.6vw,32px)] grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,200px),1fr))" }}>
-        <img src="/design/doily-peach.svg" alt="" aria-hidden="true" className="m-spin absolute max-w-none pointer-events-none w-[600px] right-[-200px] top-[-280px] opacity-[.16]" />
+      <section className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,200px),1fr))" }}>
         {[
           { label: "Bookmarked videos", Icon: Bookmark, n: resources.filter((r) => r.type === "stitch_video" && r.isBookmarked).length, sub: "Open any time" },
           { label: "Free PDFs", Icon: FileText, n: resources.filter((r) => r.type === "free_pdf").length, sub: "Open any time" },
           { label: "Notes", Icon: NotebookPen, n: stitchNotes.length, sub: lastNote ? `Last one ${lastNote}` : "None yet" },
-        ].map(({ label, Icon, n, sub }) => (
-          <div key={label} className="relative rounded-lg bg-white/10 p-5 flex flex-col gap-1 text-white">
-            <span className="flex items-center justify-between text-[15px] font-semibold">{label}<Icon className="w-5 h-5 text-[#F8CDB5]" aria-hidden="true" /></span>
+        ].map(({ label, Icon, n, sub }, i) => (
+          <div key={label} className={`rounded-[26px] p-[22px] flex flex-col gap-1 ${i === 0 ? "bg-[#B5132F] text-white" : "border border-[#F2DACD]"}`}>
+            <span className="flex items-center justify-between text-[15px] font-semibold">{label}<Icon className={`w-5 h-5 ${i === 0 ? "text-[#F8CDB5]" : "text-[#B5132F]"}`} aria-hidden="true" /></span>
             <span className="m-serif text-[40px] leading-[1.2]">{n}</span>
-            <span className="text-[14px] text-[#EADCD2]">{sub}</span>
+            <span className={`text-[14px] ${i === 0 ? "" : "text-[#6B474F]"}`}>{sub}</span>
           </div>
         ))}
       </section>
@@ -278,7 +275,7 @@ export default function DashboardResourcesPage() {
       <section className="flex flex-col gap-4">
         <h2 className="m-h3">Bookmarked stitch videos</h2>
         {bookmarked.length === 0 ? (
-          <p className="m-0 text-base text-[#6E5B53]">No bookmarks yet. Tap the bookmark on any video below to keep it here.</p>
+          <p className="m-0 text-base text-[#6B474F]">No bookmarks yet. Tap the bookmark on any video below to keep it here.</p>
         ) : (
           <ul className="m-0 p-0 list-none flex flex-col gap-3">{bookmarked.map(videoRow)}</ul>
         )}
@@ -293,14 +290,14 @@ export default function DashboardResourcesPage() {
       <section className="flex flex-col gap-4">
         <h2 className="m-h3">Free PDFs</h2>
         {filteredPdfs.length === 0 ? (
-          <p className="m-0 text-base text-[#6E5B53]">No free PDFs yet.</p>
+          <p className="m-0 text-base text-[#6B474F]">No free PDFs yet.</p>
         ) : (
-          <ul className="m-0 p-0 list-none bg-[#FBF4EE] rounded-lg px-5">
+          <ul className="m-0 p-0 list-none bg-[#FDEDE2] rounded-[26px] px-5">
             {filteredPdfs.map((pdf) => (
-              <li key={pdf.id} className="flex items-center justify-between gap-4 py-4 border-b-2 border-dashed border-[#EADCD2] last:border-b-0">
+              <li key={pdf.id} className="flex items-center justify-between gap-4 py-4 border-b border-[#F2DACD] last:border-b-0">
                 <div className="flex items-center gap-3 min-w-0">
-                  <FileText className="w-6 h-6 text-[#B54E30] shrink-0" aria-hidden="true" />
-                  <div className="min-w-0"><p className="m-0 text-[16px] font-semibold">{pdf.title}</p><p className="m-0 text-[14px] text-[#6E5B53]">{pdf.durationOrPages}</p></div>
+                  <FileText className="w-6 h-6 text-[#B5132F] shrink-0" aria-hidden="true" />
+                  <div className="min-w-0"><p className="m-0 text-[16px] font-semibold">{pdf.title}</p><p className="m-0 text-[14px] text-[#6B474F]">{pdf.durationOrPages}</p></div>
                 </div>
                 {pdf.pdfUrl ? (
                   <a href={pdf.pdfUrl} target="_blank" rel="noopener noreferrer" className="m-btn m-btn-outline m-btn-sm bg-white"><Download className="w-4 h-4" aria-hidden="true" />Download</a>
@@ -325,11 +322,11 @@ export default function DashboardResourcesPage() {
         {stitchNotes.length > 0 && (
           <ul className="m-0 p-0 list-none grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(min(100%,320px),1fr))" }}>
             {stitchNotes.map((n) => (
-              <li key={n.id} className="bg-[#FBF4EE] rounded-lg p-5 flex flex-col gap-2">
-                <span className="text-[14px] text-[#6E5B53]">{new Date(n.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}</span>
+              <li key={n.id} className="bg-[#FDEDE2] rounded-[26px] p-5 flex flex-col gap-2">
+                <span className="text-[14px] text-[#6B474F]">{new Date(n.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}</span>
                 <p className="m-0 text-[16px] font-semibold">{n.topicTitle}</p>
                 <p className="m-0 text-[15px] leading-[1.55]">{n.questionOrNote}</p>
-                {n.instructorReply && <p className="m-0 mt-1 rounded bg-white px-3 py-2 text-[14px] text-[#6E5B53]"><span className="font-semibold text-[#261A17]">Mimsy: </span>{n.instructorReply}</p>}
+                {n.instructorReply && <p className="m-0 mt-1 rounded-[20px] bg-white px-3 py-2 text-[14px] text-[#6B474F]"><span className="font-semibold text-[#240A12]">Mimsy: </span>{n.instructorReply}</p>}
               </li>
             ))}
           </ul>
@@ -344,13 +341,13 @@ export default function DashboardResourcesPage() {
             <button type="button" onClick={handleDownloadChartPdf} className="m-btn m-btn-outline"><Download className="w-4 h-4" aria-hidden="true" />Download</button>
           </div>
         </div>
-        <div className="overflow-x-auto rounded-lg border border-[#EADCD2]">
+        <div className="overflow-x-auto rounded-[26px] border border-[#F2DACD]">
           <table className="w-full min-w-[600px] border-collapse text-left text-[16px]">
-            <thead><tr className="bg-[#FBF4EE]">{["Metric", "US hook", "Yarn weight (CYC)", "Good for"].map((h) => (<th key={h} scope="col" className="px-5 py-4 font-semibold">{h}</th>))}</tr></thead>
+            <thead><tr className="bg-[#FDEDE2]">{["Metric", "US hook", "Yarn weight (CYC)", "Good for"].map((h) => (<th key={h} scope="col" className="px-5 py-4 font-semibold">{h}</th>))}</tr></thead>
             <tbody>
               {filteredChartRows.map((r) => (
-                <tr key={`${r.metricHook}-${r.usHook}`} className="border-t border-dashed border-[#EADCD2]">
-                  <td className="px-5 py-4 font-semibold text-[#B54E30]">{r.metricHook}</td><td className="px-5 py-4">{r.usHook}</td><td className="px-5 py-4">{r.cycCategory}</td><td className="px-5 py-4 text-[#6E5B53]">{r.recommendedProjects}</td>
+                <tr key={`${r.metricHook}-${r.usHook}`} className="border-t border-[#F2DACD]">
+                  <td className="px-5 py-4 font-semibold text-[#B5132F]">{r.metricHook}</td><td className="px-5 py-4">{r.usHook}</td><td className="px-5 py-4">{r.cycCategory}</td><td className="px-5 py-4 text-[#6B474F]">{r.recommendedProjects}</td>
                 </tr>
               ))}
             </tbody>
@@ -360,21 +357,21 @@ export default function DashboardResourcesPage() {
 
       {activeVideoGuide && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#261A17]/60 p-4 overflow-y-auto"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#240A12]/60 p-4 overflow-y-auto"
           role="dialog"
           aria-modal="true"
           aria-labelledby="stitch-lightbox-title"
         >
-          <div ref={activeVideoGuideDialogRef} tabIndex={-1} className="m-reveal outline-none w-full max-w-3xl rounded-[10px] bg-white m-reveal shadow-[0_30px_80px_rgba(38,26,23,.35)] overflow-hidden my-auto">
-            <div className="flex items-start justify-between gap-4 px-6 py-4 bg-[#FBF4EE] border-b border-[#E6D6CC]">
+          <div ref={activeVideoGuideDialogRef} tabIndex={-1} className="m-reveal outline-none w-full max-w-3xl rounded-[30px] bg-white m-reveal shadow-[0_30px_80px_rgba(36,10,18,.35)] overflow-hidden my-auto">
+            <div className="flex items-start justify-between gap-4 px-6 py-4 bg-[#FDEDE2] border-b border-[#F2DACD]">
               <div>
-                <p className="text-xs font-semibold text-[#9A4B30]">
+                <p className="text-xs font-semibold text-[#B5132F]">
                   {activeVideoGuide.category} • {activeVideoGuide.level} •{" "}
                   {activeVideoGuide.durationOrPages}
                 </p>
                 <h2
                   id="stitch-lightbox-title"
-                  className="m-serif text-[22px] leading-[1.25] sm:text-2xl font-semibold text-[#261A17] mt-0.5"
+                  className="m-serif text-[21px] leading-[1.2] sm:text-2xl font-semibold text-[#240A12] mt-0.5"
                 >
                   {activeVideoGuide.title}
                 </h2>
@@ -383,7 +380,7 @@ export default function DashboardResourcesPage() {
                 type="button"
                 onClick={() => setActiveVideoGuide(null)}
                 aria-label="Close stitch video guide"
-                className="p-2 rounded-full text-[#6E5B53] hover:bg-[#E6D6CC]/60 hover:text-[#261A17] transition-colors"
+                className="p-2 rounded-full text-[#6B474F] hover:bg-[#F2DACD]/60 hover:text-[#240A12] transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -394,18 +391,18 @@ export default function DashboardResourcesPage() {
                 type="video"
                 youtubeId={activeVideoGuide.youtubeId}
                 playButtonVariant="terracotta"
-                aspectClassName="aspect-video w-full rounded-[10px]"
+                aspectClassName="aspect-video w-full rounded-[30px]"
                 label={`${activeVideoGuide.title} — Close-Up Stitch Guide`}
               />
 
-              <p className="text-sm text-[#6E5B53] leading-relaxed">
+              <p className="text-sm text-[#6B474F] leading-relaxed">
                 {activeVideoGuide.summary}
               </p>
 
               {activeVideoGuide.timestamps.length > 0 && (
                 <div className="space-y-2.5">
-                  <h3 className="m-serif text-[18px] text-[#261A17] flex items-center gap-1.5">
-                    <Clock className="w-4 h-4 text-[#B54E30]" />
+                  <h3 className="m-serif text-[19px] text-[#240A12] flex items-center gap-1.5">
+                    <Clock className="w-4 h-4 text-[#B5132F]" />
                     Clickable Chapter Timestamps
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -414,16 +411,16 @@ export default function DashboardResourcesPage() {
                         key={ts.time}
                         type="button"
                         onClick={() => setActiveTimestampIdx(idx)}
-                        className={`rounded-md px-3.5 py-2.5 border text-left flex items-center gap-3 transition-all ${
+                        className={`rounded-[20px] px-3.5 py-2.5 border text-left flex items-center gap-3 transition-all ${
                           activeTimestampIdx === idx
-                            ? "border-[#B54E30] bg-white shadow-xs"
-                            : "border-[#E6D6CC] bg-white/60 hover:border-[#B54E30]/45"
+                            ? "border-[#B5132F] bg-white shadow-xs"
+                            : "border-[#F2DACD] bg-white/60 hover:border-[#B5132F]/45"
                         }`}
                       >
-                        <span className="font-mono text-xs font-semibold text-[#B54E30] bg-[#FBF4EE] px-2 py-0.5 rounded-md">
+                        <span className="font-mono text-xs font-semibold text-[#B5132F] bg-[#FDEDE2] px-2 py-0.5 rounded-[20px]">
                           {ts.time}
                         </span>
-                        <span className="text-xs sm:text-sm font-medium text-[#261A17]">
+                        <span className="text-xs sm:text-sm font-medium text-[#240A12]">
                           {ts.label}
                         </span>
                       </button>
@@ -441,25 +438,26 @@ export default function DashboardResourcesPage() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 bg-white border border-[#E5EDE1] rounded-[10px] px-4 py-3 shadow-xl flex items-center gap-3 max-w-sm"
+          className="fixed bottom-5 right-5 z-50 bg-white border border-[#D5EEDC] rounded-[30px] px-4 py-3 shadow-xl flex items-center gap-3 max-w-sm"
         >
           <CheckCircle2
-            className="w-5 h-5 text-[#4E6248] shrink-0"
+            className="w-5 h-5 text-[#1D5B3F] shrink-0"
             aria-hidden="true"
           />
-          <p className="text-xs sm:text-sm font-semibold text-[#261A17]">
+          <p className="text-xs sm:text-sm font-semibold text-[#240A12]">
             {toastMessage}
           </p>
           <button
             type="button"
             onClick={() => setToastMessage(null)}
             aria-label="Close notification"
-            className="p-1 text-[#6E5B53] hover:text-[#261A17]"
+            className="p-1 text-[#6B474F] hover:text-[#240A12]"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
       )}
+      </div>
     </div>
   );
 }

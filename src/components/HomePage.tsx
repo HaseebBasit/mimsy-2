@@ -3,24 +3,12 @@
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { YarnThread } from "@/components/YarnThread";
-import {
-  Bookmark,
-  ChevronRight,
-  Download,
-  FileText,
-  LayoutGrid,
-  MessageSquare,
-  Mic,
-  Play,
-  Upload,
-  Video,
-  X,
-} from "lucide-react";
+import { ChevronRight, Download, Play } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
-import { Scallop } from "@/components/Scallop";
+import { HeroStickers } from "@/components/HeroStickers";
 import {
+  fetchLiveAvailability,
   fetchPublicCoursesApi,
   fetchPublicPatternsApi,
   fetchPublicResourcesApi,
@@ -29,26 +17,33 @@ import {
   type PublicPatternRecord,
   type PublicResourcesResponse,
 } from "@/lib/api";
+import { resolvePatternCoverUrl } from "@/lib/patternMedia";
 
-const STITCHES = [
-  { name: "Chain", us: "ch", uk: "ch", text: "The foundation of almost everything. An oval on the chart means one chain.", path: "M60 100A40 18 0 1 0 140 100A40 18 0 1 0 60 100" },
-  { name: "Single crochet", us: "sc", uk: "dc", text: "Short and dense. Good for toys and baskets that have to hold their shape.", path: "M65 65L135 135M135 65L65 135" },
-  { name: "Double crochet", us: "dc", uk: "tr", text: "Tall and quick, with one bar across the stem for the single yarn over.", path: "M100 165V35M65 35H135M78 112L122 88" },
-  { name: "Treble crochet", us: "tr", uk: "dtr", text: "Two bars, two yarn overs. It makes an open fabric with lots of drape.", path: "M100 175V25M65 25H135M78 98L122 74M78 126L122 102" },
-  { name: "Shell", us: "5 dc in one", uk: "5 tr in one", text: "Five tall stitches fanned out of a single stitch. Doily edges use it.", path: "M100 170L30 70M100 170L62 42M100 170V30M100 170L138 42M100 170L170 70M18 82L42 58M46 48L78 36M84 30H116M122 36L154 48M158 58L182 82" },
-  { name: "Picot", us: "ch 3, sl st", uk: "ch 3, ss", text: "A tiny loop of chains that finishes an edge with a point.", path: "M70 130A16 26 -30 1 0 86 80A16 26 -30 1 0 70 130M84 66A16 26 0 1 0 116 66A16 26 0 1 0 84 66M130 130A16 26 30 1 0 114 80A16 26 30 1 0 130 130" },
+const STITCHES = ["chain", "slip stitch", "magic ring", "double crochet", "shell", "picot", "frog it", "weave the ends"];
+const STITCH_COLORS = ["#F8CDB5", "#FFE48A", "#BCDDF5"];
+const FLOWER_COLORS = ["#B5132F", "#F8CDB5", "#FFE48A"];
+const LABEL_BG = ["#FFE48A", "#BCDDF5", "#F8CDB5", "#FFE48A", "#BCDDF5"];
+
+const MOODS = [
+  { name: "Bed rot", match: /doily|coaster/i, title: "Doilies and coasters", note: "Eight rounds, zero thoughts.", img: "doily", w: 500, left: 60, bg: "#FFE48A", fg: "#240A12" },
+  { name: "Main character", match: /cardigan|sweater/i, title: "Cardigans", note: "Three weekends, worth it.", img: "cardigan", w: 440, left: 90, bg: "#B5132F", fg: "#FFFFFF" },
+  { name: "Thrift run", match: /tote|bag/i, title: "Totes and bags", note: "One weekend, fits a lot.", img: "tote", w: 250, left: 180, bg: "#BCDDF5", fg: "#240A12" },
+  { name: "Bestie gift", match: /rabbit|bunny|amigurumi|toy/i, title: "Amigurumi", note: "They will cry. In a good way.", img: "rabbit", w: 470, left: 76, bg: "#F8CDB5", fg: "#240A12" },
 ];
 
-const MARQUEE = [
-  { label: "Chain", d: "M2 12A10 5 0 1 0 22 12A10 5 0 1 0 2 12" },
-  { label: "Single crochet", d: "M5 5L19 19M19 5L5 19" },
-  { label: "Half double", d: "M12 21V4M6 4H18" },
-  { label: "Double crochet", d: "M12 21V3M6 3H18M8 14L16 10" },
-  { label: "Shell", d: "M12 21L3 7M12 21V4M12 21L21 7M1 9L5 5M9 4H15M19 5L23 9" },
-  { label: "Picot", d: "M5 16A3 5 0 1 0 11 16A3 5 0 1 0 5 16M13 16A3 5 0 1 0 19 16A3 5 0 1 0 13 16M9 8A3 5 0 1 0 15 8A3 5 0 1 0 9 8" },
+const COURSE_CARDS = [
+  { match: /cardigan|sweater|wearable/i, img: "cardigan", bg: "#F8CDB5", tilt: -5, h: 330 },
+  { match: /amigurumi|rabbit|toy/i, img: "rabbit", bg: "#FFE48A", tilt: 4, h: 310 },
+  { match: /bag|tote/i, img: "tote", bg: "#BCDDF5", tilt: -3, h: 340 },
 ];
 
-const LESSON_FALLBACK = ["/design/hands.jpg", "/design/shell.jpg", "/design/doily.jpg"];
+const CHAT = [
+  { me: true, text: "help. my sleeve is giving oven mitt" },
+  { me: false, text: "send pic" },
+  { me: true, img: true },
+  { me: false, text: "cute yarn! you skipped a decrease on row 6. frog two rows, then dc2tog each side" },
+  { me: true, text: "ok that was literally it" },
+];
 
 function patternPrice(p: PublicPatternRecord, tier: "beginner" | "advanced") {
   if (p.isFree) return "Free";
@@ -60,44 +55,38 @@ function patternPrice(p: PublicPatternRecord, tier: "beginner" | "advanced") {
   return "";
 }
 
-function Dots({ filled, label }: { filled: number; label: string }) {
+function Flower({ color }: { color: string }) {
   return (
-    <span role="img" aria-label={label} className="inline-flex gap-1">
-      {[0, 1, 2, 3, 4].map((i) => (
-        <span key={i} className="w-2.5 h-2.5 rounded-full border border-[#B54E30]" style={{ background: i < filled ? "#B54E30" : "transparent" }} />
-      ))}
-    </span>
+    <svg aria-hidden="true" width="26" height="26" viewBox="0 0 40 40" className="flex-none">
+      {[0, 60, 120, 180, 240, 300].map((r) => (<ellipse key={r} cx="20" cy="9" rx="5" ry="8" fill={color} transform={`rotate(${r} 20 20)`} />))}
+    </svg>
   );
 }
 
-function TierCard({ title, blurb, image, bg, dots, items, tier }: {
-  title: string; blurb: string; image: string; bg: string; dots: number; items: PublicPatternRecord[]; tier: "beginner" | "advanced";
+function LevelCard({ title, blurb, sticker, stickerClass, dark = false, items, loading, tier }: {
+  title: string; blurb: string; sticker: string; stickerClass: string; dark?: boolean; items: PublicPatternRecord[]; loading: boolean; tier: "beginner" | "advanced";
 }) {
+  const line = dark ? "border-[rgba(248,205,181,.28)]" : "border-[rgba(36,10,18,.18)]";
+  const row = `flex justify-between gap-4 py-[18px] border-t-2 ${line} text-[17px] sm:text-[19px] font-bold no-underline hover:underline underline-offset-4`;
   return (
-    <div className="flex-[1_1_420px] min-w-0 rounded-[10px] overflow-hidden" style={{ background: bg }}>
-      <img src={image} alt={title} className="block w-full h-[270px] object-cover" style={{ objectPosition: "center 48%" }} />
-      <div className="relative -mt-16 mx-7 mb-7 bg-white rounded-lg px-[30px] pt-[30px] pb-3.5">
-        <div className="flex items-center justify-between gap-3">
-          <h3 className="m-h3">{title}</h3>
-          <Dots filled={dots} label={`Difficulty ${dots} of 5`} />
-        </div>
-        <p className="mt-2 mb-3.5 text-base leading-[1.55] text-[#6E5B53]">{blurb}</p>
-        {items.length === 0 ? (
-          <Link href="/patterns" className="flex justify-between items-center gap-3 min-h-[58px] border-t-2 border-dashed border-[#EADCD2] no-underline">
-            <span className="text-[17px] font-semibold text-[#261A17]">New patterns are on the way</span>
-            <ChevronRight className="w-5 h-5 text-[#B54E30]" aria-hidden="true" />
+    <div className="relative flex flex-col rounded-[40px] p-6 sm:p-10" style={{ background: dark ? "#240A12" : "#BCDDF5", color: dark ? "#F8CDB5" : "#240A12" }}>
+      <img src={`/design/st-${sticker}.webp`} alt="" className={`m-sticker absolute right-4 sm:right-[26px] ${stickerClass}`} />
+      <h3 className="m-serif m-0 text-[clamp(27px,3.5vw,50px)] leading-[1.04] max-w-[62%]">{title}</h3>
+      <p className="mt-4 mb-8 text-[17px] sm:text-[18px] font-medium leading-[1.45] max-w-[min(62%,330px)]">{blurb}</p>
+      {loading ? (
+        <p className={row} role="status">Loading patterns...</p>
+      ) : items.length === 0 ? (
+        <Link href="/patterns" className={row}>New patterns are on the way<ChevronRight className="w-5 h-5" aria-hidden="true" /></Link>
+      ) : (
+        items.map((p) => (
+          <Link key={p.id} href={`/patterns/${encodeURIComponent(p.slug)}`} className={row}>
+            <span>{p.title}</span>
+            <span className="whitespace-nowrap">{patternPrice(p, tier)}</span>
           </Link>
-        ) : (
-          items.map((p) => (
-            <Link key={p.id} href={`/patterns/${encodeURIComponent(p.slug)}`} className="flex justify-between items-center gap-3 min-h-[58px] border-t-2 border-dashed border-[#EADCD2] no-underline group">
-              <span className="text-[17px] font-semibold text-[#261A17] group-hover:text-[#B54E30]">{p.title}</span>
-              <span className="flex items-center gap-3 whitespace-nowrap">
-                <span className={`text-[15px] font-semibold ${p.isFree ? "text-[#4E6248]" : "text-[#261A17]"}`}>{patternPrice(p, tier)}</span>
-                <ChevronRight className="w-5 h-5 text-[#B54E30]" aria-hidden="true" />
-              </span>
-            </Link>
-          ))
-        )}
+        ))
+      )}
+      <div className="mt-auto pt-7">
+        <Link href="/patterns" className={`m-btn !min-h-[54px] self-start ${dark ? "m-btn-peach" : "bg-[#240A12] text-[#BCDDF5] hover:bg-[#45202B]"}`}>See them all</Link>
       </div>
     </div>
   );
@@ -107,8 +96,9 @@ export default function HomePage() {
   const [patterns, setPatterns] = useState<PublicPatternRecord[]>([]);
   const [courses, setCourses] = useState<PublicCourseRecord[]>([]);
   const [resources, setResources] = useState<PublicResourcesResponse>({ starterPdfs: [], stitchVideos: [], conversionChart: [], lmsTutorialVideo: null });
-  const [split, setSplit] = useState(52);
-  const [stitch, setStitch] = useState(2);
+  const [session, setSession] = useState<{ pkr: number; usd: number } | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const [mood, setMood] = useState(1);
 
   useEffect(() => {
     let active = true;
@@ -117,6 +107,11 @@ export default function HomePage() {
       setPatterns(p);
       setCourses(c);
       setResources(r);
+      setLoaded(true);
+    });
+    fetchLiveAvailability().then((res) => {
+      if (!active || res.source !== "api") return;
+      setSession({ pkr: res.availability.sessionPricePKR || 0, usd: res.availability.sessionPriceUSD });
     });
     return () => {
       active = false;
@@ -125,69 +120,68 @@ export default function HomePage() {
 
   const beginner = patterns.filter((p) => p.isFree || p.beginnerTier).slice(0, 3);
   const advanced = patterns.filter((p) => !p.isFree && p.advancedTier).slice(0, 3);
-  const lessons = resources.stitchVideos.slice(0, 3);
-  const freePdf = resources.starterPdfs[0];
-  const [featured, ...moreCourses] = courses;
-  const s = STITCHES[stitch];
+
+  const videos = ["Your first stitches", "Basic stitch lessons", "Reading a pattern"].map((fallback, i) => {
+    const v = resources.stitchVideos[i];
+    return {
+      key: `v${i}`, href: "/tutorials", video: true,
+      title: v?.title || fallback,
+      tag: v?.durationLabel ? `Tutorial, ${v.durationLabel}` : "Free tutorial",
+      img: ["/design/hands.jpg", "/design/doily.jpg", "/design/shell.jpg"][i],
+    };
+  });
+  const pdfs = ["Free starter patterns", "Hook and yarn chart"].map((fallback, i) => {
+    const p = resources.starterPdfs[i];
+    return {
+      key: `p${i}`, href: p ? getStarterPdfDetailHref(p) : "/free-resources", video: false,
+      title: p?.title || fallback,
+      tag: p ? "Free pattern" : "Free download",
+      img: resolvePatternCoverUrl(p?.coverImage || p?.thumbnailUrl, "") || ["/design/coasters.jpg", "/design/hooks.jpg"][i],
+    };
+  });
+  const freeCards = [...videos, ...pdfs];
+
+  const m = MOODS[mood];
+  const moodPattern = patterns.find((p) => m.match.test(p.title)) ?? null;
+  const moodTier = moodPattern && !moodPattern.beginnerTier && moodPattern.advancedTier ? "advanced" : "beginner";
+
+  const display = "m-serif m-0 leading-[1.04]";
+  const big = { fontSize: "clamp(38px,6.6vw,96px)", letterSpacing: "-.03em" };
+  const h84 = { fontSize: "clamp(36px,5.8vw,84px)" };
+  const pad = "px-[clamp(16px,3.4vw,48px)] py-[clamp(64px,7.6vw,110px)]";
+  const inner = "mx-auto max-w-[1344px]";
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#261A17]">
+    <div className="min-h-screen flex flex-col bg-white text-[#240A12] overflow-x-clip">
       <Navbar />
       <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
         {/* Hero */}
-        <section className="relative overflow-hidden bg-[#F8CDB5]">
-          <img src="/design/doily-dark.svg" alt="" aria-hidden="true" className="absolute max-w-none pointer-events-none w-[900px] left-[-420px] bottom-[-520px] opacity-10" />
-          <YarnThread className="absolute pointer-events-none left-0 bottom-6 w-[62%] h-[170px]" />
-          <div className="m-wrap relative flex flex-wrap items-center gap-x-10 gap-y-14 pt-[60px] pb-[84px]">
-            <div className="m-reveal flex flex-col gap-7 flex-[1_1_440px] min-w-0">
-              <h1 className="m-h1" style={{ fontSize: "clamp(46px,6.3vw,92px)", lineHeight: 1.02 }}>Learn crochet at your own pace</h1>
-              <p className="m-lead max-w-[480px]">Written patterns, video lessons and live 1-on-1 help from Mimsy, for your first chain or your fifth cardigan.</p>
-              <div className="flex flex-wrap items-center gap-3">
-                <Link href="/signup" className="m-btn m-btn-clay m-btn-lg">Start learning free</Link>
-                <Link href="/patterns" className="m-btn m-btn-outline m-btn-lg">Explore patterns</Link>
-              </div>
-            </div>
-            <div className="flex-[1.05_1_440px] min-w-0 relative">
-              <div className="relative mx-auto aspect-square" style={{ width: "min(100%,640px)" }}>
-                <div className="absolute rounded-full border-[3px] border-dashed border-[#B54E30] opacity-75 m-spin" style={{ inset: "-3%" }} />
-                <div className="absolute rounded-full overflow-hidden bg-[#3A241D]" style={{ inset: "2%" }}>
-                  <img src="/design/doily-peach.svg" alt="" aria-hidden="true" className="absolute max-w-none pointer-events-none w-[96%] left-[2%] top-[2%]" />
-                  <div className="absolute inset-0 bg-[#F8CDB5]" style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}>
-                    <img src="/design/doily.jpg" alt="A finished crochet doily" className="absolute max-w-none object-cover w-[107%] left-[-3.35%] top-[-1.7%]" />
-                  </div>
-                  <div className="absolute top-0 bottom-0 w-[3px] -ml-px bg-white" style={{ left: `${split}%` }} />
-                  <div className="absolute top-1/2 w-[60px] h-[60px] -mt-[30px] -ml-[30px] rounded-full bg-white flex items-center justify-center text-[#B54E30]" style={{ left: `${split}%` }}>
-                    <ChevronRight className="w-5 h-5 rotate-180 -mr-1" aria-hidden="true" />
-                    <ChevronRight className="w-5 h-5" aria-hidden="true" />
-                  </div>
-                  <input
-                    className="m-rng absolute inset-0 w-full h-full m-0 opacity-0 cursor-ew-resize"
-                    type="range" min={0} max={100} value={split}
-                    aria-label="Compare the finished piece with its stitch chart"
-                    onChange={(e) => setSplit(Number(e.target.value))}
-                  />
+        <section className="bg-[#F8CDB5] pb-12 lg:pb-16">
+          <div className="m-wrap">
+            <div className="relative lg:h-[790px] pt-9 lg:pt-12 flex flex-col">
+              <h1 className={`${display} text-[#B5132F] lg:-ml-1`} style={{ fontSize: "clamp(50px,8.75vw,126px)", lineHeight: 1.02, letterSpacing: "-.035em" }}>
+                Learn<br />crochet at<br />your own<br />pace
+              </h1>
+              <div className="relative z-[8] lg:mt-auto mt-7 flex flex-col gap-[22px] lg:max-w-[520px]">
+                <p className="m-0 text-[18px] sm:text-[20px] font-medium leading-[1.45]">Patterns, video courses and live 1-on-1 help from Mimsy. Make it, wear it, post it.</p>
+                <div className="flex flex-wrap gap-3">
+                  <Link href="/signup" className="m-btn m-btn-clay !min-h-[60px] lg:!min-h-[64px] !px-[34px] !text-[18px]">Start learning free</Link>
+                  <Link href="/patterns" className="m-btn bg-white hover:bg-[#FDEDE2] !min-h-[60px] lg:!min-h-[64px] !px-[34px] !text-[18px]">Explore patterns</Link>
                 </div>
               </div>
-              <div className="absolute left-[-2%] bottom-[3%] bg-white rounded-lg p-3 flex gap-3.5 items-center max-w-[270px] shadow-[0_16px_34px_rgba(58,36,29,.2)]">
-                <img src="/design/doily.jpg" alt="" className="block w-16 h-16 object-cover rounded flex-none" />
-                <div className="flex flex-col gap-0.5">
-                  <span className="text-[15px] font-semibold">Drag to read it</span>
-                  <span className="text-sm text-[#6E5B53]">Yarn on one side, its stitch chart on the other</span>
-                </div>
-              </div>
+              <HeroStickers />
             </div>
           </div>
         </section>
 
         {/* Stitch marquee */}
-        <div className="bg-[#B54E30] overflow-hidden py-[18px]">
+        <div className="bg-[#240A12] overflow-hidden">
           <div className="m-marq flex w-max">
             {[0, 1].map((copy) => (
               <div key={copy} className="flex" aria-hidden={copy === 1 ? true : undefined}>
-                {[...MARQUEE, ...MARQUEE].map((m, i) => (
-                  <span key={i} className="flex items-center gap-3.5 px-[34px] text-white m-serif text-[22px] whitespace-nowrap">
-                    <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#F8CDB5" strokeWidth="1.6" strokeLinecap="round"><path d={m.d} /></svg>
-                    {m.label}
+                {STITCHES.map((s, i) => (
+                  <span key={s} className="flex items-center gap-[30px] px-[15px] py-5 m-serif text-[20px] sm:text-[25px] whitespace-nowrap" style={{ color: STITCH_COLORS[i % 3] }}>
+                    {s}<Flower color={FLOWER_COLORS[i % 3]} />
                   </span>
                 ))}
               </div>
@@ -196,359 +190,152 @@ export default function HomePage() {
         </div>
 
         {/* Free start */}
-        <section className="bg-[#FBF4EE]">
-          <div className="m-wrap py-[72px]">
-            <div className="flex flex-wrap items-end justify-between gap-6 mb-11">
-              <div className="flex flex-col gap-3 max-w-[620px]">
-                <h2 className="m-h2">Begin without paying anything</h2>
-                <p className="m-lead text-[#6E5B53]">Free lessons, a starter pattern and a hook chart. That is enough for a first finished piece.</p>
-              </div>
-              <Link href="/signup" className="m-btn m-btn-cocoa">Create a free account</Link>
+        <section id="free" className={pad}>
+          <div className={inner}>
+            <div className="flex flex-wrap items-end justify-between gap-6 mb-10 lg:mb-12">
+              <h2 className={`${display} max-w-[900px]`} style={h84}>Start with the free stuff</h2>
+              <p className="m-0 text-[18px] sm:text-[19px] font-medium leading-[1.45] max-w-[330px]">Beginner tutorials and starter patterns. No card, no catch.</p>
             </div>
-            <div className="flex flex-wrap gap-5 m-car m-car-lessons">
-              {[0, 1, 2].map((i) => {
-                const v = lessons[i];
-                const big = i === 0;
-                const card = (
-                  <Link href="/tutorials" className="m-lesson m-lift relative block h-full rounded-lg overflow-hidden no-underline" style={{ minHeight: big ? 540 : 260 }}>
-                    <img src={LESSON_FALLBACK[i]} alt="" className="absolute inset-0 w-full h-full object-cover" />
-                    <div className={`absolute left-4 right-4 bottom-4 bg-white rounded-md flex items-center gap-4 ${big ? "px-6 py-[22px]" : "px-4 py-3.5"}`}>
-                      <div className={`flex items-center justify-center rounded-full bg-[#F8CDB5] flex-none text-[#B54E30] ${big ? "w-[60px] h-[60px]" : "w-11 h-11"}`}>
-                        <Play className={big ? "w-6 h-6" : "w-[18px] h-[18px]"} aria-hidden="true" />
-                      </div>
-                      <span className="flex flex-col gap-[3px] min-w-0">
-                        <span className={big ? "m-serif text-2xl leading-[1.3]" : "text-[17px] font-semibold"}>{v ? v.title : ["Your first stitches", "Basic stitch lessons", "Reading a pattern"][i]}</span>
-                        <span className="text-sm text-[#6E5B53]">{v ? `${v.skillLevel}${v.durationLabel ? `, ${v.durationLabel}` : ""}` : "Free video lesson"}</span>
-                      </span>
-                    </div>
-                  </Link>
-                );
-                return big ? (
-                  <div key={i} className="flex-[1.6_1_460px] min-w-0">{card}</div>
-                ) : i === 1 ? (
-                  <div key={i} className="m-car-group flex flex-col gap-5 flex-[1_1_280px] min-w-0">
-                    {card}
-                    {(() => {
-                      const v2 = lessons[2];
-                      return (
-                        <Link href="/tutorials" className="m-lesson m-lift relative block h-full min-h-[260px] rounded-lg overflow-hidden no-underline">
-                          <img src={LESSON_FALLBACK[2]} alt="" className="absolute inset-0 w-full h-full object-cover" />
-                          <div className="absolute left-4 right-4 bottom-4 bg-white rounded-md flex items-center gap-4 px-4 py-3.5">
-                            <div className="flex items-center justify-center w-11 h-11 rounded-full bg-[#F8CDB5] flex-none text-[#B54E30]"><Play className="w-[18px] h-[18px]" aria-hidden="true" /></div>
-                            <span className="flex flex-col gap-[3px] min-w-0">
-                              <span className="text-[17px] font-semibold">{v2 ? v2.title : "Reading a pattern"}</span>
-                              <span className="text-sm text-[#6E5B53]">{v2 ? `${v2.skillLevel}${v2.durationLabel ? `, ${v2.durationLabel}` : ""}` : "Free video lesson"}</span>
-                            </span>
-                          </div>
-                        </Link>
-                      );
-                    })()}
-                  </div>
-                ) : null;
-              })}
-              <div className="m-starter flex-[1_1_290px] min-w-0 relative bg-[#B54E30] rounded-lg overflow-hidden flex flex-col min-h-[540px]">
-                <img src="/design/doily-peach.svg" alt="" aria-hidden="true" className="m-spin absolute max-w-none pointer-events-none w-[520px] right-[-250px] top-[-210px] opacity-50" />
-                <img src={freePdf?.coverImage || freePdf?.thumbnailUrl || "/design/coasters.jpg"} alt={freePdf?.title || "Free starter pattern"} className="relative block object-cover mx-7 mt-7 h-[250px] rounded-md border-[6px] border-white box-border" style={{ width: "calc(100% - 56px)" }} />
-                <div className="relative flex flex-col gap-3 px-7 pt-6 pb-7 flex-1">
-                  <h3 className="m-h3 !text-white">{freePdf?.title || "Free starter patterns"}</h3>
-                  <p className="m-0 text-base leading-[1.55] text-white">{freePdf?.subtitle || "Printable PDFs with a stitch count on every row."}</p>
-                  <div className="mt-auto">
-                    <Link href={freePdf ? getStarterPdfDetailHref(freePdf) : "/free-resources"} className="m-btn m-btn-peach w-full">
-                      <Download className="w-[18px] h-[18px]" aria-hidden="true" />
-                      Download free
-                    </Link>
-                  </div>
+            <div className="grid gap-[18px] lg:grid-cols-5 sm:grid-cols-3 m-car">
+              {freeCards.map((c, i) => (
+                <Link key={c.key} href={c.href} className="m-hop relative block h-[400px] lg:h-[470px] rounded-[30px] overflow-hidden text-[#240A12] no-underline">
+                  <img src={c.img} alt="" className="block w-full h-full object-cover" />
+                  <span className="m-pill absolute left-4 top-4 bg-[rgba(36,10,18,.8)] text-white">{c.tag}</span>
+                  <span className="absolute left-1/2 top-[40%] -ml-[34px] -mt-[34px] w-[68px] h-[68px] rounded-full bg-white text-[#B5132F] flex items-center justify-center">
+                    {c.video ? <Play className="w-6 h-6 ml-0.5" aria-hidden="true" /> : <Download className="w-6 h-6" aria-hidden="true" />}
+                  </span>
+                  <span className="absolute left-3 right-3 bottom-3 rounded-[20px] px-[17px] py-4 m-serif text-[19px] leading-[1.15]" style={{ background: LABEL_BG[i] }}>{c.title}</span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Mood picker */}
+        <section id="mood" className={`${pad} transition-colors duration-300`} style={{ background: m.bg, color: m.fg }}>
+          <div className={`${inner} grid lg:grid-cols-[1.05fr_1fr] gap-10 items-center`}>
+            <div>
+              <h2 className="m-0 mb-6 !font-sans text-[19px] sm:text-[21px] !font-semibold">What’s the mood tonight?</h2>
+              {MOODS.map((x, i) => (
+                <button key={x.name} type="button" onClick={() => setMood(i)} aria-pressed={i === mood}
+                  className="block text-left py-1 m-serif leading-[1.12] transition-opacity hover:!opacity-100"
+                  style={{ fontSize: "clamp(38px,6.1vw,88px)", letterSpacing: "-.03em", opacity: i === mood ? 1 : 0.64 }}>
+                  {x.name}
+                </button>
+              ))}
+            </div>
+            <div className="relative h-[440px] sm:h-[620px] w-full max-w-[640px] mx-auto">
+              {MOODS.map((x, i) => (
+                <img key={x.img} src={`/design/st-${x.img}.webp`} alt="" className="m-sticker absolute top-0"
+                  style={{ width: `${x.w / 6.4}%`, left: `${x.left / 6.4}%`, opacity: i === mood ? 1 : 0, transform: i === mood ? "rotate(-4deg)" : "translateY(40px) rotate(6deg) scale(.9)", transition: "opacity .2s, transform .4s cubic-bezier(.3,1.5,.5,1)" }} />
+              ))}
+              <div className="absolute left-0 right-0 bottom-0 rounded-[32px] bg-white text-[#240A12] px-6 py-5 sm:px-7 sm:py-[26px] flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-5 gap-y-3" aria-live="polite">
+                <div className="flex flex-col gap-1.5 min-w-0">
+                  <p className="m-serif m-0 text-[22px] sm:text-[29px] leading-[1.04]">{moodPattern?.title || m.title}</p>
+                  <p className="m-0 text-[16px] sm:text-[17px] font-medium">{m.note}</p>
                 </div>
+                <Link href={moodPattern ? `/patterns/${encodeURIComponent(moodPattern.slug)}` : "/patterns"} className="m-btn m-btn-clay !min-h-[54px] !px-7 whitespace-nowrap">
+                  {(moodPattern && patternPrice(moodPattern, moodTier)) || "See patterns"}
+                </Link>
               </div>
             </div>
           </div>
         </section>
 
-        <Scallop top="#FBF4EE" bottom="#3A241D" />
-
-        {/* Stitch reader */}
-        <section className="relative overflow-hidden bg-[#3A241D]">
-          <div className="m-wrap pt-[60px] pb-[76px]">
-            <div className="flex flex-wrap items-center gap-x-16 gap-y-12">
-              <div className="flex flex-col gap-[22px] flex-[1_1_340px] min-w-0">
-                <h2 className="m-h2 !text-white">Read crochet like a map</h2>
-                <p className="m-lead text-[#EADCD2]">Charts look like a secret language for about ten minutes. Pick a stitch to see its symbol.</p>
-                <div className="flex flex-col gap-2">
-                  {STITCHES.map((st, i) => (
-                    <button
-                      key={st.name}
-                      type="button"
-                      onClick={() => setStitch(i)}
-                      aria-pressed={i === stitch}
-                      className="flex items-center w-full min-h-[58px] px-5 rounded-md border border-[rgba(248,205,181,.35)] text-[17px] font-semibold text-left transition-colors"
-                      style={{ background: i === stitch ? "#F8CDB5" : "transparent", color: i === stitch ? "#261A17" : "#fff" }}
-                    >
-                      {st.name}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div className="flex-[1.5_1_440px] min-w-0 flex flex-wrap bg-[#FBF4EE] rounded-[10px] overflow-hidden">
-                <div className="flex-[1_1_260px] relative bg-[#F8CDB5] min-h-[440px] flex items-center justify-center overflow-hidden">
-                  <img src="/design/doily-dark.svg" alt="" aria-hidden="true" className="m-spin absolute max-w-none pointer-events-none w-[760px] left-[-170px] top-[-160px] opacity-[.13]" />
-                  <svg role="img" aria-label={`${s.name} chart symbol`} viewBox="0 0 200 200" className="relative w-[74%] max-w-[300px]">
-                    <path key={s.name} d={s.path} fill="none" stroke="#B54E30" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" className="m-reveal" />
-                  </svg>
-                </div>
-                <div className="flex flex-col gap-[18px] flex-[1_1_260px] min-w-0 p-9 justify-center">
-                  <h3 className="m-h3">{s.name}</h3>
-                  <p className="m-lead text-[#6E5B53]">{s.text}</p>
-                  <div className="flex gap-3">
-                    {[["US terms", s.us], ["UK terms", s.uk]].map(([k, v]) => (
-                      <div key={k} className="flex flex-col gap-0.5 flex-1 bg-white rounded-md p-3.5">
-                        <span className="text-sm text-[#6E5B53]">{k}</span>
-                        <span className="text-[17px] font-semibold">{v}</span>
-                      </div>
-                    ))}
-                  </div>
-                  <Link href="/tutorials" className="m-btn m-btn-clay"><Play className="w-4 h-4" aria-hidden="true" />Watch it slowly</Link>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <Scallop top="#3A241D" bottom="#FFFFFF" />
-
-        {/* Tiers */}
-        <section>
-          <div className="m-wrap pt-[60px] pb-[76px]">
-            <div className="flex flex-wrap items-end justify-between gap-6 mb-10">
-              <div className="flex flex-col gap-3 max-w-[640px]">
-                <h2 className="m-h2">Two tiers, one honest label</h2>
-                <p className="m-lead text-[#6E5B53]">Beginner-friendly patterns spell out every round. Advanced ones give you the chart and get out of the way.</p>
-              </div>
-              <Link href="/patterns" className="m-btn m-btn-outline">Browse all patterns</Link>
-            </div>
-            <div className="flex flex-wrap gap-6 m-car m-car-wide">
-              <TierCard title="Beginner-friendly" blurb="A photo for every new stitch, and a slower video." image="/design/coasters.jpg" bg="#FBF4EE" dots={2} items={beginner} tier="beginner" />
-              <TierCard title="Advanced" blurb="Standard abbreviations, full charts and extra sizes." image="/design/shawl.jpg" bg="#F8CDB5" dots={4} items={advanced} tier="advanced" />
+        {/* Levels */}
+        <section className={pad}>
+          <div className={inner}>
+            <h2 className={`${display} mb-[78px] lg:mb-24`} style={h84}>Pick your level</h2>
+            <div className="grid lg:grid-cols-2 gap-[70px] lg:gap-[22px]">
+              <LevelCard title="Beginner-friendly" blurb="Every round written out, a photo for each new stitch, slower videos." sticker="tote" stickerClass="-top-[44px] lg:-top-[54px] h-[200px] lg:h-[270px] rotate-[8deg]" items={beginner} loading={!loaded} tier="beginner" />
+              <LevelCard title="Advanced" blurb="Standard abbreviations, full charts, extra sizes." sticker="cardigan" stickerClass="-top-[44px] lg:-top-[54px] h-[160px] lg:h-[225px] -rotate-6" dark items={advanced} loading={!loaded} tier="advanced" />
             </div>
           </div>
         </section>
 
         {/* Courses */}
-        <section className="relative bg-[#FBF4EE] overflow-hidden">
-          <img src="/design/doily-clay.svg" alt="" aria-hidden="true" className="absolute max-w-none pointer-events-none w-[900px] right-[-460px] top-[-200px] opacity-[.28]" />
-          <div className="m-wrap relative py-[72px]">
-            <h2 className="m-h2 max-w-[720px] mb-10">A course feels like sitting beside her</h2>
-            {featured ? (
-              <div className="flex flex-wrap bg-white rounded-[10px] overflow-hidden shadow-[0_24px_60px_rgba(58,36,29,.12)]">
-                <div className="relative flex-[1.7_1_460px] min-w-0 min-h-[480px]">
-                  <img src={featured.thumbnailUrl || "/design/cardigan.jpg"} alt={featured.title} className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: "center 42%" }} />
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="flex items-center justify-center w-[92px] h-[92px] rounded-full bg-white text-[#B54E30]"><Play className="w-9 h-9" aria-hidden="true" /></div>
-                  </div>
-                </div>
-                <div className="flex flex-col gap-1.5 flex-[1_1_320px] min-w-0 px-[30px] py-[34px]">
-                  <span className="m-tag bg-[#F8CDB5] self-start">{featured.level}, {featured.totalLectures} lessons</span>
-                  <h3 className="m-h3 mt-2 mb-2.5">{featured.title}</h3>
-                  <p className="m-0 text-base leading-[1.55] text-[#6E5B53] line-clamp-6">{featured.description}</p>
-                  <div className="flex flex-wrap items-center justify-between gap-3 mt-auto pt-[18px]">
-                    <span className="m-serif text-2xl">{featured.isFree ? "Free" : `Rs ${Number(featured.pricePKR).toLocaleString()} / $${featured.priceUSD}`}</span>
-                    <Link href="/courses" className="m-btn m-btn-clay">View course</Link>
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <div className="bg-white rounded-[10px] p-10 text-center shadow-[0_24px_60px_rgba(58,36,29,.12)]">
-                <p className="m-lead text-[#6E5B53]">Video courses are being filmed in the studio. They will appear here as soon as Mimsy publishes them.</p>
-              </div>
-            )}
-            {moreCourses.length > 0 && (
-              <div className="mt-6 grid gap-6" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,290px),1fr))" }}>
-                {moreCourses.slice(0, 3).map((c, i) => (
-                  <Link key={c.id} href="/courses" className="m-lift flex bg-white rounded-lg overflow-hidden no-underline border border-[#EADCD2]">
-                    <img src={c.thumbnailUrl || ["/design/tote.jpg", "/design/rabbit.jpg", "/design/shell.jpg"][i]} alt="" className="block object-cover w-[118px] min-h-[132px] flex-none" />
-                    <div className="flex flex-col gap-1 p-[18px] justify-center">
-                      <span className="text-[17px] font-semibold text-[#261A17]">{c.title}</span>
-                      <span className="text-sm text-[#6E5B53]">{c.level}, {c.totalLectures} lessons</span>
-                      <span className="text-[15px] font-semibold text-[#B54E30]">{c.isFree ? "Free" : `Rs ${Number(c.pricePKR).toLocaleString()}`}</span>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            )}
-          </div>
-        </section>
-
-        <Scallop top="#FBF4EE" bottom="#3A241D" />
-
-        {/* Live 1-on-1 */}
-        <section className="relative overflow-hidden bg-[#3A241D]">
-          <img src="/design/doily-peach.svg" alt="" aria-hidden="true" className="m-spin absolute max-w-none pointer-events-none w-[1000px] left-[-520px] top-[-160px] opacity-[.12]" />
-          <div className="m-wrap relative pt-16 pb-20 flex flex-wrap items-center gap-x-16 gap-y-14">
-            <div className="flex flex-col gap-6 flex-[1_1_360px] min-w-0">
-              <h2 className="m-h2 !text-white" style={{ fontSize: "clamp(36px,4.2vw,60px)" }}>Hold your hands up to the camera</h2>
-              <p className="m-lead text-[#EADCD2]">A private 1-on-1 on Google Meet or Zoom. Mimsy sees the mistake, marks the row on a shared chart and sends the notes after.</p>
-              <div className="flex flex-wrap gap-2">
-                <span className="m-tag bg-white">Google Meet or Zoom</span>
-                <span className="m-tag bg-white">Your timezone</span>
-                <span className="m-tag bg-white">Notes as PDF</span>
-              </div>
-              <div>
-                <Link href="/dashboard/live-class" className="m-btn m-btn-peach m-btn-lg">Book a session</Link>
-              </div>
-            </div>
-            <div className="flex-[1.4_1_480px] min-w-0">
-              <div className="relative rounded-xl bg-[#1F1310] p-3.5 shadow-[0_30px_60px_rgba(0,0,0,.35)]">
-                <div className="flex items-center justify-between gap-2.5 px-1.5 pt-0.5 pb-3">
-                  <span className="text-[15px] font-semibold text-white">Live session with Mimsy</span>
-                  <span className="m-tag bg-[#F8CDB5]">Live</span>
-                </div>
-                <div className="grid gap-3" style={{ gridTemplateColumns: "1.35fr 1fr" }}>
-                  <div className="relative">
-                    <img src="/design/hands.jpg" alt="Mimsy showing a stitch" className="block w-full h-full min-h-[330px] object-cover rounded-md" />
-                    <span className="m-tag bg-white absolute left-3 bottom-3">Mimsy</span>
-                    <div className="absolute right-3 top-3 w-[28%] border-[3px] border-white rounded-md overflow-hidden">
-                      <img src="/design/cardigan.jpg" alt="You" className="block w-full aspect-square object-cover" />
-                    </div>
-                  </div>
-                  <div className="flex flex-col gap-2.5 bg-[#FBF4EE] rounded-md p-3.5 min-w-0">
-                    <span className="text-[13px] font-semibold">Shared chart</span>
-                    <div className="relative overflow-hidden rounded bg-white h-[210px]">
-                      <div className="absolute left-0 right-0 top-[40%] h-[10%] bg-[#F8CDB5]" />
-                      <img src="/design/chart-dark.svg" alt="Stitch chart" className="relative block max-w-none w-[210%] h-[210px]" />
-                    </div>
-                    <p className="m-0 text-sm">Row 6: chain 3, double crochet across.</p>
-                    <span className="m-btn m-btn-clay m-btn-sm w-full">Row done</span>
-                  </div>
-                </div>
-                <div className="flex items-center justify-center gap-3 pt-3.5 text-white" aria-hidden="true">
-                  {[Mic, Video, MessageSquare].map((Icon, i) => (
-                    <div key={i} className="w-[46px] h-[46px] rounded-full bg-white/[.14] flex items-center justify-center"><Icon className="w-5 h-5" /></div>
-                  ))}
-                  <div className="w-[74px] h-[46px] rounded-[23px] bg-[#A22A2A] flex items-center justify-center"><X className="w-5 h-5" /></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <Scallop top="#3A241D" bottom="#F8CDB5" />
-
-        {/* Portal */}
-        <section className="relative overflow-hidden bg-[#F8CDB5]">
-          <div className="m-wrap pt-[60px] pb-[70px] flex flex-wrap items-center gap-x-[72px] gap-y-14">
-            <div className="flex-[1.3_1_480px] min-w-0">
-              <div className="relative pb-10">
-                <div className="rounded-[14px] bg-[#3A241D] p-3.5 shadow-[0_30px_60px_rgba(58,36,29,.25)]">
-                  <div className="bg-white rounded-md overflow-hidden flex">
-                    <div className="flex flex-col gap-3.5 basis-[22%] flex-none bg-[#FBF4EE] px-3 py-[18px]">
-                      <img src="/design/logo.png" alt="Mimsy" className="block w-full h-auto object-contain" />
-                      {[0, 1, 2, 3].map((i) => (
-                        <div key={i} className="h-9 rounded flex items-center pl-2.5 gap-2" style={{ background: i === 2 ? "#F8CDB5" : "transparent" }}>
-                          <LayoutGrid className="w-[17px] h-[17px]" aria-hidden="true" />
-                          <div className="h-[7px] w-[55%] rounded" style={{ background: i === 2 ? "#B54E30" : "#DDC9BD" }} />
-                        </div>
-                      ))}
-                    </div>
-                    <div className="flex flex-col gap-3.5 flex-1 min-w-0 p-[22px]">
-                      <div className="flex items-center justify-between gap-2.5">
-                        <span className="text-[17px] font-semibold">Your pattern</span>
-                        <span className="m-tag bg-[#F8CDB5]">Row 6 of 10</span>
-                      </div>
-                      <div className="relative bg-[#FBF4EE] rounded overflow-hidden">
-                        <div className="absolute left-0 right-0 top-[40%] h-[10%] bg-[#F8CDB5]" />
-                        <img src="/design/chart-dark.svg" alt="Stitch tracker" className="relative block w-full h-auto" />
-                      </div>
-                      <div className="h-2 rounded bg-[#EADCD2]"><div className="w-[60%] h-2 rounded bg-[#B54E30]" /></div>
-                      <div className="flex items-center gap-2.5">
-                        <span className="m-btn m-btn-outline m-btn-sm flex-1">Previous</span>
-                        <span className="m-btn m-btn-clay m-btn-sm flex-1">Row done</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div className="absolute left-[-14px] bottom-0 bg-white rounded-lg px-[18px] py-3.5 shadow-[0_14px_30px_rgba(58,36,29,.2)] flex gap-3 items-center">
-                  <FileText className="w-[26px] h-[26px] text-[#B54E30]" aria-hidden="true" />
-                  <div className="flex flex-col">
-                    <span className="text-[15px] font-semibold">Pattern unlocked</span>
-                    <span className="text-sm text-[#4E6248]">Receipt approved</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="flex flex-col gap-[22px] flex-[1_1_340px] min-w-0">
-              <h2 className="m-h2">Put it down. Your row is saved.</h2>
-              <p className="m-lead">Your student portal keeps every pattern, video and note together, and remembers the exact row you stopped on.</p>
-              {[
-                [LayoutGrid, "A stitch tracker for every pattern"],
-                [MessageSquare, "Ask Mimsy under any lesson"],
-                [Bookmark, "Bookmarks, notes and size charts"],
-                [Download, "PDFs to print whenever you like"],
-              ].map(([Icon, label]) => {
-                const I = Icon as typeof LayoutGrid;
-                return (
-                  <div key={label as string} className="flex items-center gap-3.5">
-                    <div className="w-11 h-11 rounded-full bg-white flex items-center justify-center flex-none text-[#B54E30]"><I className="w-5 h-5" aria-hidden="true" /></div>
-                    <span className="text-[17px] font-semibold">{label as string}</span>
-                  </div>
-                );
-              })}
-              <div><Link href="/dashboard" className="m-btn m-btn-cocoa">See the portal</Link></div>
-            </div>
-          </div>
-        </section>
-
-        <Scallop top="#F8CDB5" bottom="#FFFFFF" />
-
-        {/* About */}
-        <section className="relative overflow-hidden">
-          <div className="m-wrap pt-16 pb-[76px] flex flex-wrap items-center gap-x-20 gap-y-16">
-            <div className="flex-[1.15_1_460px] min-w-0 relative" style={{ aspectRatio: "1.36" }}>
-              <img src="/design/studio.jpg" alt="The studio" className="absolute left-0 top-0 w-[74%] h-[66%] object-cover rounded-lg" />
-              <img src="/design/cardigan.jpg" alt="A striped cardigan" className="absolute right-0 top-[26%] w-[40%] h-[56%] object-cover rounded-lg border-8 border-white box-border" />
-              <img src="/design/shell.jpg" alt="Shell stitch fabric" className="absolute left-[10%] bottom-0 w-[44%] h-[38%] object-cover rounded-lg border-8 border-white box-border" />
-              <img src="/design/badge.png" alt="Mimsy badge" className="m-spin absolute right-[2%] top-[-2%] w-[27%] h-auto bg-[#FBF4EE] rounded-full" style={{ animationDuration: "60s" }} />
-            </div>
-            <div className="flex flex-col gap-[22px] flex-[1_1_360px] min-w-0">
-              <h2 className="m-h2">From one kitchen table to a studio</h2>
-              <p className="m-lead text-[#6E5B53]">Mimsy started with handmade orders. Customers kept asking how the pieces were made, so she began to teach.</p>
-              <p className="m-0 text-base leading-[1.55] text-[#6E5B53]">Every pattern here was first made, worn and remade in her studio before it reached you.</p>
-              <div><Link href="/about" className="m-btn m-btn-outline">Read her story</Link></div>
-            </div>
-          </div>
-        </section>
-
-        {/* Steps */}
-        <section className="relative overflow-hidden">
-          <img src="/design/shell.jpg" alt="" className="absolute inset-0 w-full h-full object-cover" />
-          <div className="m-wrap relative py-[72px]">
-            <div className="bg-[#FBF4EE] rounded-xl py-12 outline-2 outline-dashed outline-[#B54E30]" style={{ paddingLeft: "clamp(22px,4vw,52px)", paddingRight: "clamp(22px,4vw,52px)", outlineOffset: -14 }}>
-              <div className="flex flex-wrap items-end justify-between gap-5 mb-[30px]">
-                <h2 className="m-h2">Buying takes three small steps</h2>
-                <Link href="/signup" className="m-btn m-btn-clay">Start learning free</Link>
-              </div>
-              <div className="grid gap-5 m-stp" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,260px),1fr))" }}>
-                {[
-                  [LayoutGrid, "Choose a tier", "Beginner or Advanced. Free items download straight away."],
-                  [MessageSquare, "Send the payment", "JazzCash, EasyPaisa or bank transfer, in rupees or dollars."],
-                  [Upload, "Upload the receipt", "Once it is approved, the item appears in your library."],
-                ].map(([Icon, title, text], i) => {
-                  const I = Icon as typeof LayoutGrid;
+        <section id="courses" className={`${pad} bg-[#B5132F]`}>
+          <div className={inner}>
+            <h2 className={`${display} text-[#F8CDB5] max-w-[1150px] mb-[120px] lg:mb-[150px]`} style={big}>Courses you can pause at 2 am</h2>
+            {!loaded ? (
+              <div className="h-[400px] rounded-[36px] bg-white/10" aria-busy="true" />
+            ) : courses.length > 0 ? (
+              <div className="grid lg:grid-cols-3 gap-x-[22px] gap-y-[110px]">
+                {courses.slice(0, 3).map((c, i) => {
+                  const art = COURSE_CARDS.find((x) => x.match.test(c.title)) ?? COURSE_CARDS[i];
                   return (
-                    <div key={i} className="m-lift relative bg-white rounded-lg px-7 pt-[34px] pb-[30px] outline-2 outline-dashed outline-[#EBC3AD]" style={{ outlineOffset: -12 }}>
-                      <div className="flex items-center gap-4 mb-[18px]">
-                        <div className="w-[58px] h-[58px] rounded-full bg-[#F8CDB5] flex items-center justify-center text-[#B54E30]"><I className="w-[26px] h-[26px]" aria-hidden="true" /></div>
-                        <span className="m-h3 !text-[#B54E30]">{i + 1}</span>
-                      </div>
-                      <h3 className="m-serif text-2xl leading-[1.3] m-0">{title as string}</h3>
-                      <p className="mt-2 mb-0 text-base leading-[1.55] text-[#6E5B53]">{text as string}</p>
-                    </div>
+                    <Link key={c.id} href="/courses" className="m-hop relative flex flex-col justify-end h-[400px] lg:h-[440px] p-7 rounded-[36px] text-[#240A12] no-underline" style={{ background: COURSE_CARDS[i].bg }}>
+                      <img src={`/design/st-${art.img}.webp`} alt="" className="m-sticker absolute left-1/2 -top-[80px] lg:-top-[90px]" style={{ height: art.h, transform: `translateX(-50%) rotate(${art.tilt}deg)` }} />
+                      <h3 className="m-0 text-[26px] lg:text-[31px] leading-[1.12] tracking-[-.02em] pb-1 line-clamp-3">{c.title}</h3>
+                      <span className="flex flex-wrap items-center gap-2.5 mt-4">
+                        <span className="m-pill bg-white">{c.totalLectures} {c.totalLectures === 1 ? "lesson" : "lessons"}</span>
+                        <span className="m-pill bg-[#240A12] text-white">{c.isFree ? "Free" : Number(c.pricePKR) > 0 ? `Rs ${Number(c.pricePKR).toLocaleString()}` : `$${c.priceUSD}`}</span>
+                      </span>
+                    </Link>
                   );
                 })}
               </div>
+            ) : (
+              <div className="relative rounded-[36px] bg-[#F8CDB5] px-7 pb-8 pt-[210px] lg:p-12 lg:min-h-[260px] flex flex-col lg:pr-[380px] justify-center items-start gap-5">
+                <img src="/design/st-cardigan.webp" alt="" className="m-sticker absolute left-1/2 -translate-x-1/2 lg:translate-x-0 lg:left-auto lg:right-12 -top-[70px] h-[260px] lg:h-[350px] -rotate-[5deg]" />
+                <p className="m-serif m-0 text-[26px] lg:text-[31px] leading-[1.1]">New courses are being filmed in the studio.</p>
+                <Link href="/courses" className="m-btn m-btn-cocoa">See the courses page</Link>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Live 1-on-1 */}
+        <section id="live" className={`${pad} bg-[#BCDDF5]`}>
+          <div className={`${inner} grid lg:grid-cols-2 gap-14 lg:gap-[70px] items-center`}>
+            <div className="flex flex-col gap-7">
+              <h2 className={display} style={big}>Send the pic. She’ll spot it.</h2>
+              <p className="m-0 text-[18px] sm:text-[20px] font-medium leading-[1.5] max-w-[470px]">Live 1-on-1 on Google Meet or Zoom. 45 minutes, your piece, your timezone, notes in PDF after.</p>
+              <div className="flex flex-wrap items-center gap-3.5">
+                <Link href="/dashboard/live-class" className="m-btn m-btn-clay !min-h-[62px] !px-7 !text-[18px]">Book a session</Link>
+                {session && <span className="inline-block rounded-full bg-white px-5 py-[13px] text-[17px] font-bold whitespace-nowrap">{session.pkr > 0 ? `Rs ${session.pkr.toLocaleString()} / ` : ""}${session.usd}</span>}
+              </div>
+            </div>
+            <div className="w-full max-w-[460px] justify-self-center rounded-[54px] bg-[#240A12] p-3.5 rotate-[2.5deg]">
+              <div className="rounded-[42px] bg-[#DDEFFB] px-5 pt-[22px] pb-6 flex flex-col gap-3">
+                <div className="flex items-center gap-3 mb-2">
+                  <img src="/design/badge.png" alt="" className="w-[50px] h-[50px] rounded-full bg-white" />
+                  <div>
+                    <p className="m-0 text-[18px] font-bold">Mimsy</p>
+                    <p className="m-0 text-[15px] font-medium text-[#3B5566]">Replies in a day</p>
+                  </div>
+                </div>
+                {CHAT.map((c, i) => c.img ? (
+                  <img key={i} src="/design/hands.jpg" alt="Crochet in progress" className="self-end block w-[210px] h-[170px] rounded-[24px] object-cover" />
+                ) : (
+                  <p key={i} className={`m-0 max-w-[85%] px-[19px] py-3.5 text-[16px] sm:text-[18px] font-medium leading-[1.35] ${c.me ? "self-end bg-[#B5132F] text-white rounded-[24px_24px_6px_24px]" : "self-start bg-white rounded-[24px_24px_24px_6px]"}`}>{c.text}</p>
+                ))}
+                <div className="mt-2 flex items-center justify-between rounded-full bg-white p-[9px] pl-5" aria-hidden="true">
+                  <span className="text-[17px] font-medium text-[#6B5560]">Message</span>
+                  <span className="w-[42px] h-[42px] rounded-full bg-[#B5132F] text-white flex items-center justify-center"><ChevronRight className="w-5 h-5" /></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* About */}
+        <section className={`${pad} bg-[#F8CDB5]`}>
+          <div className={`${inner} grid lg:grid-cols-[1fr_1.15fr] gap-12 lg:gap-[70px] items-center`}>
+            <div className="relative h-[400px] sm:h-[560px]">
+              <img src="/design/studio.jpg" alt="The Mimsy studio table" className="absolute left-0 top-0 w-[88%] h-[77%] object-cover rounded-[40px] -rotate-2" />
+              <img src="/design/hands.jpg" alt="Hands crocheting" className="absolute right-0 bottom-0 w-[46%] h-[45%] object-cover rounded-[34px] border-[10px] border-white rotate-[4deg]" />
+              <img src="/design/badge.png" alt="" className="absolute left-3.5 bottom-0 w-[130px] h-[130px] sm:w-[190px] sm:h-[190px] rounded-full bg-white -rotate-[10deg]" />
+            </div>
+            <div className="flex flex-col items-start gap-7">
+              <h2 className={`${display} text-[#B5132F]`} style={h84}>One hook. A waiting list. Now a studio.</h2>
+              <p className="m-0 text-[18px] sm:text-[20px] font-medium leading-[1.5] max-w-[540px]">Mimsy started with handmade orders. Customers kept asking how, so she began to teach. Every pattern here was made, worn and remade first.</p>
+              <Link href="/about" className="m-btn m-btn-cocoa !min-h-[54px] !px-7">Read her story</Link>
             </div>
           </div>
         </section>
       </main>
-      <Footer above="#3A241D" />
+      <Footer />
     </div>
   );
 }

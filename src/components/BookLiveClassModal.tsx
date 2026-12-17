@@ -233,8 +233,8 @@ export default function BookLiveClassModal({
     });
   };
 
-  const field = "w-full min-h-[48px] rounded border border-[#CDB8AC] bg-white px-4 text-base focus:border-[#B54E30] focus-visible:outline-none";
-  const label = "block text-[13px] font-semibold mb-[7px]";
+  const field = "w-full min-h-[48px] rounded-[20px] border border-[#D9B5A5] bg-white px-4 text-base focus:border-[#B5132F] focus-visible:outline-none";
+  const label = "block text-[14px] font-semibold mb-[7px]";
   const goToPayment = () => {
     if (!selectedDateChoice || !activeSlot) { setErrorMsg("Please choose an open date and time."); return; }
     if (!topic.trim()) { setErrorMsg("Tell Mimsy what you need help with."); return; }
@@ -246,13 +246,13 @@ export default function BookLiveClassModal({
     <form onSubmit={handleSubmit} className="flex flex-col gap-6">
       {step === 1 ? (
         <div className="flex flex-wrap gap-6 items-start">
-          <div className="flex-[1_1_320px] min-w-0 bg-white border border-[#EADCD2] rounded-[10px] p-5 flex flex-col gap-3">
+          <div className="flex-[1_1_320px] min-w-0 bg-white border border-[#F2DACD] rounded-[30px] p-5 flex flex-col gap-3">
             <div className="flex items-center justify-between gap-3">
-              <button type="button" onClick={() => shiftMonth(-1)} aria-label="Previous month" className="w-11 h-11 rounded-full border border-[#EADCD2] flex items-center justify-center"><ChevronLeft className="w-5 h-5" /></button>
+              <button type="button" onClick={() => shiftMonth(-1)} aria-label="Previous month" className="w-11 h-11 rounded-full border border-[#F2DACD] flex items-center justify-center"><ChevronLeft className="w-5 h-5" /></button>
               <span className="text-[17px] font-semibold">{monthLabel}</span>
-              <button type="button" onClick={() => shiftMonth(1)} aria-label="Next month" className="w-11 h-11 rounded-full border border-[#EADCD2] flex items-center justify-center"><ChevronRight className="w-5 h-5" /></button>
+              <button type="button" onClick={() => shiftMonth(1)} aria-label="Next month" className="w-11 h-11 rounded-full border border-[#F2DACD] flex items-center justify-center"><ChevronRight className="w-5 h-5" /></button>
             </div>
-            <div className="grid grid-cols-7 gap-1 text-center text-[13px] font-semibold text-[#6E5B53]">{["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((d) => <span key={d}>{d}</span>)}</div>
+            <div className="grid grid-cols-7 gap-1 text-center text-[14px] font-semibold text-[#6B474F]">{["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((d) => <span key={d}>{d}</span>)}</div>
             <div className="grid grid-cols-7 gap-1">
               {Array.from({ length: monthDays.lead }).map((_, i) => <span key={`l${i}`} />)}
               {monthDays.days.map(({ d, open }) => {
@@ -261,25 +261,25 @@ export default function BookLiveClassModal({
                 return (
                   <button key={d} type="button" disabled={!open} aria-label={dLabel} aria-pressed={on}
                     onClick={() => { setPickedDay({ y: viewMonth.y, m: viewMonth.m, d }); setSelectedSlotIndex(0); }}
-                    className={`aspect-square min-h-[40px] rounded-md text-[15px] font-semibold transition-colors ${on ? "bg-[#B54E30] text-white" : open ? "bg-[#F8CDB5] hover:bg-[#F3B999]" : "text-[#CDB8AC] cursor-not-allowed"}`}>{d}</button>
+                    className={`aspect-square min-h-[40px] rounded-[20px] text-[15px] font-semibold transition-colors ${on ? "bg-[#B5132F] text-white" : open ? "bg-[#F8CDB5] hover:bg-[#F8CDB5]" : "text-[#D9B5A5] cursor-not-allowed"}`}>{d}</button>
                 );
               })}
             </div>
-            {!firstOpen && <p className="m-0 text-[14px] text-[#6E5B53]">No open times right now. Please check back soon.</p>}
+            {!firstOpen && <p className="m-0 text-[14px] text-[#6B474F]">No open times right now. Please check back soon.</p>}
           </div>
 
           <div className="flex-[1_1_320px] min-w-0 flex flex-col gap-4">
             <div>
               <p className="m-0 text-[17px] font-semibold">{pickedLabel || "Pick a date"}</p>
-              <p className="m-0 text-[14px] text-[#6E5B53]">Times in Pakistan (PKT). China time in brackets.</p>
+              <p className="m-0 text-[14px] text-[#6B474F]">Times in Pakistan (PKT). China time in brackets.</p>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {availableSlots.map((slot, idx) => {
                 const on = activeSlot?.gmt8Start === slot.gmt8Start;
                 return (
                   <button key={slot.gmt8Start} type="button" aria-pressed={on} onClick={() => setSelectedSlotIndex(idx)}
-                    className={`min-h-[52px] rounded-md px-2 text-[15px] font-semibold border ${on ? "bg-[#B54E30] text-white border-[#B54E30]" : "bg-white border-[#EADCD2]"}`}>
-                    {slot.pktStart}<span className={`block text-[12px] font-normal ${on ? "text-white/80" : "text-[#6E5B53]"}`}>({slot.gmt8Start})</span>
+                    className={`min-h-[52px] rounded-[20px] px-2 text-[15px] font-semibold border ${on ? "bg-[#B5132F] text-white border-[#B5132F]" : "bg-white border-[#F2DACD]"}`}>
+                    {slot.pktStart}<span className={`block text-[13px] font-normal ${on ? "text-white/80" : "text-[#6B474F]"}`}>({slot.gmt8Start})</span>
                   </button>
                 );
               })}
@@ -298,36 +298,36 @@ export default function BookLiveClassModal({
               <label htmlFor="bk-topic" className={label}>What do you need help with?</label>
               <textarea id="bk-topic" rows={3} value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="Pattern name and row, or the stitch" className={`${field} py-3`} />
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-[#FBF4EE] px-5 py-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[26px] bg-[#FDEDE2] px-5 py-4">
               <span className="text-[15px]">{availability.sessionDurationMins} minutes</span>
               <span className="text-[17px] font-semibold">Rs {availability.sessionPricePKR.toLocaleString()} / ${availability.sessionPriceUSD}</span>
             </div>
-            {errorMsg && <p role="alert" className="m-0 rounded-md bg-[#FBE9E4] px-4 py-3 text-[15px] font-semibold text-[#8A2E17]">{errorMsg}</p>}
+            {errorMsg && <p role="alert" className="m-0 rounded-[20px] bg-[#FBDADD] px-4 py-3 text-[15px] font-semibold text-[#7C0C1F]">{errorMsg}</p>}
             <div><button type="button" onClick={goToPayment} disabled={!activeSlot} className="m-btn m-btn-clay m-btn-lg disabled:opacity-60">Request this time</button></div>
-            <p className="m-0 text-[14px] text-[#6E5B53]">It stays pending until your payment is approved.</p>
+            <p className="m-0 text-[14px] text-[#6B474F]">It stays pending until your payment is approved.</p>
           </div>
         </div>
       ) : (
         <div className="flex flex-wrap gap-6 items-start">
           <div className="flex-[1.3_1_380px] min-w-0 flex flex-col gap-5">
-            <button type="button" onClick={() => setStep(1)} className="self-start inline-flex items-center gap-1 text-[15px] font-semibold text-[#B54E30]"><ChevronLeft className="w-4 h-4" />Change the time</button>
+            <button type="button" onClick={() => setStep(1)} className="self-start inline-flex items-center gap-1 text-[15px] font-semibold text-[#B5132F]"><ChevronLeft className="w-4 h-4" />Change the time</button>
             <div>
               <p className="m-0 text-[15px] font-semibold">1. Choose how you pay</p>
-              {!channelsLoaded && <p role="status" className="m-0 mt-2 text-[15px] text-[#6E5B53]">Loading payment details...</p>}
-              {channelsLoaded && visiblePaymentChannels.length === 0 && <p role="alert" className="m-0 mt-2 rounded-md bg-[#FBF4EE] px-4 py-3 text-[15px]">{PAYMENTS_UNAVAILABLE_MESSAGE} <a href="/contact" className="font-semibold text-[#B54E30] underline">Contact the studio</a></p>}
+              {!channelsLoaded && <p role="status" className="m-0 mt-2 text-[15px] text-[#6B474F]">Loading payment details...</p>}
+              {channelsLoaded && visiblePaymentChannels.length === 0 && <p role="alert" className="m-0 mt-2 rounded-[20px] bg-[#FDEDE2] px-4 py-3 text-[15px]">{PAYMENTS_UNAVAILABLE_MESSAGE} <a href="/contact" className="font-semibold text-[#B5132F] underline">Contact the studio</a></p>}
               <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2">
                 {visiblePaymentChannels.map((c) => (
-                  <button key={c.id} type="button" aria-pressed={activeMethod === c.id} onClick={() => setPaymentMethod(c.id)} className={`min-h-[52px] rounded-md px-3 text-[15px] font-semibold border ${activeMethod === c.id ? "border-[#B54E30] bg-[#FBF4EE]" : "border-[#EADCD2] bg-white"}`}>{c.shortLabel}</button>
+                  <button key={c.id} type="button" aria-pressed={activeMethod === c.id} onClick={() => setPaymentMethod(c.id)} className={`min-h-[52px] rounded-[20px] px-3 text-[15px] font-semibold border ${activeMethod === c.id ? "border-[#B5132F] bg-[#FDEDE2]" : "border-[#F2DACD] bg-white"}`}>{c.shortLabel}</button>
                 ))}
               </div>
             </div>
             {visiblePaymentChannels.filter((c) => c.id === activeMethod).map((c) => (
-              <div key={c.id} className="rounded-lg bg-[#F8CDB5] p-5 flex flex-col gap-2 outline-2 outline-dashed outline-[#B54E30] -outline-offset-[8px]">
+              <div key={c.id} className="rounded-[26px] bg-[#F8CDB5] p-5 flex flex-col gap-2 ">
                 <p className="m-0 text-[15px] font-semibold">2. Send Rs {availability.sessionPricePKR.toLocaleString()} to</p>
                 <p className="m-0 text-[16px]">{c.accountTitle}</p>
                 <div className="flex items-center justify-between gap-3">
-                  <span className="m-serif text-[22px] break-all">{c.accountDetail}</span>
-                  <button type="button" onClick={() => handleCopy(c.id, c.accountDetail)} aria-label="Copy account" className="w-11 h-11 flex-none rounded-full bg-white flex items-center justify-center text-[#B54E30]">{copiedKey === c.id ? <Check className="w-5 h-5" /> : <Copy className="w-5 h-5" />}</button>
+                  <span className="m-serif text-[21px] break-all">{c.accountDetail}</span>
+                  <button type="button" onClick={() => handleCopy(c.id, c.accountDetail)} aria-label="Copy account" className="w-11 h-11 flex-none rounded-full bg-white flex items-center justify-center text-[#B5132F]">{copiedKey === c.id ? <Check className="w-5 h-5" /> : <Copy className="w-5 h-5" />}</button>
                 </div>
                 <p className="m-0 text-[14px]">{c.helper}</p>
                 {receivingData.paymentInstructionsNote && <p className="m-0 text-[14px]">{receivingData.paymentInstructionsNote}</p>}
@@ -339,22 +339,21 @@ export default function BookLiveClassModal({
             </div>
             <div>
               <span className={label}>4. Receipt screenshot</span>
-              <label className="flex items-center gap-3 min-h-[64px] rounded-md bg-[#FBF4EE] px-4 py-3 cursor-pointer border-2 border-dashed border-[#CDB8AC]">
-                {receiptPreview ? <img src={receiptPreview} alt="" className="w-12 h-12 rounded object-cover" /> : <Upload className="w-6 h-6 text-[#B54E30]" aria-hidden="true" />}
+              <label className="flex items-center gap-3 min-h-[64px] rounded-[20px] bg-[#FDEDE2] px-4 py-3 cursor-pointer border-2 border-dashed border-[#D9B5A5]">
+                {receiptPreview ? <img src={receiptPreview} alt="" className="w-12 h-12 rounded-[20px] object-cover" /> : <Upload className="w-6 h-6 text-[#B5132F]" aria-hidden="true" />}
                 <span className="text-[15px]">{fileName || "Choose a screenshot"}</span>
                 <input type="file" accept={RECEIPT_ACCEPT} className="sr-only" onChange={handleFileChange} />
               </label>
             </div>
-            {errorMsg && <p role="alert" className="m-0 rounded-md bg-[#FBE9E4] px-4 py-3 text-[15px] font-semibold text-[#8A2E17]">{errorMsg}</p>}
+            {errorMsg && <p role="alert" className="m-0 rounded-[20px] bg-[#FBDADD] px-4 py-3 text-[15px] font-semibold text-[#7C0C1F]">{errorMsg}</p>}
             <div><button type="submit" disabled={isSubmitting || !activeMethod} className="m-btn m-btn-clay m-btn-lg disabled:opacity-60">{isSubmitting ? "Sending..." : "Send for approval"}</button></div>
           </div>
-          <aside className="flex-[1_1_280px] min-w-0 bg-[#3A241D] text-white rounded-[10px] p-6 flex flex-col gap-3 relative overflow-hidden">
-            <img src="/design/doily-peach.svg" alt="" aria-hidden="true" className="m-spin absolute max-w-none pointer-events-none w-[380px] right-[-170px] bottom-[-190px] opacity-[.16]" />
+          <aside className="flex-[1_1_280px] min-w-0 bg-[#240A12] text-white rounded-[30px] p-6 flex flex-col gap-3 relative overflow-hidden">
             <span className="relative text-[15px] font-semibold text-[#F8CDB5]">Your request</span>
-            <p className="relative m-0 m-serif text-[24px] leading-[1.2]">{pickedLabel}</p>
-            <p className="relative m-0 text-[16px]">{activeSlot?.pktRange} PKT<span className="block text-[14px] text-[#EADCD2]">{activeSlot?.gmt8Range} China</span></p>
-            <p className="relative m-0 text-[15px] text-[#EADCD2]">{platform}, {availability.sessionDurationMins} minutes</p>
-            <p className="relative m-0 text-[15px] text-[#EADCD2] line-clamp-3">{topic}</p>
+            <p className="relative m-0 m-serif text-[21px] leading-[1.2]">{pickedLabel}</p>
+            <p className="relative m-0 text-[16px]">{activeSlot?.pktRange} PKT<span className="block text-[14px] text-[#F2DACD]">{activeSlot?.gmt8Range} China</span></p>
+            <p className="relative m-0 text-[15px] text-[#F2DACD]">{platform}, {availability.sessionDurationMins} minutes</p>
+            <p className="relative m-0 text-[15px] text-[#F2DACD] line-clamp-3">{topic}</p>
           </aside>
         </div>
       )}
@@ -366,7 +365,7 @@ export default function BookLiveClassModal({
       <section aria-labelledby="book-live-title" className="flex flex-col gap-4">
         <div className="flex items-center justify-between gap-3">
           <h2 id="book-live-title" className="m-h3">{step === 1 ? "Book a new session" : "Pay for your session"}</h2>
-          {step === 2 && <span className="m-tag bg-[#FBF4EE]">Step 2 of 2</span>}
+          {step === 2 && <span className="m-tag bg-[#FDEDE2]">Step 2 of 2</span>}
         </div>
         {content}
       </section>
@@ -375,11 +374,11 @@ export default function BookLiveClassModal({
 
   return (
     <ModalPortal>
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#261A17]/55 p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="book-live-modal-title">
-        <div ref={dialogRef} tabIndex={-1} className="m-reveal relative flex flex-col w-full max-w-4xl max-h-full rounded-[10px] bg-white shadow-2xl overflow-clip outline-none">
-          <div className="shrink-0 flex items-start justify-between gap-4 px-6 py-5 bg-[#F8CDB5] border-b-2 border-dashed border-[#B54E30]">
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#240A12]/55 p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="book-live-modal-title">
+        <div ref={dialogRef} tabIndex={-1} className="m-reveal relative flex flex-col w-full max-w-4xl max-h-full rounded-[30px] bg-white shadow-2xl overflow-clip outline-none">
+          <div className="shrink-0 flex items-start justify-between gap-4 px-6 py-5 bg-[#F8CDB5] border-b border-[#B5132F]">
             <div>
-              <p className="m-0 text-[14px] font-semibold text-[#7E3118]">Live 1-on-1, {availability.sessionDurationMins} minutes</p>
+              <p className="m-0 text-[14px] font-semibold text-[#7C0C1F]">Live 1-on-1, {availability.sessionDurationMins} minutes</p>
               <h2 id="book-live-modal-title" className="m-h3">{step === 1 ? "Book a new session" : "Pay for your session"}</h2>
             </div>
             <button type="button" onClick={onClose} aria-label="Close" className="w-11 h-11 rounded-full bg-white flex items-center justify-center"><X className="w-5 h-5" /></button>

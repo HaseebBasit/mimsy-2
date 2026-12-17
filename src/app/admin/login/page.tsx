@@ -28,7 +28,7 @@ export default function AdminLoginPage() {
   const [errorMsg, setErrorMsg] = useState("");
   const [helperNotice, setHelperNotice] = useState("");
   const [step, setStep] = useState<"credentials" | "code">("credentials");
-  const adminField = "w-full min-h-[48px] rounded border border-[#CDB8AC] bg-white px-4 text-base focus:border-[#B54E30] focus-visible:outline-none";
+  const adminField = "w-full min-h-[48px] rounded-[20px] border border-[#D9B5A5] bg-white px-4 text-base focus:border-[#B5132F] focus-visible:outline-none";
   const goToCode = (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim() || !password) { setErrorMsg("Enter your email and password."); return; }
@@ -159,20 +159,19 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#3A241D] text-[#261A17]">
+    <div className="min-h-screen bg-[#B5132F] text-[#240A12]">
       <main id="main-content" tabIndex={-1} className="relative overflow-hidden min-h-screen flex flex-col items-center justify-center gap-8 px-5 py-12 focus:outline-none">
-        <img src="/design/doily-peach.svg" alt="" aria-hidden="true" className="m-spin absolute max-w-none pointer-events-none w-[1100px] left-1/2 top-1/2 -ml-[550px] -mt-[550px] opacity-[.16]" />
         <img src="/design/wordmark-peach.svg" alt="Mimsy" className="relative block w-[220px] h-auto" />
-          <section className="m-reveal relative w-full max-w-[460px] bg-white rounded-[10px] p-[clamp(26px,4vw,38px)] flex flex-col gap-5">
+          <section className="m-reveal relative w-full max-w-[460px] bg-white rounded-[30px] p-[clamp(26px,4vw,38px)] flex flex-col gap-5">
             {step === "credentials" ? (
               <div>
-                <h1 className="m-0 m-serif text-[clamp(28px,2.6vw,36px)] leading-[1.2]">Studio admin</h1>
-                <p className="m-0 mt-2 text-base leading-[1.55] text-[#6E5B53]">Students log in on the <Link href="/login" className="text-[#B54E30] font-semibold">main site</Link>.</p>
+                <h1 className="m-h3">Studio admin</h1>
+                <p className="m-0 mt-2 text-base leading-[1.55] text-[#6B474F]">Students log in on the <Link href="/login" className="text-[#B5132F] font-semibold">main site</Link>.</p>
               </div>
             ) : (
               <div>
-                <h1 className="m-0 m-serif text-[clamp(28px,2.6vw,36px)] leading-[1.2]">Confirm it is you</h1>
-                <p className="m-0 mt-2 text-base leading-[1.55] text-[#6E5B53]">Enter the 6-digit code from your authenticator app, or your access key.</p>
+                <h1 className="m-h3">Confirm it is you</h1>
+                <p className="m-0 mt-2 text-base leading-[1.55] text-[#6B474F]">Enter the 6-digit code from your authenticator app, or your access key.</p>
               </div>
             )}
 
@@ -180,35 +179,35 @@ export default function AdminLoginPage() {
               {step === "credentials" ? (
                 <>
                   <div>
-                    <label htmlFor="admin-email" className="block text-[13px] font-semibold mb-[7px]">Email</label>
+                    <label htmlFor="admin-email" className="block text-[14px] font-bold mb-[7px]">Email</label>
                     <input id="admin-email" name="email" autoComplete="username" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className={adminField} />
                   </div>
                   <div>
                     <div className="flex items-center justify-between mb-[7px]">
-                      <label htmlFor="admin-password" className="block text-[13px] font-semibold">Password</label>
-                      <button type="button" onClick={() => setHelperNotice("Forgot your password? Contact developer: Haseeb")} className="text-[14px] font-semibold text-[#B54E30] hover:underline">Forgot it?</button>
+                      <label htmlFor="admin-password" className="block text-[14px] font-semibold">Password</label>
+                      <button type="button" onClick={() => setHelperNotice("Forgot your password? Contact developer: Haseeb")} className="text-[14px] font-semibold text-[#B5132F] hover:underline">Forgot it?</button>
                     </div>
                     <div className="relative">
                       <input id="admin-password" name="password" autoComplete="current-password" type={showPassword ? "text" : "password"} required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter your password" className={`${adminField} pr-12`} />
-                      <button type="button" onClick={() => setShowPassword((prev) => !prev)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 inline-flex items-center justify-center text-[#6E5B53]">{showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}</button>
+                      <button type="button" onClick={() => setShowPassword((prev) => !prev)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 inline-flex items-center justify-center text-[#6B474F]">{showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}</button>
                     </div>
                   </div>
                 </>
               ) : (
                 <div>
-                  <span className="block text-[13px] font-semibold mb-[7px]">6-digit code</span>
+                  <span className="block text-[14px] font-bold mb-[7px]">6-digit code</span>
                   <div className="flex items-center justify-between gap-2">
                     {accessDigits.map((digit, idx) => (
                       <input key={idx} ref={(el) => { digitRefs.current[idx] = el; }} type="text" inputMode="numeric" maxLength={6} value={digit} aria-label={`Digit ${idx + 1}`}
                         onChange={(e) => handleDigitChange(idx, e.target.value)} onKeyDown={(e) => handleDigitKeyDown(idx, e)} onPaste={(e) => handleDigitPaste(e, idx)}
-                        className="w-full max-w-[56px] h-[60px] text-center m-serif text-[26px] rounded border border-[#CDB8AC] bg-white focus:border-[#B54E30] focus-visible:outline-none" />
+                        className="w-full max-w-[56px] h-[60px] text-center m-serif text-[24px] rounded-[20px] border border-[#D9B5A5] bg-white focus:border-[#B5132F] focus-visible:outline-none" />
                     ))}
                   </div>
                 </div>
               )}
 
-              {errorMsg && <p role="alert" className="m-0 rounded-md bg-[#FBE9E4] px-4 py-3 text-[15px] font-semibold text-[#8A2E17]">{errorMsg}</p>}
-              {helperNotice && <p role="status" className="m-0 rounded-md bg-[#FBF4EE] px-4 py-3 text-[15px] font-semibold">{helperNotice}</p>}
+              {errorMsg && <p role="alert" className="m-0 rounded-[20px] bg-[#FBDADD] px-4 py-3 text-[15px] font-semibold text-[#7C0C1F]">{errorMsg}</p>}
+              {helperNotice && <p role="status" className="m-0 rounded-[20px] bg-[#FDEDE2] px-4 py-3 text-[15px] font-semibold">{helperNotice}</p>}
 
               <button type="submit" disabled={isSubmitting} className="m-btn m-btn-clay m-btn-lg w-full disabled:opacity-60">
                 {step === "credentials" ? "Continue" : isSubmitting ? "Checking..." : "Verify and log in"}
@@ -216,7 +215,7 @@ export default function AdminLoginPage() {
               {step === "code" && (
                 <button type="button" onClick={() => { setStep("credentials"); setErrorMsg(""); }} className="m-btn m-btn-outline w-full"><KeyRound className="w-4 h-4" aria-hidden="true" />Back to email and password</button>
               )}
-              <p className="m-0 text-center text-[14px] text-[#6E5B53]">You stay logged in for 12 hours on this device.</p>
+              <p className="m-0 text-center text-[14px] text-[#6B474F]">You stay logged in for 12 hours on this device.</p>
             </form>
           </section>
         <button type="button" onClick={() => setHelperNotice("Forgot your key? Contact developer: Haseeb")} className="relative min-h-[44px] text-[15px] font-semibold text-[#F8CDB5] hover:underline">Forgot your key? Contact developer: Haseeb</button>

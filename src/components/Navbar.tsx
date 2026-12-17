@@ -22,7 +22,8 @@ function isActive(pathname: string | null, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function Navbar() {
+/** `bg` is the colour of the hero right below, so the white pill floats on it. */
+export function Navbar({ bg = "#F8CDB5" }: { bg?: string }) {
   const pathname = usePathname();
   const { user, isHydrated } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -44,20 +45,15 @@ export function Navbar() {
   useEffect(() => setMobileOpen(false), [pathname]);
 
   return (
-    <>
-      <div className="hidden sm:block bg-[#3A241D] px-5 py-[9px] text-center">
-        <Link href="/free-resources" className="text-sm leading-[1.45] text-[#F8CDB5] no-underline hover:underline">
-          New makers start here: free starter patterns and stitch lessons
-        </Link>
-      </div>
-      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-[#EADCD2]">
-        <div className="m-wrap flex items-center justify-between gap-x-7 gap-y-3 min-h-[64px] sm:min-h-[84px] py-0 sm:py-3.5 !pr-[10px] sm:!pr-[clamp(20px,5vw,80px)]">
+    <div className="relative z-40 pt-3 sm:pt-6" style={{ background: bg }}>
+      <header className="m-wrap">
+        <div className="relative flex items-center justify-between min-h-[62px] xl:min-h-[76px] pl-5 pr-2 xl:pl-7 xl:pr-3 rounded-full bg-white">
           <Link href="/" aria-label="Mimsy home" className="block shrink-0">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/design/logo.png" alt="Mimsy" className="block w-[138px] sm:w-[176px] h-auto" />
+            <img src="/design/logo.png" alt="Mimsy" className="block w-[126px] xl:w-[146px] h-auto" />
           </Link>
 
-          <nav aria-label="Primary" className="hidden xl:flex flex-wrap gap-x-7">
+          <nav aria-label="Primary" className="hidden xl:flex gap-[26px]">
             {NAV_LINKS.map((item) => {
               const active = isActive(pathname, item.href);
               return (
@@ -65,9 +61,7 @@ export function Navbar() {
                   key={item.href}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={`text-[15px] leading-[1.4] font-semibold py-3 no-underline transition-colors ${
-                    active ? "text-[#B54E30]" : "text-[#261A17] hover:text-[#B54E30]"
-                  }`}
+                  className={`text-[16px] font-bold py-3 no-underline transition-colors ${active ? "text-[#B5132F]" : "text-[#240A12] hover:text-[#B5132F]"}`}
                 >
                   {item.label}
                 </Link>
@@ -75,80 +69,65 @@ export function Navbar() {
             })}
           </nav>
 
-          <div className="hidden xl:flex items-center gap-[18px]">
-            {isLoggedIn ? (
-              <Link href="/dashboard" className="m-btn m-btn-clay">
-                My dashboard
-              </Link>
-            ) : (
-              <>
-                <Link href="/login" className="text-[15px] font-semibold py-3 text-[#261A17] no-underline hover:text-[#B54E30]">
-                  Log in
-                </Link>
-                <Link href="/signup" className="m-btn m-btn-clay">
-                  Sign up
-                </Link>
-              </>
-            )}
+          <div className="flex items-center gap-1 xl:gap-2">
+            <Link href="/checkout" aria-label="Bag" className="flex w-11 h-11 items-center justify-center text-[#240A12] hover:text-[#B5132F]">
+              <ShoppingBag className="w-[22px] h-[22px]" strokeWidth={1.7} />
+            </Link>
+            <div className="hidden xl:flex items-center gap-2">
+              {isLoggedIn ? (
+                <Link href="/dashboard" className="m-btn m-btn-clay !min-h-[52px]">My dashboard</Link>
+              ) : (
+                <>
+                  <Link href="/login" className="text-[16px] font-bold px-2 py-3 text-[#240A12] no-underline hover:text-[#B5132F]">Log in</Link>
+                  <Link href="/signup" className="m-btn m-btn-clay !min-h-[52px] !px-7">Sign up</Link>
+                </>
+              )}
+            </div>
+            <button
+              ref={toggleRef}
+              type="button"
+              onClick={() => setMobileOpen((v) => !v)}
+              className="xl:hidden inline-flex items-center justify-center w-12 h-12 rounded-full bg-[#FFE48A] text-[#240A12]"
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-nav"
+              aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            >
+              {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            </button>
           </div>
 
-          <div className="xl:hidden flex items-center gap-0.5">
-          <Link href="/checkout" aria-label="Bag" className="flex w-11 h-11 items-center justify-center text-[#261A17]">
-            <ShoppingBag className="w-[22px] h-[22px]" />
-          </Link>
-          <button
-            ref={toggleRef}
-            type="button"
-            onClick={() => setMobileOpen((v) => !v)}
-            className="inline-flex items-center justify-center w-11 h-11 text-[#261A17]"
-            aria-expanded={mobileOpen}
-            aria-controls="mobile-nav"
-            aria-label={mobileOpen ? "Close menu" : "Open menu"}
-          >
-            {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
-          </div>
+          {mobileOpen && (
+            <div id="mobile-nav" className="xl:hidden absolute z-30 left-0 right-0 top-[calc(100%+10px)] rounded-[30px] bg-white shadow-[0_30px_60px_rgba(36,10,18,.3)] animate-fade-up">
+              <nav aria-label="Mobile" className="px-6 pt-3 pb-6 flex flex-col">
+                {NAV_LINKS.map((item) => {
+                  const active = isActive(pathname, item.href);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
+                      className={`min-h-[54px] flex items-center border-b border-[#F2DACD] text-lg font-bold no-underline ${active ? "text-[#B5132F]" : "text-[#240A12]"}`}
+                    >
+                      {item.label}
+                      <ChevronRight className="ml-auto w-5 h-5" aria-hidden="true" />
+                    </Link>
+                  );
+                })}
+                <div className="flex gap-2.5 pt-5">
+                  {isLoggedIn ? (
+                    <Link href="/dashboard" className="m-btn m-btn-clay flex-1">My dashboard</Link>
+                  ) : (
+                    <>
+                      <Link href="/login" className="m-btn m-btn-outline flex-1">Log in</Link>
+                      <Link href="/signup" className="m-btn m-btn-clay flex-1">Sign up</Link>
+                    </>
+                  )}
+                </div>
+              </nav>
+            </div>
+          )}
         </div>
-
-        {mobileOpen && (
-          <div id="mobile-nav" className="xl:hidden absolute z-30 left-0 right-0 top-full bg-white shadow-[0_30px_40px_rgba(38,26,23,.28)] animate-fade-up">
-            <nav aria-label="Mobile" className="px-5 pt-2 pb-6 flex flex-col">
-              {NAV_LINKS.map((item) => {
-                const active = isActive(pathname, item.href);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    className={`min-h-[54px] flex items-center gap-3.5 border-b border-[#EADCD2] text-lg font-semibold no-underline ${
-                      active ? "text-[#B54E30]" : "text-[#261A17]"
-                    }`}
-                  >
-                    {item.label}
-                    <ChevronRight className="ml-auto w-5 h-5" />
-                  </Link>
-                );
-              })}
-              <div className="flex gap-2.5 pt-5">
-                {isLoggedIn ? (
-                  <Link href="/dashboard" className="m-btn m-btn-clay flex-1">
-                    My dashboard
-                  </Link>
-                ) : (
-                  <>
-                    <Link href="/login" className="m-btn m-btn-outline flex-1">
-                      Log in
-                    </Link>
-                    <Link href="/signup" className="m-btn m-btn-clay flex-1">
-                      Sign up
-                    </Link>
-                  </>
-                )}
-              </div>
-            </nav>
-          </div>
-        )}
       </header>
-    </>
+    </div>
   );
 }

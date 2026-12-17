@@ -6,7 +6,7 @@ import { BadgeCheck, BookOpen, MessageSquare, PartyPopper, TrendingUp } from "lu
 import { ModalPortal } from "@/components/ModalPortal";
 import { useDialogA11y } from "@/lib/useDialogA11y";
 
-const CONFETTI_COLORS = ["#B54E30", "#B54E30", "#E9B44C", "#4E6248", "#E5EDE1", "#FBF4EE"];
+const CONFETTI_COLORS = ["#B5132F", "#B5132F", "#FFE48A", "#1D5B3F", "#D5EEDC", "#FDEDE2"];
 
 function Confetti() {
   // Fixed pseudo-random layout so server and client render the same pieces.
@@ -63,15 +63,14 @@ export function CourseWelcomeDialog({
 
   return (
     <ModalPortal>
-      <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[#261A17]/60 p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="course-welcome-title">
-        <div ref={dialogRef} tabIndex={-1} className="m-reveal relative w-full max-w-lg max-h-full overflow-y-auto rounded-[10px] bg-white outline-none shadow-[0_30px_80px_rgba(38,26,23,.35)]">
-          <div className="relative overflow-hidden bg-[#3A241D] text-white px-8 pt-10 pb-8 text-center">
+      <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[#240A12]/60 p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="course-welcome-title">
+        <div ref={dialogRef} tabIndex={-1} className="m-reveal relative w-full max-w-lg max-h-full overflow-y-auto rounded-[30px] bg-white outline-none shadow-[0_30px_80px_rgba(36,10,18,.35)]">
+          <div className="relative overflow-hidden bg-[#240A12] text-white px-8 pt-10 pb-8 text-center">
             <Confetti />
-            <img src="/design/doily-peach.svg" alt="" aria-hidden="true" className="m-spin absolute max-w-none pointer-events-none w-[520px] left-1/2 -translate-x-1/2 top-[-260px] opacity-[.16]" />
             <img src="/design/badge.png" alt="" aria-hidden="true" className="m-spin relative mx-auto w-24 h-24" style={{ animationDuration: "40s" }} />
-            {verifiedPurchase && <span className="relative mt-4 inline-flex items-center gap-1.5 m-tag bg-[#E5EDE1] text-[#4E6248]"><BadgeCheck className="w-4 h-4" aria-hidden="true" />Payment approved</span>}
-            <h2 id="course-welcome-title" className="relative m-0 mt-3 m-serif text-[34px] leading-[1.15]">Welcome{firstName ? `, ${firstName}` : ""}!</h2>
-            <p className="relative m-0 mt-2 text-[17px] text-[#EADCD2]"><strong className="text-white">{courseTitle}</strong> is now yours.</p>
+            {verifiedPurchase && <span className="relative mt-4 inline-flex items-center gap-1.5 m-tag bg-[#D5EEDC] text-[#1D5B3F]"><BadgeCheck className="w-4 h-4" aria-hidden="true" />Payment approved</span>}
+            <h2 id="course-welcome-title" className="relative m-0 mt-3 m-serif text-[28px] leading-[1.15]">Welcome{firstName ? `, ${firstName}` : ""}!</h2>
+            <p className="relative m-0 mt-2 text-[17px] text-[#F2DACD]"><strong className="text-white">{courseTitle}</strong> is now yours.</p>
           </div>
           <div className="px-8 py-6 flex flex-col gap-4">
             <ul className="m-0 p-0 list-none flex flex-col">
@@ -80,7 +79,7 @@ export function CourseWelcomeDialog({
                 { Icon: TrendingUp, text: "Your progress saves as you watch" },
                 { Icon: MessageSquare, text: "Ask Mimsy under any lesson" },
               ].map(({ Icon, text }) => (
-                <li key={text} className="flex items-center gap-3 py-3 border-b-2 border-dashed border-[#EADCD2] last:border-b-0 text-[16px]"><Icon className="w-5 h-5 text-[#B54E30]" aria-hidden="true" />{text}</li>
+                <li key={text} className="flex items-center gap-3 py-3 border-b border-[#F2DACD] last:border-b-0 text-[16px]"><Icon className="w-5 h-5 text-[#B5132F]" aria-hidden="true" />{text}</li>
               ))}
             </ul>
             <button type="button" onClick={onStart} className="m-btn m-btn-clay m-btn-lg w-full"><PartyPopper className="w-5 h-5" aria-hidden="true" />Start learning</button>

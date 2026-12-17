@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
+import { PortalTitle } from "@/components/PortalTitle";
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Camera,
@@ -239,24 +240,25 @@ export default function DashboardSettingsPage() {
     showToast(`Downloaded receipt for "${order.itemTitle}"!`);
   };
 
-  const field = "w-full min-h-[48px] rounded border border-[#CDB8AC] bg-white px-4 text-base focus:border-[#B54E30] focus-visible:outline-none";
-  const label = "block text-[13px] font-semibold mb-[7px]";
-  const card = "bg-white border border-[#EADCD2] rounded-[10px] p-[clamp(20px,2.6vw,32px)] flex flex-col gap-5";
+  const field = "w-full min-h-[48px] rounded-[20px] border border-[#D9B5A5] bg-white px-4 text-base focus:border-[#B5132F] focus-visible:outline-none";
+  const label = "block text-[14px] font-semibold mb-[7px]";
+  const card = "bg-white border border-[#F2DACD] rounded-[30px] p-[clamp(20px,2.6vw,32px)] flex flex-col gap-5";
   const initials = (name || "M").split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
   const statusTag = (st: BillingOrderItem["status"]) =>
-    st === "approved" ? "bg-[#E5EDE1] text-[#4E6248]" : st === "pending" ? "bg-[#FBF4EE] text-[#7E3118]" : "bg-[#FBE9E4] text-[#8A2E17]";
+    st === "approved" ? "bg-[#D5EEDC] text-[#1D5B3F]" : st === "pending" ? "bg-[#FDEDE2] text-[#7C0C1F]" : "bg-[#FBDADD] text-[#7C0C1F]";
 
   return (
-    <div className="flex flex-col gap-8">
-      <h1 className="m-h2">Settings</h1>
+    <div>
+      <PortalTitle title={"Your stuff"} />
+      <div className="m-panel flex flex-col gap-8">
       <div className="flex flex-wrap gap-6 items-start">
         <form onSubmit={handleSaveProfile} className={`${card} flex-[1_1_380px] min-w-0`}>
           <div>
             <h2 className="m-h3">Profile</h2>
-            <p className="m-0 mt-1 text-[15px] text-[#6E5B53]">Mimsy sees this before a live session.</p>
+            <p className="m-0 mt-1 text-[15px] text-[#6B474F]">Mimsy sees this before a live session.</p>
           </div>
           <div className="flex items-center gap-4">
-            <span className="w-[72px] h-[72px] rounded-full overflow-hidden bg-[#3A241D] text-white text-[20px] font-semibold flex items-center justify-center flex-none">
+            <span className="w-[72px] h-[72px] rounded-full overflow-hidden bg-[#F8CDB5] text-[#240A12] text-[20px] font-semibold flex items-center justify-center flex-none">
               {avatarUrl ? <img src={avatarUrl} alt="" className="w-full h-full object-cover" /> : initials}
             </span>
             <label className="m-btn m-btn-outline cursor-pointer">
@@ -265,7 +267,7 @@ export default function DashboardSettingsPage() {
             </label>
           </div>
           <div><label htmlFor="set-name" className={label}>Full name</label><input id="set-name" value={name} onChange={(e) => setName(e.target.value)} className={field} /></div>
-          <div><label htmlFor="set-email" className={label}>Email address</label><input id="set-email" value={user?.email || ""} readOnly className={`${field} bg-[#FBF4EE] text-[#6E5B53]`} /></div>
+          <div><label htmlFor="set-email" className={label}>Email address</label><input id="set-email" value={user?.email || ""} readOnly className={`${field} bg-[#FDEDE2] text-[#6B474F]`} /></div>
           <div>
             <label htmlFor="set-skill" className={label}>Skill level</label>
             <select id="set-skill" value={skillLevel} onChange={(e) => setSkillLevel(e.target.value as SkillLevelChoice)} className={field}>
@@ -278,7 +280,7 @@ export default function DashboardSettingsPage() {
             <select id="set-tz" value={timezone} onChange={(e) => setTimezone(e.target.value)} className={field}>
               {TIMEZONE_OPTIONS.map((tz) => (<option key={tz.value} value={tz.value}>{tz.label}</option>))}
             </select>
-            <p className="m-0 mt-2 text-[14px] text-[#6E5B53]">Session times everywhere follow this.</p>
+            <p className="m-0 mt-2 text-[14px] text-[#6B474F]">Session times everywhere follow this.</p>
           </div>
           <div><button type="submit" disabled={isSavingProfile} className="m-btn m-btn-clay disabled:opacity-60">{isSavingProfile ? "Saving..." : "Save changes"}</button></div>
         </form>
@@ -288,24 +290,24 @@ export default function DashboardSettingsPage() {
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
                 <h2 className="m-h3">Payment history</h2>
-                <p className="m-0 mt-1 text-[15px] text-[#6E5B53]">Invoices are ready once a payment is approved.</p>
+                <p className="m-0 mt-1 text-[15px] text-[#6B474F]">Invoices are ready once a payment is approved.</p>
               </div>
               {lifetimeTotals.pkr > 0 && <span className="text-[15px] font-semibold">Total Rs {lifetimeTotals.pkr.toLocaleString()}</span>}
             </div>
             {orders.length === 0 ? (
-              <p className="m-0 text-[15px] text-[#6E5B53]">No payments yet.</p>
+              <p className="m-0 text-[15px] text-[#6B474F]">No payments yet.</p>
             ) : (
-              <div className="overflow-x-auto rounded-md border border-[#EADCD2]">
+              <div className="overflow-x-auto rounded-[20px] border border-[#F2DACD]">
                 <table className="w-full min-w-[560px] border-collapse text-left text-[15px]">
-                  <thead><tr className="bg-[#FBF4EE]">{["Date", "Item", "Amount", "Status", "Invoice"].map((h) => (<th key={h} scope="col" className="px-4 py-3 font-semibold">{h}</th>))}</tr></thead>
+                  <thead><tr className="bg-[#FDEDE2]">{["Date", "Item", "Amount", "Status", "Invoice"].map((h) => (<th key={h} scope="col" className="px-4 py-3 font-semibold">{h}</th>))}</tr></thead>
                   <tbody>
                     {orders.map((o) => (
-                      <tr key={o.id} className="border-t border-dashed border-[#EADCD2]">
+                      <tr key={o.id} className="border-t border-[#F2DACD]">
                         <td className="px-4 py-3 whitespace-nowrap">{new Date(o.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</td>
                         <td className="px-4 py-3">{o.itemTitle}</td>
                         <td className="px-4 py-3 whitespace-nowrap">Rs {Number(o.amountPKR).toLocaleString()}</td>
                         <td className="px-4 py-3"><span className={`m-tag ${statusTag(o.status)}`}>{o.status === "approved" ? "Approved" : o.status === "pending" ? "Pending" : "Rejected"}</span></td>
-                        <td className="px-4 py-3">{o.status === "approved" ? <button type="button" onClick={() => setSelectedReceipt(o)} className="font-semibold text-[#B54E30] underline underline-offset-4">Download</button> : <span className="text-[#6E5B53]">Not ready</span>}</td>
+                        <td className="px-4 py-3">{o.status === "approved" ? <button type="button" onClick={() => setSelectedReceipt(o)} className="font-semibold text-[#B5132F] underline underline-offset-4">Download</button> : <span className="text-[#6B474F]">Not ready</span>}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -317,7 +319,7 @@ export default function DashboardSettingsPage() {
           <form onSubmit={handleUpdatePassword} className={card}>
             <div>
               <h2 className="m-h3">Password</h2>
-              <p className="m-0 mt-1 text-[15px] text-[#6E5B53]">Use at least 8 characters.</p>
+              <p className="m-0 mt-1 text-[15px] text-[#6B474F]">Use at least 8 characters.</p>
             </div>
             {[
               { id: "cur-pw", lbl: "Current password", val: currentPassword, set: setCurrentPassword, show: showCurrentPassword, toggle: setShowCurrentPassword, ph: "Enter current password" },
@@ -327,11 +329,11 @@ export default function DashboardSettingsPage() {
                 <label htmlFor={f.id} className={label}>{f.lbl}</label>
                 <div className="relative">
                   <input id={f.id} type={f.show ? "text" : "password"} value={f.val} onChange={(e) => f.set(e.target.value)} placeholder={f.ph} className={`${field} pr-12`} />
-                  <button type="button" onClick={() => f.toggle(!f.show)} aria-label={f.show ? "Hide password" : "Show password"} className="absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center text-[#6E5B53]">{f.show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}</button>
+                  <button type="button" onClick={() => f.toggle(!f.show)} aria-label={f.show ? "Hide password" : "Show password"} className="absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center text-[#6B474F]">{f.show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}</button>
                 </div>
               </div>
             ))}
-            {passwordFeedback && <p role="status" className={`m-0 rounded-md px-4 py-3 text-[15px] font-semibold ${passwordFeedback.type === "ok" ? "bg-[#E5EDE1] text-[#4E6248]" : "bg-[#FBE9E4] text-[#8A2E17]"}`}>{passwordFeedback.text}</p>}
+            {passwordFeedback && <p role="status" className={`m-0 rounded-[20px] px-4 py-3 text-[15px] font-semibold ${passwordFeedback.type === "ok" ? "bg-[#D5EEDC] text-[#1D5B3F]" : "bg-[#FBDADD] text-[#7C0C1F]"}`}>{passwordFeedback.text}</p>}
             <div><button type="submit" disabled={isUpdatingPassword} className="m-btn m-btn-outline disabled:opacity-60"><Lock className="w-4 h-4" aria-hidden="true" />{isUpdatingPassword ? "Updating..." : "Change password"}</button></div>
           </form>
         </div>
@@ -340,20 +342,20 @@ export default function DashboardSettingsPage() {
       {/* Printable Receipt Summary Modal */}
       {selectedReceipt && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#261A17]/55 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#240A12]/55 p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="receipt-summary-title"
         >
-          <div ref={selectedReceiptDialogRef} tabIndex={-1} className="m-reveal outline-none w-full max-w-md rounded-[10px] bg-white shadow-[0_30px_80px_rgba(38,26,23,.35)] overflow-hidden">
-            <div className="flex items-center justify-between px-6 py-4 bg-[#FBF4EE] border-b border-[#E6D6CC]">
+          <div ref={selectedReceiptDialogRef} tabIndex={-1} className="m-reveal outline-none w-full max-w-md rounded-[30px] bg-white shadow-[0_30px_80px_rgba(36,10,18,.35)] overflow-hidden">
+            <div className="flex items-center justify-between px-6 py-4 bg-[#FDEDE2] border-b border-[#F2DACD]">
               <div>
-                <p className="text-[11px] font-semibold text-[#9A4B30]">
+                <p className="text-[13px] font-semibold text-[#B5132F]">
                   Mimsy Payment Invoice
                 </p>
                 <h3
                   id="receipt-summary-title"
-                  className="m-serif text-[22px] leading-[1.25] text-[#261A17]"
+                  className="m-serif text-[21px] leading-[1.2] text-[#240A12]"
                 >
                   {selectedReceipt.itemTitle}
                 </h3>
@@ -362,22 +364,22 @@ export default function DashboardSettingsPage() {
                 type="button"
                 onClick={() => setSelectedReceipt(null)}
                 aria-label="Close receipt modal"
-                className="p-1.5 rounded-full text-[#6E5B53] hover:bg-[#E6D6CC]/60"
+                className="p-1.5 rounded-full text-[#6B474F] hover:bg-[#F2DACD]/60"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <div className="p-6 space-y-3 text-sm">
-              <div className="flex justify-between gap-3 py-1.5 border-b border-[#EADCD2]">
-                <span className="text-[#6E5B53]">Transaction Ref</span>
-                <span className="font-mono font-semibold text-[#261A17]">
+              <div className="flex justify-between gap-3 py-1.5 border-b border-[#F2DACD]">
+                <span className="text-[#6B474F]">Transaction Ref</span>
+                <span className="font-mono font-semibold text-[#240A12]">
                   {selectedReceipt.transactionId || selectedReceipt.id}
                 </span>
               </div>
-              <div className="flex justify-between gap-3 py-1.5 border-b border-[#EADCD2]">
-                <span className="text-[#6E5B53]">Date</span>
-                <span className="font-medium text-[#261A17]">
+              <div className="flex justify-between gap-3 py-1.5 border-b border-[#F2DACD]">
+                <span className="text-[#6B474F]">Date</span>
+                <span className="font-medium text-[#240A12]">
                   {new Date(selectedReceipt.createdAt).toLocaleDateString(
                     "en-US",
                     {
@@ -388,21 +390,21 @@ export default function DashboardSettingsPage() {
                   )}
                 </span>
               </div>
-              <div className="flex justify-between gap-3 py-1.5 border-b border-[#EADCD2]">
-                <span className="text-[#6E5B53]">Payment Channel</span>
-                <span className="font-medium text-[#261A17]">
+              <div className="flex justify-between gap-3 py-1.5 border-b border-[#F2DACD]">
+                <span className="text-[#6B474F]">Payment Channel</span>
+                <span className="font-medium text-[#240A12]">
                   {formatOrderMethod(selectedReceipt.paymentMethod)}
                 </span>
               </div>
-              <div className="flex justify-between gap-3 py-1.5 border-b border-[#EADCD2]">
-                <span className="text-[#6E5B53]">Tier / Access</span>
-                <span className="font-medium text-[#261A17] capitalize">
+              <div className="flex justify-between gap-3 py-1.5 border-b border-[#F2DACD]">
+                <span className="text-[#6B474F]">Tier / Access</span>
+                <span className="font-medium text-[#240A12] capitalize">
                   {selectedReceipt.tier}
                 </span>
               </div>
               <div className="flex justify-between gap-3 py-1.5">
-                <span className="text-[#6E5B53]">Total Amount</span>
-                <span className="m-serif text-[18px] text-[#B54E30]">
+                <span className="text-[#6B474F]">Total Amount</span>
+                <span className="m-serif text-[19px] text-[#B5132F]">
                   ${selectedReceipt.amountUSD.toFixed(2)} USD (PKR{" "}
                   {selectedReceipt.amountPKR.toLocaleString()})
                 </span>
@@ -412,14 +414,14 @@ export default function DashboardSettingsPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedReceipt(null)}
-                  className="rounded-full border border-[#DFC7BA] px-4 py-2 text-xs font-semibold text-[#6E5B53] hover:bg-[#FBF4EE]"
+                  className="rounded-full border border-[#F2DACD] px-4 py-2 text-xs font-semibold text-[#6B474F] hover:bg-[#FDEDE2]"
                 >
                   Close
                 </button>
                 <button
                   type="button"
                   onClick={() => handleDownloadPrintableReceipt(selectedReceipt)}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#B54E30] hover:bg-[#7E3118] text-white px-5 py-2 text-xs font-semibold"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#B5132F] hover:bg-[#7C0C1F] text-white px-5 py-2 text-xs font-semibold"
                 >
                   <Download className="w-3.5 h-3.5" />
                   Save Printable Copy
@@ -435,25 +437,26 @@ export default function DashboardSettingsPage() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 bg-white border border-[#E5EDE1] rounded-[10px] px-4 py-3 shadow-xl flex items-center gap-3 max-w-sm"
+          className="fixed bottom-5 right-5 z-50 bg-white border border-[#D5EEDC] rounded-[30px] px-4 py-3 shadow-xl flex items-center gap-3 max-w-sm"
         >
           <CheckCircle2
-            className="w-5 h-5 text-[#4E6248] shrink-0"
+            className="w-5 h-5 text-[#1D5B3F] shrink-0"
             aria-hidden="true"
           />
-          <p className="text-xs sm:text-sm font-semibold text-[#261A17]">
+          <p className="text-xs sm:text-sm font-semibold text-[#240A12]">
             {toastMessage}
           </p>
           <button
             type="button"
             onClick={() => setToastMessage(null)}
             aria-label="Close notification"
-            className="p-1 text-[#6E5B53] hover:text-[#261A17]"
+            className="p-1 text-[#6B474F] hover:text-[#240A12]"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
       )}
+      </div>
     </div>
   );
 }

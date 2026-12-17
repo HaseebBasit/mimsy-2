@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
+import { PortalTitle } from "@/components/PortalTitle";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDown,
@@ -625,9 +626,9 @@ export default function AdminCatalogManagerPage() {
   };
 
   const isCourseCategory = category === "Masterclass Course";
-  const edCard = "bg-white border border-[#EADCD2] rounded-[10px] p-[clamp(20px,2.4vw,28px)] flex flex-col gap-5";
-  const edLabel = "block text-[13px] font-semibold mb-[7px]";
-  const edField = "w-full min-h-[48px] rounded border border-[#CDB8AC] bg-white px-4 text-base focus:border-[#B54E30] focus-visible:outline-none";
+  const edCard = "bg-white border border-[#F2DACD] rounded-[30px] p-[clamp(20px,2.4vw,28px)] flex flex-col gap-5";
+  const edLabel = "block text-[14px] font-semibold mb-[7px]";
+  const edField = "w-full min-h-[48px] rounded-[20px] border border-[#D9B5A5] bg-white px-4 text-base focus:border-[#B5132F] focus-visible:outline-none";
   const freePatterns = items.filter((i) => i.kind === "pattern" && i.isFree).length;
   const draftItems = items.filter((i) => !i.isPublished);
   const tierLabel = (it: AdminCatalogItem) => (it.kind === "course" ? (it.level || "Course") : it.isFree ? "Free" : "Both");
@@ -640,28 +641,24 @@ export default function AdminCatalogManagerPage() {
   ];
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="m-h2">Catalog</h1>
-          <p className="m-0 mt-1 text-base text-[#6E5B53]">Patterns, courses and free resources.</p>
-        </div>
+    <div>
+      <PortalTitle title={"Catalog"} sub={"Patterns, courses and free resources."}>
         <button type="button" onClick={resetEditorForNew} className="m-btn m-btn-clay"><Plus className="w-4 h-4" aria-hidden="true" />Add item</button>
-      </div>
+      </PortalTitle>
+      <div className="m-panel flex flex-col gap-8">
 
       <div className="flex flex-wrap gap-4" aria-busy={isLoading}>
         {tiles.map((t) => (
           <button key={t.label} type="button" aria-pressed={activeTab === t.tab} onClick={() => setActiveTab(t.tab)}
-            className={`m-lift relative overflow-hidden flex-[1_1_180px] min-w-0 rounded-lg p-[22px] flex flex-col gap-1.5 text-left ${t.dark ? "bg-[#3A241D] text-white" : "bg-white border border-[#EADCD2]"} ${activeTab === t.tab ? "ring-2 ring-[#B54E30] ring-offset-2" : ""}`}>
-            {t.dark && <img src="/design/doily-peach.svg" alt="" aria-hidden="true" className="m-spin absolute max-w-none pointer-events-none w-[260px] right-[-110px] bottom-[-130px] opacity-30" />}
-            <span className="relative flex items-center justify-between gap-3 text-[15px] font-semibold">{t.label}<t.Icon className={`w-5 h-5 ${t.dark ? "text-[#F8CDB5]" : "text-[#B54E30]"}`} aria-hidden="true" /></span>
-            <span className="relative m-serif text-[38px] leading-[1.25]">{isLoading ? "…" : t.n}</span>
-            <span className={`relative text-[14px] ${t.dark ? "text-[#EADCD2]" : "text-[#6E5B53]"}`}>{t.sub}</span>
+            className={`m-lift relative overflow-hidden flex-[1_1_180px] min-w-0 rounded-[26px] p-[22px] flex flex-col gap-1.5 text-left ${t.dark ? "bg-[#240A12] text-white" : "bg-white border border-[#F2DACD]"} ${activeTab === t.tab ? "ring-2 ring-[#B5132F] ring-offset-2" : ""}`}>
+            <span className="relative flex items-center justify-between gap-3 text-[15px] font-semibold">{t.label}<t.Icon className={`w-5 h-5 ${t.dark ? "text-[#F8CDB5]" : "text-[#B5132F]"}`} aria-hidden="true" /></span>
+            <span className="relative m-serif text-[38px] leading-[1.2]">{isLoading ? "…" : t.n}</span>
+            <span className={`relative text-[14px] ${t.dark ? "text-[#F2DACD]" : "text-[#6B474F]"}`}>{t.sub}</span>
           </button>
         ))}
-        <div className="relative overflow-hidden flex-[1_1_180px] min-w-0 rounded-lg p-[22px] flex flex-col gap-1.5 bg-[#F8CDB5] outline-2 outline-dashed outline-[#B54E30] -outline-offset-[8px]">
-          <span className="flex items-center justify-between gap-3 text-[15px] font-semibold">Draft<PencilLine className="w-5 h-5 text-[#B54E30]" aria-hidden="true" /></span>
-          <span className="m-serif text-[38px] leading-[1.25]">{isLoading ? "…" : counts.drafts}</span>
+        <div className="relative overflow-hidden flex-[1_1_180px] min-w-0 rounded-[26px] p-[22px] flex flex-col gap-1.5 bg-[#B5132F] text-white">
+          <span className="flex items-center justify-between gap-3 text-[15px] font-semibold">Draft<PencilLine className="w-5 h-5 text-[#F8CDB5]" aria-hidden="true" /></span>
+          <span className="m-serif text-[38px] leading-[1.2]">{isLoading ? "…" : counts.drafts}</span>
           <span className="text-[14px] truncate">{draftItems[0]?.title || "Nothing waiting"}</span>
         </div>
       </div>
@@ -670,8 +667,8 @@ export default function AdminCatalogManagerPage() {
       <div ref={editorRef} className="scroll-mt-24 flex flex-col gap-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 className="m-h2 !text-[clamp(28px,2.6vw,36px)]">{editingId ? title || "Edit item" : "Add an item"}</h2>
-            <p className="m-0 mt-1 text-base text-[#6E5B53]">{isCourseCategory ? "Course" : enableFreeDownload ? "Free resource" : "Pattern"}{editingId ? ", editing" : ", new"}.{editingId && <button type="button" onClick={resetEditorForNew} className="ml-2 font-semibold text-[#B54E30] underline underline-offset-4">Start a new item instead</button>}</p>
+            <h2 className="m-h3">{editingId ? title || "Edit item" : "Add an item"}</h2>
+            <p className="m-0 mt-1 text-base text-[#6B474F]">{isCourseCategory ? "Course" : enableFreeDownload ? "Free resource" : "Pattern"}{editingId ? ", editing" : ", new"}.{editingId && <button type="button" onClick={resetEditorForNew} className="ml-2 font-semibold text-[#B5132F] underline underline-offset-4">Start a new item instead</button>}</p>
           </div>
           <div className="flex flex-wrap gap-3">
             <button type="button" disabled={isSaving} onClick={() => void handleSaveCatalogItem(false)} className="m-btn m-btn-outline bg-white disabled:opacity-60">Save draft</button>
@@ -712,9 +709,9 @@ export default function AdminCatalogManagerPage() {
             <section className={edCard}>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="m-h3">Tiers</h2>
-                <div className="flex gap-1 rounded-full bg-[#FBF4EE] p-1">
+                <div className="flex gap-1 rounded-full bg-[#FDEDE2] p-1">
                   {(["beginner", "advanced"] as const).map((t) => (
-                    <button key={t} type="button" aria-pressed={activeTierTab === t} onClick={() => setActiveTierTab(t)} className={`min-h-[40px] px-5 rounded-full text-[14px] font-semibold ${activeTierTab === t ? "bg-[#B54E30] text-white" : ""}`}>{t === "beginner" ? "Beginner tier" : "Advanced tier"}</button>
+                    <button key={t} type="button" aria-pressed={activeTierTab === t} onClick={() => setActiveTierTab(t)} className={`min-h-[40px] px-5 rounded-full text-[14px] font-semibold ${activeTierTab === t ? "bg-[#B5132F] text-white" : ""}`}>{t === "beginner" ? "Beginner tier" : "Advanced tier"}</button>
                   ))}
                 </div>
               </div>
@@ -724,14 +721,14 @@ export default function AdminCatalogManagerPage() {
                   onDragOver={(e) => { e.preventDefault(); setIsDraggingPdf(true); }}
                   onDragLeave={() => setIsDraggingPdf(false)}
                   onDrop={(e) => { e.preventDefault(); setIsDraggingPdf(false); const f = e.dataTransfer.files?.[0]; if (f) void processPdfFile(f); }}
-                  className={`flex items-center gap-3 min-h-[64px] rounded-md px-4 py-3 cursor-pointer border-2 border-dashed ${isDraggingPdf ? "border-[#B54E30] bg-[#F8CDB5]" : "border-transparent bg-[#FBF4EE]"}`}>
-                  <FileText className="w-6 h-6 text-[#B54E30] flex-none" aria-hidden="true" />
-                  <span className="min-w-0"><span className="block text-[15px] font-semibold">Pattern PDF</span><span className="block text-[14px] text-[#6E5B53] truncate">{isUploadingPdf ? "Uploading..." : activeTierData.pdfFileName || "Choose or drop a file"}</span></span>
+                  className={`flex items-center gap-3 min-h-[64px] rounded-[20px] px-4 py-3 cursor-pointer border-2 border-dashed ${isDraggingPdf ? "border-[#B5132F] bg-[#F8CDB5]" : "border-transparent bg-[#FDEDE2]"}`}>
+                  <FileText className="w-6 h-6 text-[#B5132F] flex-none" aria-hidden="true" />
+                  <span className="min-w-0"><span className="block text-[15px] font-semibold">Pattern PDF</span><span className="block text-[14px] text-[#6B474F] truncate">{isUploadingPdf ? "Uploading..." : activeTierData.pdfFileName || "Choose or drop a file"}</span></span>
                   <input type="file" accept="application/pdf,.pdf" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) void processPdfFile(f); e.target.value = ""; }} />
                 </label>
-                <label className={`flex items-center gap-3 min-h-[64px] rounded-md px-4 py-3 cursor-pointer bg-[#FBF4EE] ${isUploadingVideo ? "opacity-60 pointer-events-none" : ""}`}>
-                  <Video className="w-6 h-6 text-[#B54E30] flex-none" aria-hidden="true" />
-                  <span className="min-w-0"><span className="block text-[15px] font-semibold">Companion video</span><span className="block text-[14px] text-[#6E5B53] truncate">{isUploadingVideo ? "Uploading..." : extractedActiveYoutubeId || isActiveDirectMp4 ? "Video added" : "Choose a file"}</span></span>
+                <label className={`flex items-center gap-3 min-h-[64px] rounded-[20px] px-4 py-3 cursor-pointer bg-[#FDEDE2] ${isUploadingVideo ? "opacity-60 pointer-events-none" : ""}`}>
+                  <Video className="w-6 h-6 text-[#B5132F] flex-none" aria-hidden="true" />
+                  <span className="min-w-0"><span className="block text-[15px] font-semibold">Companion video</span><span className="block text-[14px] text-[#6B474F] truncate">{isUploadingVideo ? "Uploading..." : extractedActiveYoutubeId || isActiveDirectMp4 ? "Video added" : "Choose a file"}</span></span>
                   <input type="file" accept="video/*" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) void processVideoFile(f); e.target.value = ""; }} />
                 </label>
               </div>
@@ -756,14 +753,14 @@ export default function AdminCatalogManagerPage() {
                     <button type="button" onClick={handleAddBlankRow} className="m-btn m-btn-outline m-btn-sm"><Plus className="w-4 h-4" aria-hidden="true" />Add row</button>
                   </div>
                 </div>
-                <div className="overflow-x-auto rounded-md border border-[#EADCD2]">
+                <div className="overflow-x-auto rounded-[20px] border border-[#F2DACD]">
                   <table className="w-full min-w-[620px] border-collapse text-left text-[15px]">
-                    <thead><tr className="bg-[#FBF4EE]">{["Row", "Instruction", "Stitches", ""].map((h, i) => (<th key={i} scope="col" className="px-3 py-3 font-semibold">{h}</th>))}</tr></thead>
+                    <thead><tr className="bg-[#FDEDE2]">{["Row", "Instruction", "Stitches", ""].map((h, i) => (<th key={i} scope="col" className="px-3 py-3 font-semibold">{h}</th>))}</tr></thead>
                     <tbody>
                       {activeTierRows.length === 0 ? (
-                        <tr><td colSpan={4} className="px-3 py-6 text-center text-[#6E5B53]">No rows yet. Generate starter rows or add one.</td></tr>
+                        <tr><td colSpan={4} className="px-3 py-6 text-center text-[#6B474F]">No rows yet. Generate starter rows or add one.</td></tr>
                       ) : activeTierRows.map((row, idx) => (
-                        <tr key={idx} className="border-t border-dashed border-[#EADCD2] align-top">
+                        <tr key={idx} className="border-t border-[#F2DACD] align-top">
                           <td className="px-3 py-2 w-12 font-semibold pt-4">{idx + 1}</td>
                           <td className="px-3 py-2">
                             <input aria-label={`Row ${idx + 1} title`} value={row.title || ""} onChange={(e) => handleUpdateRow(idx, { title: e.target.value })} placeholder="Short name" className={`${edField} min-h-[40px] text-[15px] mb-2`} />
@@ -772,9 +769,9 @@ export default function AdminCatalogManagerPage() {
                           <td className="px-3 py-2 w-28"><input aria-label={`Row ${idx + 1} stitches`} value={row.stitchCount || ""} onChange={(e) => handleUpdateRow(idx, { stitchCount: e.target.value })} placeholder="6" className={`${edField} min-h-[40px] text-[15px]`} /></td>
                           <td className="px-3 py-2 w-[140px]">
                             <div className="flex justify-end gap-1 pt-1">
-                              <button type="button" disabled={idx === 0} onClick={() => handleMoveRow(idx, -1)} aria-label={`Move row ${idx + 1} up`} className="w-9 h-9 rounded border border-[#EADCD2] flex items-center justify-center disabled:opacity-40"><ArrowUp className="w-4 h-4" /></button>
-                              <button type="button" disabled={idx === activeTierRows.length - 1} onClick={() => handleMoveRow(idx, 1)} aria-label={`Move row ${idx + 1} down`} className="w-9 h-9 rounded border border-[#EADCD2] flex items-center justify-center disabled:opacity-40"><ArrowDown className="w-4 h-4" /></button>
-                              <button type="button" onClick={() => handleDeleteRow(idx)} aria-label={`Delete row ${idx + 1}`} className="w-9 h-9 rounded border border-[#EADCD2] flex items-center justify-center text-[#8A2E17]"><Trash2 className="w-4 h-4" /></button>
+                              <button type="button" disabled={idx === 0} onClick={() => handleMoveRow(idx, -1)} aria-label={`Move row ${idx + 1} up`} className="w-9 h-9 rounded-[20px] border border-[#F2DACD] flex items-center justify-center disabled:opacity-40"><ArrowUp className="w-4 h-4" /></button>
+                              <button type="button" disabled={idx === activeTierRows.length - 1} onClick={() => handleMoveRow(idx, 1)} aria-label={`Move row ${idx + 1} down`} className="w-9 h-9 rounded-[20px] border border-[#F2DACD] flex items-center justify-center disabled:opacity-40"><ArrowDown className="w-4 h-4" /></button>
+                              <button type="button" onClick={() => handleDeleteRow(idx)} aria-label={`Delete row ${idx + 1}`} className="w-9 h-9 rounded-[20px] border border-[#F2DACD] flex items-center justify-center text-[#7C0C1F]"><Trash2 className="w-4 h-4" /></button>
                             </div>
                           </td>
                         </tr>
@@ -782,7 +779,7 @@ export default function AdminCatalogManagerPage() {
                     </tbody>
                   </table>
                 </div>
-                <p className="m-0 text-[14px] text-[#6E5B53]">These rows drive the stitch tracker in the student portal.</p>
+                <p className="m-0 text-[14px] text-[#6B474F]">These rows drive the stitch tracker in the student portal.</p>
               </section>
             )}
           </div>
@@ -794,8 +791,8 @@ export default function AdminCatalogManagerPage() {
                 onDragOver={(e) => { e.preventDefault(); setIsDraggingCover(true); }}
                 onDragLeave={() => setIsDraggingCover(false)}
                 onDrop={(e) => { e.preventDefault(); setIsDraggingCover(false); const f = e.dataTransfer.files?.[0]; if (f) void processCoverImageFile(f, "cover"); }}
-                className={`aspect-[4/3] rounded-md overflow-hidden flex items-center justify-center border-2 border-dashed ${isDraggingCover ? "border-[#B54E30] bg-[#F8CDB5]" : "border-transparent bg-[#FBF4EE]"}`}>
-                {coverImage ? <img src={resolveApiAssetUrl(coverImage)} alt="Cover" className="w-full h-full object-cover" /> : <span className="flex flex-col items-center gap-2 text-[14px] text-[#6E5B53]"><ImageIcon className="w-8 h-8 text-[#B54E30]" aria-hidden="true" />Drop a photo here</span>}
+                className={`aspect-[4/3] rounded-[20px] overflow-hidden flex items-center justify-center border-2 border-dashed ${isDraggingCover ? "border-[#B5132F] bg-[#F8CDB5]" : "border-transparent bg-[#FDEDE2]"}`}>
+                {coverImage ? <img src={resolveApiAssetUrl(coverImage)} alt="Cover" className="w-full h-full object-cover" /> : <span className="flex flex-col items-center gap-2 text-[14px] text-[#6B474F]"><ImageIcon className="w-8 h-8 text-[#B5132F]" aria-hidden="true" />Drop a photo here</span>}
               </div>
               <label className={`m-btn m-btn-outline cursor-pointer self-start ${isUploadingCover ? "opacity-60 pointer-events-none" : ""}`}>
                 <UploadCloud className="w-4 h-4" aria-hidden="true" />{isUploadingCover ? "Uploading..." : coverImage ? "Replace cover" : "Add cover"}
@@ -807,13 +804,13 @@ export default function AdminCatalogManagerPage() {
               <h2 className="m-h3">Gallery</h2>
               <div className="grid grid-cols-3 gap-2">
                 {galleryImages.map((g, i) => (
-                  <div key={g} className="relative aspect-square rounded-md overflow-hidden bg-[#FBF4EE]">
+                  <div key={g} className="relative aspect-square rounded-[20px] overflow-hidden bg-[#FDEDE2]">
                     <img src={resolveApiAssetUrl(g)} alt={`Gallery ${i + 1}`} className="w-full h-full object-cover" />
                     <button type="button" onClick={() => setGalleryImages((prev) => prev.filter((x) => x !== g))} aria-label={`Remove gallery image ${i + 1}`} className="absolute top-1 right-1 w-7 h-7 rounded-full bg-white/90 flex items-center justify-center"><X className="w-4 h-4" /></button>
                   </div>
                 ))}
-                <label aria-label="Add gallery image" className={`aspect-square rounded-md bg-[#FBF4EE] flex items-center justify-center cursor-pointer ${isUploadingGallery ? "opacity-60 pointer-events-none" : ""}`}>
-                  {isUploadingGallery ? <span className="text-[13px]">Uploading...</span> : <Plus className="w-6 h-6 text-[#B54E30]" aria-hidden="true" />}
+                <label aria-label="Add gallery image" className={`aspect-square rounded-[20px] bg-[#FDEDE2] flex items-center justify-center cursor-pointer ${isUploadingGallery ? "opacity-60 pointer-events-none" : ""}`}>
+                  {isUploadingGallery ? <span className="text-[14px]">Uploading...</span> : <Plus className="w-6 h-6 text-[#B5132F]" aria-hidden="true" />}
                   <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) void processCoverImageFile(f, "gallery"); e.target.value = ""; }} />
                 </label>
               </div>
@@ -825,8 +822,8 @@ export default function AdminCatalogManagerPage() {
 
             <section className={edCard}>
               <div className="flex items-center justify-between gap-4">
-                <div><label htmlFor="sw-free" className="text-[16px] font-semibold cursor-pointer">Free download</label><p className="m-0 text-[14px] text-[#6E5B53]">Skips payment and receipt</p></div>
-                <button id="sw-free" type="button" role="switch" aria-checked={enableFreeDownload} disabled={isCourseCategory} onClick={() => setEnableFreeDownload(!enableFreeDownload)} className={`relative w-[52px] h-[30px] rounded-full flex-none transition-colors disabled:opacity-40 ${enableFreeDownload ? "bg-[#B54E30]" : "bg-[#CDB8AC]"}`}>
+                <div><label htmlFor="sw-free" className="text-[16px] font-semibold cursor-pointer">Free download</label><p className="m-0 text-[14px] text-[#6B474F]">Skips payment and receipt</p></div>
+                <button id="sw-free" type="button" role="switch" aria-checked={enableFreeDownload} disabled={isCourseCategory} onClick={() => setEnableFreeDownload(!enableFreeDownload)} className={`relative w-[52px] h-[30px] rounded-full flex-none transition-colors disabled:opacity-40 ${enableFreeDownload ? "bg-[#B5132F]" : "bg-[#D9B5A5]"}`}>
                   <span className={`absolute top-[3px] w-6 h-6 rounded-full bg-white transition-[left] ${enableFreeDownload ? "left-[25px]" : "left-[3px]"}`} />
                 </button>
               </div>
@@ -839,49 +836,49 @@ export default function AdminCatalogManagerPage() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap gap-2">
             {(["all", "patterns", "courses", "free"] as CatalogTab[]).map((t) => (
-              <button key={t} type="button" aria-pressed={activeTab === t} onClick={() => setActiveTab(t)} className={`min-h-[44px] px-5 rounded-full text-[15px] font-semibold border ${activeTab === t ? "bg-[#261A17] text-white border-[#261A17]" : "bg-white border-[#EADCD2]"}`}>
+              <button key={t} type="button" aria-pressed={activeTab === t} onClick={() => setActiveTab(t)} className={`min-h-[44px] px-5 rounded-full text-[15px] font-semibold border ${activeTab === t ? "bg-[#240A12] text-white border-[#240A12]" : "bg-white border-[#F2DACD]"}`}>
                 {{ all: "All", patterns: "Patterns", courses: "Courses", free: "Free resources" }[t]}
               </button>
             ))}
           </div>
           <label className="relative">
             <span className="sr-only">Search items</span>
-            <Search className="w-5 h-5 text-[#6E5B53] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
-            <input type="search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Name or category" className="min-h-[48px] w-[260px] rounded border border-[#CDB8AC] bg-white pl-10 pr-4 text-base focus:border-[#B54E30] focus-visible:outline-none" />
+            <Search className="w-5 h-5 text-[#6B474F] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+            <input type="search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Name or category" className="min-h-[48px] w-[260px] rounded-[20px] border border-[#D9B5A5] bg-white pl-10 pr-4 text-base focus:border-[#B5132F] focus-visible:outline-none" />
           </label>
         </div>
-        <div className="overflow-x-auto rounded-lg border border-[#EADCD2] bg-white">
+        <div className="overflow-x-auto rounded-[26px] border border-[#F2DACD] bg-white">
           <table className="w-full min-w-[820px] border-collapse text-left text-[15px]">
-            <thead><tr className="bg-[#FBF4EE]">{["Item", "Type", "Tiers", "Price", "Status", ""].map((h, i) => (<th key={i} scope="col" className="px-4 py-3 font-semibold">{h}</th>))}</tr></thead>
+            <thead><tr className="bg-[#FDEDE2]">{["Item", "Type", "Tiers", "Price", "Status", ""].map((h, i) => (<th key={i} scope="col" className="px-4 py-3 font-semibold">{h}</th>))}</tr></thead>
             <tbody>
               {filteredItems.length === 0 ? (
-                <tr><td colSpan={6} className="px-4 py-8 text-center text-[#6E5B53]">{isLoading ? "Loading catalog..." : items.length === 0 ? "Nothing in the catalog yet. Use Add item to start." : "No items match."}</td></tr>
+                <tr><td colSpan={6} className="px-4 py-8 text-center text-[#6B474F]">{isLoading ? "Loading catalog..." : items.length === 0 ? "Nothing in the catalog yet. Use Add item to start." : "No items match."}</td></tr>
               ) : filteredItems.map((item) => {
                 const cover = resolvePatternCoverUrl(item.coverImage || item.thumbnailUrl, "");
                 return (
-                  <tr key={item.id} className="border-t border-dashed border-[#EADCD2]">
+                  <tr key={item.id} className="border-t border-[#F2DACD]">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
-                        <span className="w-12 h-12 rounded-md overflow-hidden bg-[#FBF4EE] flex-none">{cover ? <img src={cover} alt="" className="w-full h-full object-cover" /> : null}</span>
-                        <span className="min-w-0"><span className="block font-semibold">{item.title}</span><span className="block text-[14px] text-[#6E5B53]">{item.category}</span></span>
+                        <span className="w-12 h-12 rounded-[20px] overflow-hidden bg-[#FDEDE2] flex-none">{cover ? <img src={cover} alt="" className="w-full h-full object-cover" /> : null}</span>
+                        <span className="min-w-0"><span className="block font-semibold">{item.title}</span><span className="block text-[14px] text-[#6B474F]">{item.category}</span></span>
                       </div>
                     </td>
                     <td className="px-4 py-3">{item.isFree ? "Free resource" : item.kind === "course" ? "Course" : "Pattern"}</td>
                     <td className="px-4 py-3">{tierLabel(item)}</td>
                     <td className="px-4 py-3 whitespace-nowrap">{priceLabel(item)}</td>
                     <td className="px-4 py-3">
-                      <button type="button" onClick={() => void handleTogglePublish(item)} title={item.isPublished ? "Move back to draft" : "Publish"} className={`m-tag ${item.isPublished ? "bg-[#E5EDE1] text-[#4E6248]" : "bg-[#FBF4EE] text-[#7E3118]"}`}>{item.isPublished ? "Published" : "Draft"}</button>
+                      <button type="button" onClick={() => void handleTogglePublish(item)} title={item.isPublished ? "Move back to draft" : "Publish"} className={`m-tag ${item.isPublished ? "bg-[#D5EEDC] text-[#1D5B3F]" : "bg-[#FDEDE2] text-[#7C0C1F]"}`}>{item.isPublished ? "Published" : "Draft"}</button>
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex justify-end gap-2">
-                        <button type="button" onClick={() => loadItemIntoEditor(item)} aria-label={`Edit ${item.title}`} className="w-10 h-10 rounded border border-[#EADCD2] flex items-center justify-center text-[#B54E30]"><Edit3 className="w-4 h-4" aria-hidden="true" /></button>
+                        <button type="button" onClick={() => loadItemIntoEditor(item)} aria-label={`Edit ${item.title}`} className="w-10 h-10 rounded-[20px] border border-[#F2DACD] flex items-center justify-center text-[#B5132F]"><Edit3 className="w-4 h-4" aria-hidden="true" /></button>
                         {confirmDeleteId === item.id ? (
                           <>
                             <button type="button" onClick={() => void handleDeleteItem(item)} className="m-btn m-btn-clay m-btn-sm">Delete</button>
                             <button type="button" onClick={() => setConfirmDeleteId(null)} className="m-btn m-btn-outline m-btn-sm">Keep</button>
                           </>
                         ) : (
-                          <button type="button" onClick={() => setConfirmDeleteId(item.id)} aria-label={`Delete ${item.title}`} className="w-10 h-10 rounded border border-[#EADCD2] flex items-center justify-center text-[#8A2E17]"><Trash2 className="w-4 h-4" aria-hidden="true" /></button>
+                          <button type="button" onClick={() => setConfirmDeleteId(item.id)} aria-label={`Delete ${item.title}`} className="w-10 h-10 rounded-[20px] border border-[#F2DACD] flex items-center justify-center text-[#7C0C1F]"><Trash2 className="w-4 h-4" aria-hidden="true" /></button>
                         )}
                       </div>
                     </td>
@@ -891,7 +888,7 @@ export default function AdminCatalogManagerPage() {
             </tbody>
           </table>
         </div>
-        <p className="m-0 text-[14px] text-[#6E5B53]">{counts.published} published, {counts.drafts} drafts. Showing {filteredItems.length} of {items.length}.</p>
+        <p className="m-0 text-[14px] text-[#6B474F]">{counts.published} published, {counts.drafts} drafts. Showing {filteredItems.length} of {items.length}.</p>
       </section>
 
       {/* Toast Feedback */}
@@ -899,25 +896,26 @@ export default function AdminCatalogManagerPage() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 bg-white border border-[#E5EDE1] rounded-[10px] px-4 py-3 shadow-xl flex items-center gap-3 max-w-sm"
+          className="fixed bottom-5 right-5 z-50 bg-white border border-[#D5EEDC] rounded-[30px] px-4 py-3 shadow-xl flex items-center gap-3 max-w-sm"
         >
           <CheckCircle2
-            className="w-5 h-5 text-[#4E6248] shrink-0"
+            className="w-5 h-5 text-[#1D5B3F] shrink-0"
             aria-hidden="true"
           />
-          <p className="text-xs sm:text-sm font-semibold text-[#261A17]">
+          <p className="text-xs sm:text-sm font-semibold text-[#240A12]">
             {toastMessage}
           </p>
           <button
             type="button"
             onClick={() => setToastMessage(null)}
             aria-label="Close notification"
-            className="p-1 text-[#6E5B53] hover:text-[#261A17]"
+            className="p-1 text-[#6B474F] hover:text-[#240A12]"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
       )}
+      </div>
     </div>
   );
 }

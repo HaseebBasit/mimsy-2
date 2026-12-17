@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
+import { AuthFrame } from "@/components/AuthFrame";
 import { ForgotPasswordForm } from "@/components/ForgotPasswordForm";
 import { buildPageMetadata } from "@/lib/seo";
 
@@ -19,12 +18,8 @@ export default async function ForgotPasswordPage({
   const { email } = await searchParams;
   const initialEmail = (Array.isArray(email) ? email[0] : email)?.slice(0, 254) ?? "";
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF6F2] text-[#231915]">
-      <Navbar />
-      <main id="main-content" tabIndex={-1} className="flex-1 px-4 sm:px-6 focus:outline-none">
-        <ForgotPasswordForm initialEmail={initialEmail} />
-      </main>
-      <Footer />
-    </div>
+    <AuthFrame panel="forgot">
+      <ForgotPasswordForm initialEmail={initialEmail} />
+    </AuthFrame>
   );
 }
