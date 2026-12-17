@@ -210,7 +210,7 @@ export default function HomePage() {
                 const v = lessons[i];
                 const big = i === 0;
                 const card = (
-                  <Link href="/tutorials" className="m-lift relative block h-full rounded-lg overflow-hidden no-underline" style={{ minHeight: big ? 540 : 260 }}>
+                  <Link href="/tutorials" className="m-lesson m-lift relative block h-full rounded-lg overflow-hidden no-underline" style={{ minHeight: big ? 540 : 260 }}>
                     <img src={LESSON_FALLBACK[i]} alt="" className="absolute inset-0 w-full h-full object-cover" />
                     <div className={`absolute left-4 right-4 bottom-4 bg-white rounded-md flex items-center gap-4 ${big ? "px-6 py-[22px]" : "px-4 py-3.5"}`}>
                       <div className={`flex items-center justify-center rounded-full bg-[#F8CDB5] flex-none text-[#B54E30] ${big ? "w-[60px] h-[60px]" : "w-11 h-11"}`}>
@@ -231,7 +231,7 @@ export default function HomePage() {
                     {(() => {
                       const v2 = lessons[2];
                       return (
-                        <Link href="/tutorials" className="m-lift relative block h-full min-h-[260px] rounded-lg overflow-hidden no-underline">
+                        <Link href="/tutorials" className="m-lesson m-lift relative block h-full min-h-[260px] rounded-lg overflow-hidden no-underline">
                           <img src={LESSON_FALLBACK[2]} alt="" className="absolute inset-0 w-full h-full object-cover" />
                           <div className="absolute left-4 right-4 bottom-4 bg-white rounded-md flex items-center gap-4 px-4 py-3.5">
                             <div className="flex items-center justify-center w-11 h-11 rounded-full bg-[#F8CDB5] flex-none text-[#B54E30]"><Play className="w-[18px] h-[18px]" aria-hidden="true" /></div>
@@ -246,7 +246,7 @@ export default function HomePage() {
                   </div>
                 ) : null;
               })}
-              <div className="flex-[1_1_290px] min-w-0 relative bg-[#B54E30] rounded-lg overflow-hidden flex flex-col min-h-[540px]">
+              <div className="m-starter flex-[1_1_290px] min-w-0 relative bg-[#B54E30] rounded-lg overflow-hidden flex flex-col min-h-[540px]">
                 <img src="/design/doily-peach.svg" alt="" aria-hidden="true" className="m-spin absolute max-w-none pointer-events-none w-[520px] right-[-250px] top-[-210px] opacity-50" />
                 <img src={freePdf?.coverImage || freePdf?.thumbnailUrl || "/design/coasters.jpg"} alt={freePdf?.title || "Free starter pattern"} className="relative block object-cover mx-7 mt-7 h-[250px] rounded-md border-[6px] border-white box-border" style={{ width: "calc(100% - 56px)" }} />
                 <div className="relative flex flex-col gap-3 px-7 pt-6 pb-7 flex-1">

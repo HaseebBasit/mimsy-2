@@ -207,9 +207,15 @@
   .m-car-wide > * { flex-basis: 88% !important; }
   .m-car > .m-car-group { display: contents !important; }
   .m-car > .m-car-group > * { flex: 0 0 76% !important; min-width: 0; scroll-snap-align: start; }
-  .m-car-lessons a { min-height: 290px !important; }
-  .m-car-lessons a > div { padding: 12px !important; gap: 12px !important; }
-  .m-car-lessons a > div > span > span:first-child { font-size: 17px !important; font-family: inherit; font-weight: 600; }
+  .m-car-lessons { align-items: stretch; }
+  .m-car-lessons .m-lesson { min-height: 330px !important; height: 100% !important; }
+  .m-car-lessons .m-lesson > div { padding: 12px !important; gap: 12px !important; }
+  .m-car-lessons .m-lesson > div > div { width: 44px !important; height: 44px !important; }
+  .m-car-lessons .m-lesson > div > span > span:first-child { font-size: 17px !important; line-height: 1.3 !important; font-family: inherit; font-weight: 600; }
+  .m-car-lessons .m-starter { min-height: 330px !important; }
+  .m-car-lessons .m-starter > img:nth-of-type(2) { height: 140px !important; margin: 16px 16px 0 !important; width: calc(100% - 32px) !important; }
+  .m-car-lessons .m-starter > div { padding: 16px !important; gap: 8px !important; }
+  .m-car-lessons .m-starter h3 { font-size: 22px !important; }
   .m-g2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 14px 12px !important; }
   .m-g2 h3 { font-size: 17px !important; line-height: 1.25 !important; }
   .m-g2 [role="img"] { display: none !important; }
