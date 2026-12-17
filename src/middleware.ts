@@ -12,7 +12,7 @@ import { NextResponse, type NextRequest } from "next/server";
  * (/site-down, status 404). The admin portal and the API stay reachable.
  * Set it to false to bring the website back.
  */
-const SITE_DOWN = true;
+const SITE_DOWN = false;
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
