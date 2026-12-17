@@ -3,6 +3,7 @@ import { Dela_Gothic_One, Instrument_Sans } from "next/font/google";
 import { AuthProvider } from "@/context/AuthContext";
 import { CheckoutModal } from "@/components/CheckoutModal";
 import { PaymentSubmittedDialog } from "@/components/PaymentSubmittedDialog";
+import { ScrollMotion } from "@/components/ScrollMotion";
 import { safeJsonLd, SITE_URL } from "@/lib/seo";
 import { SUPPORT_EMAIL } from "@/lib/contact";
 import "./globals.css";
@@ -108,6 +109,7 @@ export default function RootLayout({
           {children}
           <CheckoutModal />
           <PaymentSubmittedDialog />
+          <ScrollMotion />
         </AuthProvider>
       </body>
     </html>

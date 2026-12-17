@@ -97,7 +97,7 @@ export function Navbar({ bg = "#F8CDB5" }: { bg?: string }) {
           </div>
 
           {mobileOpen && (
-            <div id="mobile-nav" className="xl:hidden absolute z-30 left-0 right-0 top-[calc(100%+10px)] rounded-[30px] bg-white shadow-[0_30px_60px_rgba(36,10,18,.3)] animate-fade-up">
+            <div id="mobile-nav" className="xl:hidden absolute z-30 left-0 right-0 top-[calc(100%+10px)] rounded-[30px] bg-white shadow-[0_30px_60px_rgba(36,10,18,.3)] m-menu">
               <nav aria-label="Mobile" className="px-6 pt-3 pb-6 flex flex-col">
                 {NAV_LINKS.map((item) => {
                   const active = isActive(pathname, item.href);

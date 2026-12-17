@@ -17,8 +17,8 @@ export function AuthFrame({ panel, children }: { panel: keyof typeof PANELS; chi
         <div className="flex-1 flex flex-col justify-center items-center">{children}</div>
       </main>
       <aside className="relative overflow-hidden flex flex-col items-center gap-8 px-[clamp(24px,4vw,56px)] pt-12 lg:pt-16" style={{ background: p.bg }}>
-        <p className="m-h2 self-start max-w-[560px]" style={{ color: p.color }}>{p.text}</p>
-        <img src={`/design/st-${p.sticker}.webp`} alt="" className="m-sticker mt-auto mb-8 lg:mb-12 h-[clamp(260px,39vw,560px)] object-contain -rotate-[5deg]" style={{ maxWidth: "100%" }} />
+        <p className="m-h2 m-up self-start max-w-[560px]" style={{ color: p.color }}>{p.text}</p>
+        <img src={`/design/st-${p.sticker}.webp`} alt="" className="m-sticker m-drop [--d:.2s] mt-auto mb-8 lg:mb-12 h-[clamp(260px,39vw,560px)] object-contain -rotate-[5deg]" style={{ maxWidth: "100%" }} />
       </aside>
     </div>
   );

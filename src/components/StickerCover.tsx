@@ -32,7 +32,7 @@ export function StickerCover({ src, alt, hint = "", index = 0, className = "h-[c
   return (
     <span className={`relative flex items-center justify-center overflow-hidden rounded-[34px] ${className}`} style={{ background: src ? "#FDEDE2" : s.bg }}>
       {src ? (
-        <img src={src} alt={alt} className="block w-full h-full object-cover" />
+        <img src={src} alt={alt} className="m-zoom block w-full h-full object-cover" />
       ) : (
         <img src={s.src} alt={alt} className="m-sticker max-w-[82%] h-[82%] mt-[9%] object-contain" style={{ transform: `rotate(${s.tilt}deg)`, maxWidth: "82%" }} />
       )}

@@ -143,7 +143,7 @@ export default function StudentDashboardPage() {
               <p className="m-0 text-[17px] font-medium xl:max-w-[54%]">{featuredCourse.completedLectures} of {featuredCourse.totalLectures} lectures watched, with {featuredCourse.instructor}.</p>
               <div className="relative z-[1] mt-auto pt-6 w-full xl:w-[54%] flex flex-col items-start gap-5">
                 <div className="w-full h-3.5 rounded-full bg-white/25" role="progressbar" aria-valuenow={progressPercent} aria-valuemin={0} aria-valuemax={100} aria-label="Course progress">
-                  <div className="h-full rounded-full bg-[#FFE48A] transition-all duration-500" style={{ width: `${progressPercent}%` }} />
+                  <div className="h-full rounded-full bg-[#FFE48A] m-fill transition-all duration-500" style={{ width: `${progressPercent}%` }} />
                 </div>
                 <Link href={`/dashboard/courses/${featuredCourse.slug || featuredCourse.id}`} className="m-btn m-btn-butter m-btn-lg"><Play className="w-4 h-4" aria-hidden="true" />Resume learning</Link>
               </div>
@@ -238,10 +238,10 @@ export default function StudentDashboardPage() {
               <StickerCover src={coverOf(currentPattern)} alt="" hint={`${currentPattern.title} ${currentPattern.category}`} className="w-[84px] h-[84px] flex-none !rounded-[24px]" />
             </div>
             <p className="m-0 mt-auto flex items-baseline gap-3" aria-live="polite">
-              <span className="m-serif text-[clamp(72px,7.6vw,110px)] leading-[1] tracking-[-0.05em] text-[#B5132F]">{rowsDone}</span>
+              <span key={rowsDone} className="m-tick m-serif text-[clamp(72px,7.6vw,110px)] leading-[1] tracking-[-0.05em] text-[#B5132F]">{rowsDone}</span>
               <span className="text-[19px] font-bold">of {rowsTotal} rows</span>
             </p>
-            <div className="h-3.5 rounded-full bg-[#F6DCD0]"><div className="h-full rounded-full bg-[#B5132F] transition-all duration-500" style={{ width: `${(rowsDone / rowsTotal) * 100}%` }} /></div>
+            <div className="h-3.5 rounded-full bg-[#F6DCD0]"><div className="h-full rounded-full bg-[#B5132F] m-fill transition-all duration-500" style={{ width: `${(rowsDone / rowsTotal) * 100}%` }} /></div>
             {rowError && <p role="alert" className="m-0 text-[15px] font-semibold text-[#7C0C1F]">{rowError}</p>}
             <div className="flex gap-3">
               <button type="button" disabled={savingRow || rowsDone === 0} onClick={() => void toggleRow(Math.max(...currentPattern.progress.completedRows))} className="m-btn m-btn-lg bg-[#F6DCD0] hover:bg-[#F8CDB5] disabled:opacity-50">Undo</button>

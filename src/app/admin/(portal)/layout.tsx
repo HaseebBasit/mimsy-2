@@ -146,7 +146,7 @@ export default function AdminPortalGuardLayout({
           <Link href="/admin" aria-label="Mimsy admin" className="block"><img src="/design/wordmark-peach.svg" alt="Mimsy" className="block w-[130px] h-auto" /></Link>
           <button type="button" onClick={() => setMobileMenuOpen((v) => !v)} aria-label={mobileMenuOpen ? "Close menu" : "Open menu"} aria-expanded={mobileMenuOpen} className="flex w-11 h-11 items-center justify-center text-white">{mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}</button>
           {mobileMenuOpen && (
-            <nav aria-label="Admin portal menu" className="m-reveal absolute left-0 right-0 top-[calc(100%+10px)] rounded-[30px] z-30 bg-white px-5 pt-2 pb-6 shadow-[0_30px_40px_rgba(36,10,18,.28)]">
+            <nav aria-label="Admin portal menu" className="m-menu absolute left-0 right-0 top-[calc(100%+10px)] rounded-[30px] z-30 bg-white px-5 pt-2 pb-6 shadow-[0_30px_40px_rgba(36,10,18,.28)]">
               {ADMIN_NAV_LINKS.map((item) => {
                 const Icon = item.icon;
                 const active = isRouteActive(item.href, item.exact);

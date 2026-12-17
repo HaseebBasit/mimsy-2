@@ -5,6 +5,9 @@ import { useRef, useState } from "react";
 
 type Key = "doily" | "cardigan" | "tote" | "rabbit" | "burst" | "msg";
 
+/** Seconds before each sticker lands. */
+const DELAY: Record<Key, number> = { cardigan: 0.25, tote: 0.4, doily: 0.52, rabbit: 0.64, burst: 0.85, msg: 1.05 };
+
 const BASE: Record<Key, { tilt: number; z: number; cls: string }> = {
   cardigan: { tilt: -5, z: 3, cls: "w-[58%] left-[4%] top-0 lg:left-auto lg:w-[32%] lg:right-[15.5%] lg:top-[26px]" },
   tote: { tilt: 9, z: 4, cls: "w-[28%] right-[2%] top-[2%] lg:w-[15.5%] lg:right-[1%] lg:top-[20px]" },
@@ -33,8 +36,8 @@ export function HeroStickers() {
   const props = (key: Key) => {
     const [x, y] = pos[key] ?? [0, 0];
     return {
-      className: `m-grab pointer-events-auto absolute ${BASE[key].cls}`,
-      style: { transform: `translate(${x}px,${y}px) rotate(${BASE[key].tilt}deg)`, zIndex: top === key ? 9 : BASE[key].z },
+      className: `m-grab m-drop pointer-events-auto absolute ${BASE[key].cls}`,
+      style: { transform: `translate(${x}px,${y}px) rotate(${BASE[key].tilt}deg)`, zIndex: top === key ? 9 : BASE[key].z, "--d": `${DELAY[key]}s` } as React.CSSProperties,
       onPointerDown: (e: React.PointerEvent<HTMLElement>) => {
         if (e.button !== 0) return;
         e.currentTarget.setPointerCapture(e.pointerId);

@@ -25,7 +25,7 @@ export function PageHero({ title, lead, bg = "#F8CDB5", color = "#B5132F", leadC
           </div>
           {sticker && (
             <div className="flex-[1_1_280px] min-w-0 flex justify-center">
-              <img src={`/design/st-${sticker}.webp`} alt="" className="m-sticker h-[clamp(230px,28vw,400px)] object-contain rotate-[7deg]" style={{ maxWidth: "100%" }} />
+              <img src={`/design/st-${sticker}.webp`} alt="" className="m-sticker m-drop [--d:.25s] h-[clamp(230px,28vw,400px)] object-contain rotate-[7deg]" style={{ maxWidth: "100%" }} />
             </div>
           )}
         </div>

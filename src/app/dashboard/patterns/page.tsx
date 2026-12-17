@@ -282,7 +282,7 @@ export default function StudentPatternsLibraryPage() {
                       <p className="m-0 text-[15px] text-[#6B474F]">{tierName(pt)}, {pt.category}</p>
                       {pt.progress.totalRows > 0 && (
                         <div className="flex items-center gap-3 max-w-[360px]">
-                          <div className="flex-1 h-3 rounded-full bg-[#F2DACD]"><div className="h-3 rounded-full bg-[#B5132F] transition-all duration-500" style={{ width: `${pt.progress.percentComplete}%` }} /></div>
+                          <div className="flex-1 h-3 rounded-full bg-[#F2DACD]"><div className="h-3 rounded-full bg-[#B5132F] m-fill transition-all duration-500" style={{ width: `${pt.progress.percentComplete}%` }} /></div>
                           <span className="text-[14px] font-semibold whitespace-nowrap">Row {pt.progress.currentRow} of {pt.progress.totalRows}</span>
                         </div>
                       )}

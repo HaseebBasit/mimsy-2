@@ -215,8 +215,8 @@ export default function FreeResourcesPage() {
               <div className="grid gap-6 m-car" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(min(100%,300px),1fr))" }}>
                 {stitchVideos.slice(0, 3).map((v, i) => (
                   <button key={v.id} type="button" onClick={() => setActiveVideoIndex(i)} className="m-lift text-left flex flex-col bg-white rounded-[30px] overflow-hidden border border-[#F2DACD]">
-                    <span className="relative block">
-                      <img src={v.youtubeId ? `https://img.youtube.com/vi/${v.youtubeId}/hqdefault.jpg` : VID[i % VID.length]} alt="" className="block w-full aspect-video object-cover" />
+                    <span className="relative block overflow-hidden">
+                      <img src={v.youtubeId ? `https://img.youtube.com/vi/${v.youtubeId}/hqdefault.jpg` : VID[i % VID.length]} alt="" className="m-zoom block w-full aspect-video object-cover" />
                       <span className="absolute inset-0 m-auto w-[60px] h-[60px] rounded-full bg-white flex items-center justify-center"><Play className="w-6 h-6 text-[#B5132F] ml-1" aria-hidden="true" /></span>
                       {v.durationLabel && <span className="m-tag bg-white absolute right-3 bottom-3">{v.durationLabel}</span>}
                     </span>

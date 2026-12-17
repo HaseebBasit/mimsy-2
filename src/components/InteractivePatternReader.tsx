@@ -190,7 +190,7 @@ export default function InteractivePatternReader({
         <div className="flex-[1_1_360px] min-w-0 flex flex-col gap-4">
           <div className="flex items-center gap-3">
             <div className="flex-1 h-3 rounded-full bg-[#F2DACD]" role="progressbar" aria-valuenow={completedSet.size} aria-valuemin={0} aria-valuemax={effectiveTotalRows} aria-label="Rows done">
-              <div className="h-3 rounded-full bg-[#B5132F] transition-all duration-500" style={{ width: `${Math.round((completedSet.size / Math.max(1, effectiveTotalRows)) * 100)}%` }} />
+              <div className="h-3 rounded-full bg-[#B5132F] m-fill transition-all duration-500" style={{ width: `${Math.round((completedSet.size / Math.max(1, effectiveTotalRows)) * 100)}%` }} />
             </div>
             <span className="text-[15px] font-semibold whitespace-nowrap">{allRowsDone ? "All rows done" : `Row ${focusStep?.rowNumber ?? 1} of ${effectiveTotalRows}`}</span>
           </div>

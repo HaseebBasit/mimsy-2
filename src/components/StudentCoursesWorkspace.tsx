@@ -408,7 +408,7 @@ export function StudentCoursesWorkspace({
                       {course.enrollmentStatus === "unlocked" ? (
                         <>
                           <p className="m-0 text-[15px] text-[#6B474F]">{course.completedLectureIds.length} of {course.totalLectures} lectures</p>
-                          <div className="h-3 rounded-full bg-[#F2DACD]"><div className="h-3 rounded-full bg-[#B5132F] transition-all duration-500" style={{ width: `${course.percentComplete}%` }} /></div>
+                          <div className="h-3 rounded-full bg-[#F2DACD]"><div className="h-3 rounded-full bg-[#B5132F] m-fill transition-all duration-500" style={{ width: `${course.percentComplete}%` }} /></div>
                           <div className="mt-auto pt-2"><Link href={`/dashboard/courses/${course.slug}`} className={`m-btn w-full ${done ? "m-btn-outline" : "m-btn-clay"}`}>{done ? "Watch again" : "Continue watching"}</Link></div>
                         </>
                       ) : course.enrollmentStatus === "pending" ? (
@@ -528,7 +528,7 @@ export function StudentCoursesWorkspace({
                 <h2 className="m-h3">Lectures</h2>
                 <p className="m-0 text-[15px] text-[#6B474F]">{activeCourse.completedLectureIds.length} of {activeCourse.totalLectures} watched</p>
               </div>
-              <div className="h-3 rounded-full bg-[#F2DACD]"><div className="h-3 rounded-full bg-[#B5132F] transition-all duration-500" style={{ width: `${activeCourse.percentComplete}%` }} /></div>
+              <div className="h-3 rounded-full bg-[#F2DACD]"><div className="h-3 rounded-full bg-[#B5132F] m-fill transition-all duration-500" style={{ width: `${activeCourse.percentComplete}%` }} /></div>
               {activeCourse.modules.map((mod, modIdx) => {
                 const isOpen = openModuleIndexes.includes(modIdx) || modIdx === activeModuleIndex;
                 return (

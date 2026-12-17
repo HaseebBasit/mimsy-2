@@ -69,8 +69,8 @@ function LevelCard({ title, blurb, sticker, stickerClass, dark = false, items, l
   const line = dark ? "border-[rgba(248,205,181,.28)]" : "border-[rgba(36,10,18,.18)]";
   const row = `flex justify-between gap-4 py-[18px] border-t-2 ${line} text-[17px] sm:text-[19px] font-bold no-underline hover:underline underline-offset-4`;
   return (
-    <div className="relative flex flex-col rounded-[40px] p-6 sm:p-10" style={{ background: dark ? "#240A12" : "#BCDDF5", color: dark ? "#F8CDB5" : "#240A12" }}>
-      <img src={`/design/st-${sticker}.webp`} alt="" className={`m-sticker absolute right-4 sm:right-[26px] ${stickerClass}`} />
+    <div data-rise className="relative flex flex-col rounded-[40px] p-6 sm:p-10" style={{ background: dark ? "#240A12" : "#BCDDF5", color: dark ? "#F8CDB5" : "#240A12" }}>
+      <img src={`/design/st-${sticker}.webp`} alt="" data-pop className={`m-sticker m-wig absolute right-4 sm:right-[26px] ${stickerClass}`} />
       <h3 className="m-serif m-0 text-[clamp(27px,3.5vw,50px)] leading-[1.04] max-w-[62%]">{title}</h3>
       <p className="mt-4 mb-8 text-[17px] sm:text-[18px] font-medium leading-[1.45] max-w-[min(62%,330px)]">{blurb}</p>
       {loading ? (
@@ -160,9 +160,11 @@ export default function HomePage() {
           <div className="m-wrap">
             <div className="relative lg:h-[790px] pt-9 lg:pt-12 flex flex-col">
               <h1 className={`${display} text-[#B5132F] lg:-ml-1`} style={{ fontSize: "clamp(50px,8.75vw,126px)", lineHeight: 1.02, letterSpacing: "-.035em" }}>
-                Learn<br />crochet at<br />your own<br />pace
+                {["Learn", "crochet at", "your own", "pace"].map((line, i) => (
+                  <span key={line} className="m-up block" style={{ "--d": `${i * 0.08}s` } as React.CSSProperties}>{line} </span>
+                ))}
               </h1>
-              <div className="relative z-[8] lg:mt-auto mt-7 flex flex-col gap-[22px] lg:max-w-[520px]">
+              <div className="m-up [--d:.35s] relative z-[8] lg:mt-auto mt-7 flex flex-col gap-[22px] lg:max-w-[520px]">
                 <p className="m-0 text-[18px] sm:text-[20px] font-medium leading-[1.45]">Patterns, video courses and live 1-on-1 help from Mimsy. Make it, wear it, post it.</p>
                 <div className="flex flex-wrap gap-3">
                   <Link href="/signup" className="m-btn m-btn-clay !min-h-[60px] lg:!min-h-[64px] !px-[34px] !text-[18px]">Start learning free</Link>
@@ -199,7 +201,7 @@ export default function HomePage() {
             <div className="grid gap-[18px] lg:grid-cols-5 sm:grid-cols-3 m-car">
               {freeCards.map((c, i) => (
                 <Link key={c.key} href={c.href} className="m-hop relative block h-[400px] lg:h-[470px] rounded-[30px] overflow-hidden text-[#240A12] no-underline">
-                  <img src={c.img} alt="" className="block w-full h-full object-cover" />
+                  <img src={c.img} alt="" className="m-zoom block w-full h-full object-cover" />
                   <span className="m-pill absolute left-4 top-4 bg-[rgba(36,10,18,.8)] text-white">{c.tag}</span>
                   <span className="absolute left-1/2 top-[40%] -ml-[34px] -mt-[34px] w-[68px] h-[68px] rounded-full bg-white text-[#B5132F] flex items-center justify-center">
                     {c.video ? <Play className="w-6 h-6 ml-0.5" aria-hidden="true" /> : <Download className="w-6 h-6" aria-hidden="true" />}
@@ -265,7 +267,7 @@ export default function HomePage() {
                   const art = COURSE_CARDS.find((x) => x.match.test(c.title)) ?? COURSE_CARDS[i];
                   return (
                     <Link key={c.id} href="/courses" className="m-hop relative flex flex-col justify-end h-[400px] lg:h-[440px] p-7 rounded-[36px] text-[#240A12] no-underline" style={{ background: COURSE_CARDS[i].bg }}>
-                      <img src={`/design/st-${art.img}.webp`} alt="" className="m-sticker absolute left-1/2 -top-[80px] lg:-top-[90px]" style={{ height: art.h, transform: `translateX(-50%) rotate(${art.tilt}deg)` }} />
+                      <img src={`/design/st-${art.img}.webp`} alt="" data-pop className="m-sticker absolute left-1/2 -top-[80px] lg:-top-[90px]" style={{ height: art.h, transform: `translateX(-50%) rotate(${art.tilt}deg)` }} />
                       <h3 className="m-0 text-[26px] lg:text-[31px] leading-[1.12] tracking-[-.02em] pb-1 line-clamp-3">{c.title}</h3>
                       <span className="flex flex-wrap items-center gap-2.5 mt-4">
                         <span className="m-pill bg-white">{c.totalLectures} {c.totalLectures === 1 ? "lesson" : "lessons"}</span>
@@ -277,7 +279,7 @@ export default function HomePage() {
               </div>
             ) : (
               <div className="relative rounded-[36px] bg-[#F8CDB5] px-7 pb-8 pt-[210px] lg:p-12 lg:min-h-[260px] flex flex-col lg:pr-[380px] justify-center items-start gap-5">
-                <img src="/design/st-cardigan.webp" alt="" className="m-sticker absolute left-1/2 -translate-x-1/2 lg:translate-x-0 lg:left-auto lg:right-12 -top-[70px] h-[260px] lg:h-[350px] -rotate-[5deg]" />
+                <img src="/design/st-cardigan.webp" alt="" data-pop className="m-sticker absolute left-1/2 -translate-x-1/2 lg:translate-x-0 lg:left-auto lg:right-12 -top-[70px] h-[260px] lg:h-[350px] -rotate-[5deg]" />
                 <p className="m-serif m-0 text-[26px] lg:text-[31px] leading-[1.1]">New courses are being filmed in the studio.</p>
                 <Link href="/courses" className="m-btn m-btn-cocoa">See the courses page</Link>
               </div>
@@ -296,7 +298,7 @@ export default function HomePage() {
                 {session && <span className="inline-block rounded-full bg-white px-5 py-[13px] text-[17px] font-bold whitespace-nowrap">{session.pkr > 0 ? `Rs ${session.pkr.toLocaleString()} / ` : ""}${session.usd}</span>}
               </div>
             </div>
-            <div className="w-full max-w-[460px] justify-self-center rounded-[54px] bg-[#240A12] p-3.5 rotate-[2.5deg]">
+            <div data-rise className="w-full max-w-[460px] justify-self-center rounded-[54px] bg-[#240A12] p-3.5 rotate-[2.5deg]">
               <div className="rounded-[42px] bg-[#DDEFFB] px-5 pt-[22px] pb-6 flex flex-col gap-3">
                 <div className="flex items-center gap-3 mb-2">
                   <img src="/design/badge.png" alt="" className="w-[50px] h-[50px] rounded-full bg-white" />
@@ -306,9 +308,9 @@ export default function HomePage() {
                   </div>
                 </div>
                 {CHAT.map((c, i) => c.img ? (
-                  <img key={i} src="/design/hands.jpg" alt="Crochet in progress" className="self-end block w-[210px] h-[170px] rounded-[24px] object-cover" />
+                  <img key={i} data-rise="260" src="/design/hands.jpg" alt="Crochet in progress" className="self-end block w-[210px] h-[170px] rounded-[24px] object-cover" />
                 ) : (
-                  <p key={i} className={`m-0 max-w-[85%] px-[19px] py-3.5 text-[16px] sm:text-[18px] font-medium leading-[1.35] ${c.me ? "self-end bg-[#B5132F] text-white rounded-[24px_24px_6px_24px]" : "self-start bg-white rounded-[24px_24px_24px_6px]"}`}>{c.text}</p>
+                  <p key={i} data-rise="260" className={`m-0 max-w-[85%] px-[19px] py-3.5 text-[16px] sm:text-[18px] font-medium leading-[1.35] ${c.me ? "self-end bg-[#B5132F] text-white rounded-[24px_24px_6px_24px]" : "self-start bg-white rounded-[24px_24px_24px_6px]"}`}>{c.text}</p>
                 ))}
                 <div className="mt-2 flex items-center justify-between rounded-full bg-white p-[9px] pl-5" aria-hidden="true">
                   <span className="text-[17px] font-medium text-[#6B5560]">Message</span>
@@ -323,9 +325,9 @@ export default function HomePage() {
         <section className={`${pad} bg-[#F8CDB5]`}>
           <div className={`${inner} grid lg:grid-cols-[1fr_1.15fr] gap-12 lg:gap-[70px] items-center`}>
             <div className="relative h-[400px] sm:h-[560px]">
-              <img src="/design/studio.jpg" alt="The Mimsy studio table" className="absolute left-0 top-0 w-[88%] h-[77%] object-cover rounded-[40px] -rotate-2" />
-              <img src="/design/hands.jpg" alt="Hands crocheting" className="absolute right-0 bottom-0 w-[46%] h-[45%] object-cover rounded-[34px] border-[10px] border-white rotate-[4deg]" />
-              <img src="/design/badge.png" alt="" className="absolute left-3.5 bottom-0 w-[130px] h-[130px] sm:w-[190px] sm:h-[190px] rounded-full bg-white -rotate-[10deg]" />
+              <img src="/design/studio.jpg" alt="The Mimsy studio table" data-rise className="absolute left-0 top-0 w-[88%] h-[77%] object-cover rounded-[40px] -rotate-2" />
+              <img src="/design/hands.jpg" alt="Hands crocheting" data-pop className="absolute right-0 bottom-0 w-[46%] h-[45%] object-cover rounded-[34px] border-[10px] border-white rotate-[4deg]" />
+              <img src="/design/badge.png" alt="" data-pop className="absolute left-3.5 bottom-0 w-[130px] h-[130px] sm:w-[190px] sm:h-[190px] rounded-full bg-white -rotate-[10deg]" />
             </div>
             <div className="flex flex-col items-start gap-7">
               <h2 className={`${display} text-[#B5132F]`} style={h84}>One hook. A waiting list. Now a studio.</h2>

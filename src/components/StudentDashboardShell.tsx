@@ -86,7 +86,7 @@ export function StudentDashboardShell({
             </Link>
           </div>
           {bellOpen && (
-            <div className="m-reveal absolute right-3 top-[calc(100%+10px)] w-80 bg-white rounded-[26px] p-5 z-50 text-[15px] flex flex-col gap-2 shadow-[0_20px_40px_rgba(36,10,18,.22)]">
+            <div className="m-menu absolute right-3 top-[calc(100%+10px)] w-80 bg-white rounded-[26px] p-5 z-50 text-[15px] flex flex-col gap-2 shadow-[0_20px_40px_rgba(36,10,18,.22)]">
               <p className="m-0 font-bold">Notifications</p>
               <p className="m-0 text-[#6B474F]">Pattern unlocks, course updates and live session links appear here.</p>
             </div>
@@ -102,13 +102,13 @@ export function StudentDashboardShell({
             <button type="button" onClick={() => { setMobileMenuOpen((v) => !v); setBellOpen(false); }} aria-label={mobileMenuOpen ? "Close menu" : "Open menu"} aria-expanded={mobileMenuOpen} className="flex w-11 h-11 items-center justify-center">{mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}</button>
           </div>
           {bellOpen && (
-            <div className="m-reveal absolute left-0 right-0 top-[calc(100%+10px)] rounded-[30px] z-30 bg-white px-5 pt-4 pb-6 flex flex-col gap-2 text-[15px] shadow-[0_30px_40px_rgba(36,10,18,.28)]">
+            <div className="m-menu absolute left-0 right-0 top-[calc(100%+10px)] rounded-[30px] z-30 bg-white px-5 pt-4 pb-6 flex flex-col gap-2 text-[15px] shadow-[0_30px_40px_rgba(36,10,18,.28)]">
               <p className="m-0 font-semibold">Notifications</p>
               <p className="m-0 text-[#6B474F]">Pattern unlocks, course updates and live session links appear here.</p>
             </div>
           )}
           {mobileMenuOpen && (
-            <nav aria-label="Student portal menu" className="m-reveal absolute left-0 right-0 top-[calc(100%+10px)] rounded-[30px] z-30 bg-white px-5 pt-2 pb-6 shadow-[0_30px_40px_rgba(36,10,18,.28)]">
+            <nav aria-label="Student portal menu" className="m-menu absolute left-0 right-0 top-[calc(100%+10px)] rounded-[30px] z-30 bg-white px-5 pt-2 pb-6 shadow-[0_30px_40px_rgba(36,10,18,.28)]">
               {SIDEBAR_LINKS.map((item) => {
                 const Icon = item.icon;
                 const active = isRouteActive(item.href, item.exact);

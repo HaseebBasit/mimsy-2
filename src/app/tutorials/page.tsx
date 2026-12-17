@@ -129,8 +129,8 @@ export default function TutorialsPage() {
                 const marked = bookmarkedIds.includes(t.id);
                 return (
                   <article key={t.id} className="m-lift relative flex flex-col bg-white rounded-[30px] overflow-hidden border border-[#F2DACD]">
-                    <button type="button" onClick={() => setActiveTutorial(t)} className="relative block text-left" aria-label={`Play ${t.title}`}>
-                      <img src={t.youtubeId ? `https://img.youtube.com/vi/${t.youtubeId}/hqdefault.jpg` : FALLBACK[i % FALLBACK.length]} alt="" className="block w-full aspect-[16/10] object-cover" />
+                    <button type="button" onClick={() => setActiveTutorial(t)} className="relative block text-left overflow-hidden" aria-label={`Play ${t.title}`}>
+                      <img src={t.youtubeId ? `https://img.youtube.com/vi/${t.youtubeId}/hqdefault.jpg` : FALLBACK[i % FALLBACK.length]} alt="" className="m-zoom block w-full aspect-[16/10] object-cover" />
                       <span className="absolute inset-0 m-auto w-[60px] h-[60px] rounded-full bg-white flex items-center justify-center"><Play className="w-6 h-6 text-[#B5132F] ml-1" aria-hidden="true" /></span>
                       <span className="m-tag bg-white absolute right-3 bottom-3">{t.duration}</span>
                     </button>
