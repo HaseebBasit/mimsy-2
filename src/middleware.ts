@@ -7,7 +7,22 @@ import { NextResponse, type NextRequest } from "next/server";
  * secret, letting the backend rate-limit per visitor instead of globally.
  * Any client-supplied copies of these headers are always stripped.
  */
+/**
+ * While SITE_DOWN is true every public page answers with the custom 404
+ * (/site-down, status 404). The admin portal and the API stay reachable.
+ * Set it to false to bring the website back.
+ */
+const SITE_DOWN = true;
+
 export function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  if (!pathname.startsWith("/api/")) {
+    if (SITE_DOWN && pathname !== "/site-down" && !pathname.startsWith("/admin")) {
+      return NextResponse.rewrite(new URL("/site-down", request.url), { status: 404 });
+    }
+    return NextResponse.next();
+  }
+
   const headers = new Headers(request.headers);
   headers.delete("x-mimsy-client-ip");
   headers.delete("x-mimsy-proxy-secret");
@@ -28,5 +43,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: "/api/:path*",
+  matcher: ["/((?!_next/|design/|favicon\\.ico|icon\\.svg|robots\\.txt).*)"],
 };
