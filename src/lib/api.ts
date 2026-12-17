@@ -51,7 +51,7 @@ import type {
 } from "@/data/adminSettings";
 import { FALLBACK_RECEIVING_ACCOUNTS } from "@/data/adminSettings";
 
-const DEFAULT_API_BASE_URL = "https://mimsy-crochets.onrender.com/api";
+const DEFAULT_API_BASE_URL = "https://mimsy-2-backend.onrender.com/api";
 
 function normalizeApiBaseUrl(raw?: string): string {
   const trimmed = String(raw || "").trim().replace(/\/+$/, "");

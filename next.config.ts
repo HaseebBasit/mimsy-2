@@ -2,11 +2,11 @@ import type { NextConfig } from "next";
 
 function getApiOrigin(): string {
   const raw =
-    process.env.NEXT_PUBLIC_API_URL || "https://mimsy-crochets.onrender.com/api";
+    process.env.NEXT_PUBLIC_API_URL || "https://mimsy-2-backend.onrender.com/api";
   try {
     return new URL(raw).origin;
   } catch {
-    return "https://mimsy-crochets.onrender.com";
+    return "https://mimsy-2-backend.onrender.com";
   }
 }
 
@@ -16,7 +16,7 @@ const isProd = process.env.NODE_ENV === "production";
 const connectSrcList = Array.from(
   new Set([
     "'self'",
-    "https://mimsy-crochets.onrender.com",
+    "https://mimsy-2-backend.onrender.com",
     apiOrigin,
     "https://res.cloudinary.com",
     ...(isProd ? [] : ["http://localhost:5000"]),
@@ -29,7 +29,7 @@ const mediaSrcList = Array.from(
     "data:",
     "blob:",
     "https://res.cloudinary.com",
-    "https://mimsy-crochets.onrender.com",
+    "https://mimsy-2-backend.onrender.com",
     "https://*.onrender.com",
     apiOrigin,
   ])
@@ -73,7 +73,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/api/:path*",
-        destination: "https://mimsy-crochets.onrender.com/api/:path*",
+        destination: "https://mimsy-2-backend.onrender.com/api/:path*",
       },
     ];
   },
